@@ -149,20 +149,6 @@
   font-size: 0.85rem;
 }
 
-.overallSpark {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  align-items: flex-end;
-}
-
-.overallSparkCaption {
-  margin: 0;
-  color: var(--aims-white);
-  opacity: 0.7;
-  font-size: 0.75rem;
-}
-
 .content {
   max-width: 1160px;
   /* Below the hero tile, as every page (2026-11-21). */

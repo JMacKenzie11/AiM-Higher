@@ -27,15 +27,55 @@
   gap: var(--space-5);
   min-width: 0;
 }
+/* THE PANEL IS THE CARD (Jason, 2026-11-29, option 1 of
+   https://claude.ai/artifact/FUJthmEgT5tRhr4ojHGhWp): one navy panel, its
+   title inside, no white frame and no separate band. */
 .card {
-  composes: bandCard from "../../../../components/ui/ui.module.css";
+  position: relative;
+  border-radius: 18px;
+  padding: 20px 22px 22px;
+  color: var(--aims-white);
+  background:
+    radial-gradient(90% 120% at 12% 0%, rgba(140, 196, 223, 0.18), transparent 55%),
+    linear-gradient(135deg, var(--aims-cobalt-hover), var(--aims-navy) 70%);
+  box-shadow: 0 10px 24px rgba(31, 51, 82, 0.18);
+  min-width: 0;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(60% 80% at 100% 100%, rgba(214, 226, 100, 0.08), transparent 60%);
+}
+.card > * {
+  position: relative;
+  z-index: 1;
+}
+.card :focus-visible {
+  outline-color: var(--aims-chartreuse);
 }
 .band {
-  composes: cardBand from "../../../../components/ui/ui.module.css";
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 18px;
+}
+/* The menu's popover sits above the next card. */
+.card:has([aria-expanded="true"]),
+.card:has([role="alertdialog"]) {
+  z-index: 30;
 }
 .bandTitle {
-  composes: cardBandTitle from "../../../../components/ui/ui.module.css";
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  color: var(--aims-white);
 }
 .bandEnd {
   display: inline-flex;
@@ -46,34 +86,10 @@
   color: var(--aims-sky);
   font-size: 13px;
 }
-.inner {
-  padding: var(--space-5);
-}
-
-/* The navy panel, as on the AiMS Process card. */
+/* The card's contents sit straight on it. */
+.inner,
 .panel {
   position: relative;
-  border-radius: var(--radius-md);
-  padding: 22px;
-  color: var(--aims-white);
-  background:
-    radial-gradient(90% 120% at 15% 0%, rgba(140, 196, 223, 0.18), transparent 55%),
-    linear-gradient(135deg, var(--aims-cobalt-hover), var(--aims-navy) 70%);
-}
-.panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(60% 80% at 100% 100%, rgba(214, 226, 100, 0.08), transparent 60%);
-}
-.panel > * {
-  position: relative;
-  z-index: 1;
-}
-.panel :focus-visible {
-  outline-color: var(--aims-chartreuse);
 }
 
 /* The 5-I Cycle. */

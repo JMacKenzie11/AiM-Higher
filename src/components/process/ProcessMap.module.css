@@ -1,15 +1,46 @@
 /* The AiMS Process map. Laid out from its own width (container queries):
    chevrons in a row with the loop beside them, or stacked and pointing
    down on a narrow screen. Prototype version 3 (2026-11-29). */
+/* THE PANEL IS THE CARD (Jason, 2026-11-29, option 1 of
+   https://claude.ai/artifact/FUJthmEgT5tRhr4ojHGhWp): one navy panel, its
+   title inside, no white frame and no separate band. */
 .card {
-  composes: bandCard from "../ui/ui.module.css";
+  position: relative;
+  border-radius: 18px;
+  color: var(--aims-white);
+  background:
+    radial-gradient(90% 120% at 12% 0%, rgba(140, 196, 223, 0.18), transparent 55%),
+    linear-gradient(135deg, var(--aims-cobalt-hover), var(--aims-navy) 70%);
+  box-shadow: 0 10px 24px rgba(31, 51, 82, 0.18);
+  min-width: 0;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(60% 80% at 100% 100%, rgba(214, 226, 100, 0.08), transparent 60%);
+}
+.card > * {
+  position: relative;
+  z-index: 1;
 }
 .band {
-  composes: cardBand from "../ui/ui.module.css";
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
+  gap: 10px 16px;
+  padding: 20px 22px 0;
 }
 .bandTitle {
-  composes: cardBandTitle from "../ui/ui.module.css";
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  color: var(--aims-white);
 }
 .bandMeta {
   color: var(--aims-sky);
@@ -17,9 +48,7 @@
 }
 .map {
   container-type: inline-size;
-  padding: var(--space-5);
-  background: var(--surface);
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  padding: 18px 22px 22px;
 }
 
 /* Four rows shared by every step (subgrid): the shape, the status, the
@@ -557,26 +586,10 @@ a.helper:hover {
    (with a glow); the others turn a brighter blue or see-through glass;
    statuses and helpers go see-through; the weekly and monthly bands
    become lighter boxes inside the panel. */
+/* The steps and the rhythm sit straight on the card now; the colours
+   below are for the navy. */
 .panel {
   position: relative;
-  border-radius: var(--radius-md);
-  padding: 26px 22px 22px;
-  color: var(--aims-white);
-  overflow: hidden;
-  background:
-    radial-gradient(90% 120% at 15% 0%, rgba(140, 196, 223, 0.18), transparent 55%),
-    linear-gradient(135deg, var(--aims-cobalt-hover), var(--aims-navy) 70%);
-}
-.panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(60% 80% at 100% 100%, rgba(214, 226, 100, 0.08), transparent 60%);
-}
-.panel > * {
-  position: relative;
-  z-index: 1;
 }
 .panel .shape {
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.28));
