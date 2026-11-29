@@ -100,12 +100,16 @@ const ABOUT_SUGGESTION_CHIPS = [
   "Help me see what I'm missing",
 ];
 
-// Ask Aimee starters — wording is fixed by product spec.
+// Ask Aimee starters (Jason, 2026-11-29). Each one Aimee can answer
+// straight away from what she already reads (the plan, the numbers,
+// commitments, open issues, recent meetings). The ones before were
+// half-sentences ("Can you tell me what I'm missing?") that only made
+// her ask what they were about.
 const GENERAL_SUGGESTION_CHIPS = [
-  "I need help thinking through an issue",
-  "I've thought this through and want your feedback",
-  "Can you tell me what I'm missing?",
-  "Show me how you would approach this",
+  "Help me prepare for this week's meeting",
+  "What are our numbers telling us?",
+  "Which commitments look at risk?",
+  "Help me work through one of our open issues",
 ];
 
 export function ChatView({
