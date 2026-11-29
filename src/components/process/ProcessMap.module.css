@@ -323,42 +323,138 @@ a.helper:hover {
     animation: none;
     stroke-dashoffset: 0;
   }
+  .stopDot {
+    transition: none;
+  }
 }
 
 /* Every week, every month. */
-.cadence {
-  margin-top: 22px;
+.rhythm {
+  margin-top: 24px;
   border-top: 1px solid var(--border);
-  padding-top: 18px;
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 12px 16px;
-  align-items: center;
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
-.cadenceLabel {
-  font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--text-muted);
-}
-.pills {
+.rhythmHead {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: baseline;
+  gap: 4px 14px;
 }
-.pill {
+.rhythmTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-heading);
+}
+.rhythmSub {
+  font: var(--text-body-sm);
+  color: var(--text-muted);
+}
+.lanes {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.lane {
+  position: relative;
+  border-radius: var(--radius-md);
+  padding: 18px 18px 20px;
+  color: var(--aims-white);
+}
+.laneWeek {
+  background: linear-gradient(135deg, var(--aims-cobalt-hover), var(--aims-navy));
+}
+.laneMonth {
+  background: linear-gradient(135deg, var(--aims-sky), var(--aims-cobalt));
+}
+.laneLabel {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--aims-chartreuse);
+  margin-bottom: 16px;
+}
+.laneMonth .laneLabel {
+  color: var(--aims-white);
+}
+.repeats {
+  position: absolute;
+  top: 16px;
+  right: 18px;
   display: inline-flex;
   align-items: center;
-  text-decoration: none;
+  gap: 6px;
+  font-size: 12px;
   font-weight: 600;
-  font-size: 13.5px;
-  color: var(--aims-navy);
-  background: var(--aims-cobalt-tint);
-  border-radius: var(--radius-pill);
-  padding: 6px 14px;
+  color: rgba(255, 255, 255, 0.72);
 }
-.pill:hover {
+.track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  position: relative;
+}
+/* The dotted line the weekly stops sit on. */
+.track::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 22px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 6px, transparent 6px 12px);
+}
+.stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 0 4px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+.stop:focus-visible {
+  outline: 2px solid var(--aims-chartreuse);
+  outline-offset: 4px;
+}
+.stopDot {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--aims-white);
+  color: var(--aims-navy);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.12);
+  transition: transform 0.15s ease;
+}
+.laneMonth .stopDot {
+  color: var(--aims-cobalt);
+}
+.stop:hover .stopDot {
+  transform: scale(1.08);
+}
+.stopName {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.stop:hover .stopName {
   text-decoration: underline;
+}
+.stopWhere {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 /* Step 3's way into SOAR-In (PlanAction). */
@@ -379,10 +475,7 @@ a.helper:hover {
   align-self: flex-start;
   font-family: var(--font-sans);
   font-weight: 700;
-  font-size: 12px;
-  border-radius: var(--radius-pill);
-  padding: 3px 10px;
-  background: var(--aims-cobalt-tint);
+  font-size: 12.5px;
   color: var(--primary);
 }
 
@@ -439,9 +532,17 @@ a.helper:hover {
   .meta > * {
     margin: 0;
   }
-  .cadence {
+  .lanes {
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+  }
+}
+@container (max-width: 560px) {
+  .track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 16px;
+  }
+  .track::before {
+    display: none;
   }
 }
 @container (max-width: 380px) {
