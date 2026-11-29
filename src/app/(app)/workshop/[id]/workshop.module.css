@@ -190,6 +190,7 @@
 }
 .secTitle {
   margin: 0;
+  color: var(--aims-white);
   font-family: var(--font-sans);
   font-weight: 800;
   font-size: 20px;
