@@ -2,16 +2,21 @@
    option B): the video's cover on the left, then the score and the ten
    parts, then a row of counts and the link to the full summary. */
 .card {
+  composes: bandCard from "../../../components/ui/ui.module.css";
+}
+.band {
+  composes: cardBand from "../../../components/ui/ui.module.css";
+}
+.bandTitle {
+  composes: cardBandTitle from "../../../components/ui/ui.module.css";
+}
+.inner {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
   gap: var(--space-6);
   padding: var(--space-5);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
 }
-.noVideo {
+.noVideo .inner {
   grid-template-columns: minmax(0, 1fr);
 }
 .main {
@@ -298,7 +303,7 @@
   }
 }
 @media (max-width: 640px) {
-  .card {
+  .inner {
     grid-template-columns: minmax(0, 1fr);
   }
   .videoButton,

@@ -16,6 +16,11 @@ function dateLabel(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
 }
 
+// "Nov 24", for the card's title.
+function titleDate(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
 function Trend({ points }: { points: LatestMeeting["trend"] }) {
   if (points.length < 2) return null;
   const w = 220;
@@ -64,15 +69,21 @@ export function LatestMeetingCard({
   if (!latest) {
     return (
       <section className={styles.card} aria-labelledby="latest-meeting">
-        <div className={styles.videoEmpty}>
-          <span className={styles.videoEmptyTitle}>Your meeting video</span>
-          <span className={styles.videoEmptyLine}>Your recap will show up after your first meeting transcript is analyzed</span>
-        </div>
-        <div className={styles.main}>
+        <header className={styles.band}>
+          <h2 id="latest-meeting" className={styles.bandTitle}>
+            Overview of your Leadership Meeting
+          </h2>
+        </header>
+        <div className={styles.inner}>
+          <div className={styles.videoEmpty}>
+            <span className={styles.videoEmptyTitle}>Your meeting video</span>
+            <span className={styles.videoEmptyLine}>Your recap will show up after your first meeting transcript is analyzed</span>
+          </div>
+          <div className={styles.main}>
           <div className={styles.emptyCopy}>
-            <h2 id="latest-meeting" className={styles.emptyTitle}>
+            <h3 className={styles.emptyTitle}>
               {analyzing ? "Your first meeting is being analyzed" : "No meetings summarized yet"}
-            </h2>
+            </h3>
             <p className={styles.emptyLine}>
               {analyzing
                 ? "Its score, how each part of the meeting went and a short video show here when it finishes, with a link to the full summary."
@@ -93,6 +104,7 @@ export function LatestMeetingCard({
               </div>
             ) : null}
           </div>
+          </div>
         </div>
       </section>
     );
@@ -109,18 +121,19 @@ export function LatestMeetingCard({
   ];
   return (
     <section className={`${styles.card} ${latest.video ? "" : styles.noVideo}`} aria-labelledby="latest-meeting">
+      <header className={styles.band}>
+        <h2 id="latest-meeting" className={styles.bandTitle}>
+          Overview of your {titleDate(latest.createdAt)} Leadership Meeting
+        </h2>
+      </header>
+      <div className={styles.inner}>
       {latest.video ? (
         <ScoreVideoButton embedUrl={latest.video.embedUrl} poster={latest.video.poster} label="the meeting score video" />
       ) : null}
       <div className={styles.main}>
         <div className={rubric ? styles.row : undefined}>
           <div className={styles.scoreCol}>
-            <h2 id="latest-meeting" className={styles.caps}>
-              Latest meeting
-            </h2>
-            <div className={styles.when}>
-              {latest.title}, {dateLabel(latest.createdAt)}
-            </div>
+            <div className={styles.when}>{latest.title}</div>
             {rubric ? (
               <>
                 <div className={styles.scoreLine}>
@@ -152,6 +165,7 @@ export function LatestMeetingCard({
             Open the full summary
           </Link>
         </div>
+      </div>
       </div>
     </section>
   );
