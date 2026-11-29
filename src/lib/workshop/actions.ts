@@ -13,15 +13,13 @@ import { createPracticeConversation } from "@/lib/practices/create";
 import { getWorkshopDesign, listTranscripts } from "./service";
 import { briefInMessage, isWorkshopPhase, type StoredBrief } from "./phases";
 import { SOAR_IN_AGENT_ID } from "./agent";
+import { MAX_TRANSCRIPTS, MAX_TRANSCRIPT_BYTES, MAX_TRANSCRIPT_CHARS } from "./limits";
 
 // SOAR-In's server actions (0332). Every write goes through the caller's
 // own client, so the 0332 rules decide as well as the checks here: a
 // system admin, the company's admin or its coach (isAdminForCompany, the
 // same people).
 
-export const MAX_TRANSCRIPTS = 5;
-export const MAX_TRANSCRIPT_BYTES = 4 * 1024 * 1024;
-export const MAX_TRANSCRIPT_CHARS = 120_000;
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 function mimeFor(name: string): string | null {

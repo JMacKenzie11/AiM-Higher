@@ -1,11 +1,11 @@
 ---
 title: Workshop design
-roles: company_admin,aims_guide,system_admin
+roles: [company_admin, aims_guide, system_admin]
 ---
 
 # Workshop design
 
-Design your strategic planning workshop with SOAR-In, one phase at a time. You reach it from *The AiMS process* on AiMS Implementation: *Design the workshop* starts one, and *Continue your design* brings you back to it.
+Design your strategic planning workshop with SOAR-In, one phase at a time. You reach it from *The AiMS Process* on AiMS Implementation: *Design the workshop* starts one, and *Continue your design* brings you back to it.
 
 The phases run across the top: Initiate, Inquire, Imagine, Innovate and Implement, then your workbook. Initiate is ready now. The others are marked as coming soon.
 

@@ -13,7 +13,8 @@ import { openablePatternsFor } from "@/lib/pages/registry";
 import { ChatView } from "../../coach/[profileId]/[conversationId]/ChatView";
 import { getWorkshopDesign, listTranscripts, phaseConversationId } from "@/lib/workshop/service";
 import { WORKSHOP_PHASES } from "@/lib/workshop/phases";
-import { MAX_TRANSCRIPTS, removeWorkshopTranscriptAction, startWorkshopPhaseAction } from "@/lib/workshop/actions";
+import { removeWorkshopTranscriptAction, startWorkshopPhaseAction } from "@/lib/workshop/actions";
+import { MAX_TRANSCRIPTS } from "@/lib/workshop/limits";
 import { TranscriptUpload } from "./TranscriptUpload";
 import styles from "./workshop.module.css";
 
