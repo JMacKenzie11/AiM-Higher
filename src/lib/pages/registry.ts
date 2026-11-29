@@ -55,7 +55,7 @@ const ADMINS_AND_PORTFOLIO: readonly Role[] = ["system_admin", "company_admin", 
 
 export const PAGES: readonly PageEntry[] = [
   // ---- The workspace (sidebar group gated on "execution") ----------
-  { pattern: "/scorecard", roles: "all", feature: "execution", link: true },
+  { pattern: "/scorecard", roles: ["system_admin", "aims_guide", "portfolio_admin"], feature: "execution", link: true },
   { pattern: "/dashboard", roles: "all", feature: "execution", link: true },
   // A SOAR-In workshop design (0332), opened from AiMS Implementation.
   { pattern: "/workshop/[id]", roles: ["system_admin", "company_admin", "aims_guide"], feature: "execution", link: false },

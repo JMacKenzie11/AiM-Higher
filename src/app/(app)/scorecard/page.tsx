@@ -24,6 +24,8 @@ import { loadProcessStatus } from "@/lib/process/load";
 import { ProcessMap } from "@/components/process/ProcessMap";
 import { PlanAction } from "@/components/process/PlanAction";
 import { latestWorkshopDesign } from "@/lib/workshop/service";
+import { canUseSoarIn } from "@/lib/workshop/access";
+import { IMPLEMENTATION_ROLES } from "@/components/sidebar/sections";
 import { simplifyOn } from "@/lib/ui/simplify";
 
 export const metadata = { title: "AiMS Implementation" };
@@ -45,6 +47,9 @@ export const dynamic = "force-dynamic";
 
 export default async function ScorecardPage() {
   const session = await requireProfile();
+  // Coaches, system admins and portfolio admins (Jason, 2026-11-29: not
+  // company admins for now). Everyone else goes to the Dashboard.
+  if (!IMPLEMENTATION_ROLES.includes(session.profile.role)) redirect("/dashboard");
   const companyId = await getEffectiveCompanyId(session);
   if (!companyId) redirect("/admin/companies");
 
@@ -60,7 +65,8 @@ export default async function ScorecardPage() {
   ]);
   // Step 3's way into SOAR-In, for the people who can design a workshop
   // (0332): continue the newest design, or start one.
-  const workshop = canManageCompany ? await latestWorkshopDesign(supabase, companyId) : null;
+  const soarIn = canUseSoarIn(session.profile, companyId);
+  const workshop = soarIn ? await latestWorkshopDesign(supabase, companyId) : null;
   const overallTrend = overallTrajectory(scorecard);
   const companyName = companyRow?.name ?? "your company";
 
@@ -112,7 +118,7 @@ export default async function ScorecardPage() {
       <ProcessMap
         companyName={companyName}
         status={process}
-        planAction={canManageCompany ? <PlanAction design={workshop} /> : undefined}
+        planAction={soarIn ? <PlanAction design={workshop} /> : undefined}
         soarHref={workshop ? `/workshop/${workshop.id}` : null}
         canBuildChart={canManageCompany}
       />

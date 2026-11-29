@@ -358,8 +358,9 @@ export const PRACTICES: readonly Practice[] = [
     // It opens by reading the transcripts and the company, so its first
     // turn is written for this design.
     firstTurn: "generate",
-    // The people who can write a workshop design (0332).
-    allowedRoles: ["company_admin", "system_admin", "aims_guide"],
+    // System admins and coaches for now (Jason, 2026-11-29); company
+    // admins come back with lib/workshop/access.ts.
+    allowedRoles: ["system_admin", "aims_guide"],
     pinnedOnly: true,
     tools: [],
     maxTokens: 4000,

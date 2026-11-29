@@ -10,10 +10,15 @@ describe("sidebar sections", () => {
     expect(visibleTabs(s[0], "team_member", ALL).map((t) => t.href)).toEqual(["/dashboard"]);
   });
 
-  it("gives a company admin six, with Settings and AiMS Implementation", () => {
+  it("gives a company admin six, with Settings, and no AiMS Implementation for now", () => {
     const s = visibleSections("company_admin", ALL);
     expect(s.map((x) => x.label)).toEqual(["Home", "Meeting", "Work", "Plan", "Team", "Settings"]);
-    expect(visibleTabs(s[0], "company_admin", ALL).map((t) => t.href)).toContain("/scorecard");
+    expect(visibleTabs(s[0], "company_admin", ALL).map((t) => t.href)).not.toContain("/scorecard");
+  });
+
+  it("gives a coach AiMS Implementation", () => {
+    const s = visibleSections("aims_guide", ALL);
+    expect(visibleTabs(s[0], "aims_guide", ALL).map((t) => t.href)).toContain("/scorecard");
   });
 
   it("gives a guide the company sections without Settings", () => {

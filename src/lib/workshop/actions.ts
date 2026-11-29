@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireProfile } from "@/lib/auth/current-user";
-import { isAdminForCompany } from "@/lib/auth/permissions";
+import { canUseSoarIn } from "@/lib/workshop/access";
 import { getEffectiveCompanyId } from "@/lib/admin/scope";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
@@ -17,8 +17,8 @@ import { MAX_TRANSCRIPTS, MAX_TRANSCRIPT_BYTES, MAX_TRANSCRIPT_CHARS } from "./l
 
 // SOAR-In's server actions (0332). Every write goes through the caller's
 // own client, so the 0332 rules decide as well as the checks here: a
-// system admin, the company's admin or its coach (isAdminForCompany, the
-// same people).
+// system admin or the company's coach (canUseSoarIn: company admins are
+// held back for now, though the 0332 rules admit them).
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
@@ -37,7 +37,7 @@ async function db() {
 export async function createWorkshopDesignAction(): Promise<void> {
   const session = await requireProfile();
   const companyId = await getEffectiveCompanyId(session);
-  if (!companyId || !isAdminForCompany(session.profile, companyId)) redirect("/scorecard");
+  if (!companyId || !canUseSoarIn(session.profile, companyId)) redirect("/scorecard");
   const company = await getCompanyBasics(companyId);
   const supabase = await db();
   const { data, error } = await supabase
@@ -64,7 +64,7 @@ export async function addWorkshopTranscriptsAction(
   const designId = String(form.get("design_id") ?? "");
   const supabase = await db();
   const design = await getWorkshopDesign(supabase, designId);
-  if (!design || !isAdminForCompany(session.profile, design.companyId)) {
+  if (!design || !canUseSoarIn(session.profile, design.companyId)) {
     return { ok: false, message: "You can't add transcripts to this workshop." };
   }
   const files = form.getAll("transcripts").filter((f): f is File => f instanceof File && f.size > 0);
@@ -111,7 +111,7 @@ export async function removeWorkshopTranscriptAction(form: FormData): Promise<vo
   const transcriptId = String(form.get("transcript_id") ?? "");
   const supabase = await db();
   const design = await getWorkshopDesign(supabase, designId);
-  if (!design || !isAdminForCompany(session.profile, design.companyId)) return;
+  if (!design || !canUseSoarIn(session.profile, design.companyId)) return;
   await supabase.from("workshop_design_transcripts").delete().eq("id", transcriptId).eq("design_id", designId);
   revalidatePath(`/workshop/${designId}`);
 }
@@ -125,7 +125,7 @@ export async function startWorkshopPhaseAction(form: FormData): Promise<void> {
   if (!isWorkshopPhase(phase)) redirect(`/workshop/${designId}`);
   const supabase = await db();
   const design = await getWorkshopDesign(supabase, designId);
-  if (!design || !isAdminForCompany(session.profile, design.companyId)) redirect("/scorecard");
+  if (!design || !canUseSoarIn(session.profile, design.companyId)) redirect("/scorecard");
   const created = await createPracticeConversation(SOAR_IN_AGENT_ID, {
     companyId: design.companyId,
     workshopDesignId: designId,
@@ -167,7 +167,7 @@ export async function confirmWorkshopBriefAction(input: {
   const brief = msg && msg.role === "assistant" ? briefInMessage(msg.content) : null;
   if (!brief) return { ok: false, message: "That brief couldn't be read. Ask SOAR-In to write it again." };
   const design = await getWorkshopDesign(supabase, convo.workshop_design_id);
-  if (!design || !isAdminForCompany(session.profile, design.companyId)) {
+  if (!design || !canUseSoarIn(session.profile, design.companyId)) {
     return { ok: false, message: "You can't change this workshop design." };
   }
   const stored: StoredBrief = { ...brief, confirmedAt: new Date().toISOString(), confirmedBy: session.profile.id };
@@ -205,5 +205,5 @@ export async function workshopBriefStateAction(input: {
   const confirmed = Boolean(
     brief && saved && saved.why === brief.why && saved.what === brief.what && saved.affirmativeTask === brief.affirmativeTask && saved.who === brief.who
   );
-  return { confirmed, canConfirm: isAdminForCompany(session.profile, design.companyId) };
+  return { confirmed, canConfirm: canUseSoarIn(session.profile, design.companyId) };
 }

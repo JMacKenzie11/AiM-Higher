@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/auth/current-user";
-import { isAdminForCompany } from "@/lib/auth/permissions";
+import { canUseSoarIn } from "@/lib/workshop/access";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { PageShell } from "@/components/ui/PageShell";
@@ -41,7 +41,7 @@ export default async function WorkshopDesignPage({ params }: { params: Promise<{
   const { id } = await params;
   const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
   const design = await getWorkshopDesign(supabase, id);
-  if (!design || !isAdminForCompany(session.profile, design.companyId)) notFound();
+  if (!design || !canUseSoarIn(session.profile, design.companyId)) notFound();
 
   const [transcripts, conversationId, creator, designs] = await Promise.all([
     listTranscripts(supabase, design.id),

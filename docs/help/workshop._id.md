@@ -1,6 +1,6 @@
 ---
 title: Workshop design
-roles: [company_admin, aims_guide, system_admin]
+roles: [aims_guide, system_admin]
 ---
 
 # Workshop design
@@ -20,7 +20,7 @@ The phases run across the top: Initiate, Inquire, Imagine, Innovate and Implemen
 
 ## Common questions
 
-**Who can see this?** Your company's admins and its AiMS coach. Team members can't see the design or its transcripts.
+**Who can see this?** The company's AiMS coach and system admins, for now. Company admins and team members can't see the design or its transcripts.
 
 **What happens to the transcripts?** Their text is kept with this design, and the files themselves aren't. They don't appear in Meeting Summaries, aren't scored, and Aimee doesn't read them.
 
