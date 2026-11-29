@@ -176,3 +176,30 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.past {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.past li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.past a {
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+}
+.past a:hover {
+  text-decoration: underline;
+}

@@ -1,6 +1,6 @@
-/* The AiMS process map. Laid out from its own width (container queries):
+/* The AiMS Process map. Laid out from its own width (container queries):
    chevrons in a row with the loop beside them, or stacked and pointing
-   down on a narrow screen. */
+   down on a narrow screen. Prototype version 3 (2026-11-29). */
 .card {
   composes: bandCard from "../ui/ui.module.css";
 }
@@ -17,8 +17,11 @@
 }
 .map {
   container-type: inline-size;
-  padding: var(--space-5);
+  padding: 28px var(--space-5) var(--space-5);
+  background: radial-gradient(120% 90% at 50% 0%, #f3f6fc 0%, var(--surface) 60%);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
 }
+
 /* Four rows shared by every step (subgrid): the shape, the status, the
    detail (with step 3's button), and who helps. So each row lines up
    across the steps, whatever a step's detail says. */
@@ -29,7 +32,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(250px, 1.25fr);
   grid-template-rows: auto auto auto auto;
-  gap: 10px 6px;
+  gap: 12px 6px;
 }
 .step,
 .rhythms {
@@ -38,16 +41,29 @@
   grid-template-rows: subgrid;
   min-width: 0;
 }
-.step .chev {
+
+/* The chevrons. The drop shadow is on the wrapper: a clipped box
+   cannot cast one itself. */
+.shape {
+  position: relative;
   align-self: center;
+  filter: drop-shadow(0 8px 14px rgba(31, 51, 82, 0.18));
+  animation: rise 500ms var(--ease-out) both;
+  animation-delay: calc(var(--n, 0) * 110ms);
+}
+.step[data-now="true"] .shape {
+  filter: drop-shadow(0 10px 20px rgba(160, 175, 40, 0.45));
 }
 .chev {
   --notch: 26px;
-  height: 112px;
+  position: relative;
+  overflow: hidden;
+  height: 120px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   text-align: center;
   padding: 0 calc(var(--notch) + 14px);
   color: var(--aims-white);
@@ -57,14 +73,44 @@
   clip-path: polygon(0 0, calc(100% - var(--notch)) 0, 100% 50%, calc(100% - var(--notch)) 100%, 0 100%);
   padding-left: 16px;
 }
-.chevNum {
+/* A soft light from above. */
+.chev::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%);
+  pointer-events: none;
+}
+.ghost {
+  position: absolute;
+  right: calc(var(--notch) + 2px);
+  bottom: -30px;
   font-family: var(--font-sans);
   font-weight: 800;
-  font-size: 13px;
-  letter-spacing: 0.12em;
+  font-size: 100px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  opacity: 0.09;
+  pointer-events: none;
+}
+.icon {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  display: block;
+  opacity: 0.95;
+}
+.chevNum {
+  position: relative;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   opacity: 0.8;
 }
 .chevTitle {
+  position: relative;
   font-family: var(--font-sans);
   font-weight: 700;
   font-size: 16px;
@@ -72,19 +118,48 @@
   text-wrap: balance;
 }
 .chev[data-tone="sky"] {
-  background: var(--aims-sky);
+  background: linear-gradient(115deg, #a9d5ea, #7db7d6);
   color: var(--aims-navy);
 }
 .chev[data-tone="cobalt"] {
-  background: var(--aims-cobalt);
+  background: linear-gradient(115deg, #4466c0, #2f4a99);
 }
 .chev[data-tone="navy"] {
-  background: #2a4478;
+  background: linear-gradient(115deg, #34528c, var(--aims-navy));
 }
 .step[data-now="true"] .chev {
-  background: var(--aims-chartreuse);
+  background: linear-gradient(115deg, #e4ee86, #c8d648);
   color: var(--aims-navy);
 }
+.doneMark {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: #2f6b33;
+  display: grid;
+  place-items: center;
+}
+.step:not(:first-child) .doneMark {
+  left: 36px;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Under each shape: its status, detail and who helps, each in its own
+   shared row. */
 .meta {
   display: contents;
 }
@@ -103,7 +178,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  align-self: flex-start;
+  align-self: start;
+  justify-self: start;
   font-family: var(--font-sans);
   font-weight: 700;
   font-size: 12px;
@@ -132,18 +208,31 @@
   color: var(--text-muted);
 }
 .helper {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
+  align-self: start;
+  justify-self: start;
   font-size: 12.5px;
-  color: var(--text-muted);
+  font-weight: 600;
+  color: var(--aims-navy);
+  text-decoration: none;
+  border-radius: var(--radius-pill);
+  padding: 3px 10px 3px 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+a.helper:hover {
+  border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(53, 81, 164, 0.15);
 }
 .helper i {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--aims-cobalt-tint);
-  color: var(--primary);
+  background: linear-gradient(135deg, var(--aims-cobalt), var(--aims-navy));
+  color: var(--aims-white);
   display: inline-grid;
   place-items: center;
   font-family: var(--font-sans);
@@ -151,7 +240,15 @@
   font-size: 10px;
   font-style: normal;
 }
+.helper i[data-mark="S"] {
+  background: linear-gradient(135deg, #c8d648, #9daa2a);
+  color: var(--aims-navy);
+}
+.go {
+  color: var(--primary);
+}
 
+/* The rhythms loop. */
 .rhythms {
   padding-left: 8px;
 }
@@ -162,19 +259,29 @@
   display: block;
   margin: 0 auto;
   align-self: center;
+  overflow: visible;
+}
+.track {
+  fill: none;
+  stroke: #d9e4f2;
+  stroke-width: 10;
 }
 .arc {
   fill: none;
-  stroke: #5e93cb;
-  stroke-width: 2.5;
+  stroke: url(#process-arc);
+  stroke-width: 3;
   stroke-linecap: round;
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: draw 700ms ease-out forwards;
+  animation-delay: calc(450ms + var(--k, 0) * 160ms);
 }
 .head {
-  fill: #5e93cb;
+  fill: var(--aims-cobalt);
 }
 .pillBg {
   fill: var(--surface);
-  stroke: var(--border);
+  stroke: #c9d6ea;
 }
 .pillText {
   font-family: var(--font-sans);
@@ -189,31 +296,36 @@
 .annual .pillText {
   fill: var(--aims-white);
 }
-.boxBg {
-  fill: var(--aims-cobalt);
-}
-.rhythms[data-now="true"] .boxBg {
-  fill: var(--aims-chartreuse);
-}
 .boxNum {
   font-family: var(--font-sans);
   font-weight: 800;
-  font-size: 12px;
-  letter-spacing: 0.12em;
+  font-size: 11px;
+  letter-spacing: 0.16em;
   fill: var(--aims-white);
   opacity: 0.8;
 }
 .boxText {
   font-family: var(--font-sans);
   font-weight: 700;
-  font-size: 17px;
+  font-size: 18px;
   fill: var(--aims-white);
 }
-.rhythms[data-now="true"] .boxNum,
-.rhythms[data-now="true"] .boxText {
-  fill: var(--aims-navy);
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shape {
+    animation: none;
+  }
+  .arc {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }
 
+/* Every week, every month. */
 .cadence {
   margin-top: 22px;
   border-top: 1px solid var(--border);
@@ -249,11 +361,36 @@
   text-decoration: underline;
 }
 
+/* Step 3's way into SOAR-In (PlanAction). */
+.action {
+  composes: btnPrimary from "../ui/ui.module.css";
+  align-self: flex-start;
+}
+.actionSecondary {
+  composes: btnSecondary from "../ui/ui.module.css";
+  align-self: flex-start;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.progress {
+  align-self: flex-start;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 12px;
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  background: var(--aims-cobalt-tint);
+  color: var(--primary);
+}
+
 @container (max-width: 760px) {
   .flow {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
-    gap: 4px;
+    gap: 6px;
   }
   .step {
     grid-row: auto;
@@ -268,11 +405,13 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    padding-left: 0;
+    margin-top: 10px;
   }
   .chev {
     --notch: 16px;
     height: auto;
-    min-height: 96px;
+    min-height: 104px;
     padding: calc(var(--notch) + 12px) 10px 22px;
     clip-path: polygon(0 0, 50% var(--notch), 100% 0, 100% calc(100% - var(--notch)), 50% 100%, 0 calc(100% - var(--notch)));
   }
@@ -280,6 +419,13 @@
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--notch)), 50% 100%, 0 calc(100% - var(--notch)));
     padding-top: 14px;
     padding-left: 10px;
+  }
+  .step:not(:first-child) .doneMark {
+    left: 10px;
+    top: 20px;
+  }
+  .ghost {
+    display: none;
   }
   .chevTitle {
     font-size: 14px;
@@ -293,13 +439,6 @@
   .meta > * {
     margin: 0;
   }
-  .rhythms {
-    padding-left: 0;
-    margin-top: 10px;
-  }
-  .loop {
-    margin: 0 auto;
-  }
   .cadence {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
@@ -309,20 +448,4 @@
   .step {
     grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
   }
-}
-
-/* Step 3's way into SOAR-In (PlanAction). */
-.action {
-  composes: btnPrimary from "../ui/ui.module.css";
-  align-self: flex-start;
-}
-.progress {
-  align-self: flex-start;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 12px;
-  border-radius: var(--radius-pill);
-  padding: 3px 10px;
-  background: var(--aims-cobalt-tint);
-  color: var(--primary);
 }

@@ -11,7 +11,8 @@ import { resolveRuntimeConfig } from "@/lib/practices/version-config";
 import { getCompanyFeatures } from "@/lib/subscriptions/service";
 import { openablePatternsFor } from "@/lib/pages/registry";
 import { ChatView } from "../../coach/[profileId]/[conversationId]/ChatView";
-import { getWorkshopDesign, listTranscripts, phaseConversationId } from "@/lib/workshop/service";
+import Link from "next/link";
+import { getWorkshopDesign, listTranscripts, listWorkshopDesigns, phaseConversationId } from "@/lib/workshop/service";
 import { WORKSHOP_PHASES } from "@/lib/workshop/phases";
 import { removeWorkshopTranscriptAction, startWorkshopPhaseAction } from "@/lib/workshop/actions";
 import { MAX_TRANSCRIPTS } from "@/lib/workshop/limits";
@@ -42,13 +43,16 @@ export default async function WorkshopDesignPage({ params }: { params: Promise<{
   const design = await getWorkshopDesign(supabase, id);
   if (!design || !isAdminForCompany(session.profile, design.companyId)) notFound();
 
-  const [transcripts, conversationId, creator] = await Promise.all([
+  const [transcripts, conversationId, creator, designs] = await Promise.all([
     listTranscripts(supabase, design.id),
     phaseConversationId(supabase, design.id, "initiate", session.profile.id),
     design.createdBy
       ? supabase.from("profiles").select("full_name").eq("id", design.createdBy).maybeSingle<{ full_name: string }>()
       : Promise.resolve({ data: null }),
+    listWorkshopDesigns(supabase, design.companyId),
   ]);
+  // The company's other workshops, kept (Jason, 2026-11-29).
+  const past = designs.filter((d) => d.id !== design.id);
   const brief = design.briefs.initiate ?? null;
 
   // The Initiate conversation, when this person has started one.
@@ -187,6 +191,7 @@ export default async function WorkshopDesignPage({ params }: { params: Promise<{
           )}
         </div>
 
+        <div className={styles.side}>
         <aside className={styles.card} aria-labelledby="brief">
           <header className={styles.band}>
             <h2 id="brief" className={styles.bandTitle}>
@@ -215,6 +220,31 @@ export default async function WorkshopDesignPage({ params }: { params: Promise<{
             </p>
           </div>
         </aside>
+        {past.length > 0 ? (
+          <section className={styles.card} aria-labelledby="past">
+            <header className={styles.band}>
+              <h2 id="past" className={styles.bandTitle}>
+                Other workshops
+              </h2>
+              <span className={styles.bandMeta}>{past.length}</span>
+            </header>
+            <div className={styles.body}>
+              <ul className={styles.past}>
+                {past.map((d) => (
+                  <li key={d.id}>
+                    <Link href={`/workshop/${d.id}`}>{d.title}</Link>
+                    <span className={styles.fileMeta}>
+                      Started {dateLabel(d.createdAt)}
+                      {d.briefs.initiate ? " · brief confirmed" : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className={styles.muted}>SOAR-In reads the last confirmed brief, so a new workshop starts from what you agreed then.</p>
+            </div>
+          </section>
+        ) : null}
+        </div>
       </div>
     </PageShell>
   );

@@ -113,6 +113,7 @@ export default async function ScorecardPage() {
         companyName={companyName}
         status={process}
         planAction={canManageCompany ? <PlanAction design={workshop} /> : undefined}
+        soarHref={workshop ? `/workshop/${workshop.id}` : null}
       />
       {setup ? (
           <SetupChecklist
