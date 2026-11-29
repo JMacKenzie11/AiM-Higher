@@ -6,6 +6,8 @@ title: AiMS Implementation
 
 How consistently your company is practising the AiMS disciplines, scored out of 10. Everyone in the company sees the same page.
 
+The first card, *The AiMS process*, shows the four steps of AiMS: build a team, build planning and execution muscle, the strategic plan, and the rhythms of quarterly and annual planning. Each step says where your company is, from your own data. *You are here* marks the step you're on. Under the steps are the things you do every week and every month, each linking to its page.
+
 ::: role team_member
 ## What you can do here
 

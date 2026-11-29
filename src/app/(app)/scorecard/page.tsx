@@ -18,6 +18,10 @@ import { Sparkline } from "./Sparkline";
 import { formatShortDate } from "@/lib/dates";
 import styles from "./scorecard.module.css";
 import { getCompanyBasics } from "@/lib/companies/basics";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCurrentInstanceConfig } from "@/lib/instances/current";
+import { loadProcessStatus } from "@/lib/process/load";
+import { ProcessMap } from "@/components/process/ProcessMap";
 import { simplifyOn } from "@/lib/ui/simplify";
 
 export const metadata = { title: "AiMS Implementation" };
@@ -45,10 +49,12 @@ export default async function ScorecardPage() {
   // The scorecard, the company's name and the setup checklist,
   // together: each needs only the company.
   const canManageCompany = isAdminForCompany(session.profile, companyId);
-  const [scorecard, companyRow, setup] = await Promise.all([
+  const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
+  const [scorecard, companyRow, setup, process] = await Promise.all([
     loadCompanyScorecard(companyId),
     getCompanyBasics(companyId),
     loadCompanySetupIfAdmin(companyId, session, canManageCompany),
+    loadProcessStatus(supabase, companyId),
   ]);
   const overallTrend = overallTrajectory(scorecard);
   const companyName = companyRow?.name ?? "your company";
@@ -97,6 +103,8 @@ export default async function ScorecardPage() {
         </div>
       }
     >
+      {/* The AiMS process, first (Jason, 2026-11-29). */}
+      <ProcessMap companyName={companyName} status={process} />
       {setup ? (
           <SetupChecklist
             steps={setup.steps}
