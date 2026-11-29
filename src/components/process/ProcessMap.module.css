@@ -19,20 +19,27 @@
   container-type: inline-size;
   padding: var(--space-5);
 }
+/* Four rows shared by every step (subgrid): the shape, the status, the
+   detail (with step 3's button), and who helps. So each row lines up
+   across the steps, whatever a step's detail says. */
 .flow {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(250px, 1.25fr);
-  gap: 0 6px;
-  align-items: start;
+  grid-template-rows: auto auto auto auto;
+  gap: 10px 6px;
 }
-.step {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.step,
+.rhythms {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
   min-width: 0;
+}
+.step .chev {
+  align-self: center;
 }
 .chev {
   --notch: 26px;
@@ -79,10 +86,17 @@
   color: var(--aims-navy);
 }
 .meta {
+  display: contents;
+}
+.meta > * {
+  margin-left: 6px;
+  margin-right: 10px;
+}
+.detailBlock {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 0 10px 0 6px;
+  align-items: flex-start;
+  gap: 8px;
   min-width: 0;
 }
 .status {
@@ -139,10 +153,6 @@
 }
 
 .rhythms {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
   padding-left: 8px;
 }
 .loop {
@@ -150,7 +160,8 @@
   max-width: 340px;
   height: auto;
   display: block;
-  margin: -14px auto 0;
+  margin: 0 auto;
+  align-self: center;
 }
 .arc {
   fill: none;
@@ -241,13 +252,22 @@
 @container (max-width: 760px) {
   .flow {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     gap: 4px;
   }
   .step {
-    display: grid;
+    grid-row: auto;
+    grid-template-rows: none;
     grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
     gap: 12px;
     align-items: center;
+  }
+  .rhythms {
+    grid-row: auto;
+    grid-template-rows: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
   .chev {
     --notch: 16px;
@@ -265,7 +285,13 @@
     font-size: 14px;
   }
   .meta {
-    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .meta > * {
+    margin: 0;
   }
   .rhythms {
     padding-left: 0;
@@ -283,4 +309,20 @@
   .step {
     grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
   }
+}
+
+/* Step 3's way into SOAR-In (PlanAction). */
+.action {
+  composes: btnPrimary from "../ui/ui.module.css";
+  align-self: flex-start;
+}
+.progress {
+  align-self: flex-start;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 12px;
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  background: var(--aims-cobalt-tint);
+  color: var(--primary);
 }

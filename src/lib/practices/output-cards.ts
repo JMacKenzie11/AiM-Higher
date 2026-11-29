@@ -33,7 +33,8 @@ export type OutputCardName =
   | "CommitmentDraftCard"
   | "SessionOfferCard"
   | "ConnectAiAppCard"
-  | "VividVisionCard";
+  | "VividVisionCard"
+  | "WorkshopBriefCard";
 
 export const OUTPUT_CARD_BY_TAG: Readonly<Record<string, OutputCardName>> = {
   script: "ScriptCard",
@@ -53,6 +54,8 @@ export const OUTPUT_CARD_BY_TAG: Readonly<Record<string, OutputCardName>> = {
   // The Vivid Vision agent's finished document, saved by the leader to
   // the One-Page Plan's Vision card (lib/foundation/vivid-vision.ts).
   vivid_vision: "VividVisionCard",
+  // SOAR-In's Initiate brief, confirmed onto its workshop design (0332).
+  workshop_brief: "WorkshopBriefCard",
 };
 
 // A card's fence only opens a code block at the start of a line, and

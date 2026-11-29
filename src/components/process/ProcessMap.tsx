@@ -38,8 +38,10 @@ function Meta({ state, detail, helper, action }: { state: StepState; detail: str
         {state === "done" ? <Tick /> : null}
         {STATE_LABEL[state]}
       </span>
-      <p className={styles.detail}>{detail}</p>
-      {action}
+      <div className={styles.detailBlock}>
+        <p className={styles.detail}>{detail}</p>
+        {action}
+      </div>
       <span className={styles.helper}>
         <i aria-hidden="true">{helper.replace("With ", "").charAt(0)}</i>
         {helper}
@@ -90,7 +92,8 @@ export function ProcessMap({
 }: {
   companyName: string;
   status: ProcessStatus;
-  // Under step 3: Design the workshop, or Continue your design.
+  // Under step 3: Design the workshop, or Continue your design (SOAR-In,
+  // 0332), for the people who can design one.
   planAction?: ReactNode;
 }) {
   const { team, muscle, plan, rhythms } = status;
@@ -103,7 +106,7 @@ export function ProcessMap({
     <section className={styles.card} aria-labelledby="aims-process">
       <header className={styles.band}>
         <h2 id="aims-process" className={styles.bandTitle}>
-          The AiMS process
+          The AiMS Process
         </h2>
         <span className={styles.bandMeta}>
           {companyName} is on step {status.current}

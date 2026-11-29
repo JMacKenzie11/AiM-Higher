@@ -22,6 +22,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { loadProcessStatus } from "@/lib/process/load";
 import { ProcessMap } from "@/components/process/ProcessMap";
+import { PlanAction } from "@/components/process/PlanAction";
+import { latestWorkshopDesign } from "@/lib/workshop/service";
 import { simplifyOn } from "@/lib/ui/simplify";
 
 export const metadata = { title: "AiMS Implementation" };
@@ -56,6 +58,9 @@ export default async function ScorecardPage() {
     loadCompanySetupIfAdmin(companyId, session, canManageCompany),
     loadProcessStatus(supabase, companyId),
   ]);
+  // Step 3's way into SOAR-In, for the people who can design a workshop
+  // (0332): continue the newest design, or start one.
+  const workshop = canManageCompany ? await latestWorkshopDesign(supabase, companyId) : null;
   const overallTrend = overallTrajectory(scorecard);
   const companyName = companyRow?.name ?? "your company";
 
@@ -104,7 +109,11 @@ export default async function ScorecardPage() {
       }
     >
       {/* The AiMS process, first (Jason, 2026-11-29). */}
-      <ProcessMap companyName={companyName} status={process} />
+      <ProcessMap
+        companyName={companyName}
+        status={process}
+        planAction={canManageCompany ? <PlanAction design={workshop} /> : undefined}
+      />
       {setup ? (
           <SetupChecklist
             steps={setup.steps}

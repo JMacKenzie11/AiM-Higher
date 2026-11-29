@@ -121,6 +121,12 @@ export type Practice = {
   //   so a company without it could run the agent, press Save, and
   //   have the document land somewhere they cannot see.
   feature?: ModuleFeature;
+  // pinnedOnly
+  //   Opened only from its own page, pinned to the record it works on
+  //   (SOAR-In: a workshop design, 0332). Left out of every agent list
+  //   and picker, since a conversation started there would have nothing
+  //   to work on.
+  pinnedOnly?: boolean;
   // alsoFunctionLeads
   //   Admits anybody who heads up a function on this company's
   //   chart, on top of allowedRoles. A seat's Lead is usually a
@@ -333,6 +339,30 @@ export const PRACTICES: readonly Practice[] = [
     // The finished document is 1,000 to 1,500 words, and a revision
     // writes it all again.
     maxTokens: 8000,
+  },
+  {
+    // SOAR-In (Jason and Jeff, 2026-11-29): designs a strategic planning
+    // workshop phase by phase, Jackie Stavros' 5-I cycle. Opened from
+    // step 3 of the AiMS process on AiMS Implementation, always pinned to
+    // a workshop design (0332), whose transcripts and confirmed briefs
+    // ride in the system prompt (coach/turn/setup.ts). Initiate is Jeff's
+    // brief; the later phases come as he writes them.
+    id: "soar-in",
+    title: "SOAR-In",
+    description:
+      "Design your strategic planning workshop, one phase at a time, from your design calls and what AiMS already knows about the company.",
+    category: "Strategy",
+    promptFile: "prompts/practices/soar-in.md",
+    basePromptMode: "voice_only",
+    skipSetup: true,
+    // It opens by reading the transcripts and the company, so its first
+    // turn is written for this design.
+    firstTurn: "generate",
+    // The people who can write a workshop design (0332).
+    allowedRoles: ["company_admin", "system_admin", "aims_guide"],
+    pinnedOnly: true,
+    tools: [],
+    maxTokens: 4000,
   },
 ] as const;
 

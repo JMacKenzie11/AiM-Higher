@@ -195,7 +195,7 @@ export const listAgents = cache(async function listAgents(): Promise<
   ResolvedAgent[]
 > {
   const rows = await loadAgentRows();
-  if (rows === null || rows.length === 0) return fromRegistryOnly();
+  if (rows === null || rows.length === 0) return fromRegistryOnly().filter((a) => !a.pinnedOnly);
 
   const bySlug = new Map(rows.map((r) => [r.slug, r]));
   const merged: ResolvedAgent[] = [];
@@ -247,8 +247,9 @@ export const listAgents = cache(async function listAgents(): Promise<
 
   // Archived agents are dropped here, so no caller has to remember
   // to filter them. The Hub reads rows directly and sees its own.
+  // pinnedOnly agents (SOAR-In) open from their own page, never a picker.
   return merged
-    .filter((a) => !a.archived)
+    .filter((a) => !a.archived && !a.pinnedOnly)
     .sort(
       (a, b) =>
         a.categorySortOrder - b.categorySortOrder ||

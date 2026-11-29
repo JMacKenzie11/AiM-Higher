@@ -10,6 +10,7 @@ import { buildMessages } from "@/lib/coach/turn/messages";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
 import { buildCoachContext } from "@/lib/coach/context";
 import { vividVisionKeepBlock, writesVividVision } from "@/lib/foundation/vivid-vision-keep";
+import { workshopPromptBlock } from "@/lib/workshop/service";
 import { googleDocsConfigured } from "@/lib/google-docs/config";
 import { buildCoachTools } from "@/lib/coach/tools";
 import { makePersonRecordTool } from "@/lib/coach/person-tool";
@@ -121,8 +122,16 @@ export async function prepareTurn(args: {
   // card, so the agent never offers a button the card does not have.
   const vividVisionBlock =
     agentConfig && writesVividVision(agentConfig.prompt) ? vividVisionKeepBlock({ googleDocs: googleDocsConfigured() }) : "";
+  // A SOAR-In phase conversation (0332): its workshop design, with the
+  // design-call transcripts and any confirmed brief, read as this
+  // session. In the system prompt, where the cache carries it, because
+  // the transcripts are long and do not change between turns.
+  const workshopBlock = convo.workshop_design_id
+    ? await workshopPromptBlock(supabase, convo.workshop_design_id)
+    : "";
   const systemPromptText =
     basePrompt +
+    (workshopBlock ? `\n\n${workshopBlock}` : "") +
     (vividVisionBlock ? `\n\n${vividVisionBlock}` : "") +
     (helpIndexBlock ? `\n\n${helpIndexBlock}` : "") +
     (aiAppsBlock ? `\n\n${aiAppsBlock}` : "") +
