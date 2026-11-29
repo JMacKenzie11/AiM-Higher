@@ -331,6 +331,22 @@ describe("the tool loop", () => {
     expect(inserted("coaching_messages", "assistant")[0].content).toBe("Let me check. It is on Plan.");
   });
 
+  it("sends how to write quick replies and records with the first lookup's results, once a turn", async () => {
+    const { DISPLAY_BLOCKS_NOTE } = await import("@/lib/aimee/display-blocks");
+    h.stream
+      .mockImplementationOnce(() => toolUse("about_aims", {}))
+      .mockImplementationOnce(() => toolUse("about_aims", {}))
+      .mockImplementation(() => text("Here."));
+    await post();
+    const system = JSON.stringify(h.stream.mock.calls[0][0].system);
+    expect(system).not.toContain("quick_replies");
+    const third = h.stream.mock.calls[2][0].messages as Array<{ role: string; content: unknown }>;
+    const notes = third.flatMap((m) =>
+      Array.isArray(m.content) ? (m.content as Row[]).filter((b) => b.type === "text" && b.text === DISPLAY_BLOCKS_NOTE) : []
+    );
+    expect(notes).toHaveLength(1);
+  });
+
   it("answers an unknown tool with an error payload, never a crash", async () => {
     h.stream
       .mockImplementationOnce(() => toolUse("no_such_tool"))

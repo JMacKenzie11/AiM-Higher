@@ -12,6 +12,10 @@ import {
   useTransition,
   type ReactNode,
 } from "react";
+import { AimeeAvatar } from "@/components/aimee/AimeeMark";
+import { RecordsCard } from "@/components/aimee/RecordsCard";
+import { QuickReplies } from "@/components/aimee/QuickReplies";
+import { fadeWords } from "@/lib/aimee/fade-words";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useRouter } from "next/navigation";
@@ -75,6 +79,9 @@ type UiMessage = {
   // the tool round trip — measured at most of a minute on one real
   // conversation, with 3,200 output tokens spent behind it.
   activity?: string | null;
+  // Every lookup this turn, in order, so the wait shows each step
+  // ticking off (Jason, 2026-11-29). The last one is the one running.
+  activities?: string[];
   // The model hit its ceiling on this turn, so the text stops
   // mid-token. Reported by the server, not guessed from the text.
   truncated?: boolean;
@@ -501,7 +508,13 @@ export function ChatView({
           onTool: (label) => {
             setMessages((prev) =>
               prev.map((m) =>
-                m.id === assistantId ? { ...m, activity: label } : m
+                m.id === assistantId
+                  ? {
+                      ...m,
+                      activity: label,
+                      activities: withStep(m.activities, label),
+                    }
+                  : m
               )
             );
           },
@@ -727,7 +740,13 @@ export function ChatView({
           onTool: (label) => {
             setMessages((prev) =>
               prev.map((m) =>
-                m.id === assistantId ? { ...m, activity: label } : m
+                m.id === assistantId
+                  ? {
+                      ...m,
+                      activity: label,
+                      activities: withStep(m.activities, label),
+                    }
+                  : m
               )
             );
           },
@@ -811,6 +830,7 @@ export function ChatView({
       ) : null}
       {inPanel ? null : (
       <div className={styles.chatHeader}>
+        <AimeeAvatar size="header" live={sending} />
         <div className={styles.chatHeaderMain}>
           <span className={styles.chatHeaderSubject}>{headerSubject}</span>
           {renaming && isOwner ? (
@@ -1250,20 +1270,16 @@ function MessageBubble({
       className={`${styles.bubbleRow} ${styles.bubbleRowAssistant}`}
       data-testid="coach-bubble"
     >
+      <AimeeAvatar live={isStreaming} />
+      {isThinking && !message.error ? (
+        <ThinkingSteps steps={message.activities ?? []} />
+      ) : (
       <div className={styles.bubbleAssistant}>
-        {isThinking ? (
-          <p className={styles.thinking} role="status" aria-live="polite">
-            <span className={styles.thinkingDots} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            {message.activity ?? "Thinking…"}
-          </p>
-        ) : (
+        {isThinking ? null : (
           <BubbleCardContext.Provider value={cardData}>
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
+            rehypePlugins={isStreaming ? FADE_PLUGINS : undefined}
             components={MARKDOWN_COMPONENTS}
           >
             {/* Dashes out of every reply as it is shown, streaming
@@ -1294,9 +1310,40 @@ function MessageBubble({
           </>
         ) : null}
       </div>
+      )}
     </div>
   );
 }
+
+// WHAT AIMEE IS DOING WHILE SHE HAS WRITTEN NOTHING YET (Jason,
+// 2026-11-29). Each lookup she makes is a line; the finished ones are
+// ticked and the running one shimmers. Before her first lookup, and on
+// a turn that needs none, the line is "Thinking".
+function ThinkingSteps({ steps }: { steps: string[] }) {
+  const shown = steps.length > 0 ? steps : ["Thinking"];
+  return (
+    <div className={styles.steps} role="status" aria-live="polite" data-testid="aimee-steps">
+      {shown.map((label, i) => {
+        const running = i === shown.length - 1;
+        return (
+          <p key={`${label}-${i}`} className={running ? styles.stepNow : styles.stepDone}>
+            <span className={styles.stepIcon} aria-hidden="true" />
+            <span className={running ? styles.shimmer : undefined}>{label}</span>
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+// A step is added once: the same lookup twice in a row (two people
+// looked up in one pass) reads as one line.
+function withStep(steps: string[] | undefined, label: string): string[] {
+  const list = steps ?? [];
+  return list[list.length - 1] === label ? list : [...list, label];
+}
+
+const FADE_PLUGINS = [fadeWords(styles.fadeWord)];
 
 // Registry name → component dispatch. Keeps the JSON-friendly
 // string identifiers in the registry mapped to concrete React
@@ -1358,6 +1405,17 @@ function renderCard(
       );
     case "ScriptCard":
       return <ScriptCard raw={raw} streaming={streaming} />;
+    case "RecordsCard":
+      return <RecordsCard raw={raw} streaming={streaming} />;
+    case "QuickReplies":
+      return (
+        <QuickReplies
+          raw={raw}
+          streaming={streaming}
+          settled={offer.settled === true}
+          onReply={onFixProposal}
+        />
+      );
     case "ChartProposalCard":
       return (
         <ChartProposalCard

@@ -25,6 +25,7 @@ import { resolveRuntimeConfig } from "@/lib/practices/version-config";
 import { getAccessForConversation, type CoachingConversation, type CoachingMessage } from "@/lib/coach/service";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { ATTACHMENT_MAX_FILES, composeMessage, type Attachment } from "@/lib/coach/attachments";
+import { DISPLAY_BLOCKS_NOTE } from "@/lib/aimee/display-blocks";
 
 // POST /api/coach — streaming chat endpoint for the coaching feature.
 //
@@ -311,6 +312,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         // assistant + tool_result turns to the running messages, and
         // loop. Otherwise we're done and persist.
         let currentMessages: Anthropic.MessageParam[] = messages;
+        let displayNoteSent = false;
         let combinedAssistantText = "";
         let finalUsage: Anthropic.Usage | null = null;
         // Accumulate token usage across every tool-loop iteration so
@@ -491,10 +493,24 @@ export async function POST(req: NextRequest): Promise<Response> {
             })
           );
 
+          // THE DISPLAY BLOCKS RIDE WITH WHAT SHE LOOKED UP (2026-11-29;
+          // docs/aimee-rules.md rule 14). Quick replies and the records
+          // card are about data, so how to write them arrives after her
+          // first lookup on a turn and never otherwise. In the system
+          // prompt it was read on every reply and measured worse: over
+          // six first-reply evals a side, sent back 50 to 55 and rule
+          // breaks 103 to 115. Once per turn, after the results.
+          const withNote = !displayNoteSent;
+          displayNoteSent = true;
           currentMessages = [
             ...currentMessages,
             { role: "assistant", content: final.content },
-            { role: "user", content: toolResults },
+            {
+              role: "user",
+              content: withNote
+                ? [...toolResults, { type: "text", text: DISPLAY_BLOCKS_NOTE }]
+                : toolResults,
+            },
           ];
         }
 
