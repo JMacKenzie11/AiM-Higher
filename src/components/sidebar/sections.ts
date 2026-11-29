@@ -11,7 +11,7 @@ import { simplifyOn, type SimplifyChange } from "@/lib/ui/simplify";
 // that linked only to its first page hid Issues and the Functional
 // Chart from anyone who did not already know where they lived). Every
 // page in a section also shows the section's pages as tabs at the foot
-// of its header (SectionTabs). Pure data and pure functions, so
+// of its header (SectionTabs, removed 2026-11-29). Pure data and pure functions, so
 // who sees which section and tab is tested by calling these, the same
 // way nav-bands.ts is.
 //

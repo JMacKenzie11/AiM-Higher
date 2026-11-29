@@ -151,7 +151,7 @@ const APP_ITEMS: readonly NavItem[] = [
     label: "Resources",
     feature: null,
     items: [
-      { kind: "link", label: "Ask Aimee", href: "/ask-aimee", icon: "sparkle" },
+      // No Ask Aimee here since 2026-11-29 (Jason): Aimee is in her panel.
       // NO MEMORY ITEM HERE, and that is deliberate as of 2026-09-15.
       // It briefly lived in this list, on the reasoning that a person
       // should not have to already know the trust surface exists to
@@ -540,7 +540,9 @@ export function Sidebar({
     // menu). Where Home is one page they are the links either side of
     // nothing but it; where Home is a heading, the first and last
     // pages under it. Sidebar only: neither is one of Home's tabs.
-    const first: NavLink[] = sec.key === "home" ? [{ kind: "link", label: "Ask Aimee", href: "/ask-aimee", icon: "sparkle" }] : [];
+    // Ask Aimee came off the sidebar for everyone (Jason, 2026-11-29);
+    // Aimee is in her panel, and the AiMS Process links to her.
+    const first: NavLink[] = [];
     const last: NavLink[] =
       sec.key === "home" && features.includes("classroom") ? [{ kind: "link", label: "Classroom", href: "/classroom", icon: "book" }] : [];
     if (pages.length === 1) {
