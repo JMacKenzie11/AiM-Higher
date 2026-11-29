@@ -7,7 +7,7 @@ roles: [aims_guide, system_admin, portfolio_admin]
 
 How consistently the company is practising the AiMS disciplines, scored out of 10. Coaches, system admins and portfolio admins see this page.
 
-The first card, *The AiMS Process*, shows the four steps of AiMS: build a team, build planning and execution muscle, the strategic plan, and the rhythms of quarterly and annual planning. Each step says where your company is, from your own data. *You are here* marks the step you're on. Under each step, the *With Aimee* or *With SOAR-In* link opens help for that step. Under the steps are the things you do every week and every month, each linking to its page.
+The first card, *The AiMS Process*, shows the four steps of AiMS: build a team, build planning and execution muscle, the strategic plan, and the rhythms of quarterly and annual planning. Each step says where your company is, from your own data. *You are here* marks the step you're on. Under steps 1 and 2, *With Aimee* opens Aimee for that step. Under step 3, the buttons open your workshop design or start one. Under the steps, *Your operating rhythm* shows what you do every week and every month between quarterly sessions. Click any of them to open its page.
 
 ::: role aims_guide,system_admin
 ## What you can do here
