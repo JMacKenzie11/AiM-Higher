@@ -34,7 +34,9 @@ export type OutputCardName =
   | "SessionOfferCard"
   | "ConnectAiAppCard"
   | "VividVisionCard"
-  | "WorkshopBriefCard";
+  | "WorkshopBriefCard"
+  | "RecordsCard"
+  | "QuickReplies";
 
 export const OUTPUT_CARD_BY_TAG: Readonly<Record<string, OutputCardName>> = {
   script: "ScriptCard",
@@ -56,6 +58,9 @@ export const OUTPUT_CARD_BY_TAG: Readonly<Record<string, OutputCardName>> = {
   vivid_vision: "VividVisionCard",
   // SOAR-In's Initiate brief, confirmed onto its workshop design (0332).
   workshop_brief: "WorkshopBriefCard",
+  // Plain Aimee and every agent (lib/aimee/display-blocks.ts).
+  records: "RecordsCard",
+  quick_replies: "QuickReplies",
 };
 
 // A card's fence only opens a code block at the start of a line, and
