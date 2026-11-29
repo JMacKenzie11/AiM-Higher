@@ -12741,6 +12741,77 @@ select jsonb_object_agg(k, v)::text as r from _r;`, "rollback;"].join("\n"));
   }];
 }
 
+// ---- SOAR-In: archive and delete a design (0333) ------------------------
+//
+// Jason, 2026-11-29. The company's coach archives any design and deletes
+// one with nothing confirmed in it; a design with a confirmed brief is
+// refused (a later workshop may draw on it), and a team member deletes
+// nothing. Red before 0333: no delete policy, so the coach's delete
+// reaches no row, and archived_at does not exist.
+async function workshopDeleteProbes(run: Runner, ids: Identities, pending: string): Promise<GrantProbe[]> {
+  const name = "workshop design · the coach deletes an empty one, never a confirmed one";
+  const CO = ids.memberCompany, M = ids.member;
+  const COACH = "aaaa0333-0000-4000-8000-000000000003";
+  let row: { r: string } | undefined;
+  try {
+    [row] = await run<{ r: string }>(["begin;", pending, `
+insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
+values ('${COACH}', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '${COACH}@example.invalid', '', now(), now(), now());
+insert into public.profiles (id, company_id, full_name, role, status) values ('${COACH}', null, 'Harness 0333 Coach', 'aims_guide', 'active');
+insert into public.guide_assignments (guide_id, company_id) values ('${COACH}', '${CO}') on conflict do nothing;
+create temp table _r (k text, v text) on commit drop;
+grant all on _r to authenticated;
+set local role authenticated;
+do $$
+declare empty_id uuid; kept_id uuid; n int; outcome text;
+begin
+  perform set_config('request.jwt.claims', '{"sub":"${COACH}","role":"authenticated"}', true);
+  insert into public.workshop_designs (company_id, title) values ('${CO}', 'Empty') returning id into empty_id;
+  insert into public.workshop_design_transcripts (design_id, company_id, file_name, body) values (empty_id, '${CO}', 'a.txt', 'a');
+  insert into public.workshop_designs (company_id, title, briefs) values ('${CO}', 'Kept', '{"initiate":{"why":"x"}}'::jsonb) returning id into kept_id;
+
+  -- A member deletes nothing.
+  perform set_config('request.jwt.claims', '{"sub":"${M}","role":"authenticated"}', true);
+  delete from public.workshop_designs where id = empty_id;
+  get diagnostics n = row_count;
+  insert into _r values ('member_deletes', n::text);
+
+  perform set_config('request.jwt.claims', '{"sub":"${COACH}","role":"authenticated"}', true);
+  begin
+    update public.workshop_designs set archived_at = now() where id = kept_id;
+    get diagnostics n = row_count;
+    outcome := n::text;
+  exception when others then outcome := 'refused ' || sqlstate; end;
+  insert into _r values ('coach_archives', outcome);
+  delete from public.workshop_designs where id = kept_id;
+  get diagnostics n = row_count;
+  insert into _r values ('coach_deletes_confirmed', n::text);
+  delete from public.workshop_designs where id = empty_id;
+  get diagnostics n = row_count;
+  insert into _r values ('coach_deletes_empty', n::text);
+  select count(*) into n from public.workshop_design_transcripts where design_id = empty_id;
+  insert into _r values ('transcripts_left', n::text);
+end $$;
+reset role;
+select jsonb_object_agg(k, v)::text as r from _r;`, "rollback;"].join("\n"));
+  } catch (err) {
+    return [{ name, granted: "not measured", withheld: "not measured", ok: false,
+      detail: `ERROR: ${unwrapDbError(err instanceof Error ? err.message : String(err)).slice(0, 160)}` }];
+  }
+  const r = JSON.parse(row?.r ?? "{}") as Record<string, string>;
+  const ok = r.coach_deletes_empty === "1" && r.transcripts_left === "0" && r.coach_archives === "1" &&
+    r.coach_deletes_confirmed === "0" && r.member_deletes === "0";
+  return [{
+    name,
+    granted: `coach deletes an empty design ${r.coach_deletes_empty} (want 1), its transcripts left ${r.transcripts_left} (want 0), archives a confirmed one ${r.coach_archives} (want 1)`,
+    withheld: `coach deletes a confirmed design ${r.coach_deletes_confirmed} (want 0) | member deletes ${r.member_deletes} (want 0)`,
+    ok,
+    detail: ok
+      ? "an empty design can be deleted by the company's coach, a confirmed one only archived, and a member deletes nothing"
+      : "WORKSHOP DESIGN DELETE OR ARCHIVE IS WRONG (is 0333 applied?)",
+  }];
+}
+
 // ---- Assistant adds (Phase 3, 0278) -----------------------------------
 //
 // Jason, 2026-10-14. One person, acting through an assistant that came
@@ -17508,6 +17579,7 @@ async function main(): Promise<void> {
     ...(await recapVideoProbes(run, ids, pendingSql)),
     ...(await meetingScoreVideoProbes(run, ids, pendingSql)),
     ...(await workshopDesignProbes(run, ids, pendingSql)),
+    ...(await workshopDeleteProbes(run, ids, pendingSql)),
     ...(await assistantAddProbes(run, ids, pendingSql)),
     ...(await companyAssistantsSwitchProbes(run, ids, pendingSql)),
   ];

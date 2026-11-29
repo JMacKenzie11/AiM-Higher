@@ -10,7 +10,7 @@ import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { extractTranscript } from "@/lib/transcripts/extract";
 import { getCompanyBasics } from "@/lib/companies/basics";
 import { createPracticeConversation } from "@/lib/practices/create";
-import { getWorkshopDesign, listTranscripts } from "./service";
+import { canDeleteDesign, getWorkshopDesign, listTranscripts } from "./service";
 import { briefInMessage, isWorkshopPhase, type StoredBrief } from "./phases";
 import { SOAR_IN_AGENT_ID } from "./agent";
 import { MAX_TRANSCRIPTS, MAX_TRANSCRIPT_BYTES, MAX_TRANSCRIPT_CHARS } from "./limits";
@@ -44,7 +44,7 @@ export async function createWorkshopDesignAction(): Promise<void> {
     .from("workshop_designs")
     .insert({
       company_id: companyId,
-      title: `${company?.name ?? "Your"} strategic planning workshop`,
+      title: `${company?.name ?? "Your"} Strategic Planning Workshop`,
       created_by: session.profile.id,
     })
     .select("id")
@@ -206,4 +206,41 @@ export async function workshopBriefStateAction(input: {
     brief && saved && saved.why === brief.why && saved.what === brief.what && saved.affirmativeTask === brief.affirmativeTask && saved.who === brief.who
   );
   return { confirmed, canConfirm: canUseSoarIn(session.profile, design.companyId) };
+}
+
+// Archive a design, or bring one back (0333). Archived, it leaves the
+// lists and step 3 of the process; its briefs still carry forward.
+export async function archiveWorkshopDesignAction(form: FormData): Promise<void> {
+  const session = await requireProfile();
+  const designId = String(form.get("design_id") ?? "");
+  const restore = form.get("restore") === "1";
+  const back = String(form.get("back") ?? "");
+  const supabase = await db();
+  const design = await getWorkshopDesign(supabase, designId);
+  if (!design || !canUseSoarIn(session.profile, design.companyId)) redirect("/scorecard");
+  await supabase
+    .from("workshop_designs")
+    .update({ archived_at: restore ? null : new Date().toISOString() })
+    .eq("id", designId);
+  revalidatePath("/scorecard");
+  revalidatePath(`/workshop/${designId}`);
+  // Archiving the design you are on takes you back to AiMS Implementation.
+  if (!restore && back === designId) redirect("/scorecard");
+  if (back && back !== designId) revalidatePath(`/workshop/${back}`);
+}
+
+// Delete a design with nothing confirmed in it (0333; the rule refuses
+// any other). Its transcripts go with it.
+export async function deleteWorkshopDesignAction(form: FormData): Promise<void> {
+  const session = await requireProfile();
+  const designId = String(form.get("design_id") ?? "");
+  const back = String(form.get("back") ?? "");
+  const supabase = await db();
+  const design = await getWorkshopDesign(supabase, designId);
+  if (!design || !canUseSoarIn(session.profile, design.companyId)) redirect("/scorecard");
+  if (!canDeleteDesign(design)) redirect(`/workshop/${designId}?delete=refused`);
+  await supabase.from("workshop_designs").delete().eq("id", designId);
+  revalidatePath("/scorecard");
+  if (back === designId || !back) redirect("/scorecard");
+  revalidatePath(`/workshop/${back}`);
 }
