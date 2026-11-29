@@ -1,0 +1,309 @@
+/* The latest-meeting card at the top of Meeting Summaries (2026-11-29,
+   option B): the video's cover on the left, then the score and the ten
+   parts, then a row of counts and the link to the full summary. */
+.card {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+.noVideo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.scoreCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.caps {
+  margin: 0;
+  font: var(--text-subhead);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+}
+.when {
+  font-weight: 600;
+  color: var(--text-heading);
+}
+.scoreLine {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 4px;
+}
+.scoreNumber {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+}
+.scoreDenom {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--text-faint);
+}
+.delta {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--aims-navy-tint);
+  color: var(--text-heading);
+}
+.delta[data-up="true"] {
+  background: var(--aims-success-tint);
+  color: #2f6b33;
+}
+.trend {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: 54px;
+  margin-top: 4px;
+}
+.trendBase {
+  stroke: var(--border);
+}
+.trendLine {
+  fill: none;
+  stroke: #5e93cb;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.trendDot {
+  fill: #5e93cb;
+}
+.trendNow {
+  fill: var(--aims-navy);
+}
+.trendText {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 10px;
+  fill: var(--text-muted);
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+}
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  background: var(--aims-navy-tint);
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
+  font-size: 13px;
+  color: var(--text);
+}
+.chip b {
+  font-family: var(--font-sans);
+  color: var(--text-heading);
+}
+.primary {
+  composes: btnPrimary from "../../../components/ui/ui.module.css";
+}
+.soft {
+  composes: btnSecondary from "../../../components/ui/ui.module.css";
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* The video's cover: a button, opening the player over the page. */
+.videoButton {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border: 0;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  background: radial-gradient(110% 70% at 50% 30%, #22355a 0%, #0b1220 70%);
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+.videoButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(31, 51, 82, 0.25);
+}
+.videoButton:focus-visible {
+  outline: 3px solid var(--aims-chartreuse);
+  outline-offset: 3px;
+}
+.playMark {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(11, 18, 32, 0.72);
+  color: var(--aims-white);
+}
+@media (prefers-reduced-motion: reduce) {
+  .videoButton {
+    transition: none;
+  }
+  .videoButton:hover {
+    transform: none;
+  }
+}
+.videoEmpty {
+  aspect-ratio: 9 / 16;
+  border-radius: 12px;
+  border: 1.5px dashed var(--border-strong);
+  background: repeating-linear-gradient(135deg, var(--surface) 0 10px, var(--aims-navy-tint) 10px 20px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  text-align: center;
+}
+.videoEmptyTitle {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--text-heading);
+}
+.videoEmptyLine {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.emptyCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+.emptyTitle {
+  margin: 0;
+  font: var(--text-h2);
+  color: var(--text-heading);
+  text-wrap: balance;
+}
+.emptyLine {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* The player, over the page at phone height. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(11, 18, 32, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  animation: overlayIn var(--duration-normal) var(--ease-out);
+}
+.player {
+  position: relative;
+  height: min(82vh, 760px);
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(110% 70% at 50% 30%, #22355a 0%, #0b1220 70%);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+.player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.closeButton {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  right: max(14px, env(safe-area-inset-right, 0px));
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--aims-white);
+  color: var(--aims-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.closeButton:focus-visible {
+  outline: 3px solid var(--aims-chartreuse);
+  outline-offset: 2px;
+}
+@keyframes overlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .overlay {
+    animation: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .videoButton,
+  .videoEmpty {
+    max-width: 180px;
+    margin: 0 auto;
+  }
+}

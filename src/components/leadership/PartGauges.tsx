@@ -1,0 +1,55 @@
+import type React from "react";
+import type { StoredRubric } from "@/lib/leadership/rubric/stored";
+import type { PartKey } from "@/lib/leadership/rubric/types";
+import styles from "./PartGauges.module.css";
+
+// THE TEN RUBRIC PARTS AS GAUGES (2026-11-27). Each part by short name,
+// five segments deepening from sky to navy, filled one at a time on load
+// up to its level, and the level in a badge (chartreuse for a 5). On the
+// meeting page's score card and the latest-meeting card on Meeting
+// Summaries, so the two always look the same.
+
+// Short names for the list; the full names are on How it was run, and
+// in each badge's screen-reader text.
+export const PART_SHORT: Record<PartKey, string> = {
+  checkin: "Check-in",
+  headlines: "Headlines",
+  data: "Data",
+  priorities: "Goals",
+  operational: "Operational",
+  dialogue: "Dialogue",
+  focus: "Focus",
+  container: "Container",
+  structure: "Structure",
+  engagement: "Engagement",
+};
+
+export function PartGauges({ parts }: { parts: StoredRubric["parts"] }) {
+  return (
+    <ul className={styles.partList} aria-label="Score for each part of the meeting">
+      {parts.map((p, row) => (
+        <li key={p.key} className={styles.partItem}>
+          <span className={styles.partShort}>{PART_SHORT[p.key]}</span>
+          <span className={styles.gauge} aria-hidden="true">
+            {/* Fills one segment at a time up to the level, each row a
+                beat after the one before (--i, --row: the delay). data-n
+                sets the segment's shade, sky to navy. */}
+            {[1, 2, 3, 4, 5].map((n) => (
+              <span
+                key={n}
+                className={styles.seg}
+                data-n={n}
+                data-on={n <= p.level ? "true" : "false"}
+                style={{ "--i": n - 1, "--row": row } as React.CSSProperties}
+              />
+            ))}
+          </span>
+          <span className={styles.partLevel} data-top={p.level === 5 ? "true" : "false"}>
+            {p.level}
+            <span className={styles.srOnly}> of 5, {p.name}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}

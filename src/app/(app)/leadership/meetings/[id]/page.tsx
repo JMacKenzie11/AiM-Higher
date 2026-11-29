@@ -21,8 +21,7 @@ import { TeamMeetingView, type PriorCommitment } from "./TeamMeetingView";
 import { readStoredRubric } from "@/lib/leadership/rubric/stored";
 import { readPageSummary } from "@/lib/transcripts/page-summary";
 import { countTurns } from "@/lib/leadership/rubric/turns";
-import { vimeoEmbedUrl } from "@/lib/recap-video/vimeo";
-import { resolveVideoThumbnail, shareUrlFor } from "@/lib/classroom/video-thumbnail";
+import { scoreVideoFor } from "@/lib/recap-video/score-video";
 import { SplitTile } from "@/components/ui/SplitTile";
 import tabStyles from "./analysis-tabs.module.css";
 import type {
@@ -845,7 +844,7 @@ async function teamMeetingExtras(
   const from = prev
     ? prev.created_at.slice(0, 10)
     : new Date(Date.parse(`${meetingDate}T00:00:00Z`) - 7 * 86400000).toISOString().slice(0, 10);
-  const [prevAnalysis, priorRes, videoRes] = await Promise.all([
+  const [prevAnalysis, priorRes, video] = await Promise.all([
     prev
       ? supabase
           // meetings-kind: keyed by the team meeting found just above.
@@ -862,15 +861,8 @@ async function teamMeetingExtras(
       .lte("due_date", meetingDate)
       .lt("created_at", args.createdAt)
       .is("deleted_at", null),
-    // The newest score video for this meeting (0331). An instance 0331
-    // has not reached answers with an error: no video, nothing else.
-    supabase
-      .from("meeting_score_videos")
-      .select("vimeo_id, vimeo_hash")
-      .eq("meeting_id", args.meetingId)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle<{ vimeo_id: string; vimeo_hash: string | null }>(),
+    // The newest score video for this meeting (0331).
+    scoreVideoFor(supabase, args.meetingId),
   ]);
   const rows = ((priorRes.data ?? []) as Array<{
     id: string;
@@ -886,15 +878,8 @@ async function teamMeetingExtras(
     for (const p of (data ?? []) as Array<{ id: string; full_name: string }>) owners.set(p.id, p.full_name);
   }
   const rubric = readStoredRubric(prevAnalysis.data?.facilitation_review_json?.rubric);
-  const v = videoRes.error ? null : videoRes.data;
-  const share = v ? shareUrlFor("vimeo", v.vimeo_id, v.vimeo_hash) : null;
   return {
-    video: v
-      ? {
-          embedUrl: vimeoEmbedUrl({ id: v.vimeo_id, hash: v.vimeo_hash }),
-          poster: share ? await resolveVideoThumbnail(share) : null,
-        }
-      : null,
+    video,
     previousRubricValue: rubric ? rubric.value : null,
     prior: rows.map((r) => ({
       id: r.id,
