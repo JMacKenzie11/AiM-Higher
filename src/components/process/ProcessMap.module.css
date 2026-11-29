@@ -284,3 +284,19 @@
     grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
   }
 }
+
+/* Step 3's way into SOAR-In (PlanAction). */
+.action {
+  composes: btnPrimary from "../ui/ui.module.css";
+  align-self: flex-start;
+}
+.progress {
+  align-self: flex-start;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 12px;
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  background: var(--aims-cobalt-tint);
+  color: var(--primary);
+}

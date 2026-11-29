@@ -12651,6 +12651,96 @@ select jsonb_object_agg(k, v)::text as r from _r;`, "rollback;"].join("\n"));
   }];
 }
 
+// ---- SOAR-In workshop designs (0332) ------------------------------------
+//
+// Jason, 2026-11-29. A workshop design and its design-call transcripts are
+// the facilitator's working material: a system admin, the company's own
+// company admin and its assigned coach read and write them; a team member,
+// another company's admin and a coach assigned elsewhere get nothing. A
+// transcript must belong to its design's company. Red before 0332: the
+// tables do not exist.
+async function workshopDesignProbes(run: Runner, ids: Identities, pending: string): Promise<GrantProbe[]> {
+  const name = "workshop design · an admin or coach writes it, a member cannot see it";
+  const CO = ids.memberCompany, OTHER = ids.otherCompany, M = ids.member;
+  const uid = (tag: string) => `aaaa0332-0000-4000-8000-0000000000${tag}`;
+  const ADMIN = uid("01"), OTHERADMIN = uid("02"), COACH = uid("03"), FREECOACH = uid("04"), SA = uid("05");
+  const person = (id: string, company: string | null, full: string, role: string) => `
+insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
+values ('${id}', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '${id}@example.invalid', '', now(), now(), now());
+insert into public.profiles (id, company_id, full_name, role, status) values ('${id}', ${company ? `'${company}'` : "null"}, '${full}', '${role}', 'active');`;
+  const callers: Array<[string, string]> = [["admin", ADMIN], ["coach", COACH], ["system_admin", SA], ["member", M], ["other_admin", OTHERADMIN], ["unassigned_coach", FREECOACH]];
+  let row: { r: string } | undefined;
+  try {
+    [row] = await run<{ r: string }>(["begin;", pending, `
+${person(ADMIN, CO, "Harness 0332 Admin", "company_admin")}
+${person(OTHERADMIN, OTHER, "Harness 0332 Other Admin", "company_admin")}
+${person(COACH, null, "Harness 0332 Coach", "aims_guide")}
+${person(FREECOACH, null, "Harness 0332 Other Coach", "aims_guide")}
+${person(SA, null, "Harness 0332 SA", "system_admin")}
+insert into public.guide_assignments (guide_id, company_id) values ('${COACH}', '${CO}') on conflict do nothing;
+create temp table _r (k text, v text) on commit drop;
+grant all on _r to authenticated;
+set local role authenticated;
+do $$
+declare who text; sub uuid; outcome text; n int; d uuid;
+begin
+  foreach who in array array[${callers.map(([k]) => `'${k}'`).join(", ")}] loop
+    sub := case who ${callers.map(([k, id]) => `when '${k}' then '${id}'::uuid`).join(" ")} end;
+    perform set_config('request.jwt.claims', format('{"sub":"%s","role":"authenticated"}', sub), true);
+    begin
+      insert into public.workshop_designs (company_id, title, created_by) values ('${CO}', 'Harness workshop', sub) returning id into d;
+      insert into public.workshop_design_transcripts (design_id, company_id, file_name, body, added_by)
+        values (d, '${CO}', 'call.txt', 'We talked about why this matters.', sub);
+      update public.workshop_designs set briefs = '{"initiate":{"why":"x"}}'::jsonb where id = d;
+      outcome := 'wrote';
+    exception when others then outcome := 'refused ' || sqlstate; end;
+    insert into _r values (who, outcome);
+    select count(*) into n from public.workshop_designs where company_id = '${CO}';
+    insert into _r values (who || '_reads', n::text);
+    select count(*) into n from public.workshop_design_transcripts where company_id = '${CO}';
+    insert into _r values (who || '_reads_transcripts', n::text);
+  end loop;
+
+  -- A transcript filed under another company than its design's: refused.
+  perform set_config('request.jwt.claims', '{"sub":"${SA}","role":"authenticated"}', true);
+  select id into d from public.workshop_designs where company_id = '${CO}' limit 1;
+  begin
+    insert into public.workshop_design_transcripts (design_id, company_id, file_name, body) values (d, '${OTHER}', 'x.txt', 'x');
+    outcome := 'inserted';
+  exception when others then outcome := 'refused ' || sqlstate; end;
+  insert into _r values ('wrong_company', outcome);
+
+  -- A member cannot change a design they cannot see.
+  perform set_config('request.jwt.claims', '{"sub":"${M}","role":"authenticated"}', true);
+  update public.workshop_designs set title = 'changed' where company_id = '${CO}';
+  get diagnostics n = row_count;
+  insert into _r values ('member_updates', n::text);
+end $$;
+reset role;
+select jsonb_object_agg(k, v)::text as r from _r;`, "rollback;"].join("\n"));
+  } catch (err) {
+    return [{ name, granted: "not measured", withheld: "not measured", ok: false,
+      detail: `ERROR: ${unwrapDbError(err instanceof Error ? err.message : String(err)).slice(0, 160)}` }];
+  }
+  const r = JSON.parse(row?.r ?? "{}") as Record<string, string>;
+  const grantedOk = r.admin === "wrote" && r.coach === "wrote" && r.system_admin === "wrote" &&
+    r.admin_reads === "1" && r.coach_reads === "2" && r.coach_reads_transcripts === "2" && r.system_admin_reads === "3";
+  const withheldOk =
+    r.member === "refused 42501" && r.other_admin === "refused 42501" && r.unassigned_coach === "refused 42501" &&
+    r.member_reads === "0" && r.member_reads_transcripts === "0" && r.other_admin_reads === "0" &&
+    r.unassigned_coach_reads === "0" && r.wrong_company === "refused 22023" && r.member_updates === "0";
+  const ok = grantedOk && withheldOk;
+  return [{
+    name,
+    granted: `writes a design, a transcript and a brief: admin ${r.admin}, coach ${r.coach}, system_admin ${r.system_admin} | reads as each writes: admin ${r.admin_reads}, coach ${r.coach_reads} designs and ${r.coach_reads_transcripts} transcripts, system_admin ${r.system_admin_reads} (want 1, 2, 2, 3)`,
+    withheld: `member ${r.member}, other company's admin ${r.other_admin}, unassigned coach ${r.unassigned_coach} (want refused 42501) | reads: member ${r.member_reads} designs and ${r.member_reads_transcripts} transcripts, other admin ${r.other_admin_reads}, unassigned coach ${r.unassigned_coach_reads} (want 0) | a transcript under another company ${r.wrong_company} (want refused 22023) | member updates ${r.member_updates} (want 0)`,
+    ok,
+    detail: ok
+      ? "only a system admin, the company's admin or its coach reads or writes a workshop design and its transcripts"
+      : "THE WRONG PERSON CAN READ OR WRITE A WORKSHOP DESIGN OR ITS TRANSCRIPTS (is 0332 applied?)",
+  }];
+}
+
 // ---- Assistant adds (Phase 3, 0278) -----------------------------------
 //
 // Jason, 2026-10-14. One person, acting through an assistant that came
@@ -17417,6 +17507,7 @@ async function main(): Promise<void> {
     ...(await assistantMeetingProbes(run, ids, pendingSql)),
     ...(await recapVideoProbes(run, ids, pendingSql)),
     ...(await meetingScoreVideoProbes(run, ids, pendingSql)),
+    ...(await workshopDesignProbes(run, ids, pendingSql)),
     ...(await assistantAddProbes(run, ids, pendingSql)),
     ...(await companyAssistantsSwitchProbes(run, ids, pendingSql)),
   ];

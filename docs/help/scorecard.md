@@ -8,6 +8,8 @@ How consistently your company is practising the AiMS disciplines, scored out of 
 
 The first card, *The AiMS process*, shows the four steps of AiMS: build a team, build planning and execution muscle, the strategic plan, and the rhythms of quarterly and annual planning. Each step says where your company is, from your own data. *You are here* marks the step you're on. Under the steps are the things you do every week and every month, each linking to its page.
 
+Company admins and coaches also see *Design the workshop* under step 3. It opens SOAR-In, which helps you design your strategic planning workshop one phase at a time. Once you've started, the button reads *Continue your design* and takes you back to where you were.
+
 ::: role team_member
 ## What you can do here
 

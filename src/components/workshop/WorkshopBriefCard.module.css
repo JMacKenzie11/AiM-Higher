@@ -1,0 +1,68 @@
+/* SOAR-In's Initiate brief in the conversation: the same frame as the
+   other cards in a conversation. */
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: var(--space-4) var(--space-5);
+  margin: var(--space-3) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.eyebrow {
+  margin: 0;
+  font: var(--text-eyebrow);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+.parts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.parts dt {
+  font: var(--text-subhead);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+.parts dd {
+  margin: 4px 0 0;
+  font: var(--text-body);
+  color: var(--text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.task dd {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--text-heading);
+}
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.primary {
+  composes: btnPrimary from "../ui/ui.module.css";
+}
+.saved {
+  margin: 0;
+  color: #2f6b33;
+}
+.error {
+  margin: 0;
+  color: var(--aims-danger);
+}
+.pending {
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--text-muted);
+  margin: var(--space-3) 0;
+}

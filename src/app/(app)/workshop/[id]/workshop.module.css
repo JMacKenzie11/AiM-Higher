@@ -1,0 +1,178 @@
+/* SOAR-In's workshop design page: the phase tabs under the hero, then
+   the transcripts and the conversation on the left, the design brief on
+   the right. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-self: flex-start;
+  max-width: 100%;
+  background: var(--surface);
+  border-radius: var(--radius-pill);
+  padding: 5px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-5);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+}
+.tab[aria-current="step"] {
+  background: var(--aims-navy);
+  color: var(--aims-white);
+}
+.tab[data-soon="true"] {
+  opacity: 0.55;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.card {
+  composes: bandCard from "../../../../components/ui/ui.module.css";
+}
+.band {
+  composes: cardBand from "../../../../components/ui/ui.module.css";
+  justify-content: space-between;
+}
+.bandTitle {
+  composes: cardBandTitle from "../../../../components/ui/ui.module.css";
+}
+.bandMeta {
+  color: var(--aims-sky);
+  font-size: 13px;
+}
+.body {
+  composes: cardBandBody from "../../../../components/ui/ui.module.css";
+}
+.lead {
+  margin: 0;
+  color: var(--text-muted);
+}
+.files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--aims-navy-tint);
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-width: 0;
+}
+.fileName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fileMeta {
+  flex: none;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.linkButton {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.linkButton:hover {
+  text-decoration: underline;
+}
+.drop {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 12px;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.drop[data-over="true"] {
+  border-color: var(--primary);
+  background: var(--aims-cobalt-tint);
+}
+.dropRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.primary {
+  composes: btnPrimary from "../../../../components/ui/ui.module.css";
+}
+.secondary {
+  composes: btnSecondary from "../../../../components/ui/ui.module.css";
+  cursor: pointer;
+}
+.secondary[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+.muted {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.ok {
+  margin: 0;
+  color: #2f6b33;
+  font-size: 14px;
+}
+.error {
+  margin: 0;
+  color: var(--aims-danger);
+  font-size: 14px;
+}
+.brief {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.brief dt {
+  font: var(--text-subhead);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+.brief dd {
+  margin: 4px 0 0;
+  color: var(--text-faint);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.brief dd[data-set="true"] {
+  color: var(--text);
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

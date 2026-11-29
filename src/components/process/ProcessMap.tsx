@@ -90,7 +90,8 @@ export function ProcessMap({
 }: {
   companyName: string;
   status: ProcessStatus;
-  // Under step 3: Design the workshop, or Continue your design.
+  // Under step 3: Design the workshop, or Continue your design (SOAR-In,
+  // 0332), for the people who can design one.
   planAction?: ReactNode;
 }) {
   const { team, muscle, plan, rhythms } = status;

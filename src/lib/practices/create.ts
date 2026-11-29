@@ -50,6 +50,9 @@ export async function createPracticeConversation(
   options?: {
     revisingRoleId?: string;
     debriefingMeetingId?: string;
+    // A SOAR-In phase conversation (0332): the design and phase it works on.
+    workshopDesignId?: string;
+    workshopPhase?: string;
     opener?: string;
     handoffSummary?: string;
     // The company, instead of the current scope (an Aimee handoff names
@@ -106,6 +109,9 @@ export async function createPracticeConversation(
       agent_version_id: await liveVersionIdFor(practice.agentRowId),
       revising_role_id: options?.revisingRoleId ?? null,
       debriefing_meeting_id: options?.debriefingMeetingId ?? null,
+      ...(options?.workshopDesignId
+        ? { workshop_design_id: options.workshopDesignId, workshop_phase: options.workshopPhase ?? null }
+        : {}),
       // Only when set, so an instance 0262/0263 has not reached can
       // still start every other kind of session.
       ...(options?.handoffSummary ? { handoff_summary: options.handoffSummary } : {}),

@@ -38,6 +38,7 @@ import { SessionOfferCard } from "@/components/aimee/SessionOfferCard";
 import { ConnectAiAppCard } from "@/components/ai-apps/ConnectAiAppCard";
 import { RoleDescriptionCard } from "@/components/practices/RoleDescriptionCard";
 import { VividVisionCard } from "@/components/practices/VividVisionCard";
+import { WorkshopBriefCard } from "@/components/workshop/WorkshopBriefCard";
 import {
   AgentPicker,
   type AgentAttachedInfo,
@@ -1342,6 +1343,10 @@ function renderCard(
       );
     case "ConnectAiAppCard":
       return <ConnectAiAppCard raw={raw} streaming={streaming} />;
+    case "WorkshopBriefCard":
+      return (
+        <WorkshopBriefCard raw={raw} streaming={streaming} conversationId={conversationId} messageId={messageId} />
+      );
     case "VividVisionCard":
       return (
         <VividVisionCard

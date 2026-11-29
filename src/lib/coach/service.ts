@@ -51,6 +51,10 @@ export type CoachingConversation = {
   // creation (practices/create.ts); null on every other conversation.
   revising_role_id: string | null;
   debriefing_meeting_id: string | null;
+  // A SOAR-In phase conversation (0332): its workshop design and phase.
+  // Absent on an instance 0332 has not reached.
+  workshop_design_id?: string | null;
+  workshop_phase?: string | null;
   partner_profile_id: string | null;
   // Where it was started (0240): the Aimee page or Aimee's panel. A
   // panel conversation never writes coach memory.
