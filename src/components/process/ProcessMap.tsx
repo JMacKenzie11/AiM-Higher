@@ -180,12 +180,12 @@ function RhythmLoop() {
     >
       <defs>
         <linearGradient id="process-arc" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#8CC4DF" />
-          <stop offset="1" stopColor="#3551A4" />
+          <stop offset="0" stopColor="#C7E3F1" />
+          <stop offset="1" stopColor="#8CC4DF" />
         </linearGradient>
         <linearGradient id="process-box" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#4466C0" />
-          <stop offset="1" stopColor="#1F3352" />
+          <stop offset="0" stopColor="#6E8FE6" />
+          <stop offset="1" stopColor="#3551A4" />
         </linearGradient>
         <filter id="process-shadow" x="-30%" y="-30%" width="160%" height="170%">
           <feDropShadow dx="0" dy="6" stdDeviation="7" floodColor="#1F3352" floodOpacity="0.28" />
@@ -274,6 +274,11 @@ export function ProcessMap({
         </span>
       </header>
       <div className={styles.map}>
+        {/* ONE NAVY PANEL (Jason, 2026-11-29, option B of
+            https://claude.ai/artifact/V8rSn5wM1W88cvTadCZdGS): the steps
+            and the operating rhythm on the same blue as the weekly band,
+            recoloured to read on it. */}
+        <div className={styles.panel}>
         <ol className={styles.flow}>
           {chevrons.map((c) => (
             <li key={c.n} className={styles.step} data-now={c.s.state === "now" ? "true" : undefined}>
@@ -343,6 +348,7 @@ export function ProcessMap({
             </div>
           </div>
         </section>
+        </div>
       </div>
     </section>
   );

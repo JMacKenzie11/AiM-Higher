@@ -17,8 +17,8 @@
 }
 .map {
   container-type: inline-size;
-  padding: 28px var(--space-5) var(--space-5);
-  background: radial-gradient(120% 90% at 50% 0%, #f3f6fc 0%, var(--surface) 60%);
+  padding: var(--space-5);
+  background: var(--surface);
   border-radius: 0 0 var(--radius-md) var(--radius-md);
 }
 
@@ -549,4 +549,139 @@ a.helper:hover {
   .step {
     grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
   }
+}
+
+/* ---- ON NAVY (2026-11-29) ----------------------------------------
+   The whole process sits on one navy panel, the same blue as the weekly
+   band. Step 1 stays sky and the step the company is on stays chartreuse
+   (with a glow); the others turn a brighter blue or see-through glass;
+   statuses and helpers go see-through; the weekly and monthly bands
+   become lighter boxes inside the panel. */
+.panel {
+  position: relative;
+  border-radius: var(--radius-md);
+  padding: 26px 22px 22px;
+  color: var(--aims-white);
+  overflow: hidden;
+  background:
+    radial-gradient(90% 120% at 15% 0%, rgba(140, 196, 223, 0.18), transparent 55%),
+    linear-gradient(135deg, var(--aims-cobalt-hover), var(--aims-navy) 70%);
+}
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(60% 80% at 100% 100%, rgba(214, 226, 100, 0.08), transparent 60%);
+}
+.panel > * {
+  position: relative;
+  z-index: 1;
+}
+.panel .shape {
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.28));
+}
+.panel .step[data-now="true"] .shape {
+  filter: drop-shadow(0 0 18px rgba(214, 226, 100, 0.55));
+}
+.panel .chev[data-tone="sky"] {
+  background: linear-gradient(115deg, #b8ddee, #86bdd9);
+}
+.panel .chev[data-tone="cobalt"] {
+  background: linear-gradient(115deg, #6e8fe6, #4466c0);
+}
+.panel .chev[data-tone="navy"] {
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.1));
+}
+.panel .step[data-now="true"] .chev {
+  background: linear-gradient(115deg, #e8f08e, #c8d648);
+}
+.panel .doneMark {
+  background: var(--aims-white);
+}
+.panel .status[data-s="done"] {
+  background: rgba(120, 200, 130, 0.2);
+  color: #b5e6b9;
+}
+.panel .status[data-s="underway"] {
+  background: rgba(140, 196, 223, 0.22);
+  color: #cde7f4;
+}
+.panel .status[data-s="next"] {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.82);
+}
+.panel .detail {
+  color: rgba(255, 255, 255, 0.8);
+}
+.panel .progress {
+  color: var(--aims-sky);
+}
+.panel .helper {
+  color: var(--aims-white);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.panel a.helper:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: none;
+}
+.panel .helper i {
+  background: var(--aims-white);
+  color: var(--aims-navy);
+}
+.panel .helper i[data-mark="S"] {
+  background: var(--aims-chartreuse);
+}
+.panel .go {
+  color: var(--aims-sky);
+}
+.panel :focus-visible {
+  outline-color: var(--aims-chartreuse);
+}
+.panel .track {
+  stroke: rgba(255, 255, 255, 0.14);
+}
+.panel .head {
+  fill: var(--aims-sky);
+}
+.panel .pillBg {
+  fill: var(--aims-white);
+  stroke: var(--aims-white);
+}
+.panel .annual .pillBg {
+  fill: var(--aims-chartreuse);
+  stroke: var(--aims-chartreuse);
+}
+.panel .annual .pillText {
+  fill: var(--aims-navy);
+}
+.panel .rhythm {
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+.panel .rhythmTitle {
+  color: var(--aims-white);
+}
+.panel .rhythmSub {
+  color: rgba(255, 255, 255, 0.72);
+}
+.panel .laneWeek {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.panel .laneMonth {
+  background: linear-gradient(135deg, rgba(140, 196, 223, 0.35), rgba(53, 81, 164, 0.5));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+/* Step 3's main button: white on the navy, chartreuse on hover. */
+.panel .action {
+  background: var(--aims-white);
+  border-color: var(--aims-white);
+  color: var(--aims-navy);
+}
+.panel .action:hover {
+  background: var(--aims-chartreuse);
+  border-color: var(--aims-chartreuse);
+  color: var(--aims-navy);
 }
