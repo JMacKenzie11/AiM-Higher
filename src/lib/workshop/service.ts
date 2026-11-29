@@ -16,6 +16,8 @@ export type WorkshopDesign = {
   briefs: Partial<Record<WorkshopPhase, StoredBrief>>;
   createdBy: string | null;
   createdAt: string;
+  // Set when archived (0333): hidden from lists, briefs still carried forward.
+  archivedAt: string | null;
 };
 
 export type WorkshopTranscript = { id: string; fileName: string; chars: number; createdAt: string };
@@ -27,9 +29,10 @@ type DesignRow = {
   briefs: Record<string, StoredBrief> | null;
   created_by: string | null;
   created_at: string;
+  archived_at: string | null;
 };
 
-const DESIGN_COLUMNS = "id, company_id, title, briefs, created_by, created_at";
+const DESIGN_COLUMNS = "id, company_id, title, briefs, created_by, created_at, archived_at";
 
 function fromRow(r: DesignRow): WorkshopDesign {
   return {
@@ -39,6 +42,7 @@ function fromRow(r: DesignRow): WorkshopDesign {
     briefs: (r.briefs ?? {}) as WorkshopDesign["briefs"],
     createdBy: r.created_by,
     createdAt: r.created_at,
+    archivedAt: r.archived_at ?? null,
   };
 }
 
@@ -47,20 +51,22 @@ export async function getWorkshopDesign(db: Db, id: string): Promise<WorkshopDes
   return error || !data ? null : fromRow(data);
 }
 
-// The company's newest design: the one step 3 of the process continues.
+// The company's newest design that is not archived (0333): the one step
+// 3 of the process continues.
 export async function latestWorkshopDesign(db: Db, companyId: string): Promise<WorkshopDesign | null> {
   const { data, error } = await db
     .from("workshop_designs")
     .select(DESIGN_COLUMNS)
     .eq("company_id", companyId)
+    .is("archived_at", null)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle<DesignRow>();
   return error || !data ? null : fromRow(data);
 }
 
-// Every design the company has, newest first: the workshop page lists
-// the others as past workshops.
+// Every design the company has, newest first, archived ones included
+// (each carries archivedAt): the workshop page lists the others.
 export async function listWorkshopDesigns(db: Db, companyId: string): Promise<WorkshopDesign[]> {
   const { data, error } = await db
     .from("workshop_designs")
@@ -154,4 +160,15 @@ export async function workshopPromptBlock(db: Db, designId: string): Promise<str
   }
   parts.push("</workshop_design>");
   return parts.join("\n\n");
+}
+
+// Only a design with nothing confirmed can be deleted (0333's rule says
+// the same); one with a confirmed brief can be archived.
+export function canDeleteDesign(design: Pick<WorkshopDesign, "briefs">): boolean {
+  return Object.keys(design.briefs).length === 0;
+}
+
+// How many of the five phases have a confirmed brief.
+export function confirmedPhases(design: Pick<WorkshopDesign, "briefs">): number {
+  return Object.keys(design.briefs).length;
 }

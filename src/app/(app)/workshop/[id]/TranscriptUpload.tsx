@@ -49,7 +49,10 @@ export function TranscriptUpload({ designId, full }: { designId: string; full: b
         onChange={(e) => e.target.files && e.target.files.length > 0 && form.current?.requestSubmit()}
       />
       <div className={styles.dropRow}>
-        <label htmlFor={full ? undefined : "workshop-transcripts"} className={styles.secondary} aria-disabled={full || pending}>
+        <label htmlFor={full ? undefined : "workshop-transcripts"} className={styles.white} aria-disabled={full || pending}>
+          <svg className={styles.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+            <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
+          </svg>
           {pending ? "Adding…" : "Add transcripts"}
         </label>
         <span className={styles.muted}>
