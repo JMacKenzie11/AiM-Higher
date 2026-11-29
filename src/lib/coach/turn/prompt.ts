@@ -7,7 +7,6 @@ import { skillIndex } from "@/lib/coach/skills";
 import { VOICE_RULES_COACH } from "@/lib/coach/voice-rules";
 import { GENERAL_MODE_PREAMBLE } from "@/lib/coach/general-preamble";
 import { ATTACHMENT_PROMPT_NOTE } from "@/lib/coach/attachments";
-import { DISPLAY_BLOCKS_NOTE } from "@/lib/aimee/display-blocks";
 import type { AgentRuntimeConfig } from "@/lib/practices/version-config";
 
 // THE SYSTEM PROMPT EVERY COACH CONVERSATION STARTS FROM: the base
@@ -61,9 +60,7 @@ export async function loadSystemPrompt(
   // whole product. The skills list follows the principles: how to do
   // a particular job (the commitment draft first) is loaded with
   // load_skill when it is needed (lib/coach/skills.ts).
-  // The two display blocks (quick replies, records) follow the skills
-  // list: one note for every conversation (lib/aimee/display-blocks.ts).
-  return `${composed}\n\n${await loadCoachingPrinciples()}\n\n${skillIndex()}\n\n${DISPLAY_BLOCKS_NOTE}\n\n${VOICE_RULES_COACH}`;
+  return `${composed}\n\n${await loadCoachingPrinciples()}\n\n${skillIndex()}\n\n${VOICE_RULES_COACH}`;
 }
 
 // Load the base coach prompt by splicing prompts/aims-voice.md (the

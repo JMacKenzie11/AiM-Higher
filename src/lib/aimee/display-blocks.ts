@@ -65,8 +65,9 @@ export function parseRecords(raw: string): RecordLine[] {
   return out;
 }
 
-// What Aimee is told, once, after the skills list. Every conversation
-// gets it: plain Aimee, the panel and every agent.
+// What Aimee is told, after the results of her first lookup on a turn
+// (app/api/coach/route.ts). Every conversation: plain Aimee, the panel
+// and every agent. Never in the system prompt (measured worse there).
 export const DISPLAY_BLOCKS_NOTE = `The chat shows two small blocks as cards. Use each only when it fits, and at most one of each in a reply.
 
 When your question has a few likely answers from this conversation or a lookup, end the reply with up to three of them, written the way the person would say them, in a quick_replies block, one a line:
