@@ -154,13 +154,22 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+}
+/* Each part of the brief under a clear heading, divided by a hairline
+   (Jason, 2026-11-29: headings more prominent). */
+.brief > div {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+.brief > div:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
 .brief dt {
-  font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text-heading);
 }
 .brief dd {
   margin: 4px 0 0;
