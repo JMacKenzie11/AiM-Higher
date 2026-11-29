@@ -6,9 +6,12 @@ title: Meeting Summaries
 
 Your company's leadership meetings, newest first. Open one to read what was discussed, what was decided, and the commitments that came out of it.
 
+The card at the top shows your latest meeting at a glance: its score out of 10, how each part of the meeting went, the change since the meeting before, and how many people were there, spoke up, decisions, issues and commitments. Click the video to watch the meeting's short recap, and *Open the full summary* for everything else. Before your first meeting is summarized, the card says what will show there.
+
 ::: role team_member
 ## What you can do here
 
+- **See the latest meeting.** The card at the top has its score, each part's level, and *Open the full summary*. Click the video to play it larger; close it with the × or Escape.
 - **Read a meeting.** Click *View* on any meeting marked *complete*. You'll see the summary and the commitments it created.
 - **See what's on its way.** A meeting marked *pending* or *analyzing* is still being written up. That usually takes a few minutes.
 - **Read your coaching calls, if you've been given access.** A *Coaching calls* tab, with a lock, sits beside *Team meetings* once your coach or a company admin adds you. It holds your coach's calls with your company's leaders. Click *View* on a call to read it, or use *Add a coaching call* to upload one: choose the transcript file, set *Held on* and click *Add call*.
@@ -27,6 +30,7 @@ Your company's leadership meetings, newest first. Open one to read what was disc
 ::: role company_admin,aims_guide,system_admin
 ## What you can do here
 
+- **See the latest meeting.** The card at the top has its score, each part's level, and *Open the full summary*. Click the video to play it larger. Before any meeting is summarized, the card offers *Upload a transcript* and *Connect Google Drive or Teams*.
 - **Read a meeting.** Click *View* on any meeting marked *complete* to see the summary and the commitments it created.
 - **See how each meeting was run.** When Meeting Facilitation Review is turned on, each finished meeting shows a facilitation score out of 10. It's there to help you run better meetings, so it's never shown in red.
 - **Upload a transcript.** Use *Upload a transcript* at the top of the page. Click *Choose file* and pick a .docx, .txt or .vtt transcript. Set *Held on* to the day of the meeting, then click *Analyse meeting*. It shows in the list straight away and is ready in a few minutes.

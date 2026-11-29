@@ -1,11 +1,11 @@
 import Link from "next/link";
-import type React from "react";
 import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { AnalysisTabs } from "./AnalysisTabs";
 import { RecapPlayer } from "@/app/(app)/dashboard/RecapPlayer";
 import styles from "./team-meeting.module.css";
+import { PartGauges } from "@/components/leadership/PartGauges";
 import type { StoredRubric } from "@/lib/leadership/rubric/stored";
 import type { PageSectionKey, PageSummary } from "@/lib/transcripts/page-summary";
 import type { MeetingScore } from "@/lib/leadership/facilitation/score";
@@ -69,27 +69,12 @@ const SECTION_PART: Record<PageSectionKey, PartKey> = {
   commitments: "operational",
 };
 
-// Short names for the score card's list; the full names are on How it
-// was run.
-const PART_SHORT: Record<PartKey, string> = {
-  checkin: "Check-in",
-  headlines: "Headlines",
-  data: "Data",
-  priorities: "Goals",
-  operational: "Operational",
-  dialogue: "Dialogue",
-  focus: "Focus",
-  container: "Container",
-  structure: "Structure",
-  engagement: "Engagement",
-};
-
 function scoreText(score: MeetingScore): string {
   if (score.kind === "rubric") return score.outOfTen;
   return score.value.toFixed(1);
 }
 
-function deltaLine(now: number, before: number): { text: string; up: boolean } {
+export function deltaLine(now: number, before: number): { text: string; up: boolean } {
   const d = Math.round((now - before) * 10) / 10;
   if (d > 0) return { text: `Up ${d.toFixed(1)} on the last meeting`, up: true };
   if (d < 0) return { text: `${Math.abs(d).toFixed(1)} below the last meeting`, up: false };
@@ -452,31 +437,7 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
                 {/* Each part named, with its level as dots, as on How it was
                     run. Numbered bars meant nothing without the breakdown
                     open (Jason, 2026-11-27). */}
-                <ul className={styles.partList} aria-label="Score for each part of the meeting">
-                  {rubric.parts.map((p, row) => (
-                    <li key={p.key} className={styles.partItem}>
-                      <span className={styles.partShort}>{PART_SHORT[p.key]}</span>
-                      <span className={styles.gauge} aria-hidden="true">
-                        {/* Fills one segment at a time up to the level, each row
-                            a beat after the one before (--i, --row: the delay).
-                            data-n sets the segment's shade, sky to navy. */}
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <span
-                            key={n}
-                            className={styles.seg}
-                            data-n={n}
-                            data-on={n <= p.level ? "true" : "false"}
-                            style={{ "--i": n - 1, "--row": row } as React.CSSProperties}
-                          />
-                        ))}
-                      </span>
-                      <span className={styles.partLevel} data-top={p.level === 5 ? "true" : "false"}>
-                        {p.level}
-                        <span className={styles.srOnly}> of 5, {p.name}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <PartGauges parts={rubric.parts} />
                 <a className={styles.pillLink} href="#how-it-was-run">
                   See what earned each score
                 </a>

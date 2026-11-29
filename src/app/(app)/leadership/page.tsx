@@ -28,6 +28,9 @@ import {
 import { CoachingCallAccess } from "./CoachingCallAccess";
 import { coachingReadersLine } from "@/lib/transcripts/coaching";
 import { AnalysisTabs } from "./meetings/[id]/AnalysisTabs";
+import { LatestMeetingCard } from "./LatestMeetingCard";
+import { loadLatestMeeting } from "@/lib/leadership/latest-meeting";
+import { isAdminForCompany } from "@/lib/auth/permissions";
 import type { ReactNode } from "react";
 
 export const metadata = { title: "Meeting Summaries" };
@@ -151,8 +154,20 @@ export default async function LeadershipPage() {
       ? "Every analysed meeting, newest first."
       : "Every meeting transcript this company has run through the analyzer, most recent first. Click a complete analysis to see the full write-up and the commitments it created.";
 
+  // The latest meeting at the top (2026-11-29): the newest complete team
+  // meeting's score, parts, counts and video, or what will show there
+  // for a company with none summarized yet.
+  const latest = await loadLatestMeeting(supabase, meetings, facilitationOn);
+  const analyzing = !latest && meetings.some((m) => m.status === "pending" || m.status === "analyzing");
+
   const teamMeetings = (
     <>
+      <LatestMeetingCard
+        latest={latest}
+        analyzing={analyzing}
+        uploadHref={canUpload ? "#upload-transcript" : null}
+        connectHref={isAdminForCompany(session.profile, companyId) ? `/admin/companies/${companyId}#connections` : null}
+      />
       {canUpload ? (
         <section className={styles.card} aria-labelledby="upload-transcript">
           <h2 id="upload-transcript" className={styles.h2}>
