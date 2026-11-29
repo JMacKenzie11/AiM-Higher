@@ -59,6 +59,26 @@ export async function latestWorkshopDesign(db: Db, companyId: string): Promise<W
   return error || !data ? null : fromRow(data);
 }
 
+// Every design the company has, newest first: the workshop page lists
+// the others as past workshops.
+export async function listWorkshopDesigns(db: Db, companyId: string): Promise<WorkshopDesign[]> {
+  const { data, error } = await db
+    .from("workshop_designs")
+    .select(DESIGN_COLUMNS)
+    .eq("company_id", companyId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  return error ? [] : ((data ?? []) as DesignRow[]).map(fromRow);
+}
+
+// A design is the one to carry on with until it is six months old;
+// after that, step 3 offers a new one first (Jason, 2026-11-29: a company
+// planning again a year or two on starts a new design).
+export const FRESH_DESIGN_DAYS = 180;
+export function isFreshDesign(design: WorkshopDesign, now = new Date()): boolean {
+  return now.getTime() - Date.parse(design.createdAt) < FRESH_DESIGN_DAYS * 86400000;
+}
+
 export async function listTranscripts(db: Db, designId: string): Promise<WorkshopTranscript[]> {
   const { data } = await db
     .from("workshop_design_transcripts")
@@ -99,8 +119,24 @@ export async function workshopPromptBlock(db: Db, designId: string): Promise<str
       .order("created_at", { ascending: true }),
   ]);
   if (!design) return "";
+  // The last workshop before this one with a confirmed brief, so a
+  // company planning again starts from what it agreed last time.
+  const { data: earlier } = await db
+    .from("workshop_designs")
+    .select(DESIGN_COLUMNS)
+    .eq("company_id", design.companyId)
+    .lt("created_at", design.createdAt)
+    .order("created_at", { ascending: false })
+    .limit(10);
+  const previous = ((earlier ?? []) as DesignRow[]).map(fromRow).find((d) => d.briefs.initiate);
   const rows = (transcripts.data ?? []) as Array<{ file_name: string; body: string; created_at: string }>;
   const parts: string[] = [`<workshop_design title="${design.title.replace(/"/g, "'")}">`];
+  if (previous?.briefs.initiate) {
+    const b = previous.briefs.initiate;
+    parts.push(
+      `<previous_workshop title="${previous.title.replace(/"/g, "'")}" started="${previous.createdAt.slice(0, 10)}">\nWHY: ${b.why}\nWHAT: ${b.what}\nAFFIRMATIVE TASK: ${b.affirmativeTask}\nWHO: ${b.who}\n</previous_workshop>`
+    );
+  }
   const initiate = design.briefs.initiate;
   if (initiate) {
     parts.push(

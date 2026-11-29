@@ -1,20 +1,25 @@
 import Link from "next/link";
+import type React from "react";
 import type { ReactNode } from "react";
 import { LOOP, arcPaths, loopLabels } from "./rhythm-loop";
-import type { ProcessStatus, StepState } from "@/lib/process/status";
+import type { ProcessStatus, StepState, StepStatus } from "@/lib/process/status";
 import styles from "./ProcessMap.module.css";
 
 // THE AiMS PROCESS (Jason and Jeff, 2026-11-26 working meeting; prototype
-// https://claude.ai/artifact/PMr2JAwanMTF1Hzx7XjuAL). The first card on
+// https://claude.ai/artifact/PMr2JAwanMTF1Hzx7XjuAL, version 3, Jason
+// 2026-11-29: "I like that new image - go with that"). The first card on
 // AiMS Implementation: build a team, build planning and execution muscle,
 // the strategic plan, then the rhythms (quarterly and annual sessions in
 // a loop), with the weekly and monthly work underneath. Each step says
-// where the company is, from its own data (lib/process/status.ts).
+// where the company is, from its own data (lib/process/status.ts), and
+// who helps with it, as a link that opens them ready for that work.
 //
 // Drawn in code, not an image: the chevrons are clipped boxes with their
 // labels inside, and the loop is an SVG whose geometry is tested
-// (rhythm-loop.ts). The map lays itself out from its own width, so on a
-// phone the chevrons turn to point down and stack.
+// (rhythm-loop.ts). The four columns share their rows (subgrid), so each
+// row lines up across the steps. On a narrow screen the chevrons turn to
+// point down and stack. Motion runs once on load (the chevrons rise, the
+// arrows draw), never continuously, and not at all under reduced motion.
 
 const STATE_LABEL: Record<StepState, string> = {
   done: "Done",
@@ -23,29 +28,74 @@ const STATE_LABEL: Record<StepState, string> = {
   next: "Next",
 };
 
-function Tick() {
+function Tick({ size = 12 }: { size?: number }) {
   return (
-    <svg width={12} height={12} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M3 8.5l3 3 7-7" />
     </svg>
   );
 }
 
-function Meta({ state, detail, helper, action }: { state: StepState; detail: string; helper: string; action?: ReactNode }) {
+const ICONS: Record<"team" | "muscle" | "plan", ReactNode> = {
+  team: (
+    <>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5" />
+      <circle cx="17" cy="9" r="2.5" />
+      <path d="M15.5 14.2c2.3.1 4.3 1.7 4.9 4.8" />
+    </>
+  ),
+  muscle: (
+    <>
+      <path d="M4 19h16" />
+      <rect x="5.5" y="12" width="3" height="5" rx="1" />
+      <rect x="10.5" y="8.5" width="3" height="8.5" rx="1" />
+      <rect x="15.5" y="5" width="3" height="12" rx="1" />
+    </>
+  ),
+  plan: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M15.5 8.5l-2 5-5 2 2-5z" />
+    </>
+  ),
+};
+
+type Helper = { label: string; mark: "A" | "S"; href: string | null; title: string };
+
+function HelperChip({ helper }: { helper: Helper }) {
+  const inner = (
+    <>
+      <i aria-hidden="true" data-mark={helper.mark}>
+        {helper.mark}
+      </i>
+      {helper.label}
+    </>
+  );
+  return helper.href ? (
+    <Link href={helper.href} className={styles.helper} title={helper.title}>
+      {inner}
+      <span className={styles.go} aria-hidden="true">
+        →
+      </span>
+    </Link>
+  ) : (
+    <span className={styles.helper}>{inner}</span>
+  );
+}
+
+function Meta({ s, helper, action }: { s: StepStatus; helper: Helper; action?: ReactNode }) {
   return (
     <div className={styles.meta}>
-      <span className={styles.status} data-s={state}>
-        {state === "done" ? <Tick /> : null}
-        {STATE_LABEL[state]}
+      <span className={styles.status} data-s={s.state}>
+        {s.state === "done" ? <Tick /> : null}
+        {STATE_LABEL[s.state]}
       </span>
       <div className={styles.detailBlock}>
-        <p className={styles.detail}>{detail}</p>
+        <p className={styles.detail}>{s.detail}</p>
         {action}
       </div>
-      <span className={styles.helper}>
-        <i aria-hidden="true">{helper.replace("With ", "").charAt(0)}</i>
-        {helper}
-      </span>
+      <HelperChip helper={helper} />
     </div>
   );
 }
@@ -59,12 +109,24 @@ function RhythmLoop() {
       aria-label="Rhythms: a quarterly session each quarter and an annual session, in a cycle"
     >
       <defs>
+        <linearGradient id="process-arc" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#8CC4DF" />
+          <stop offset="1" stopColor="#3551A4" />
+        </linearGradient>
+        <linearGradient id="process-box" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#4466C0" />
+          <stop offset="1" stopColor="#1F3352" />
+        </linearGradient>
+        <filter id="process-shadow" x="-30%" y="-30%" width="160%" height="170%">
+          <feDropShadow dx="0" dy="6" stdDeviation="7" floodColor="#1F3352" floodOpacity="0.28" />
+        </filter>
         <marker id="process-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
           <path d="M0 0L10 5L0 10z" className={styles.head} />
         </marker>
       </defs>
-      {arcPaths().map((d) => (
-        <path key={d} d={d} className={styles.arc} markerEnd="url(#process-arrow)" />
+      <ellipse cx={LOOP.cx} cy={LOOP.cy} rx={LOOP.rx} ry={LOOP.ry} className={styles.track} />
+      {arcPaths().map((d, k) => (
+        <path key={d} d={d} className={styles.arc} markerEnd="url(#process-arrow)" style={{ "--k": k } as React.CSSProperties} />
       ))}
       {loopLabels().map((l) => (
         <g key={`${l.text}-${l.x}`} className={l.annual ? styles.annual : undefined}>
@@ -74,9 +136,9 @@ function RhythmLoop() {
           </text>
         </g>
       ))}
-      <rect x={LOOP.cx - 64} y={LOOP.cy - 34} width={128} height={68} rx={12} className={styles.boxBg} />
+      <rect x={LOOP.cx - 66} y={LOOP.cy - 36} width={132} height={72} rx={14} fill="url(#process-box)" filter="url(#process-shadow)" />
       <text x={LOOP.cx} y={LOOP.cy - 8} textAnchor="middle" className={styles.boxNum}>
-        4
+        STEP 4
       </text>
       <text x={LOOP.cx} y={LOOP.cy + 16} textAnchor="middle" className={styles.boxText}>
         Rhythms
@@ -89,18 +151,44 @@ export function ProcessMap({
   companyName,
   status,
   planAction,
+  soarHref,
+  canBuildChart = false,
 }: {
   companyName: string;
   status: ProcessStatus;
   // Under step 3: Design the workshop, or Continue your design (SOAR-In,
   // 0332), for the people who can design one.
   planAction?: ReactNode;
+  // Where With SOAR-In goes, for the same people; a label for everyone else.
+  soarHref?: string | null;
+  // The Functional Chart Builder is for the company's admins and coaches;
+  // everyone else's step 1 opens plain Aimee.
+  canBuildChart?: boolean;
 }) {
   const { team, muscle, plan, rhythms } = status;
-  const chevrons: Array<{ n: number; title: string; tone: string; s: typeof team; helper: string; action?: ReactNode }> = [
-    { n: 1, title: "Build a team", tone: "sky", s: team, helper: "With Aimee" },
-    { n: 2, title: "Build planning and execution muscle", tone: "cobalt", s: muscle, helper: "With Aimee" },
-    { n: 3, title: "Strategic plan", tone: "navy", s: plan, helper: "With SOAR-In", action: planAction },
+  const aimee = (href: string, title: string): Helper => ({ label: "With Aimee", mark: "A", href, title });
+  const chevrons: Array<{ n: number; key: "team" | "muscle" | "plan"; title: string; tone: string; s: StepStatus; helper: Helper; action?: ReactNode }> = [
+    {
+      n: 1,
+      key: "team",
+      title: "Build a team",
+      tone: "sky",
+      s: team,
+      // Aimee with the Functional Chart Builder attached (Jason, 2026-11-29).
+      helper: canBuildChart
+        ? aimee("/ask-aimee/new?agent=functional-chart-builder", "Opens Aimee with the Functional Chart Builder")
+        : aimee("/ask-aimee/new", "Opens a conversation with Aimee"),
+    },
+    { n: 2, key: "muscle", title: "Build planning and execution muscle", tone: "cobalt", s: muscle, helper: aimee("/ask-aimee/new", "Opens a conversation with Aimee") },
+    {
+      n: 3,
+      key: "plan",
+      title: "Strategic plan",
+      tone: "navy",
+      s: plan,
+      helper: { label: "With SOAR-In", mark: "S", href: soarHref ?? null, title: "Opens your workshop design" },
+      action: planAction,
+    },
   ];
   return (
     <section className={styles.card} aria-labelledby="aims-process">
@@ -116,16 +204,29 @@ export function ProcessMap({
         <ol className={styles.flow}>
           {chevrons.map((c) => (
             <li key={c.n} className={styles.step} data-now={c.s.state === "now" ? "true" : undefined}>
-              <div className={styles.chev} data-tone={c.tone}>
-                <span className={styles.chevNum}>{c.n}</span>
-                <span className={styles.chevTitle}>{c.title}</span>
+              <div className={styles.shape} style={{ "--n": c.n - 1 } as React.CSSProperties}>
+                <div className={styles.chev} data-tone={c.tone}>
+                  {c.s.state === "done" ? (
+                    <span className={styles.doneMark} aria-hidden="true">
+                      <Tick />
+                    </span>
+                  ) : null}
+                  <span className={styles.ghost} aria-hidden="true">
+                    {c.n}
+                  </span>
+                  <svg className={styles.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    {ICONS[c.key]}
+                  </svg>
+                  <span className={styles.chevNum}>Step {c.n}</span>
+                  <span className={styles.chevTitle}>{c.title}</span>
+                </div>
               </div>
-              <Meta state={c.s.state} detail={c.s.detail} helper={c.helper} action={c.action} />
+              <Meta s={c.s} helper={c.helper} action={c.action} />
             </li>
           ))}
           <li className={styles.rhythms} data-now={rhythms.state === "now" ? "true" : undefined}>
             <RhythmLoop />
-            <Meta state={rhythms.state} detail={rhythms.detail} helper="With SOAR-In and Aimee" />
+            <Meta s={rhythms} helper={aimee("/ask-aimee/new", "Opens a conversation with Aimee")} />
           </li>
         </ol>
         <div className={styles.cadence}>

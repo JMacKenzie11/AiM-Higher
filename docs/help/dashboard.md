@@ -97,7 +97,7 @@ Hover a square to see the count behind it. The line at the top sums it up, for e
 
 **Why is a panel missing?** Panels only appear when there's something behind them. An empty quarter means empty panels.
 
-::: role company_admin,aims_guide,system_admin
+::: role aims_guide,system_admin
 **Where's the setup checklist?** On **AiMS Implementation**.
 :::
 

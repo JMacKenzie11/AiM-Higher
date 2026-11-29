@@ -49,7 +49,9 @@ export type Section = {
   tabs: readonly SectionTab[];
 };
 
-const ADMINISH: readonly Role[] = ["system_admin", "company_admin", "aims_guide", "portfolio_admin"];
+// AiMS Implementation: coaches, system admins and portfolio admins. Not
+// company admins for now (Jason, 2026-11-29), nor team members.
+export const IMPLEMENTATION_ROLES: readonly Role[] = ["system_admin", "aims_guide", "portfolio_admin"];
 
 export const SECTIONS: readonly Section[] = [
   {
@@ -61,8 +63,8 @@ export const SECTIONS: readonly Section[] = [
       // Where a company lands: This week and the company dashboard, as
       // two tabs on the one page (2026-11-21).
       { label: "Dashboard", href: "/dashboard", icon: "dashboard" },
-      // How the practice is landing: an admin's and a guide's question.
-      { label: "AiMS Implementation", href: "/scorecard", icon: "gauge", roles: ADMINISH },
+      // How the practice is landing: a coach's question.
+      { label: "AiMS Implementation", href: "/scorecard", icon: "gauge", roles: IMPLEMENTATION_ROLES },
     ],
   },
   {

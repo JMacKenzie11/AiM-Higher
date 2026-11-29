@@ -24,10 +24,10 @@
   gap: var(--space-3);
 }
 .parts dt {
-  font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text-heading);
 }
 .parts dd {
   margin: 4px 0 0;

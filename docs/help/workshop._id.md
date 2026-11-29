@@ -1,6 +1,6 @@
 ---
 title: Workshop design
-roles: [company_admin, aims_guide, system_admin]
+roles: [aims_guide, system_admin]
 ---
 
 # Workshop design
@@ -16,9 +16,11 @@ The phases run across the top: Initiate, Inquire, Imagine, Innovate and Implemen
 - **Confirm the brief.** When SOAR-In writes the brief, check it and click *Confirm this brief*, or tell it what to change. Once confirmed, it shows in *Design brief* on the right, and Inquire will start from it.
 - **Come back any time.** Everything is saved as you go. Leave the page and come back to pick up where you were.
 
+- **Look back at earlier workshops.** *Other workshops* on the right lists the company's past designs. When you plan again, SOAR-In starts from the brief you confirmed last time and what has changed since.
+
 ## Common questions
 
-**Who can see this?** Your company's admins and its AiMS coach. Team members can't see the design or its transcripts.
+**Who can see this?** The company's AiMS coach and system admins, for now. Company admins and team members can't see the design or its transcripts.
 
 **What happens to the transcripts?** Their text is kept with this design, and the files themselves aren't. They don't appear in Meeting Summaries, aren't scored, and Aimee doesn't read them.
 
