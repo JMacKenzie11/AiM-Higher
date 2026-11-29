@@ -5,7 +5,7 @@ import { test, expect, signIn, users, simplifyOn } from "./fixtures";
 test.describe("sidebar sections", () => {
   test.skip(!simplifyOn("nav-sections"), "the nav-sections switch is off");
 
-  test("a team member sees every page under its section, and the section's pages as tabs", async ({ page }) => {
+  test("a team member sees every page under its section, and no section tabs in the header", async ({ page }) => {
     test.setTimeout(120_000);
     await signIn(page, users.member());
     await page.goto("/issues");
@@ -15,38 +15,28 @@ test.describe("sidebar sections", () => {
       await expect(nav.getByRole("link", { name, exact: true })).toBeVisible({ timeout: 30_000 });
     }
     await expect(nav.getByRole("link", { name: "Functional Commitments" })).toHaveCount(0);
-    const tabs = page.getByRole("navigation", { name: "Work pages" });
-    await expect(tabs.getByRole("link", { name: "Issues" })).toHaveAttribute("aria-current", "page");
-    await tabs.getByRole("link", { name: "Commitments" }).click();
-    await expect(page).toHaveURL(/\/commitments$/);
+    // The left nav lists every page, so the header has no tabs
+    // (Jason, 2026-11-29).
+    await expect(page.getByRole("navigation", { name: "Work pages" })).toHaveCount(0);
   });
 
-  test("Ask Aimee is in the sidebar, right after Home", async ({ page }) => {
-    test.setTimeout(120_000);
-    await signIn(page, users.member());
-    const nav = page.getByRole("navigation", { name: "Primary" }).first();
-    const links = nav.getByRole("link");
-    await expect(nav.getByRole("link", { name: "Ask Aimee", exact: true })).toBeVisible({ timeout: 30_000 });
-    const names = (await links.allInnerTexts()).map((t) => t.trim()).filter(Boolean);
-    expect(names[names.indexOf("Home") + 1]).toBe("Ask Aimee");
-    await page.getByTestId("user-menu-trigger").click();
-    await expect(page.getByRole("menuitem", { name: "Ask Aimee" })).toHaveCount(0);
-  });
+  for (const [label, who] of [["a team member", () => users.member()], ["a company admin", () => users.companyAdmin()]] as const) {
+    test(`Ask Aimee is not in the sidebar or the account menu, for ${label}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await signIn(page, who());
+      const nav = page.getByRole("navigation", { name: "Primary" }).first();
+      await expect(nav.getByRole("link", { name: "Commitments", exact: true })).toBeVisible({ timeout: 30_000 });
+      await expect(nav.getByRole("link", { name: "Ask Aimee", exact: true })).toHaveCount(0);
+      await page.getByTestId("user-menu-trigger").click();
+      await expect(page.getByRole("menuitem", { name: "Ask Aimee" })).toHaveCount(0);
+    });
+  }
 
-  test("where Home is a heading over its pages, Ask Aimee is the first page under it", async ({ page }) => {
+  test("a company admin's Home is one link, with no AiMS Implementation", async ({ page }) => {
     test.setTimeout(120_000);
     await signIn(page, users.companyAdmin());
     const nav = page.getByRole("navigation", { name: "Primary" }).first();
-    // Home starts closed, and once opened stays open for the session.
-    const home = nav.getByRole("button", { name: "Home", exact: true });
-    await expect(home).toHaveAttribute("aria-expanded", "false", { timeout: 30_000 });
-    await expect(nav.getByRole("link", { name: "Dashboard", exact: true })).toHaveCount(0);
-    await home.click();
-    await page.reload();
-    await expect(nav.getByRole("link", { name: "Dashboard", exact: true })).toBeVisible({ timeout: 30_000 });
-    const names = (await nav.getByRole("link").allInnerTexts()).map((t) => t.trim()).filter(Boolean);
-    expect(names.indexOf("Ask Aimee")).toBe(names.indexOf("Dashboard") - 1);
-    // Classroom, when the company has it, is the last page under Home.
-    if (names.includes("Classroom")) expect(names.indexOf("Classroom")).toBe(names.indexOf("AiMS Implementation") + 1);
+    await expect(nav.getByRole("link", { name: "Home", exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(nav.getByRole("link", { name: "AiMS Implementation", exact: true })).toHaveCount(0);
   });
 });
