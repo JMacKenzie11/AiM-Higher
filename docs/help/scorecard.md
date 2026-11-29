@@ -6,9 +6,7 @@ title: AiMS Implementation
 
 How consistently your company is practising the AiMS disciplines, scored out of 10. Everyone in the company sees the same page.
 
-The first card, *The AiMS Process*, shows the four steps of AiMS: build a team, build planning and execution muscle, the strategic plan, and the rhythms of quarterly and annual planning. Each step says where your company is, from your own data. *You are here* marks the step you're on. Under each step, the *With Aimee* or *With SOAR-In* link opens help for that step. For step 1, Aimee opens with the Functional Chart Builder ready. Under the steps are the things you do every week and every month, each linking to its page.
-
-Company admins and coaches also see *Design the workshop* under step 3. It opens SOAR-In, which helps you design your strategic planning workshop one phase at a time. Once you've started, the button reads *Continue your design* and takes you back to where you were, and *Start a new workshop design* sits beside it. Six months on, when it's time to plan again, *Design a new workshop* comes first, and *Open your last design* takes you to the previous one.
+The first card, *The AiMS Process*, shows the four steps of AiMS: build a team, build planning and execution muscle, the strategic plan, and the rhythms of quarterly and annual planning. Each step says where your company is, from your own data. *You are here* marks the step you're on. Under each step, the *With Aimee* or *With SOAR-In* link opens help for that step. Under the steps are the things you do every week and every month, each linking to its page.
 
 ::: role team_member
 ## What you can do here
@@ -21,6 +19,9 @@ Company admins and coaches also see *Design the workshop* under step 3. It opens
 
 ::: role company_admin,aims_guide,system_admin
 ## What you can do here
+
+- **Start or continue a workshop design.** You also see *Design the workshop* under step 3. It opens SOAR-In, which helps you design your strategic planning workshop one phase at a time. Once you've started, the button reads *Continue your design* and takes you back to where you were, and *Start a new workshop design* sits beside it. Six months on, when it's time to plan again, *Design a new workshop* comes first, and *Open your last design* takes you to the previous one.
+- **Get help building the team.** Under step 1, *With Aimee* opens Aimee with the Functional Chart Builder ready.
 
 - **Work through the setup checklist.** The *Set up {company}* card at the top has five steps, and each one ticks itself off when it's done:
   1. **Build the team:** add people and build the Functional Chart.

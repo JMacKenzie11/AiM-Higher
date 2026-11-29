@@ -152,6 +152,7 @@ export function ProcessMap({
   status,
   planAction,
   soarHref,
+  canBuildChart = false,
 }: {
   companyName: string;
   status: ProcessStatus;
@@ -160,6 +161,9 @@ export function ProcessMap({
   planAction?: ReactNode;
   // Where With SOAR-In goes, for the same people; a label for everyone else.
   soarHref?: string | null;
+  // The Functional Chart Builder is for the company's admins and coaches;
+  // everyone else's step 1 opens plain Aimee.
+  canBuildChart?: boolean;
 }) {
   const { team, muscle, plan, rhythms } = status;
   const aimee = (href: string, title: string): Helper => ({ label: "With Aimee", mark: "A", href, title });
@@ -171,7 +175,9 @@ export function ProcessMap({
       tone: "sky",
       s: team,
       // Aimee with the Functional Chart Builder attached (Jason, 2026-11-29).
-      helper: aimee("/ask-aimee/new?agent=functional-chart-builder", "Opens Aimee with the Functional Chart Builder"),
+      helper: canBuildChart
+        ? aimee("/ask-aimee/new?agent=functional-chart-builder", "Opens Aimee with the Functional Chart Builder")
+        : aimee("/ask-aimee/new", "Opens a conversation with Aimee"),
     },
     { n: 2, key: "muscle", title: "Build planning and execution muscle", tone: "cobalt", s: muscle, helper: aimee("/ask-aimee/new", "Opens a conversation with Aimee") },
     {
