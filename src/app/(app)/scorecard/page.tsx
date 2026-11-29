@@ -99,18 +99,6 @@ export default async function ScorecardPage() {
               disciplines counted · updated live
             </p>
           </div>
-          <div className={styles.overallSpark}>
-            <Sparkline
-              points={scorecard.overallTimeseries.map((p) => ({
-                x: p.date,
-                y: p.score,
-              }))}
-              width={280}
-              height={64}
-              ariaLabel="Overall score over the last 26 weeks"
-            />
-            <p className={styles.overallSparkCaption}>Last 26 weeks</p>
-          </div>
         </div>
       }
     >
