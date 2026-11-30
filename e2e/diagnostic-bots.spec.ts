@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, signIn, users } from "./fixtures";
 
-// A Capacity Diagnostic bot (0308, tasks in 0334), end to end as the
+// A client bot (0308, tasks in 0334), end to end as the
 // system admin: add a deployed task, add a bot that does it (the first
 // Save refused for a bad rate, the second updating the same bot rather
 // than adding another), and see it Running well. A failed run (written

@@ -3,36 +3,10 @@ import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
-import {
-  CLIENT_COLUMNS,
-  DIAGNOSTIC_COLUMNS,
-  PARTICIPANT_COLUMNS,
-  TASK_COLUMNS,
-  WIN_COLUMNS,
-  SYSTEM_COLUMNS,
-  TASK_CATEGORY_COLUMNS,
-  SYSTEM_LINK_COLUMNS,
-  AI_USE_COLUMNS,
-  type AiUseRow,
-  type TaskCategoryRow,
-  type SystemLinkRow,
-  type SystemRow,
-  type AnswerRow,
-  type ClientRow,
-  type DiagnosticBundle,
-  type DiagnosticRow,
-  type NoteRow,
-  type ParticipantRow,
-  type QuoteRow,
-  type TaskRow,
-  type WinRow,
-} from "./types";
-import { assembleReadout, isReadoutData, type ReadoutData } from "./readout";
-import type { AcrossInput } from "./across";
+import { CLIENT_COLUMNS, type ClientRow } from "./types";
 import type { PortalBotData, PortalTaskData } from "./portal";
 import { PROPOSAL_COLUMNS, isProposalSections, type ProposalRow } from "./proposals";
 import { BOT_COLUMNS, botHealth, runsThisWeek, type BotHealth, type BotRow, type BotRun } from "./bots";
-import { computeSavings, type Savings } from "./savings";
 
 // Every read goes through the caller's own client, so row security
 // (system admin only, 0294) is the boundary; the pages' requireRole is
@@ -42,159 +16,18 @@ async function db() {
   return createSupabaseServerClient(getCurrentInstanceConfig());
 }
 
-export type ClientListRow = ClientRow & {
-  diagnostics: number;
-  latest: { status: DiagnosticRow["status"]; decision: DiagnosticRow["decision"] } | null;
-};
+export type ClientListRow = ClientRow;
 
 export async function listClients(): Promise<ClientListRow[]> {
   const supabase = await db();
-  const [{ data: clients }, { data: dx }] = await Promise.all([
-    supabase.from("diagnostic_clients").select(CLIENT_COLUMNS).order("created_at", { ascending: false }).limit(500),
-    supabase
-      .from("diagnostics")
-      .select("client_id, status, decision, created_at")
-      .is("archived_at", null)
-      .order("created_at", { ascending: false })
-      .limit(2000),
-  ]);
-  const byClient = new Map<string, Array<Pick<DiagnosticRow, "status" | "decision">>>();
-  for (const d of (dx ?? []) as Array<Pick<DiagnosticRow, "client_id" | "status" | "decision">>) {
-    byClient.set(d.client_id, [...(byClient.get(d.client_id) ?? []), d]);
-  }
-  return ((clients ?? []) as ClientRow[]).map((c) => {
-    const list = byClient.get(c.id) ?? [];
-    return { ...c, diagnostics: list.length, latest: list[0] ?? null };
-  });
+  const { data } = await supabase.from("diagnostic_clients").select(CLIENT_COLUMNS).order("created_at", { ascending: false }).limit(500);
+  return (data ?? []) as ClientRow[];
 }
 
-export type ClientBundle = {
-  client: ClientRow;
-  diagnostics: DiagnosticRow[];
-};
-
-export async function getClient(id: string): Promise<ClientBundle | null> {
+export async function getClient(id: string): Promise<{ client: ClientRow } | null> {
   const supabase = await db();
-  const [{ data: client }, { data: dx }] = await Promise.all([
-    supabase.from("diagnostic_clients").select(CLIENT_COLUMNS).eq("id", id).maybeSingle<ClientRow>(),
-    supabase.from("diagnostics").select(DIAGNOSTIC_COLUMNS).eq("client_id", id).order("created_at", { ascending: false }),
-  ]);
-  if (!client) return null;
-  return { client, diagnostics: (dx ?? []) as DiagnosticRow[] };
-}
-
-export type DiagnosticListRow = DiagnosticRow & {
-  client_name: string;
-  participants: number;
-  surveys: number;
-  first_win_measured: boolean;
-};
-
-export async function listDiagnostics(): Promise<DiagnosticListRow[]> {
-  const supabase = await db();
-  const [{ data: dx }, { data: clients }, { data: people }, { data: wins }] = await Promise.all([
-    supabase.from("diagnostics").select(DIAGNOSTIC_COLUMNS).is("archived_at", null).order("created_at", { ascending: false }).limit(500),
-    supabase.from("diagnostic_clients").select("id, name").limit(1000),
-    supabase.from("diagnostic_participants").select("diagnostic_id, survey_entered_at").limit(10000),
-    supabase.from("diagnostic_wins").select("diagnostic_id, measured_week_ending").eq("is_first_win", true).limit(2000),
-  ]);
-  const names = new Map(((clients ?? []) as Array<{ id: string; name: string }>).map((c) => [c.id, c.name]));
-  const counts = new Map<string, { n: number; s: number }>();
-  for (const p of (people ?? []) as Array<{ diagnostic_id: string; survey_entered_at: string | null }>) {
-    const c = counts.get(p.diagnostic_id) ?? { n: 0, s: 0 };
-    c.n += 1;
-    if (p.survey_entered_at) c.s += 1;
-    counts.set(p.diagnostic_id, c);
-  }
-  const measured = new Set(
-    ((wins ?? []) as Array<{ diagnostic_id: string; measured_week_ending: string | null }>)
-      .filter((w) => w.measured_week_ending)
-      .map((w) => w.diagnostic_id)
-  );
-  return ((dx ?? []) as DiagnosticRow[]).map((d) => ({
-    ...d,
-    client_name: names.get(d.client_id) ?? "Unknown client",
-    participants: counts.get(d.id)?.n ?? 0,
-    surveys: counts.get(d.id)?.s ?? 0,
-    first_win_measured: measured.has(d.id),
-  }));
-}
-
-// The rows the Across clients tab adds up: every diagnostic not
-// archived, with its client's industry and source.
-export async function listAcrossClients(): Promise<AcrossInput[]> {
-  const supabase = await db();
-  const [{ data: dx }, { data: clients }] = await Promise.all([
-    supabase.from("diagnostics").select("client_id, published_at, published_readout, decision").is("archived_at", null).limit(2000),
-    supabase.from("diagnostic_clients").select("id, industry, source").limit(2000),
-  ]);
-  const byId = new Map(((clients ?? []) as Array<{ id: string; industry: string | null; source: string | null }>).map((c) => [c.id, c]));
-  return ((dx ?? []) as Array<{ client_id: string; published_at: string | null; published_readout: unknown; decision: string }>).map((d) => ({
-    published_at: d.published_at,
-    published_readout: d.published_readout,
-    decision: d.decision,
-    industry: byId.get(d.client_id)?.industry ?? null,
-    source: byId.get(d.client_id)?.source ?? null,
-  }));
-}
-
-export async function getDiagnostic(id: string): Promise<DiagnosticBundle | null> {
-  const supabase = await db();
-  const { data: diagnostic } = await supabase.from("diagnostics").select(DIAGNOSTIC_COLUMNS).eq("id", id).maybeSingle<DiagnosticRow>();
-  if (!diagnostic) return null;
-  const [client, participants, tasks, quotes, wins, systems, links, categories] = await Promise.all([
-    supabase.from("diagnostic_clients").select(CLIENT_COLUMNS).eq("id", diagnostic.client_id).maybeSingle<ClientRow>(),
-    supabase.from("diagnostic_participants").select(PARTICIPANT_COLUMNS).eq("diagnostic_id", id).order("created_at"),
-    supabase.from("diagnostic_tasks").select(TASK_COLUMNS).eq("diagnostic_id", id).order("created_at"),
-    supabase
-      .from("diagnostic_quotes")
-      .select("id, participant_id, text, approved_at, created_at")
-      .eq("diagnostic_id", id)
-      .order("created_at"),
-    supabase.from("diagnostic_wins").select(WIN_COLUMNS).eq("diagnostic_id", id).eq("is_first_win", true).limit(1),
-    supabase.from("diagnostic_systems").select(SYSTEM_COLUMNS).eq("diagnostic_id", id).order("created_at"),
-    supabase.from("diagnostic_system_links").select(SYSTEM_LINK_COLUMNS).eq("diagnostic_id", id).order("created_at"),
-    supabase.from("diagnostic_task_categories").select(TASK_CATEGORY_COLUMNS).eq("diagnostic_id", id).order("position").order("created_at"),
-  ]);
-  if (!client.data) return null;
-  const people = (participants.data ?? []) as ParticipantRow[];
-  const ids = people.map((p) => p.id);
-  const [answers, notes, aiUse] = ids.length
-    ? await Promise.all([
-        supabase.from("diagnostic_answers").select("participant_id, best_work, task_to_lose, trust_needs").in("participant_id", ids),
-        supabase.from("diagnostic_notes").select("participant_id, body, peak_experience, redeploy_wish, destination_hours").in("participant_id", ids),
-        supabase.from("diagnostic_ai_use").select(AI_USE_COLUMNS).in("participant_id", ids).order("created_at"),
-      ])
-    : [{ data: [] }, { data: [] }, { data: [] }];
-  return {
-    diagnostic,
-    client: client.data,
-    participants: people,
-    tasks: (tasks.data ?? []) as TaskRow[],
-    answers: (answers.data ?? []) as AnswerRow[],
-    notes: (notes.data ?? []) as NoteRow[],
-    quotes: (quotes.data ?? []) as QuoteRow[],
-    firstWin: ((wins.data ?? []) as WinRow[])[0] ?? null,
-    systems: (systems.data ?? []) as SystemRow[],
-    links: (links.data ?? []) as SystemLinkRow[],
-    aiUse: (aiUse.data ?? []) as AiUseRow[],
-    categories: (categories.data ?? []) as TaskCategoryRow[],
-  };
-}
-
-// The readout to show: the published copy once there is one, so what
-// the owner was given never drifts; until then, the draft from the
-// current figures, dated today where the diagnostics are run.
-export async function getReadout(id: string): Promise<{ readout: ReadoutData; published: boolean; bundle: DiagnosticBundle } | null> {
-  const bundle = await getDiagnostic(id);
-  if (!bundle) return null;
-  const stored = bundle.diagnostic.published_readout;
-  if (isReadoutData(stored)) return { readout: stored, published: true, bundle };
-  return { readout: assembleReadout(bundle, readoutToday()), published: false, bundle };
-}
-
-export function readoutToday(): string {
-  return new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+  const { data: client } = await supabase.from("diagnostic_clients").select(CLIENT_COLUMNS).eq("id", id).maybeSingle<ClientRow>();
+  return client ? { client } : null;
 }
 
 // ---- Client logins (0307) ------------------------------------------
@@ -258,10 +91,9 @@ export type PortalView = {
   // portal_dashboard(), as the person.
   tasks: PortalTaskData[];
   bots: PortalBotData[];
-  readoutPublishedAt: string | null;
 };
 
-type PortalBody = { tasks?: PortalTaskData[]; bots?: PortalBotData[]; readout_published_at?: string | null } | null;
+type PortalBody = { tasks?: PortalTaskData[]; bots?: PortalBotData[] } | null;
 
 function portalBody(client: PortalView["client"], dash: unknown): PortalView {
   const d = (dash ?? null) as PortalBody;
@@ -269,11 +101,10 @@ function portalBody(client: PortalView["client"], dash: unknown): PortalView {
     client,
     tasks: (d?.tasks ?? []).map((t) => ({ ...t, hours_saved: Number(t.hours_saved) || 0, bot_ids: t.bot_ids ?? [] })),
     bots: d?.bots ?? [],
-    readoutPublishedAt: d?.readout_published_at ?? null,
   };
 }
 
-// What a diagnostic client's person sees, read as them: their client
+// What a client's person sees, read as them: their client
 // through portal_client() (name and country only) and the dashboard
 // through portal_dashboard(). Null when they belong to no live client.
 export async function getPortal(): Promise<PortalView | null> {
@@ -288,10 +119,9 @@ export async function getPortal(): Promise<PortalView | null> {
 // A client's dashboard as the client sees it, for a system admin
 // (0313): the same body as portal_dashboard(), through
 // portal_preview_dashboard(), and the proposals the owner would see
-// (published, not replaced). Read as the admin. Also the newest
-// published diagnostic, for the readout links to point at the admin's
-// own readout page. Null for an unknown client.
-export type PortalPreview = { view: PortalView; proposals: PortalProposalListItem[]; readoutDiagnosticId: string | null };
+// (published, not replaced). Read as the admin. Null for an unknown
+// client.
+export type PortalPreview = { view: PortalView; proposals: PortalProposalListItem[] };
 
 export async function getPortalPreview(clientId: string): Promise<PortalPreview | null> {
   if (!/^[0-9a-f-]{36}$/i.test(clientId)) return null;
@@ -302,7 +132,7 @@ export async function getPortalPreview(clientId: string): Promise<PortalPreview 
     .eq("id", clientId)
     .maybeSingle<PortalView["client"]>();
   if (!client) return null;
-  const [{ data: dash }, { data: props }, { data: readout }] = await Promise.all([
+  const [{ data: dash }, { data: props }] = await Promise.all([
     supabase.rpc("portal_preview_dashboard", { p_client: clientId }),
     supabase
       .from("diagnostic_proposals")
@@ -312,28 +142,11 @@ export async function getPortalPreview(clientId: string): Promise<PortalPreview 
       .is("withdrawn_at", null)
       .order("published_at", { ascending: false })
       .limit(100),
-    supabase
-      .from("diagnostics")
-      .select("id")
-      .eq("client_id", clientId)
-      .not("published_at", "is", null)
-      .is("archived_at", null)
-      .order("published_at", { ascending: false })
-      .limit(1),
   ]);
   return {
     view: portalBody(client, dash),
     proposals: (props ?? []) as PortalProposalListItem[],
-    readoutDiagnosticId: ((readout ?? []) as Array<{ id: string }>)[0]?.id ?? null,
   };
-}
-
-// The client's newest published readout, as published, through
-// portal_readout() (0310). Null when there is none.
-export async function getPortalReadout(): Promise<ReadoutData | null> {
-  const supabase = await db();
-  const { data } = await supabase.rpc("portal_readout");
-  return isReadoutData(data) ? data : null;
 }
 
 // ---- Bots (0308) ----------------------------------------------------
@@ -422,21 +235,6 @@ export async function listBots(clientId?: string): Promise<BotView[]> {
         lastRunAt: runs[0]?.ran_at ?? null,
       };
     })
-  );
-}
-
-// What a client's tasks have saved, from the tasks and the bots' runs.
-export async function clientSavings(clientId: string): Promise<Savings> {
-  const supabase = await db();
-  const [tasks, { data: bots }] = await Promise.all([
-    listClientTasks(clientId),
-    supabase.from("diagnostic_bots").select("id, run_every, hourly_rate, currency, created_at, diagnostic_bot_runs(ran_at, result)").eq("client_id", clientId).limit(1000),
-  ]);
-  type B = { id: string; run_every: BotRow["run_every"]; hourly_rate: number; currency: BotRow["currency"]; created_at: string; diagnostic_bot_runs: BotRun[] | null };
-  return computeSavings(
-    tasks,
-    ((bots ?? []) as unknown as B[]).map((b) => ({ ...b, hourly_rate: Number(b.hourly_rate) || 0, runs: b.diagnostic_bot_runs ?? [] })),
-    new Date()
   );
 }
 

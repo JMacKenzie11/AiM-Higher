@@ -4,13 +4,12 @@ import { listClients, type ClientListRow } from "@/lib/diagnostics/service";
 import { PageShell } from "@/components/ui/PageShell";
 import { SectionNav } from "../SectionNav";
 import { ClientButton } from "../ClientDrawer";
-import { DecisionChip, StatusChip } from "../Chips";
 import styles from "../diagnostics.module.css";
 
-export const metadata = { title: "Diagnostic clients" };
+export const metadata = { title: "Clients" };
 
-// The businesses a Capacity Diagnostic is run for (0294). A client is
-// its own row, never a company on the platform. Archive, never delete.
+// The businesses we automate for (0294). A client is its own row,
+// never a company on the platform. Archive, never delete.
 export default async function DiagnosticClientsPage() {
   await requireDiagnostics();
   const all = await listClients();
@@ -19,9 +18,9 @@ export default async function DiagnosticClientsPage() {
 
   return (
     <PageShell
-      eyebrow="Capacity Diagnostic"
+      eyebrow="Automation"
       title="Clients"
-      subtitle="The businesses a diagnostic is run for."
+      subtitle="The businesses we automate for: their tasks, their bots, and the time saved."
       flush
     >
       <SectionNav current="clients" />
@@ -63,8 +62,6 @@ function ClientTable({ rows }: { rows: ClientListRow[] }) {
             <th>Industry</th>
             <th className={styles.num}>Employees</th>
             <th>City</th>
-            <th className={styles.num}>Diagnostics</th>
-            <th>Latest</th>
           </tr>
         </thead>
         <tbody>
@@ -79,17 +76,6 @@ function ClientTable({ rows }: { rows: ClientListRow[] }) {
               <td>{c.industry ?? ""}</td>
               <td className={styles.num}>{c.employee_count ?? ""}</td>
               <td>{[c.city, c.country].filter(Boolean).join(", ")}</td>
-              <td className={styles.num}>{c.diagnostics}</td>
-              <td>
-                {c.latest ? (
-                  <span className={styles.formRow}>
-                    <StatusChip status={c.latest.status} />
-                    <DecisionChip decision={c.latest.decision} />
-                  </span>
-                ) : (
-                  "None yet"
-                )}
-              </td>
             </tr>
           ))}
         </tbody>

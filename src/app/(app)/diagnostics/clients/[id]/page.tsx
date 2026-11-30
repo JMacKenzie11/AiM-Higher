@@ -5,9 +5,7 @@ import { getClient, listAutomationAccounts, listBots, listClientPeople, listClie
 import { CLIENT_SOURCES } from "@/lib/diagnostics/types";
 import { PageShell } from "@/components/ui/PageShell";
 import { ClientButton } from "../../ClientDrawer";
-import { ArchiveButton, StartDiagnosticButton } from "../../ActionButtons";
-import { shortDate } from "../../format";
-import { DecisionChip, StatusChip } from "../../Chips";
+import { ArchiveButton } from "../../ActionButtons";
 import { AutomationTasks } from "./AutomationTasks";
 import { ClientBots } from "./ClientBots";
 import { People } from "./People";
@@ -15,13 +13,13 @@ import { AutomationAccounts } from "../../AutomationAccounts";
 import { Proposals } from "./Proposals";
 import styles from "../../diagnostics.module.css";
 
-export const metadata = { title: "Diagnostic client" };
+export const metadata = { title: "Client" };
 
 type PageProps = { params: Promise<{ id: string }> };
 
 // One client: their details, the tasks being automated for them and the
 // bots doing them (0334), the people who sign in to see them (0307),
-// their proposals (0312), and every diagnostic run for them.
+// and their proposals (0312).
 export default async function DiagnosticClientPage({ params }: PageProps) {
   await requireDiagnostics();
   const { id } = await params;
@@ -34,7 +32,7 @@ export default async function DiagnosticClientPage({ params }: PageProps) {
     listAutomationAccounts(id),
   ]);
   if (!found) notFound();
-  const { client, diagnostics } = found;
+  const { client } = found;
   const ownerEmail = client.owner_email?.trim().toLowerCase() || null;
   const ownerHasLogin = Boolean(ownerEmail && people.some((p) => p.email?.toLowerCase() === ownerEmail));
   const source = CLIENT_SOURCES.find((s) => s.value === client.source)?.label;
@@ -49,7 +47,7 @@ export default async function DiagnosticClientPage({ params }: PageProps) {
 
   return (
     <PageShell
-      eyebrow={client.archived_at ? "Capacity Diagnostic client, archived" : "Capacity Diagnostic client"}
+      eyebrow={client.archived_at ? "Client, archived" : "Client"}
       title={client.name}
       backHref="/diagnostics/clients"
       backLabel="Clients"
@@ -66,7 +64,7 @@ export default async function DiagnosticClientPage({ params }: PageProps) {
                 See their portal
               </Link>
               <ClientButton client={client} label="Edit" />
-              <ArchiveButton kind="client" id={client.id} archived={Boolean(client.archived_at)} />
+              <ArchiveButton id={client.id} archived={Boolean(client.archived_at)} />
             </span>
           </span>
         </div>
@@ -95,38 +93,6 @@ export default async function DiagnosticClientPage({ params }: PageProps) {
         ownerHasLogin={ownerHasLogin}
         archived={Boolean(client.archived_at)}
       />
-
-      <section className={styles.card} aria-labelledby="client-dx">
-        <div className={styles.cardHeader}>
-          <h2 id="client-dx" className={styles.cardTitle}>
-            Diagnostics
-          </h2>
-          <span className={styles.cardMeta}>{diagnostics.length}</span>
-          {client.archived_at ? null : (
-            <span className={styles.headerAction}>
-              <StartDiagnosticButton clientId={client.id} />
-            </span>
-          )}
-        </div>
-        {diagnostics.length === 0 ? (
-          <p className={styles.empty}>None yet.</p>
-        ) : (
-          <ul className={styles.plainList}>
-            {diagnostics.map((d) => (
-              <li key={d.id}>
-                <Link href={`/diagnostics/${d.id}`} className={styles.link}>
-                  Started {shortDate(d.created_at)}
-                </Link>
-                <span className={styles.formRow}>
-                  <StatusChip status={d.status} />
-                  <DecisionChip decision={d.decision} />
-                  {d.archived_at ? <span className={`${styles.chip} ${styles.chipMuted}`}>Archived</span> : null}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
     </PageShell>
   );
 }

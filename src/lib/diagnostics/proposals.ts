@@ -107,9 +107,9 @@ export function proposalTemplate(input: { ownerName: string | null; leadName: st
       doc: doc(
         bullets([
           ["The first bot live and measured within three weeks."],
-          ["A 90-day roadmap of the next bots, in order of hours saved."],
-          ["Every bot on the roadmap deployed, monitored, and reported on weekly."],
-          ["Support until the results agreed at the readout are realized."],
+          ["A list of the next bots, in order of hours saved."],
+          ["Every bot on the list deployed, monitored, and reported on weekly."],
+          ["Support until the results we agree are realized."],
         ])
       ),
     },
@@ -126,26 +126,22 @@ export function proposalTemplate(input: { ownerName: string | null; leadName: st
       key: "plan",
       title: "High-level plan",
       doc: doc(
-        para("The engagement runs in four stages. You can follow each one in your AiMS HQ portal."),
+        para("The engagement runs in three stages. You can follow each one in your AiMS HQ portal."),
         bullets([
           [
-            { b: "Capacity Diagnostic, weeks 1 to 3: " },
-            "we work through the recurring work in your team's week and agree which processes to automate first. As we take on each one, we map the systems it touches and secure access to them. We agree the scope and your Capacity Destination, where the hours we free up should go. Then we build the first bot, put it in use, and measure what it saves.",
-          ],
-          [
-            { b: "Your readout: " },
-            "the first bot measured, hours back measured and projected, your systems map, the next bots in order of hours saved, the recommended bot team, the guardrails each bot works within, and a 90-day roadmap.",
+            { b: "The work, weeks 1 to 3: " },
+            "we list the recurring work in your team's week that a bot could take on, with the hours each would save, and agree which to automate first. As we take on each one, we map the systems it touches and secure access to them. Then we build the first bot, put it in use, and measure what it saves.",
           ],
           [
             { b: "Deployment: " },
-            "we build and launch the bots on the roadmap, securing access to the tools each one needs as we start it. Each one moves from Planned to Building to Testing to Live, with a champion on your team.",
+            "we build and launch the next bots in order of hours saved, securing access to the tools each one needs as we start it. Each task moves from Requirements to Building to Deployed, with a champion on your team.",
           ],
           [
             { b: "Support: " },
-            "we monitor every run, and if a bot is late or stops, we know and act on it. Your portal shows hours saved each week, in total, and in dollars at the agreed rate. Each bot carries a 60 day warranty from the day it goes live.",
+            "we monitor every run, and if a bot is late or stops, we know and act on it. Your portal shows the hours saved so far, the hours a week being saved now, and what that time is worth at the agreed rate. Each bot carries a 60 day warranty from the day it goes live.",
           ],
         ]),
-        para({ b: "Our commitment: " }, "support continues until the results we agree at the readout are realized.")
+        para({ b: "Our commitment: " }, "support continues until the results we agree are realized.")
       ),
     },
     {
