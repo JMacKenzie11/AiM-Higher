@@ -152,8 +152,17 @@ export default async function PeoplePage() {
       subtitle="Everyone on the team, with how their week is going."
     >
       <TrackOnMount event="people.opened" />
-      <section className={styles.card} aria-label="Roster">
-        {canInvite && addOnTop ? <AddPersonDrawer companyId={companyId} /> : null}
+      <section className={styles.card} aria-labelledby="roster">
+        {/* Every card has a title on its navy band (Jason, 2026-11-29). */}
+        <header className={styles.cardHead}>
+          <h2 id="roster" className={styles.h2}>
+            Your team
+          </h2>
+          <span className={styles.cardHeadMeta}>
+            {people.length} {people.length === 1 ? "person" : "people"}
+          </span>
+          {canInvite && addOnTop ? <AddPersonDrawer companyId={companyId} /> : null}
+        </header>
           {people.length === 0 ? (
             <p className={styles.emptyLine}>
               No one on the roster yet.{" "}

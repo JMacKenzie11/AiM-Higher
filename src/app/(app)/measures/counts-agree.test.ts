@@ -207,10 +207,10 @@ describe("someone who owns no function gets no authoring controls", () => {
   });
 
   it("hides the add control when there are none", () => {
-    // Two placements, one with Success Tracking on and one without,
-    // and both have to carry the gate.
+    // One placement since the navy band (2026-11-29): the card's
+    // header, whatever else shows, and it carries the gate.
     const gates = code.match(/addableGroups\.length > 0/g) ?? [];
-    expect(gates.length).toBeGreaterThanOrEqual(2);
+    expect(gates.length).toBeGreaterThanOrEqual(1);
     expect(code).not.toMatch(/\{\s*authoring \?\s*\(\s*<button[^>]*Add a critical/);
   });
 
@@ -418,13 +418,11 @@ describe("functions but no measures still renders a card", () => {
     expect(code).not.toContain("if (!data.hasRows) return null;");
   });
 
-  it("keeps the toolbar, so Add is reachable", () => {
-    // The toolbar shows whenever there is anything to write or
-    // anywhere to add to; addableGroups is every function the caller
-    // can log against, which for an admin is all of them.
-    expect(code).toContain(
-      "{loggableRows.length > 0 || addableGroups.length > 0 ? ("
-    );
+  it("keeps Add in the card's band, so it is reachable", () => {
+    // The band is always there (2026-11-29) and holds Add whenever
+    // there is anywhere to add to; addableGroups is every function the
+    // caller can log against, which for an admin is all of them.
+    expect(code).toContain("<header className={styles.gridHead}>");
     expect(code).toContain(
       "const addableGroups = data.groups.filter((g) => g.canLog);"
     );

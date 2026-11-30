@@ -148,7 +148,8 @@ export function GoalHeroPanel({
       </div>
 
       <div className={heroStyles.card}>
-
+        {/* The card's title on its navy band (Jason, 2026-11-29). */}
+        <h2 className={heroStyles.cardTitle}>{editing ? "Edit this goal" : "Status"}</h2>
         {editing ? (
           <form action={formAction} className={styles.form}>
             <input type="hidden" name="id" value={goal.id} />

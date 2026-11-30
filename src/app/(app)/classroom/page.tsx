@@ -59,7 +59,8 @@ export default async function ClassroomPage() {
       subtitle="A shared library authored by AiMS. Click through to a lesson and watch the trainings inside."
     >
       {hasNothing ? (
-        <section className={styles.card}>
+        <section className={styles.card} aria-labelledby="classroom-lessons">
+          <h2 id="classroom-lessons">Lessons</h2>
           <p className={styles.emptyLine}>
             No lessons published yet. Check back soon.
           </p>

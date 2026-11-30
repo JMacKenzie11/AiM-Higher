@@ -141,12 +141,15 @@ export function AdminClassroomActions({
               flexWrap: "wrap",
             }}
           >
-            <CategoryTitle
-              id={g.id}
-              name={g.name}
-              pending={pending}
-              onError={(text) => setMessage({ ok: false, text })}
-            />
+            {/* A heading, so the card's navy band holds it (2026-11-29). */}
+            <h2 style={{ margin: 0 }}>
+              <CategoryTitle
+                id={g.id}
+                name={g.name}
+                pending={pending}
+                onError={(text) => setMessage({ ok: false, text })}
+              />
+            </h2>
             <button
               type="button"
               className={styles.ghostButton}
@@ -279,6 +282,7 @@ function CategoryTitle({
           border: "none",
           padding: 0,
           textAlign: "left",
+          color: "inherit",
           cursor: pending ? "wait" : "text",
         }}
         onClick={() => {

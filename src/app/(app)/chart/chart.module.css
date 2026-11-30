@@ -34,6 +34,9 @@
    not a separate floating pill. Navy tint + border + shadow so the
    card overlaps the hero cleanly. */
 .chartCard {
+  composes: bandHost from "../../../components/ui/ui.module.css";
+  --band-pad-y: var(--space-4);
+  --band-pad-x: var(--space-5);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -50,6 +53,8 @@
    fit scale, and the chart was already down at 0.15. */
 @media (max-width: 640px) {
   .chartCard {
+    --band-pad-y: var(--space-3);
+    --band-pad-x: var(--space-3);
     padding: var(--space-3) var(--space-3);
   }
 }
@@ -59,7 +64,11 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+}
+
+.chartCardTitle {
+  margin: 0;
 }
 
 .emptyCard {
@@ -444,7 +453,7 @@
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-3) var(--space-5);
-  background: var(--grad-brand);
+  background: var(--panel-bg);
   color: var(--aims-white);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
@@ -559,7 +568,7 @@
 
 .fnHeader {
   padding: var(--space-3) var(--space-3);
-  background: var(--grad-brand);
+  background: var(--panel-bg);
   color: var(--aims-white);
   display: flex;
   align-items: center;
@@ -861,7 +870,7 @@
 }
 
 .detailHero {
-  background: var(--grad-brand);
+  background: var(--panel-bg);
   color: var(--aims-white);
   padding: var(--space-6) var(--space-6) var(--space-8);
 }
