@@ -4,11 +4,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { checkBots } from "@/lib/diagnostics/bot-alerts";
-import { botHealth, botSavings, botSchedule, botStatusLabel, type BotRow, type BotRun } from "@/lib/diagnostics/bots";
+import { botHealth, botStatusLabel, runEveryLabel, runsThisWeek, type BotRow, type BotRun } from "@/lib/diagnostics/bots";
 import { AddRefused } from "./adds";
 import { ReadFailed } from "./reads";
 
-// THE BOT TOOLS (0308). Jason, 2026-10-29: the Capacity Diagnostic's
+// THE BOT TOOLS (0308, tasks in 0334). Jason, 2026-10-29: the Capacity Diagnostic's
 // bots, mostly Grok Bots, report each run to AiMS HQ here, signed in as
 // a system admin, and name themselves by bot code; his Bot Management
 // Grok Bot lists them, or only the ones with a problem.
@@ -40,7 +40,7 @@ export async function recordBotRun(
     p_note: args.note ?? null,
   });
   if (error) refusedOr(error);
-  const run = data as { bot_id: string; bot: string; automation: string; client: string; result: string; items: number };
+  const run = data as { bot_id: string; bot: string; tasks: string[]; client: string; result: string };
   // The alert check, as the service role (lib/diagnostics/bot-alerts.ts).
   // A failure here does not undo the run, which is recorded.
   try {
@@ -51,16 +51,15 @@ export async function recordBotRun(
   return {
     recorded: true,
     bot: run.bot,
-    automation: run.automation,
+    tasks: run.tasks,
     client: run.client,
     result: run.result,
-    items_counted: run.items,
   };
 }
 
 type Listed = {
   bot: BotRow;
-  automation: { title: string; stage: string; goes_live: string | null };
+  tasks: Array<{ name: string; status: string; deployed_on: string | null; hours_saved: number }>;
   client: string;
   runs: BotRun[];
 };
@@ -70,19 +69,17 @@ export async function listBots({ db }: Ctx, args: { problems_only?: boolean }): 
   if (error) refusedOr(error);
   const now = new Date();
   const bots = ((data ?? []) as Listed[]).map((b) => {
-    const health = botHealth(b.bot, b.automation, b.runs, now);
-    const savings = botSavings(b.bot, b.runs, now);
+    const health = botHealth(b.bot, b.tasks.filter((t) => t.status === "deployed").map((t) => t.deployed_on), b.runs, now);
     return {
       bot: b.bot.code,
-      automation: b.automation.title,
+      tasks: b.tasks.map((t) => t.name),
       client: b.client,
-      schedule: botSchedule(b.bot),
+      should_run: runEveryLabel(b.bot.run_every),
       status: botStatusLabel(health.status),
       why: health.reason,
       last_run_at: b.runs[0]?.ran_at ?? null,
       last_result: b.runs[0]?.result ?? null,
-      runs_this_week: savings.runsThisWeek,
-      hours_saved_this_week: Math.round(savings.hoursThisWeek * 10) / 10,
+      runs_this_week: runsThisWeek(b.runs, now),
       problem: health.status === "late" || health.status === "stopped" || health.status === "needs_attention",
     };
   });

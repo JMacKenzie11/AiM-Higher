@@ -1,14 +1,17 @@
-/* The Capacity Diagnostic's pages (0294), in the client portal's look
-   (Jason, 2026-10-29): white rounded cards on the sand, the title in
-   navy with its count beside it and its main action top right, tables
-   with a sand header row, and status chips in their own tone. */
+/* The Capacity Diagnostic's pages (0294), in the app's navy panel look
+   (Jason, 2026-11-30: "apply the new branding to the rest of the app"):
+   a frame of --panel-frame round a white sheet, the title band pulled
+   over the frame's top with its count beside it and its main action top
+   right, tables with a sand header row, and status chips in their own
+   tone. */
 
 .card {
   display: flex;
   flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--panel-bg) border-box;
+  border: var(--panel-frame) solid transparent;
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
   /* A wide table scrolls inside the card instead of widening the page. */
   min-width: 0;
 }
@@ -25,6 +28,29 @@
   gap: var(--space-2) var(--space-3);
   padding: var(--space-4) var(--space-5);
   border-bottom: 1px solid var(--border);
+}
+
+/* The title band: over the frame's top and sides, in the panel. */
+.card > .cardHeader:first-child {
+  margin: calc(var(--panel-frame) * -1) calc(var(--panel-frame) * -1) 0;
+  padding: var(--space-4) calc(var(--space-5) + var(--panel-frame));
+  border-bottom: 0;
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
+  background: var(--panel-bg);
+  color: var(--aims-white);
+}
+
+.card > .cardHeader:first-child .cardTitle {
+  color: var(--aims-white);
+}
+
+.card > .cardHeader:first-child .cardMeta {
+  background: color-mix(in srgb, var(--aims-white) 16%, transparent);
+  color: var(--aims-white);
+}
+
+.card > .cardHeader:first-child :focus-visible {
+  outline-color: var(--aims-chartreuse);
 }
 
 .cardTitle {
