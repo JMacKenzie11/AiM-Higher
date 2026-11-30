@@ -329,6 +329,7 @@
 .issueTitle,
 .issueTitleEditable {
   font: var(--text-body);
+  font-weight: 600;
   color: var(--text);
   white-space: normal;
   word-break: break-word;
@@ -984,6 +985,8 @@
   background: none;
   color: var(--text);
   font: var(--text-body);
+  /* The issue stands out from its details (Jason, 2026-11-29). */
+  font-weight: 600;
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;

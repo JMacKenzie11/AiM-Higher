@@ -381,6 +381,8 @@
 
 .rowDescription {
   font: var(--text-body);
+  /* The row's words stand out from its details (Jason, 2026-11-29). */
+  font-weight: 600;
   color: var(--text);
   margin: 0;
   overflow-wrap: anywhere;

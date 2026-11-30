@@ -46,7 +46,7 @@ import {
   type WorkDrawerApi,
 } from "./context";
 import styles from "./work-drawer.module.css";
-import { commitmentChips, issueChips } from "@/lib/work/drawer-chips";
+import { commitmentChips, issueChips, ownerLabel } from "@/lib/work/drawer-chips";
 
 // THE WORK DRAWER. See context.ts for how rows feed it.
 //
@@ -1173,7 +1173,7 @@ function CommitmentPanel({
     guard.current = { dirty: () => dirtyRef.current, save: () => saveRef.current() };
   }, [guard]);
 
-  const ownerName = c.owner?.full_name ?? "Unassigned";
+  const ownerName = ownerLabel(c);
   const anyEdit = canEdit || ctx.canReassign || canMove || canLink;
 
   return (
@@ -1203,6 +1203,12 @@ function CommitmentPanel({
                 onChange={(e) => setOwnerId(e.target.value)}
               >
                 {ownerId === "" ? <option value="">Unassigned</option> : null}
+                {/* An owner who is not on the roster (they left) keeps
+                    their own option. Without it the browser showed the
+                    roster's first name, as if they owned it. */}
+                {ownerId !== "" && !ctx.roster.some((p) => p.id === ownerId) ? (
+                  <option value={ownerId}>{ownerLabel({ owner_id: ownerId, owner: c.owner_id === ownerId ? c.owner : null })}</option>
+                ) : null}
                 {ctx.roster.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.full_name}

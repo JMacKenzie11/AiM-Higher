@@ -70,7 +70,8 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { reorderMeasuresAction } from "@/lib/measures/reorder-actions";
 import { reorderFunctionsAction } from "@/lib/chart/actions";
-import { Drawer } from "@/components/ui/Drawer";
+import { Drawer, DrawerChips } from "@/components/ui/Drawer";
+import { measureChips } from "@/lib/work/drawer-chips";
 import styles from "./measures.module.css";
 import { simplifyOn } from "@/lib/ui/simplify";
 
@@ -1480,6 +1481,22 @@ export function MeasuresGrid({
           }}
           eyebrow="Critical success factor"
           title={editingRow ? editingRow.description : "Add a new one"}
+          meta={
+            editingRow ? (
+              <DrawerChips
+                chips={measureChips(
+                  {
+                    functionTitle: data.groups.find((g) => g.rows.some((r) => r.id === editingRow.id))?.functionTitle ?? "",
+                    frequencyLabel: editingRow.frequencyLabel,
+                    target: editingRow.target,
+                    cells: editingRow.cells,
+                  },
+                  // This week's Friday: the weeks up to now.
+                  weekEnding
+                )}
+              />
+            ) : null
+          }
         >
           <EditMeasureForm
             key={editingRow ? editingRow.id : `new-${adding}`}
