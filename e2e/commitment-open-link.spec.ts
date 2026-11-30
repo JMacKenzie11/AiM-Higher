@@ -17,7 +17,9 @@ test.describe("a link to one commitment", () => {
     expect(id).toBeTruthy();
 
     await page.goto(`/commitments?open=${id}`);
-    const drawer = page.getByRole("dialog", { name: "Commitment" });
+    // The drawer is named by the commitment's own words since 2026-11-29;
+    // "Commitment" is the label above them.
+    const drawer = page.getByTestId("drawer-panel").filter({ hasText: "Commitment" });
     await expect(drawer).toBeVisible({ timeout: 30_000 });
     await expect(page).not.toHaveURL(/[?&]open=/);
   });
