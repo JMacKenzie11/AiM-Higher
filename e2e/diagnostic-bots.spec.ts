@@ -43,11 +43,17 @@ test.describe("Diagnostic bots", () => {
     await auto.getByLabel("Runs").selectOption("day");
     await auto.getByLabel("One item is a").fill("invoice");
     await auto.getByLabel("Agreed minutes saved per item").fill("5");
-    await auto.getByLabel(/^Agreed hourly rate/).fill("45");
+    await auto.getByLabel(/^Agreed hourly rate/).fill("$45");
     await expect(auto.getByText("Copy setup instructions")).toHaveCount(0);
+    // The automation saves and the bot is refused: the drawer stays on the
+    // automation that now exists, so the second Save updates it.
+    await auto.getByRole("button", { name: "Save" }).click();
+    await expect(auto.getByRole("alert")).toContainText("The automation is saved. The bot isn't", { timeout: 15_000 });
+    await auto.getByLabel(/^Agreed hourly rate/).fill("45");
     await auto.getByRole("button", { name: "Save" }).click();
     const row = automations.getByRole("row").filter({ hasText: "Invoice matching" });
     await expect(row.getByText("Running well", { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(row).toHaveCount(1);
 
     // ---- a failed run, as a bot would report it ----
     const admin = devAdmin();
