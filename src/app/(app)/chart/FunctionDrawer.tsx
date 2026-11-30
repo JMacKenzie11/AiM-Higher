@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Drawer } from "@/components/ui/Drawer";
+import { Drawer, DrawerChips } from "@/components/ui/Drawer";
+import { functionChips } from "@/lib/work/drawer-chips";
 import { useOpenRecord } from "@/components/aimee/OpenRecord";
 import {
   createFunctionCompetencyAction,
@@ -170,6 +171,7 @@ export function FunctionDrawer({
       name="chart-function"
       eyebrow="Function"
       title={detail?.fn.title ?? "Function"}
+      meta={detail ? <DrawerChips chips={functionChips(detail)} /> : null}
     >
       {error ? (
         <p role="alert" className={styles.fnDrawerError}>
