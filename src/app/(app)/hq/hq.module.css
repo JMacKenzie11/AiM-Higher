@@ -217,6 +217,8 @@
   padding: 0;
   color: var(--primary);
   text-decoration: none;
+  /* The row's name stands out from its details (Jason, 2026-11-29). */
+  font-weight: 600;
 }
 
 .attentionNameLink:hover {
