@@ -66,7 +66,8 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-5);
-  background: var(--grad-brand);
+  /* The navy panel's colours (2026-11-29), as every card's title. */
+  background: var(--panel-bg);
   color: var(--aims-white);
 }
 
@@ -85,12 +86,12 @@
 }
 
 .close {
-  background: transparent;
-  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   color: var(--aims-white);
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -101,7 +102,7 @@
 }
 
 .close:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.18);
 }
 
 /* min-height: 0 so this actually scrolls. A flex child's default
@@ -135,7 +136,7 @@
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
   border-top: 1px solid var(--border);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--aims-navy-tint) 45%, var(--surface));
 }
 
 @keyframes scrimIn {

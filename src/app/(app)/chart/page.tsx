@@ -70,11 +70,11 @@ export default async function ChartPage() {
       }
     >
       <div className={styles.chartCard}>
-        {isAdmin ? (
-          <div className={styles.chartCardHeader}>
-            <ChartAddFunction people={roster} parentOptions={parentOptions} />
-          </div>
-        ) : null}
+        {/* The card's title on its navy band (Jason, 2026-11-29). */}
+        <div className={styles.chartCardHeader}>
+          <h2 className={styles.chartCardTitle}>Your chart</h2>
+          {isAdmin ? <ChartAddFunction people={roster} parentOptions={parentOptions} /> : null}
+        </div>
 
         {roots.length === 0 ? (
           <EmptyChart isAdmin={isAdmin} />

@@ -174,14 +174,16 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
   /* No overflow: hidden here — it would clip the priority picker's
      dropdown when it opens downward from the inline add row. The
      header takes its own top-corner border-radius so nothing bleeds
      past the card. */
+  /* The navy panel (2026-11-29): a frame round a white sheet. */
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--panel-bg) border-box;
+  border: var(--panel-frame) solid transparent;
+  border-top-width: 0;
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
 }
 
 /* The card's navy band, as on the meeting's step cards (2026-11-23):
@@ -193,8 +195,13 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
-  background: var(--aims-navy);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  /* Out over the frame: same corner, same colours, no seam. */
+  background: var(--panel-bg);
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
+  margin-left: calc(var(--panel-frame) * -1);
+  margin-right: calc(var(--panel-frame) * -1);
+  padding-left: calc(var(--space-5) + var(--panel-frame));
+  padding-right: calc(var(--space-5) + var(--panel-frame));
 }
 
 .groupTitle {

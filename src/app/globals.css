@@ -10,6 +10,19 @@
    as CSS variables on <html>. Rebind the brand token fonts to those
    so tokens.css remains the single source of truth for typography. */
 :root {
+  /* THE NAVY PANEL (Jason, 2026-11-29: "build this for every page, drawer
+     etc."; mock https://claude.ai/artifact/XYgGm4eF4WYJ91WV5RbJ8E). One
+     look for every titled card, the page hero and the drawer's header:
+     cobalt into navy with a sky light from the top left. Every stop is in
+     px from the top-left corner, so a card's frame and its header, which
+     share that corner, paint the same colours at the same points with no
+     seam between them. The content sits on a white sheet inside the frame. */
+  --panel-bg:
+    radial-gradient(560px 260px at 60px 0, rgba(140, 196, 223, 0.2), transparent 70%),
+    linear-gradient(135deg, var(--aims-cobalt-hover) 0, var(--aims-navy) 560px);
+  --panel-frame: 10px;
+  --panel-radius: 18px;
+  --panel-shadow: 0 10px 24px rgba(31, 51, 82, 0.18);
   --font-sans: var(--next-font-inter), -apple-system, "Segoe UI", sans-serif;
   --font-body: var(--next-font-figtree), var(--next-font-inter), -apple-system,
     sans-serif;

@@ -367,18 +367,18 @@
 }
 
 .sfaCard {
-  /* The corner circles every other card in the app carries, as a
-     background rather than the component: these cards hold add panels
-     that open below their trigger and would be clipped by the
-     overflow the component needs. See CardAccent.module.css. */
-  composes: accentSurface from "../../../components/ui/CardAccent.module.css";
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  /* No corner circles since the navy panel (2026-11-29): the panel is
+     painted with background images, which the circles' calm-visuals
+     rule clears. */
   padding: 0;
   transition: box-shadow var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
+  /* The navy panel (2026-11-29): a frame round a white sheet. */
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--panel-bg) border-box;
+  border: var(--panel-frame) solid transparent;
+  border-top-width: 0;
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
 }
 
 .sfaCard:hover {
@@ -588,13 +588,15 @@
 /* Standalone Goals and Standalone Quarterly Priorities: the same
    card as a focus area, with a navy title band (2026-11-23). */
 .orphanCard {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
   padding: 0;
   display: flex;
   flex-direction: column;
+  /* The navy panel (2026-11-29): a frame round a white sheet. */
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--panel-bg) border-box;
+  border: var(--panel-frame) solid transparent;
+  border-top-width: 0;
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
 }
 
 .orphanHeader {
@@ -602,8 +604,13 @@
   flex-direction: column;
   gap: var(--space-1);
   padding: var(--space-4) var(--space-5);
-  background: var(--aims-navy);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  /* Out over the frame: same corner, same colours, no seam. */
+  background: var(--panel-bg);
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
+  margin-left: calc(var(--panel-frame) * -1);
+  margin-right: calc(var(--panel-frame) * -1);
+  padding-left: calc(var(--space-5) + var(--panel-frame));
+  padding-right: calc(var(--space-5) + var(--panel-frame));
 }
 
 .orphanTitle {
@@ -1046,12 +1053,17 @@
    matches in specificity and must win over. */
 .sfaCard > .sfaSummary {
   padding: var(--space-4) var(--space-5);
-  background: var(--aims-navy);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  /* Out over the frame: same corner, same colours, no seam. */
+  background: var(--panel-bg);
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
+  margin-left: calc(var(--panel-frame) * -1);
+  margin-right: calc(var(--panel-frame) * -1);
+  padding-left: calc(var(--space-5) + var(--panel-frame));
+  padding-right: calc(var(--space-5) + var(--panel-frame));
 }
 
 .sfaCard:not([open]) > .sfaSummary {
-  border-radius: var(--radius-md);
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
 }
 
 .sfaCard > .sfaSummary .levelLabel {

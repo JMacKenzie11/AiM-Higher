@@ -84,7 +84,7 @@
   min-width: 0;
 }
 .navy {
-  background: var(--aims-navy);
+  background: var(--panel-bg);
   color: var(--aims-white);
 }
 .lbl {
@@ -319,7 +319,7 @@
   transform: translateY(-4px) rotate(-0.4deg);
 }
 .gold {
-  background: var(--aims-navy);
+  background: var(--panel-bg);
   color: var(--aims-white);
 }
 .medal {

@@ -280,6 +280,8 @@ async function AssembledDocument({
     <>
       {generatedAtIso ? (
         <div className={styles.regenerateBar}>
+          {/* A navy bar with its title (Jason, 2026-11-29). */}
+          <h2 className={styles.regenerateTitle}>Role description</h2>
           <span className={styles.regenerateMeta}>
             Last generated {formatRelative(generatedAtIso)}
           </span>

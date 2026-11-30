@@ -65,11 +65,13 @@
 .card {
   display: flex;
   flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
   overflow: hidden;
+  /* The navy panel (2026-11-29): a frame round a white sheet. */
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--panel-bg) border-box;
+  border: var(--panel-frame) solid transparent;
+  border-top-width: 0;
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
 }
 
 .emptyLine {
@@ -158,10 +160,12 @@
      card. */
   min-height: 24rem;
   gap: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  /* The navy panel (2026-11-29): a frame round a white sheet. */
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--panel-bg) border-box;
+  border: var(--panel-frame) solid transparent;
+  border-top-width: 0;
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
 }
 
 /* In Aimee's panel (ChatView variant="panel"): the card fills the
@@ -229,14 +233,19 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  background: var(--aims-navy);
   color: var(--aims-white);
   padding: var(--space-4) var(--space-5);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  /* Out over the frame: same corner, same colours, no seam. */
+  background: var(--panel-bg);
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
+  margin-left: calc(var(--panel-frame) * -1);
+  margin-right: calc(var(--panel-frame) * -1);
+  padding-left: calc(var(--space-5) + var(--panel-frame));
+  padding-right: calc(var(--space-5) + var(--panel-frame));
 }
 
 /* Keyboard focus on the navy band: chartreuse, as on the sidebar. */
@@ -649,7 +658,7 @@
 /* Empty state */
 .emptyState {
   padding: var(--space-6);
-  background: var(--grad-brand);
+  background: var(--panel-bg);
   color: var(--aims-white);
   border-radius: var(--radius-md);
   text-align: center;
@@ -836,8 +845,14 @@
    take the navy band (Scoreboard theme, 2026-11-24). */
 .listBand {
   align-items: center;
-  background: var(--aims-navy);
   border-bottom: none;
+  /* Out over the frame: same corner, same colours, no seam. */
+  background: var(--panel-bg);
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
+  margin-left: calc(var(--panel-frame) * -1);
+  margin-right: calc(var(--panel-frame) * -1);
+  padding-left: calc(var(--space-5) + var(--panel-frame));
+  padding-right: calc(var(--space-5) + var(--panel-frame));
 }
 
 .listBand :focus-visible {

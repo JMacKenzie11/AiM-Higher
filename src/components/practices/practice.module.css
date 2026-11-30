@@ -164,7 +164,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
-  background: var(--grad-brand);
+  background: var(--panel-bg);
   color: var(--aims-white);
 }
 

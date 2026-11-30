@@ -1069,6 +1069,36 @@ export function MeasuresGrid({
 
   return (
     <div className={styles.gridStack}>
+      {/* The card's title on its navy band, with the save status and
+          Add (Jason, 2026-11-29: every card has a title). */}
+      <header className={styles.gridHead}>
+        <h2 className={styles.gridEmptyTitle}>Critical Success Factors</h2>
+        <div className={styles.gridToolbarActions}>
+          {loggableRows.length > 0 && autosave ? (
+            <span className={styles.autosaveStatus} role="status" aria-live="polite">
+              {pending ? "Saving…" : "Changes save as you go"}
+            </span>
+          ) : loggableRows.length > 0 ? (
+            <button
+              type="button"
+              className={uiStyles.btnPrimary}
+              onClick={() => save()}
+              disabled={pending}
+            >
+              {pending ? "Saving…" : "Save"}
+            </button>
+          ) : null}
+          {addableGroups.length > 0 ? (
+            <button
+              type="button"
+              className={`${uiStyles.btnSecondary}`}
+              onClick={() => setAdding(addableGroups[0].functionId)}
+            >
+              <PlusIcon />Add a critical success factor
+            </button>
+          ) : null}
+        </div>
+      </header>
       {reorderError ? (
         <p role="alert" className={styles.reorderError}>
           {reorderError}
@@ -1083,7 +1113,7 @@ export function MeasuresGrid({
           sweep chases you, not whether you may record a number, so
           what shows here is only ever about what this caller may
           write. */}
-      {loggableRows.length > 0 || addableGroups.length > 0 ? (
+      {showStrip ? (
         <div className={styles.gridToolbar}>
           {showStrip ? (
             <StripView
@@ -1091,45 +1121,12 @@ export function MeasuresGrid({
               needsOnly={needsOnly !== null}
               onToggleNeeds={toggleNeedsOnly}
             />
-          ) : !data.hasRows ? (
-            // The card still has to read as a card. With no measures
-            // there is no count to show, so the title takes the slot
-            // the strip normally occupies and the Add button keeps
-            // its place beside it.
-            <h2 className={styles.gridEmptyTitle}>
-              Critical Success Factors
-            </h2>
           ) : (
             // Holds the left half of the row so the actions stay
             // right, rather than sliding across when there is nothing
             // to count.
             <span />
           )}
-          <div className={styles.gridToolbarActions}>
-            {loggableRows.length > 0 && autosave ? (
-              <span className={styles.autosaveStatus} role="status" aria-live="polite">
-                {pending ? "Saving…" : "Changes save as you go"}
-              </span>
-            ) : loggableRows.length > 0 ? (
-              <button
-                type="button"
-                className={uiStyles.btnPrimary}
-                onClick={() => save()}
-                disabled={pending}
-              >
-                {pending ? "Saving…" : "Save"}
-              </button>
-            ) : null}
-            {addableGroups.length > 0 ? (
-              <button
-                type="button"
-                className={`${uiStyles.btnSecondary}`}
-                onClick={() => setAdding(addableGroups[0].functionId)}
-              >
-                <PlusIcon />Add a critical success factor
-              </button>
-            ) : null}
-          </div>
         </div>
       ) : null}
 

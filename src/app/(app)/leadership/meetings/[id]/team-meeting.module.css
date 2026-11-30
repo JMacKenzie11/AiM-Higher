@@ -14,7 +14,7 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: var(--grad-brand);
+  background: var(--panel-bg);
   color: var(--aims-white);
   border-radius: 24px;
   padding: var(--space-6) var(--space-6) 120px;

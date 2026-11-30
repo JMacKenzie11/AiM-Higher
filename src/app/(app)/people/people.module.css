@@ -23,9 +23,10 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: var(--aims-navy);
+  background: var(--panel-bg);
   color: var(--aims-white);
   border-radius: 24px;
+  box-shadow: var(--panel-shadow);
   padding: var(--space-6);
 }
 
@@ -35,12 +36,12 @@
   z-index: -1;
   width: 420px;
   height: 420px;
-  top: -220px;
-  right: -120px;
+  bottom: -260px;
+  right: -160px;
   border-radius: 50%;
-  background: var(--aims-cobalt);
+  background: var(--aims-chartreuse);
   filter: blur(90px);
-  opacity: 0.5;
+  opacity: 0.1;
   pointer-events: none;
 }
 
@@ -159,6 +160,22 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.cardHead > div {
+  margin-left: auto;
+}
+
+.cardHeadMeta {
+  font: var(--text-body-sm);
 }
 
 .h2 {
@@ -589,4 +606,8 @@
    its capitals back. The id and the doubled class outrank that rule. */
 :root[data-simplify~="calm-visuals"] :global(#content) .capCell.capCell {
   text-transform: capitalize;
+}
+
+.cardHead .rosterHead {
+  margin: 0;
 }

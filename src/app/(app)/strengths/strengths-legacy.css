@@ -60,7 +60,7 @@
 }
 
 .hero-bg {
-  background: var(--grad-brand);
+  background: var(--panel-bg);
   color: var(--aims-white);
   padding: var(--space-6);
   border-radius: var(--radius-md);
@@ -120,7 +120,7 @@
 }
 
 .hero-shell {
-  background: var(--grad-brand);
+  background: var(--panel-bg);
   color: var(--aims-white);
   padding: var(--space-6) 0 var(--space-8);
   /* Horizontal bleed reads --page-gutter, so it cancels the app

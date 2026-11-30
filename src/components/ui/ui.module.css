@@ -448,10 +448,12 @@
    can compose it rather than restating it. Host: composes bandCard;
    then <header class=cardBand> + <div class=cardBandBody>. */
 .bandCard {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  /* The navy panel: a frame of --panel-frame around a white sheet. */
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--panel-bg) border-box;
+  border: var(--panel-frame) solid transparent;
+  border-top-width: 0;
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -463,10 +465,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  background: var(--aims-navy);
+  /* Out over the frame, so it shares the card's corner and colours. */
+  margin: 0 calc(var(--panel-frame) * -1);
+  padding: var(--space-4) calc(var(--space-5) + var(--panel-frame));
+  background: var(--panel-bg);
   color: var(--aims-white);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
 }
 
 .cardBand :focus-visible {
@@ -514,15 +518,25 @@
   --band-pad-x: var(--space-6);
 }
 
+/* The navy panel: a frame of --panel-frame round a white sheet. The
+   title below is pulled out over the frame's top and sides; every such
+   card has a title (Jason, 2026-11-29). */
+.bandHost {
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--panel-bg) border-box !important;
+  border: var(--panel-frame) solid transparent !important;
+  border-radius: var(--panel-radius) !important;
+  box-shadow: var(--panel-shadow) !important;
+}
+
 .bandHost > :is(h2, h3):first-child,
 .bandHost > [aria-hidden="true"] + [aria-hidden="true"] + :is(h2, h3),
 .bandHost > :first-child:is(header, div):has(> :is(h2, h3), > div > :is(h2, h3)),
 .bandHost > [aria-hidden="true"] + [aria-hidden="true"] + :is(header, div):has(> :is(h2, h3), > div > :is(h2, h3)) {
-  margin: calc(var(--band-pad-y) * -1) calc(var(--band-pad-x) * -1) 0;
-  padding: var(--space-4) var(--band-pad-x);
-  background: var(--aims-navy);
+  margin: calc((var(--band-pad-y) + var(--panel-frame)) * -1) calc((var(--band-pad-x) + var(--panel-frame)) * -1) 0;
+  padding: var(--space-4) calc(var(--band-pad-x) + var(--panel-frame));
+  background: var(--panel-bg);
   color: var(--aims-white);
-  border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
 }
 
 .bandHost > :is(h2, h3):first-child,
@@ -545,6 +559,17 @@
 }
 
 @media print {
+  .bandHost,
+  .bandCard {
+    background: none !important;
+    border: 1px solid #ccc !important;
+    box-shadow: none !important;
+  }
+  .cardBand {
+    margin: 0;
+    background: none;
+    color: inherit;
+  }
   .bandHost > :is(h2, h3):first-child,
   .bandHost > [aria-hidden="true"] + [aria-hidden="true"] + :is(h2, h3),
   .bandHost > :first-child:is(header, div):has(> :is(h2, h3), > div > :is(h2, h3)),
