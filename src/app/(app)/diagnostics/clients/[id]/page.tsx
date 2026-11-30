@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireDiagnostics } from "@/lib/diagnostics/access";
-import { getClient, listAutomationAccounts, listBots, listClientPeople, listProposals } from "@/lib/diagnostics/service";
+import { getClient, listAutomationAccounts, listBots, listClientPeople, listClientTasks, listProposals } from "@/lib/diagnostics/service";
 import { CLIENT_SOURCES } from "@/lib/diagnostics/types";
 import { PageShell } from "@/components/ui/PageShell";
 import { ClientButton } from "../../ClientDrawer";
 import { ArchiveButton, StartDiagnosticButton } from "../../ActionButtons";
 import { shortDate } from "../../format";
 import { DecisionChip, StatusChip } from "../../Chips";
-import { Automations } from "./Automations";
+import { AutomationTasks } from "./AutomationTasks";
+import { ClientBots } from "./ClientBots";
 import { People } from "./People";
 import { AutomationAccounts } from "../../AutomationAccounts";
 import { Proposals } from "./Proposals";
@@ -18,15 +19,22 @@ export const metadata = { title: "Diagnostic client" };
 
 type PageProps = { params: Promise<{ id: string }> };
 
-// One client: their details, the automations being built for them
-// (0306), the people who sign in to see them (0307), their proposals
-// (0312), and every diagnostic run for them.
+// One client: their details, the tasks being automated for them and the
+// bots doing them (0334), the people who sign in to see them (0307),
+// their proposals (0312), and every diagnostic run for them.
 export default async function DiagnosticClientPage({ params }: PageProps) {
   await requireDiagnostics();
   const { id } = await params;
-  const [found, people, bots, proposals, accounts] = await Promise.all([getClient(id), listClientPeople(id), listBots(id), listProposals(id), listAutomationAccounts(id)]);
+  const [found, people, bots, tasks, proposals, accounts] = await Promise.all([
+    getClient(id),
+    listClientPeople(id),
+    listBots(id),
+    listClientTasks(id),
+    listProposals(id),
+    listAutomationAccounts(id),
+  ]);
   if (!found) notFound();
-  const { client, diagnostics, automations, automationSource } = found;
+  const { client, diagnostics } = found;
   const ownerEmail = client.owner_email?.trim().toLowerCase() || null;
   const ownerHasLogin = Boolean(ownerEmail && people.some((p) => p.email?.toLowerCase() === ownerEmail));
   const source = CLIENT_SOURCES.find((s) => s.value === client.source)?.label;
@@ -72,15 +80,9 @@ export default async function DiagnosticClientPage({ params }: PageProps) {
         </ul>
       </section>
 
-      <Automations
-        clientId={client.id}
-        clientName={client.name}
-        country={client.country}
-        automations={automations}
-        bots={bots}
-        sourceId={automationSource?.id ?? null}
-        archived={Boolean(client.archived_at)}
-      />
+      <AutomationTasks clientId={client.id} tasks={tasks} bots={bots} archived={Boolean(client.archived_at)} />
+
+      <ClientBots clientId={client.id} clientName={client.name} country={client.country} bots={bots} tasks={tasks} archived={Boolean(client.archived_at)} />
 
       <People clientId={client.id} people={people} archived={Boolean(client.archived_at)} />
 

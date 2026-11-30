@@ -9,7 +9,6 @@ import { winPattern } from "./win-patterns";
 import { isStep, statusAfterVisiting, type DiagnosticStep } from "./steps";
 import {
   AGENT_TYPES,
-  AUTOMATION_STAGES,
   BUILD_EFFORTS,
   CLIENT_SOURCES,
   INTAKE_CHANNELS,
@@ -26,7 +25,6 @@ import {
   type RoadmapItem,
 } from "./types";
 import { rollUpTitles } from "./titles";
-import { automationsFromDiagnostic } from "./automations";
 import { BOT_CODE } from "./bots";
 import { parseParticipantLines } from "./participants";
 import { getDiagnostic, readoutToday } from "./service";
@@ -1055,161 +1053,161 @@ export async function recordDecisionAction(id: string, decision: "sprint" | "dec
   return { ok: true };
 }
 
-// ---- Automations (0306) --------------------------------------------
+// ---- Automation tasks (0334) ---------------------------------------
 
-export type AutomationInput = {
-  title: string;
-  stage: string;
-  build_starts?: string;
-  goes_live?: string;
-  champion?: string;
-  latest_update?: string;
-  // 0315: "", "waiting" or "secured", and what is needed.
-  access_status?: string;
-  access_note?: string;
+export type ClientTaskStatus = "requirements" | "building" | "deployed";
+const CLIENT_TASK_STATUSES: ClientTaskStatus[] = ["requirements", "building", "deployed"];
+
+export type ClientTaskInput = {
+  name: string;
+  who?: string;
+  category?: string;
+  hours_saved?: string | number | null;
+  status?: string;
+  deployed_on?: string;
+  // Every bot that does this task; the links are replaced with these.
+  bot_ids?: string[];
 };
 
-export async function saveAutomationAction(clientId: string, id: string | null, input: AutomationInput): Promise<DxResult> {
+const today = () => new Date().toISOString().slice(0, 10);
+
+// Saves one task, and which bots do it. Deployed needs a day it started
+// saving: today, unless one is given. Leaving Deployed clears it.
+export async function saveClientTaskAction(clientId: string, id: string | null, input: ClientTaskInput): Promise<DxResult> {
   const supabase = await caller();
-  const title = text(input.title, 300);
-  if (!title) return { ok: false, message: "Give the automation a name." };
-  if (!AUTOMATION_STAGES.some((s) => s.value === input.stage)) return { ok: false, message: "Choose a stage." };
-  const buildStarts = isoDate(input.build_starts);
-  const goesLive = isoDate(input.goes_live);
-  if (buildStarts === "bad" || goesLive === "bad") return { ok: false, message: "That date doesn't look right." };
-  if (buildStarts && goesLive && goesLive < buildStarts) return { ok: false, message: "It goes live on or after the day the build starts." };
-  const update = text(input.latest_update, 2000);
-  const row: Record<string, unknown> = {
-    title,
-    stage: input.stage,
-    build_starts: buildStarts,
-    goes_live: goesLive,
-    champion: text(input.champion, 200),
-    latest_update: update,
-    access_status: input.access_status === "waiting" || input.access_status === "secured" ? input.access_status : null,
-    access_note: text(input.access_note, 300),
+  const name = text(input.name, 300);
+  if (!name) return { ok: false, message: "Name the task." };
+  const status = (input.status ?? "requirements") as ClientTaskStatus;
+  if (!CLIENT_TASK_STATUSES.includes(status)) return { ok: false, message: "Choose a status." };
+  const hours = numberIn(input.hours_saved, 0, 1000);
+  if (hours === "bad") return { ok: false, message: "Hours saved a week should be a number from 0 to 1000." };
+  const deployed = isoDate(input.deployed_on);
+  if (deployed === "bad") return { ok: false, message: "That date doesn't look right." };
+  const row = {
+    name,
+    who: text(input.who, 200),
+    category: text(input.category, 120),
+    hours_saved: hours ?? 0,
+    status,
+    deployed_on: status === "deployed" ? deployed ?? today() : null,
   };
-  // The date beside the update moves only when its words do.
-  let prior: string | null = null;
+  let taskId = id;
   if (id) {
-    const { data: was } = await supabase.from("diagnostic_automations").select("latest_update").eq("id", id).maybeSingle<{ latest_update: string | null }>();
-    prior = was?.latest_update ?? null;
+    const { data } = await supabase.from("diagnostic_client_tasks").update(row).eq("id", id).eq("client_id", clientId).select("id");
+    if (!data?.length) return REFUSED;
+  } else {
+    const { data: last } = await supabase
+      .from("diagnostic_client_tasks")
+      .select("position")
+      .eq("client_id", clientId)
+      .order("position", { ascending: false })
+      .limit(1)
+      .maybeSingle<{ position: number }>();
+    const { data } = await supabase
+      .from("diagnostic_client_tasks")
+      .insert({ ...row, client_id: clientId, position: (last?.position ?? 0) + 1 })
+      .select("id");
+    if (!data?.length) return REFUSED;
+    taskId = data[0].id;
   }
-  if (!id || update !== prior) row.latest_update_at = update ? new Date().toISOString() : null;
-  const { data } = id
-    ? await supabase.from("diagnostic_automations").update(row).eq("id", id).eq("client_id", clientId).select("id")
-    : await supabase.from("diagnostic_automations").insert({ ...row, client_id: clientId }).select("id");
-  if (!data?.length) return REFUSED;
+  if (input.bot_ids) {
+    const linked = await replaceLinks(supabase, clientId, "task_id", taskId!, "bot_id", input.bot_ids);
+    if (!linked) return { ok: false, message: "The task is saved. Its bots aren't. Try again." };
+  }
   touched(undefined, clientId);
-  return { ok: true, id: data[0].id };
+  revalidatePath("/diagnostics/bots");
+  return { ok: true, id: taskId! };
 }
 
-export async function deleteAutomationAction(clientId: string, id: string): Promise<DxResult> {
+// Removes a task. Its bots stay; they just stop doing it.
+export async function deleteClientTaskAction(clientId: string, id: string): Promise<DxResult> {
   const supabase = await caller();
-  const { data, error } = await supabase.from("diagnostic_automations").delete().eq("id", id).eq("client_id", clientId).select("id");
-  // A bot holds its automation (0308, ON DELETE RESTRICT).
-  if (error?.code === "23503") return { ok: false, message: "Remove its bot first." };
+  const { data } = await supabase.from("diagnostic_client_tasks").delete().eq("id", id).eq("client_id", clientId).select("id");
   if (!data?.length) return REFUSED;
+  touched(undefined, clientId);
+  revalidatePath("/diagnostics/bots");
+  return { ok: true };
+}
+
+// The tasks in the order given (drag to reorder).
+export async function reorderClientTasksAction(clientId: string, ids: string[]): Promise<DxResult> {
+  const supabase = await caller();
+  const results = await Promise.all(
+    ids.slice(0, 1000).map((id, i) => supabase.from("diagnostic_client_tasks").update({ position: i + 1 }).eq("id", id).eq("client_id", clientId).select("id"))
+  );
+  if (results.some((r) => !r.data?.length)) return REFUSED;
   touched(undefined, clientId);
   return { ok: true };
 }
 
-// The first win and the roadmap's next wins of one diagnostic, added
-// to its client's automations. A title already there is skipped.
-export async function addAutomationsFromDiagnosticAction(diagnosticId: string): Promise<DxResult & { added?: number }> {
-  const supabase = await caller();
-  const { data: dx } = await supabase
-    .from("diagnostics")
-    .select("client_id, roadmap")
-    .eq("id", diagnosticId)
-    .maybeSingle<{ client_id: string; roadmap: RoadmapItem[] }>();
-  if (!dx) return REFUSED;
-  const [{ data: win }, { data: existing }] = await Promise.all([
-    supabase.from("diagnostic_wins").select("title, in_use_from").eq("diagnostic_id", diagnosticId).eq("is_first_win", true).maybeSingle<{ title: string; in_use_from: string | null }>(),
-    supabase.from("diagnostic_automations").select("title").eq("client_id", dx.client_id).limit(500),
-  ]);
-  const rows = automationsFromDiagnostic(win ?? null, dx.roadmap ?? [], ((existing ?? []) as Array<{ title: string }>).map((a) => a.title));
-  if (rows.length === 0) return { ok: true, added: 0 };
-  const { data } = await supabase
-    .from("diagnostic_automations")
-    .insert(rows.map((r) => ({ ...r, client_id: dx.client_id, diagnostic_id: diagnosticId })))
-    .select("id");
-  if (!data?.length) return REFUSED;
-  touched(undefined, dx.client_id);
-  return { ok: true, added: data.length };
+type Db = Awaited<ReturnType<typeof caller>>;
+
+// Makes one side's links exactly `want`: deletes the rest, adds the new.
+async function replaceLinks(supabase: Db, clientId: string, side: "task_id" | "bot_id", id: string, other: "task_id" | "bot_id", want: string[]): Promise<boolean> {
+  const unique = [...new Set(want.filter((x) => typeof x === "string" && x))].slice(0, 200);
+  const { data: have, error } = await supabase.from("diagnostic_bot_tasks").select("bot_id, task_id").eq(side, id).eq("client_id", clientId);
+  if (error) return false;
+  const current = new Set(((have ?? []) as Array<Record<"bot_id" | "task_id", string>>).map((l) => l[other]));
+  const remove = [...current].filter((x) => !unique.includes(x));
+  const add = unique.filter((x) => !current.has(x));
+  if (remove.length) {
+    const { error: e } = await supabase.from("diagnostic_bot_tasks").delete().eq(side, id).eq("client_id", clientId).in(other, remove);
+    if (e) return false;
+  }
+  if (add.length) {
+    const { error: e } = await supabase.from("diagnostic_bot_tasks").insert(add.map((x) => ({ [side]: id, [other]: x, client_id: clientId })));
+    if (e) return false;
+  }
+  return true;
 }
 
-// ---- Bots (0308) ---------------------------------------------------
+// ---- Bots (0308, simplified in 0334) -------------------------------
 
 export type BotInput = {
   code: string;
-  kind: string;
-  every?: string;
-  every_hours?: string | number | null;
-  at_time?: string;
-  trigger_text?: string;
-  safety_every?: string;
-  item_noun?: string;
-  minutes_per_item?: string | number | null;
+  run_every?: string;
   hourly_rate?: string | number | null;
   currency?: string;
-  agreed_on?: string;
+  // Every task this bot does; the links are replaced with these.
+  task_ids?: string[];
 };
 
-const EVERY = ["hours", "day", "weekday", "week", "month"];
-const SAFETY = ["day", "weekday", "week"];
+const RUN_EVERY = ["day", "week", "month", "quarter"];
 
-// Adds or changes the bot behind one automation. One bot each.
-export async function saveBotAction(clientId: string, automationId: string, input: BotInput): Promise<DxResult> {
+export async function saveBotAction(clientId: string, id: string | null, input: BotInput): Promise<DxResult> {
   const supabase = await caller();
   const code = (input.code ?? "").trim().toLowerCase();
   if (code.length < 3 || code.length > 60 || !BOT_CODE.test(code)) {
     return { ok: false, message: "A bot code is 3 to 60 lower case letters and digits, joined by hyphens." };
   }
-  if (input.kind !== "scheduled" && input.kind !== "triggered") return { ok: false, message: "Choose how the bot starts." };
-  const scheduled = input.kind === "scheduled";
-  const every = scheduled ? input.every ?? "" : null;
-  if (scheduled && !EVERY.includes(every ?? "")) return { ok: false, message: "Choose how often it runs." };
-  let everyHours: number | null = null;
-  if (every === "hours") {
-    const n = numberIn(input.every_hours, 1, 24);
-    if (n === "bad" || n == null || !Number.isInteger(n)) return { ok: false, message: "Every how many hours: a whole number from 1 to 24." };
-    everyHours = n;
+  const every = input.run_every ?? "week";
+  if (!RUN_EVERY.includes(every)) return { ok: false, message: "Choose how often it should run at least." };
+  const rate = numberIn(typeof input.hourly_rate === "string" ? input.hourly_rate.replace(/^\$/, "") : input.hourly_rate, 0, 100000);
+  if (rate === "bad") return { ok: false, message: "The hourly rate should be a number, like 50." };
+  // kind stays 'triggered' with no safety net: the old schedule columns
+  // (0308) are no longer read, and that pair satisfies their checks.
+  const row = { code, run_every: every, hourly_rate: rate ?? 0, currency: input.currency === "USD" ? "USD" : "CAD" };
+  let botId = id;
+  if (id) {
+    const { data, error } = await supabase.from("diagnostic_bots").update(row).eq("id", id).eq("client_id", clientId).select("id");
+    if (error?.code === "23505") return { ok: false, message: "Another bot already has that code." };
+    if (!data?.length) return REFUSED;
+  } else {
+    const { data, error } = await supabase.from("diagnostic_bots").insert({ ...row, kind: "triggered", client_id: clientId }).select("id");
+    if (error?.code === "23505") return { ok: false, message: "Another bot already has that code." };
+    if (!data?.length) return REFUSED;
+    botId = data[0].id;
   }
-  const at = scheduled && every !== "hours" ? text(input.at_time, 5) : null;
-  if (at && !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(at)) return { ok: false, message: "That time doesn't look right." };
-  const safety = !scheduled && input.safety_every && SAFETY.includes(input.safety_every) ? input.safety_every : null;
-  const minutes = numberIn(input.minutes_per_item, 0, 10000);
-  const rate = numberIn(input.hourly_rate, 0, 100000);
-  if (minutes === "bad" || rate === "bad") return { ok: false, message: "Minutes and the hourly rate should be numbers." };
-  const agreedOn = isoDate(input.agreed_on);
-  if (agreedOn === "bad") return { ok: false, message: "That date doesn't look right." };
-  const row = {
-    code,
-    kind: input.kind,
-    every,
-    every_hours: everyHours,
-    at_time: at,
-    trigger_text: scheduled ? null : text(input.trigger_text, 300),
-    safety_every: safety,
-    item_noun: text(input.item_noun, 60) ?? "item",
-    minutes_per_item: minutes ?? 0,
-    hourly_rate: rate ?? 0,
-    currency: input.currency === "USD" ? "USD" : "CAD",
-    agreed_on: agreedOn,
-  };
-  const { data: existing } = await supabase.from("diagnostic_bots").select("id").eq("automation_id", automationId).maybeSingle<{ id: string }>();
-  const { data, error } = existing
-    ? await supabase.from("diagnostic_bots").update(row).eq("id", existing.id).select("id")
-    : await supabase.from("diagnostic_bots").insert({ ...row, automation_id: automationId, client_id: clientId }).select("id");
-  if (error?.code === "23505") return { ok: false, message: "Another bot already has that code." };
-  if (!data?.length) return REFUSED;
+  if (input.task_ids) {
+    const linked = await replaceLinks(supabase, clientId, "bot_id", botId!, "task_id", input.task_ids);
+    if (!linked) return { ok: false, message: "The bot is saved. Its tasks aren't. Try again." };
+  }
   touched(undefined, clientId);
   revalidatePath("/diagnostics/bots");
-  return { ok: true, id: data[0].id };
+  return { ok: true, id: botId! };
 }
 
-// Removes a bot and every run it reported.
+// Removes a bot and every run it reported. Its tasks stay.
 export async function deleteBotAction(clientId: string, botId: string): Promise<DxResult> {
   const supabase = await caller();
   const { data } = await supabase.from("diagnostic_bots").delete().eq("id", botId).eq("client_id", clientId).select("id");

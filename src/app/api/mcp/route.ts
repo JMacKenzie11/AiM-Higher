@@ -217,11 +217,11 @@ function registerBotTools(server: McpServer) {
     {
       title: "Report a bot run",
       description:
-        "For a Capacity Diagnostic bot (such as a Grok Bot) to report one run to AiMS HQ when it finishes. Name the bot by its bot code, which says which bot and client this is. Report every run, including one that failed: result is worked or failed; items is how many things it handled (default 1; a failed run saves nothing whatever it says); note is, for a failed run, one line on why (for example \"Acumatica did not respond\"), which only AiMS system admins see. Only a system admin's sign-in may call this.",
+        "For a Capacity Diagnostic bot (such as a Grok Bot) to report one run to AiMS HQ when it finishes. Name the bot by its bot code, which says which bot and client this is. Report every run, including one that failed: result is worked or failed; items is optional and only recorded; note is, for a failed run, one line on why (for example \"Acumatica did not respond\"), which only AiMS system admins see. Only a system admin's sign-in may call this.",
       inputSchema: z.object({
         bot: z.string().min(3).max(60).describe("The bot code, such as northline-invoice-match."),
         result: z.enum(["worked", "failed"]).describe("Whether the run worked."),
-        items: z.number().int().min(0).max(1000000).optional().describe("How many items it handled. Default 1."),
+        items: z.number().int().min(0).max(1000000).optional().describe("Optional: how many items it handled, recorded for reference."),
         note: z.string().max(500).optional().describe("For a failed run, one line on why."),
       }),
       annotations: RECORD,
@@ -234,7 +234,7 @@ function registerBotTools(server: McpServer) {
     {
       title: "List the bots",
       description:
-        "Every Capacity Diagnostic bot on AiMS HQ: its code, automation, client, schedule, status (Running well, Late, Stopped, Needs attention or Not live yet) and why, last run, and hours saved this week. Only a system admin's sign-in may call this. Read only.",
+        "Every Capacity Diagnostic bot on AiMS HQ: its code, the tasks it does, client, how often it should run at least, status (Running well, Late, Stopped, Needs attention or Not live yet) and why, last run, and runs this week. Only a system admin's sign-in may call this. Read only.",
       inputSchema: z.object({}),
       annotations: READ_ONLY,
     },

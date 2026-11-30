@@ -31,7 +31,9 @@ const PROBLEMS: BotStatus[] = ["late", "stopped", "needs_attention"];
 
 export type BotAlert = {
   event: "bot.status_changed";
-  bot: { code: string; automation: string; client: string };
+  // automation: the bot's task names joined, kept for receivers built
+  // before tasks (0334); tasks: the same, as a list.
+  bot: { code: string; automation: string; tasks: string[]; client: string };
   status: BotStatus;
   status_label: string;
   previous_status: BotStatus | null;
@@ -87,7 +89,7 @@ async function sendAlert(alert: BotAlert): Promise<"sent" | "not_configured" | "
 }
 
 type Loaded = BotRow & {
-  diagnostic_automations: { title: string; stage: string; goes_live: string | null } | null;
+  diagnostic_bot_tasks: Array<{ diagnostic_client_tasks: { name: string; status: string; deployed_on: string | null; position: number } | null }> | null;
   diagnostic_clients: { name: string; archived_at: string | null } | null;
 };
 
@@ -99,12 +101,12 @@ export async function checkBots(admin: SupabaseClient, opts: { botId?: string; n
   const now = opts.now ?? new Date();
   let q = admin
     .from("diagnostic_bots")
-    .select(`${BOT_COLUMNS}, diagnostic_automations(title, stage, goes_live), diagnostic_clients(name, archived_at)`)
+    .select(`${BOT_COLUMNS}, diagnostic_bot_tasks(diagnostic_client_tasks(name, status, deployed_on, position)), diagnostic_clients(name, archived_at)`)
     .limit(2000);
   if (opts.botId) q = q.eq("id", opts.botId);
   const { data, error } = await q;
   if (error) throw new Error(error.message);
-  const bots = ((data ?? []) as unknown as Loaded[]).filter((b) => b.diagnostic_automations && b.diagnostic_clients && !b.diagnostic_clients.archived_at);
+  const bots = ((data ?? []) as unknown as Loaded[]).filter((b) => b.diagnostic_clients && !b.diagnostic_clients.archived_at);
   const summary: BotCheckSummary = { checked: bots.length, changed: 0, sent: 0, failed: 0, notConfigured: false };
 
   for (const bot of bots) {
@@ -115,14 +117,15 @@ export async function checkBots(admin: SupabaseClient, opts: { botId?: string; n
       .order("ran_at", { ascending: false })
       .limit(20);
     const runs = (runRows ?? []) as BotRun[];
-    const health = botHealth(bot, bot.diagnostic_automations!, runs, now);
+    const tasks = (bot.diagnostic_bot_tasks ?? []).flatMap((l) => (l.diagnostic_client_tasks ? [l.diagnostic_client_tasks] : [])).sort((a, b) => a.position - b.position);
+    const health = botHealth(bot, tasks.filter((t) => t.status === "deployed").map((t) => t.deployed_on), runs, now);
     if (health.status === bot.alert_status) continue;
     summary.changed++;
 
     if (alertWorthy(bot.alert_status, health.status)) {
       const outcome = await sendAlert({
         event: "bot.status_changed",
-        bot: { code: bot.code, automation: bot.diagnostic_automations!.title, client: bot.diagnostic_clients!.name },
+        bot: { code: bot.code, automation: tasks.map((t) => t.name).join(", "), tasks: tasks.map((t) => t.name), client: bot.diagnostic_clients!.name },
         status: health.status,
         status_label: botStatusLabel(health.status),
         previous_status: bot.alert_status,

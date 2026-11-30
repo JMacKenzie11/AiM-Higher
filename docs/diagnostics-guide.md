@@ -14,21 +14,34 @@ The pages are on no menu. Go to `/diagnostics` for every engagement, or `/diagno
 
 On **Clients**, select **Add a client** and fill in the business, the owner, its size and where it is. A client here is not a company on AiMS HQ. **Edit** on the client's page changes the details. **Archive** puts a client away without deleting anything, and **Restore** brings it back.
 
-## Automations
+## What we're automating
 
-A client's page lists the automations being built for them under **Automations**: each one's stage (Planned, Building, Testing, Live or Paused), its build dates, its champion and the latest update. **Add from the diagnostic** starts the list from the newest diagnostic: the first win (Live once it is in use) and each next win on the roadmap (Planned, with its champion). Pressing it again adds only what is not there yet. **Add an automation** adds one by hand. Select an automation's name to change its stage, the day its build starts, the day it goes live, its champion, its tool access or the latest update, or to remove it. **Tool access** is where you track access for that process as you take it on: **Waiting on access** with a line on what's needed, or **Access secured**. The client reads this list on their dashboard, and while access is waiting they see **Waiting on access** and your line, so write it for them.
+A client's page lists the work that could be automated for them under **What we're automating**. Each task has who does it now, a category, the **hours saved a week** automating it would give, a status (**Requirements**, **Building** or **Deployed**) and the bots doing it. The tiles above the list add up the hours a week at each status, and the buttons filter the list by status.
+
+Add a task in the line at the foot of the list: its name, its hours saved a week and its status, then **Add**. Select a task to change any of it, choose the bots that do it, or remove it. Drag the ⠿ handle to reorder the list.
+
+Setting a task to **Deployed** starts it counting on the owner's dashboard from today. To start it from an earlier day, set **Saving time since** in its drawer. Moving it back to Building or Requirements stops it counting.
+
+Tasks you entered on a client's diagnostics before 30 November 2026 were copied here at Requirements, with their hours a week.
 
 ## Bots
 
-Most automations are built as Grok Bots. In an automation's drawer, **Add a bot** and fill in:
+Most automations are built as Grok Bots. Under **Bots** on the client's page, select **Add a bot** and fill in:
 
 - **Bot code**: the name the bot reports by, such as `northline-invoice-match`. It says which bot and which client.
-- **How it starts**: **On a schedule** (how often, and when) or **When something happens** (what sets it off, which the client will read, and if you like how often it should run at least).
-- **One item is a**, **Agreed minutes saved per item**, **Agreed hourly rate** and **Agreed on**: what the savings are worked out from.
+- **Should run at least once every**: a day, a week, a month or a quarter. A bot that runs whenever someone plugs in a laptop at the office is a week; a quarterly data pull is a quarter.
+- **Dollars per hour saved** and the currency.
+- **Tasks it does**: tick each one. A bot can do several tasks, and a task can have several bots. You can also tick a task's bots from the task's drawer.
 
-The Grok Bot reports each run to AiMS HQ with the `record_bot_run` tool, connected to AiMS HQ through AI apps and signed in as the client's automation account (below): the bot code, whether it worked or failed, how many items it handled, and for a failure one line on why. A failed run counts but saves nothing; only system admins see why it failed.
+The Grok Bot reports each run to AiMS HQ with the `record_bot_run` tool, connected to AiMS HQ through AI apps and signed in as the client's automation account (below): the bot code, whether it worked or failed, and for a failure one line on why. Only system admins see why a run failed.
 
-A bot is **Late** when its next run is half an interval overdue, **Stopped** after two missed runs, and **Needs attention** when its last run failed. **Bots**, at the top of the diagnostic pages, lists every client's bots with the ones needing a look first. When a bot changes to or from one of those, AiMS HQ sends a webhook to the Bot Management Grok Bot; `list_bot_problems` gives the same list when no alert came.
+A bot is **Late** when it hasn't run for one and a half of its intervals, **Stopped** after two and a half, and **Needs attention** when its last run failed. Until a task it does is deployed, it's **Not live yet**. **Bots**, at the top of the diagnostic pages, lists every client's bots with the ones needing a look first. When a bot changes to or from one of those, AiMS HQ sends a webhook to the Bot Management Grok Bot; `list_bot_problems` gives the same list when no alert came.
+
+## How time saved is counted
+
+A deployed task saves its hours a week from the day it was deployed, counted day by day. A day counts while one of the task's bots is running, that is, while it isn't Stopped. A deployed task with no bot counts every day. How often a bot runs doesn't change the total: the task's agreed hours are what count.
+
+The money is those hours times the bot's dollars per hour. When several bots do one task, their rates are averaged.
 
 ## Automation accounts
 
@@ -42,7 +55,7 @@ Anyone with the Gmail login can open the Grok bots, see why a run failed, and re
 
 ## People who can sign in
 
-The people at a client can sign in and see their own dashboard: the hours and money their bots have saved, each bot's status and runs, the automations being built, and their published readout. They never see why a run failed or a bot's code. On the client's page, under **People who can sign in**, enter a name and email and select **Send invite**. They get the usual AiMS HQ invite, set a password, and from then on land on their dashboard at the usual address. They see nothing else in AiMS HQ. Each person shows a status: **Active** once they have signed in, **Invited** while their link is good, **Invite expired** once the link is a day old, or **Not invited**. Select **Resend invite** to send a fresh link, for example when an invite has expired or someone has forgotten their password. **Remove access** deletes their account.
+The people at a client can sign in and see their own dashboard: the hours saved so far and what that time is worth, the hours a week being saved now, the climb week by week, where the time comes from, what's coming next, and their published readout. They never see why a run failed or a bot's code. On the client's page, under **People who can sign in**, enter a name and email and select **Send invite**. They get the usual AiMS HQ invite, set a password, and from then on land on their dashboard at the usual address. They see nothing else in AiMS HQ. Each person shows a status: **Active** once they have signed in, **Invited** while their link is good, **Invite expired** once the link is a day old, or **Not invited**. Select **Resend invite** to send a fresh link, for example when an invite has expired or someone has forgotten their password. **Remove access** deletes their account.
 
 ## Seeing their portal
 
@@ -66,7 +79,7 @@ A diagnostic takes weeks, so you can work in any order. Opening a diagnostic sho
 
 On **Score tasks**, each task is a card: pick a chip in each row, or press 1 to 9 for the highlighted row, and Enter for the next task. **Skip for now** moves on. **Table view** shows every task's scores in one table.
 
-1. **Pre-flight.** Start with the recurring work: add each task and score it. Those two are what Pre-flight needs. Systems, how information moves, and tool access come after and are optional: add each system and secure access as you take on the process that touches it, and set where a task happens once its system is there, in the **Table view** on **Score tasks**. Track access on each automation as well. The **systems walkthrough**'s four questions are on screen.
+1. **Pre-flight.** Start with the recurring work: add each task and score it. Those two are what Pre-flight needs. Systems, how information moves, and tool access come after and are optional: add each system and secure access as you take on the process that touches it, and set where a task happens once its system is there, in the **Table view** on **Score tasks**. The **systems walkthrough**'s four questions are on screen.
    - **Add a system** for each one the team works in every week: its name, kind, what lives there and who looks after it.
    - **Add a link** for each way information moves from one system to another: what moves, and whether it is typed in again, exported and imported, or connected automatically. Put what breaks or gets missed (question 4) in the link's notes. **Edit** opens either one again. You can delete a link any time, and a system once no task or link uses it.
    - Under **The work done in them**, add each recurring task: what it is, who does it (a role, not a name) and its hours a week. The task and who does it are a few lines high, so there is room to describe them. **Add a category** groups the work, such as Outreach: each category has its own list and its own **Add a task** row, and you can rename it, move it **Up** or **Down**, or **Remove** it. Removing a category keeps its tasks, under **No category**. A diagnostic starts with no categories. Once there are categories, **Category** on each task moves it between them. Where it happens and **Copies information** (the link the task copies along, if it does) are in the **Table view** on **Score tasks**, once the systems are added. Enter units a week and minutes per unit against the biggest tasks to check their hours, then the data risk and build hours. Every task is a candidate for the first win until you set **Candidate** to **No, leave it out**. Each cell saves when you leave it.

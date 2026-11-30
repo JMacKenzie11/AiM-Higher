@@ -14943,7 +14943,7 @@ async function diagnosticClientOwnClientProbes(run: Runner, ids: Identities, pen
   const name = "diagnostic client · own client only";
   const CL = randomUUID(), CL2 = randomUUID(), DX = randomUUID(), DX2 = randomUUID(), AU = randomUUID(), AU2 = randomUUID();
   const P = randomUUID(), PEND = randomUUID(), BAD = randomUUID();
-  const BT = randomUUID(), BT2 = randomUUID();
+  const BT = randomUUID(), BT2 = randomUUID(), TK = randomUUID(), TK2 = randomUUID();
   const user = (id: string) =>
     `('${id}', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '${id}@example.invalid', '', now(), now(), now())`;
   let row: Record<string, string> | undefined;
@@ -14966,6 +14966,11 @@ insert into public.diagnostic_bots (id, automation_id, client_id, code, kind, ev
   ('${BT2}', '${AU2}', '${CL2}', 'harness-other-${BT2.slice(0, 8)}', 'scheduled', 'day', 5, 45);
 insert into public.diagnostic_bot_runs (bot_id, result, items, note) values
   ('${BT}', 'worked', 12, null), ('${BT}', 'failed', 0, 'Harness secret failure reason'), ('${BT2}', 'worked', 7, null);
+-- 0334: each client's task, the own one deployed and done by its bot.
+insert into public.diagnostic_client_tasks (id, client_id, name, hours_saved, status, deployed_on) values
+  ('${TK}', '${CL}', 'Harness own task', 7, 'deployed', current_date - 14),
+  ('${TK2}', '${CL2}', 'Harness other task', 9, 'deployed', current_date - 14);
+insert into public.diagnostic_bot_tasks (bot_id, task_id, client_id) values ('${BT}', '${TK}', '${CL}'), ('${BT2}', '${TK2}', '${CL2}');
 update public.diagnostics set published_at = now(), published_readout = '{"version":1,"clientName":"Harness 0310"}'::jsonb where id = '${DX}';
 create temp table _p (k text, v text) on commit drop;
 grant all on _p to authenticated;
@@ -14993,12 +14998,10 @@ begin
   select count(*) into n from public.profiles where id <> '${P}'; insert into _p values ('profiles', n::text);
   select jsonb_array_length(public.portal_dashboard() -> 'bots') into n; insert into _p values ('dash_bots', n::text);
   insert into _p select 'dash_runs', jsonb_array_length(public.portal_dashboard() -> 'bots' -> 0 -> 'runs')::text;
-  insert into _p select 'dash_items', public.portal_dashboard() -> 'bots' -> 0 ->> 'total_items_worked';
+  insert into _p select 'dash_tasks', (public.portal_dashboard() -> 'tasks' -> 0 ->> 'name') || ' ' || jsonb_array_length(public.portal_dashboard() -> 'tasks') || ' ' || (public.portal_dashboard() -> 'tasks' -> 0 -> 'bot_ids' ->> 0 = '${BT}');
   insert into _p select 'dash_leak', (public.portal_dashboard()::text ~ 'Harness secret failure reason|harness-own-|harness-other-|"note"')::text;
   insert into _p select 'dash_readout', (public.portal_dashboard() ->> 'readout_published_at' is not null)::text;
-  insert into _p select 'dash_dx', coalesce(public.portal_dashboard() -> 'diagnostic' ->> 'kickoff_at', 'none') || ' ' || coalesce(public.portal_dashboard() -> 'diagnostic' ->> 'readout_at', 'none');
-  insert into _p select 'dash_dx_keys', coalesce((select string_agg(k, ',' order by k) from jsonb_object_keys(public.portal_dashboard() -> 'diagnostic') k), 'none');
-  insert into _p select 'dash_dx_leak', (public.portal_dashboard()::text ~ '2031-0')::text;
+  insert into _p select 'dash_other_task', (public.portal_dashboard()::text ~ 'Harness other task|${TK2}|${BT2}')::text;
   insert into _p select 'readout', coalesce(public.portal_readout() ->> 'clientName', 'none');
   begin
     insert into public.diagnostic_automations (client_id, title) values ('${CL}', 'By the client');
@@ -15042,23 +15045,21 @@ select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
   }
   const r = JSON.parse(row?.r ?? "{}") as Record<string, string>;
   const dashOk =
-    r.dash_bots === "1" && r.dash_runs === "2" && r.dash_items === "12" && r.dash_leak === "false" && r.dash_readout === "true" &&
+    r.dash_bots === "1" && r.dash_runs === "2" && r.dash_tasks === "Harness own task 1 true" && r.dash_other_task === "false" && r.dash_leak === "false" && r.dash_readout === "true" &&
     r.readout === "Harness 0310" && r.pending_dash === "none" && r.admin_dash === "none / none";
-  const projectOk = r.dash_dx === "2026-10-20 2026-11-14" && r.dash_dx_keys === "kickoff_at,published_at,readout_at,status" && r.dash_dx_leak === "false";
   const grantedOk = r.own_auto === "1" && r.own_member === "1" && r.portal === "1 Harness 0307 client" && dashOk;
   const withheldOk =
     r.other_auto === "0" && r.other_member === "0" && r.clients === "0" && r.diagnostics === "0" && r.companies === "0" && r.profiles === "0" &&
     r.auto_insert === "error 42501" && r.auto_update === "0" && r.member_insert === "error 42501" && r.pending_auto === "0" &&
     r.non_client_member === "error 23514" && r.with_company === "error 23514" && r.admin_member_delete === "1" && r.member_auto === "0";
   const offPrimaryOk = r.not_primary_auto === "0" && r.not_primary_portal === "0";
-  const ok = grantedOk && withheldOk && offPrimaryOk && projectOk;
+  const ok = grantedOk && withheldOk && offPrimaryOk;
   return [{
     name,
     granted:
       `reads its own automation ${r.own_auto}, its membership ${r.own_member}, portal_client ${r.portal} (want 1, 1, "1 Harness 0307 client") | ` +
-      `dashboard: bots ${r.dash_bots}, runs ${r.dash_runs}, items ${r.dash_items}, note or code in it ${r.dash_leak}, readout date ${r.dash_readout}; readout ${r.readout} (want 1, 2, 12, false, true; "Harness 0310") | ` +
-      `pending person's dashboard ${r.pending_dash}, a system admin's dashboard and readout ${r.admin_dash} (want none, none / none) | ` +
-      `project: its diagnostic ${r.dash_dx}, fields ${r.dash_dx_keys}, the other client's dates in it ${r.dash_dx_leak} (want "2026-10-20 2026-11-14", "kickoff_at,published_at,readout_at,status", false)`,
+      `dashboard: bots ${r.dash_bots}, runs ${r.dash_runs}, task ${r.dash_tasks}, the other client's task in it ${r.dash_other_task}, note or code in it ${r.dash_leak}, readout date ${r.dash_readout}; readout ${r.readout} (want 1, 2, "Harness own task 1 true", false, false, true; "Harness 0310") | ` +
+      `pending person's dashboard ${r.pending_dash}, a system admin's dashboard and readout ${r.admin_dash} (want none, none / none)`,
     withheld:
       `the other client's automation ${r.other_auto}, another member ${r.other_member}, client rows ${r.clients}, diagnostics ${r.diagnostics}, companies ${r.companies}, other profiles ${r.profiles} (want 0 each) | ` +
       `adds an automation ${r.auto_insert}, updates its own ${r.auto_update}, adds a member ${r.member_insert} (want error 42501, 0, error 42501) | ` +
@@ -15068,12 +15069,10 @@ select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
     ok,
     detail: ok
       ? "a diagnostic client reads its own client's automations and name, and nothing else; only a system admin adds or removes one"
-      : !projectOk
-        ? "THE DASHBOARD'S PROJECT IS MISSING, CARRIES MORE THAN THE DATES AND STATUS, OR SHOWS ANOTHER CLIENT'S (is 0311 applied?)"
-        : !grantedOk
+      : !grantedOk
         ? dashOk
           ? "A DIAGNOSTIC CLIENT CANNOT SEE ITS OWN CLIENT (is 0307 applied? is the clone marked primary?)"
-          : "THE CLIENT DASHBOARD SHOWS THE WRONG BOTS, A FAILURE NOTE OR A BOT CODE, OR OPENS TO SOMEONE ELSE (is 0310 applied?)"
+          : "THE CLIENT DASHBOARD SHOWS THE WRONG BOTS OR TASKS, A FAILURE NOTE OR A BOT CODE, OR OPENS TO SOMEONE ELSE (is 0334 applied?)"
         : !offPrimaryOk
           ? "A DIAGNOSTIC CLIENT READS OFF THE PRIMARY INSTANCE"
           : "A DIAGNOSTIC CLIENT REACHES SOMETHING NOT ITS OWN, writes, or a member row admits the wrong person",

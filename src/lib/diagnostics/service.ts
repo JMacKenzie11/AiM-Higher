@@ -13,8 +13,6 @@ import {
   TASK_CATEGORY_COLUMNS,
   SYSTEM_LINK_COLUMNS,
   AI_USE_COLUMNS,
-  AUTOMATION_COLUMNS,
-  type AutomationRow,
   type AiUseRow,
   type TaskCategoryRow,
   type SystemLinkRow,
@@ -31,10 +29,10 @@ import {
 } from "./types";
 import { assembleReadout, isReadoutData, type ReadoutData } from "./readout";
 import type { AcrossInput } from "./across";
-import { sortAutomations } from "./automations";
-import type { PortalBotData, PortalDiagnostic } from "./portal";
+import type { PortalBotData, PortalTaskData } from "./portal";
 import { PROPOSAL_COLUMNS, isProposalSections, type ProposalRow } from "./proposals";
-import { BOT_COLUMNS, botHealth, botSavings, type BotHealth, type BotRow, type BotRun, type BotSavings } from "./bots";
+import { BOT_COLUMNS, botHealth, runsThisWeek, type BotHealth, type BotRow, type BotRun } from "./bots";
+import { computeSavings, type Savings } from "./savings";
 
 // Every read goes through the caller's own client, so row security
 // (system admin only, 0294) is the boundary; the pages' requireRole is
@@ -73,32 +71,16 @@ export async function listClients(): Promise<ClientListRow[]> {
 export type ClientBundle = {
   client: ClientRow;
   diagnostics: DiagnosticRow[];
-  automations: AutomationRow[];
-  // The newest diagnostic, not archived, with a first win or a roadmap
-  // to start automations from; null when there is none.
-  automationSource: DiagnosticRow | null;
 };
 
 export async function getClient(id: string): Promise<ClientBundle | null> {
   const supabase = await db();
-  const [{ data: client }, { data: dx }, { data: autos }] = await Promise.all([
+  const [{ data: client }, { data: dx }] = await Promise.all([
     supabase.from("diagnostic_clients").select(CLIENT_COLUMNS).eq("id", id).maybeSingle<ClientRow>(),
     supabase.from("diagnostics").select(DIAGNOSTIC_COLUMNS).eq("client_id", id).order("created_at", { ascending: false }),
-    supabase.from("diagnostic_automations").select(AUTOMATION_COLUMNS).eq("client_id", id).limit(500),
   ]);
   if (!client) return null;
-  const diagnostics = (dx ?? []) as DiagnosticRow[];
-  const live = diagnostics.filter((d) => !d.archived_at);
-  const { data: wins } = live.length
-    ? await supabase.from("diagnostic_wins").select("diagnostic_id").eq("is_first_win", true).in("diagnostic_id", live.map((d) => d.id))
-    : { data: [] };
-  const withWin = new Set(((wins ?? []) as Array<{ diagnostic_id: string }>).map((w) => w.diagnostic_id));
-  return {
-    client,
-    diagnostics,
-    automations: sortAutomations((autos ?? []) as AutomationRow[]),
-    automationSource: live.find((d) => withWin.has(d.id) || d.roadmap.length > 0) ?? null,
-  };
+  return { client, diagnostics: (dx ?? []) as DiagnosticRow[] };
 }
 
 export type DiagnosticListRow = DiagnosticRow & {
@@ -272,35 +254,35 @@ export async function listAutomationAccounts(clientId: string | null): Promise<C
 
 export type PortalView = {
   client: { id: string; name: string; country: string | null };
-  automations: AutomationRow[];
-  // 0310: the bots through portal_dashboard(), as the person.
+  // 0334: the tasks and the bots that do them, through
+  // portal_dashboard(), as the person.
+  tasks: PortalTaskData[];
   bots: PortalBotData[];
   readoutPublishedAt: string | null;
-  // 0311: the newest diagnostic's status and dates, for "Your project".
-  // Null before 0311 reaches the instance, or with no diagnostic.
-  diagnostic: PortalDiagnostic | null;
 };
 
+type PortalBody = { tasks?: PortalTaskData[]; bots?: PortalBotData[]; readout_published_at?: string | null } | null;
+
+function portalBody(client: PortalView["client"], dash: unknown): PortalView {
+  const d = (dash ?? null) as PortalBody;
+  return {
+    client,
+    tasks: (d?.tasks ?? []).map((t) => ({ ...t, hours_saved: Number(t.hours_saved) || 0, bot_ids: t.bot_ids ?? [] })),
+    bots: d?.bots ?? [],
+    readoutPublishedAt: d?.readout_published_at ?? null,
+  };
+}
+
 // What a diagnostic client's person sees, read as them: their client
-// through portal_client() (name and country only) and its automations
-// through 0307's read rule. Null when they belong to no live client.
+// through portal_client() (name and country only) and the dashboard
+// through portal_dashboard(). Null when they belong to no live client.
 export async function getPortal(): Promise<PortalView | null> {
   const supabase = await db();
   const { data: rows } = await supabase.rpc("portal_client");
   const client = ((rows ?? []) as PortalView["client"][])[0];
   if (!client) return null;
-  const [{ data: autos }, { data: dash }] = await Promise.all([
-    supabase.from("diagnostic_automations").select(AUTOMATION_COLUMNS).eq("client_id", client.id).limit(500),
-    supabase.rpc("portal_dashboard"),
-  ]);
-  const d = (dash ?? null) as { bots?: PortalBotData[]; readout_published_at?: string | null; diagnostic?: PortalDiagnostic | null } | null;
-  return {
-    client,
-    automations: sortAutomations((autos ?? []) as AutomationRow[]),
-    bots: d?.bots ?? [],
-    readoutPublishedAt: d?.readout_published_at ?? null,
-    diagnostic: d?.diagnostic ?? null,
-  };
+  const { data: dash } = await supabase.rpc("portal_dashboard");
+  return portalBody(client, dash);
 }
 
 // A client's dashboard as the client sees it, for a system admin
@@ -320,8 +302,7 @@ export async function getPortalPreview(clientId: string): Promise<PortalPreview 
     .eq("id", clientId)
     .maybeSingle<PortalView["client"]>();
   if (!client) return null;
-  const [{ data: autos }, { data: dash }, { data: props }, { data: readout }] = await Promise.all([
-    supabase.from("diagnostic_automations").select(AUTOMATION_COLUMNS).eq("client_id", clientId).limit(500),
+  const [{ data: dash }, { data: props }, { data: readout }] = await Promise.all([
     supabase.rpc("portal_preview_dashboard", { p_client: clientId }),
     supabase
       .from("diagnostic_proposals")
@@ -340,15 +321,8 @@ export async function getPortalPreview(clientId: string): Promise<PortalPreview 
       .order("published_at", { ascending: false })
       .limit(1),
   ]);
-  const d = (dash ?? null) as { bots?: PortalBotData[]; readout_published_at?: string | null; diagnostic?: PortalDiagnostic | null } | null;
   return {
-    view: {
-      client,
-      automations: sortAutomations((autos ?? []) as AutomationRow[]),
-      bots: d?.bots ?? [],
-      readoutPublishedAt: d?.readout_published_at ?? null,
-      diagnostic: d?.diagnostic ?? null,
-    },
+    view: portalBody(client, dash),
     proposals: (props ?? []) as PortalProposalListItem[],
     readoutDiagnosticId: ((readout ?? []) as Array<{ id: string }>)[0]?.id ?? null,
   };
@@ -364,36 +338,67 @@ export async function getPortalReadout(): Promise<ReadoutData | null> {
 
 // ---- Bots (0308) ----------------------------------------------------
 
+export type ClientTask = {
+  id: string;
+  client_id: string;
+  name: string;
+  who: string | null;
+  category: string | null;
+  hours_saved: number;
+  status: "requirements" | "building" | "deployed";
+  deployed_on: string | null;
+  position: number;
+  created_at: string;
+  bot_ids: string[];
+};
+
+const CLIENT_TASK_COLUMNS = "id, client_id, name, who, category, hours_saved, status, deployed_on, position, created_at";
+
 export type BotView = {
   bot: BotRow;
-  automation: { id: string; title: string; stage: string; goes_live: string | null };
   client: { id: string; name: string };
+  tasks: Array<{ id: string; name: string; status: ClientTask["status"]; deployed_on: string | null }>;
   health: BotHealth;
-  savings: BotSavings;
+  runsThisWeek: number;
+  runs: number;
   // Newest first, the last ten, notes included (system admins only).
   recent: BotRun[];
   lastRunAt: string | null;
 };
 
-type BotJoined = BotRow & {
-  diagnostic_automations: { id: string; title: string; stage: string; goes_live: string | null } | null;
-  diagnostic_clients: { id: string; name: string; archived_at: string | null } | null;
-};
+type BotJoined = BotRow & { diagnostic_clients: { id: string; name: string; archived_at: string | null } | null };
 
-// Bots with their health and savings, for one client or every one,
-// read as the caller (system admin only, 0308). Every run is read for
-// the totals; a client has a handful of bots.
+// A client's automation tasks (0334), in their order, each with the
+// ids of the bots that do it. System admins only.
+export async function listClientTasks(clientId: string): Promise<ClientTask[]> {
+  const supabase = await db();
+  const [{ data: rows }, { data: links }] = await Promise.all([
+    supabase.from("diagnostic_client_tasks").select(CLIENT_TASK_COLUMNS).eq("client_id", clientId).order("position").order("created_at").limit(1000),
+    supabase.from("diagnostic_bot_tasks").select("bot_id, task_id").eq("client_id", clientId).limit(5000),
+  ]);
+  const botsOf = new Map<string, string[]>();
+  for (const l of (links ?? []) as Array<{ bot_id: string; task_id: string }>) botsOf.set(l.task_id, [...(botsOf.get(l.task_id) ?? []), l.bot_id]);
+  return ((rows ?? []) as Omit<ClientTask, "bot_ids">[]).map((t) => ({ ...t, hours_saved: Number(t.hours_saved) || 0, bot_ids: botsOf.get(t.id) ?? [] }));
+}
+
+// Every bot (a client's, or every unarchived client's), with its tasks,
+// health and recent runs. System admins only.
 export async function listBots(clientId?: string): Promise<BotView[]> {
   const supabase = await db();
-  let q = supabase
-    .from("diagnostic_bots")
-    .select(`${BOT_COLUMNS}, diagnostic_automations(id, title, stage, goes_live), diagnostic_clients(id, name, archived_at)`)
-    .limit(1000);
+  let q = supabase.from("diagnostic_bots").select(`${BOT_COLUMNS}, diagnostic_clients(id, name, archived_at)`).order("created_at").limit(1000);
   if (clientId) q = q.eq("client_id", clientId);
-  const { data } = await q;
-  const bots = ((data ?? []) as unknown as BotJoined[]).filter(
-    (b) => b.diagnostic_automations && b.diagnostic_clients && (clientId || !b.diagnostic_clients.archived_at)
-  );
+  let lq = supabase
+    .from("diagnostic_bot_tasks")
+    .select("bot_id, diagnostic_client_tasks(id, name, status, deployed_on, position)")
+    .limit(5000);
+  if (clientId) lq = lq.eq("client_id", clientId);
+  const [{ data }, { data: links }] = await Promise.all([q, lq]);
+  type Link = { bot_id: string; diagnostic_client_tasks: { id: string; name: string; status: ClientTask["status"]; deployed_on: string | null; position: number } | null };
+  const tasksOf = new Map<string, NonNullable<Link["diagnostic_client_tasks"]>[]>();
+  for (const l of (links ?? []) as unknown as Link[]) {
+    if (l.diagnostic_client_tasks) tasksOf.set(l.bot_id, [...(tasksOf.get(l.bot_id) ?? []), l.diagnostic_client_tasks]);
+  }
+  const bots = ((data ?? []) as unknown as BotJoined[]).filter((b) => b.diagnostic_clients && (clientId || !b.diagnostic_clients.archived_at));
   const now = new Date();
   return Promise.all(
     bots.map(async (b) => {
@@ -404,16 +409,34 @@ export async function listBots(clientId?: string): Promise<BotView[]> {
         .order("ran_at", { ascending: false })
         .limit(10000);
       const runs = (runRows ?? []) as BotRun[];
+      const tasks = (tasksOf.get(b.id) ?? []).sort((x, y) => x.position - y.position);
+      const deployed = tasks.filter((t) => t.status === "deployed").map((t) => t.deployed_on);
       return {
-        bot: b,
-        automation: b.diagnostic_automations!,
+        bot: { ...b, hourly_rate: Number(b.hourly_rate) || 0 },
         client: { id: b.diagnostic_clients!.id, name: b.diagnostic_clients!.name },
-        health: botHealth(b, b.diagnostic_automations!, runs, now),
-        savings: botSavings(b, runs, now),
+        tasks: tasks.map(({ id, name, status, deployed_on }) => ({ id, name, status, deployed_on })),
+        health: botHealth(b, deployed, runs, now),
+        runsThisWeek: runsThisWeek(runs, now),
+        runs: runs.length,
         recent: runs.slice(0, 10),
         lastRunAt: runs[0]?.ran_at ?? null,
       };
     })
+  );
+}
+
+// What a client's tasks have saved, from the tasks and the bots' runs.
+export async function clientSavings(clientId: string): Promise<Savings> {
+  const supabase = await db();
+  const [tasks, { data: bots }] = await Promise.all([
+    listClientTasks(clientId),
+    supabase.from("diagnostic_bots").select("id, run_every, hourly_rate, currency, created_at, diagnostic_bot_runs(ran_at, result)").eq("client_id", clientId).limit(1000),
+  ]);
+  type B = { id: string; run_every: BotRow["run_every"]; hourly_rate: number; currency: BotRow["currency"]; created_at: string; diagnostic_bot_runs: BotRun[] | null };
+  return computeSavings(
+    tasks,
+    ((bots ?? []) as unknown as B[]).map((b) => ({ ...b, hourly_rate: Number(b.hourly_rate) || 0, runs: b.diagnostic_bot_runs ?? [] })),
+    new Date()
   );
 }
 
