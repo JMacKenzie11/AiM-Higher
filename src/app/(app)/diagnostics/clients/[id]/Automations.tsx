@@ -196,7 +196,12 @@ function AutomationDrawer({
   const [removingBot, setRemovingBot] = useState(false);
   const { pending, error, run } = useDxAction();
   const set = (k: keyof AutomationInput) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const id = automation?.id ?? null;
+  // A new automation's id once it has saved. Saving stores the automation
+  // first and its bot second; if the bot is refused, the drawer stays open
+  // on the automation that now exists, so Save again updates it rather
+  // than adding a second copy.
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const id = automation?.id ?? savedId;
 
   const input = (k: keyof AutomationInput, label: string, props: Record<string, unknown> = {}) => (
     <div className={admin.field}>
@@ -223,7 +228,10 @@ function AutomationDrawer({
               run(async () => {
                 const saved = await saveAutomationAction(clientId, id, form);
                 if (!saved.ok || !hasBot) return saved;
-                return saveBotAction(clientId, saved.id ?? id ?? "", botForm);
+                const automationId = saved.id ?? id ?? "";
+                if (!id && saved.id) setSavedId(saved.id);
+                const bot = await saveBotAction(clientId, automationId, botForm);
+                return bot.ok ? bot : { ...bot, message: `The automation is saved. The bot isn't: ${bot.message}` };
               }, onClose)
             }
             disabled={pending}
