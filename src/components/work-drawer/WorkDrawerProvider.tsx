@@ -13,7 +13,7 @@ import {
   useTransition,
   type ReactNode,
 } from "react";
-import { Drawer } from "@/components/ui/Drawer";
+import { Drawer, DrawerChips } from "@/components/ui/Drawer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { NotesEditorLazy as NotesEditor } from "@/components/notes/NotesEditorLazy";
 import { NotesView } from "@/components/notes/NotesView";
@@ -46,6 +46,7 @@ import {
   type WorkDrawerApi,
 } from "./context";
 import styles from "./work-drawer.module.css";
+import { commitmentChips, issueChips } from "@/lib/work/drawer-chips";
 
 // THE WORK DRAWER. See context.ts for how rows feed it.
 //
@@ -242,10 +243,17 @@ export function WorkDrawerProvider({ children, assignsOthers = false }: { childr
 
   // ---- What the drawer shows ----
   let title = "";
+  // The header's label and facts (Jason, 2026-11-29): an issue or a
+  // commitment shows its own words as the title, "Issue" or
+  // "Commitment" above it, and chips for what matters first.
+  let eyebrow: string | undefined;
+  let meta: ReactNode = null;
   let body: ReactNode = null;
   if (view?.kind === "issue") {
     const entry = issues.current.get(view.id);
-    title = "Issue";
+    title = entry?.issue.title ?? "Issue";
+    eyebrow = entry ? "Issue" : undefined;
+    meta = entry ? <DrawerChips chips={issueChips(entry.issue)} /> : null;
     body = entry ? (
       <IssuePanel key={view.id} issue={entry.issue} ctx={entry.ctx} guard={guard} />
     ) : (
@@ -282,7 +290,9 @@ export function WorkDrawerProvider({ children, assignsOthers = false }: { childr
     const step = (id: string | null) => {
       if (id) go({ ...view, id });
     };
-    title = "Commitment";
+    title = entry?.c.description ?? "Commitment";
+    eyebrow = entry ? "Commitment" : undefined;
+    meta = entry ? <DrawerChips chips={commitmentChips(entry.c, entry.ctx.todayIso)} /> : null;
     body = (
       <>
         <nav className={styles.stepper} aria-label="Move between commitments">
@@ -369,7 +379,9 @@ export function WorkDrawerProvider({ children, assignsOthers = false }: { childr
       <Drawer
         open={view !== null}
         onClose={() => go("close")}
+        eyebrow={eyebrow}
         title={title}
+        meta={meta}
         name="work"
       >
         <div className={styles.drawerBody}>{body}</div>

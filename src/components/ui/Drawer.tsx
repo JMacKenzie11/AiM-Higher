@@ -40,6 +40,7 @@ export function Drawer({
   open,
   onClose,
   eyebrow,
+  meta,
   title,
   children,
   footer,
@@ -55,6 +56,8 @@ export function Drawer({
   open: boolean;
   onClose: () => void;
   eyebrow?: string;
+  // Facts under the title, as small chips (the work drawer, 2026-11-29).
+  meta?: ReactNode;
   // A node rather than a string, for the caller that makes its
   // heading editable in place — /chart's function drawer renders a
   // click-to-rename control here. Pass a string for everything else.
@@ -200,6 +203,7 @@ export function Drawer({
             <h2 id={titleId} className={styles.title}>
               {title}
             </h2>
+            {meta ? <div className={styles.meta}>{meta}</div> : null}
           </div>
           <button
             type="button"
@@ -217,5 +221,18 @@ export function Drawer({
       </div>
     </>,
     document.body
+  );
+}
+
+// The facts in a drawer's header, as chips (lib/work/drawer-chips.ts).
+export function DrawerChips({ chips }: { chips: Array<{ label: string; tone: string }> }) {
+  return (
+    <>
+      {chips.map((c, i) => (
+        <span key={`${c.label}-${i}`} className={styles.chip} data-tone={c.tone}>
+          {c.label}
+        </span>
+      ))}
+    </>
   );
 }
