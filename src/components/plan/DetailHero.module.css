@@ -165,3 +165,8 @@
     padding: var(--space-5);
   }
 }
+
+/* Room between the card's band and its content. */
+.card > .cardTitle {
+  margin-bottom: var(--space-3);
+}

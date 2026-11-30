@@ -24,9 +24,11 @@ export const PART_SHORT: Record<PartKey, string> = {
   engagement: "Engagement",
 };
 
-export function PartGauges({ parts }: { parts: StoredRubric["parts"] }) {
+// onNavy: drawn on a navy panel (the meeting page's score panel,
+// 2026-11-29), so the empty segments and the ramp are light.
+export function PartGauges({ parts, onNavy = false }: { parts: StoredRubric["parts"]; onNavy?: boolean }) {
   return (
-    <ul className={styles.partList} aria-label="Score for each part of the meeting">
+    <ul className={styles.partList} data-tone={onNavy ? "navy" : undefined} aria-label="Score for each part of the meeting">
       {parts.map((p, row) => (
         <li key={p.key} className={styles.partItem}>
           <span className={styles.partShort}>{PART_SHORT[p.key]}</span>

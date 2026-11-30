@@ -17,7 +17,8 @@
   background: var(--panel-bg);
   color: var(--aims-white);
   border-radius: 24px;
-  padding: var(--space-6) var(--space-6) 120px;
+  box-shadow: var(--panel-shadow);
+  padding: var(--space-6);
 }
 .hero :focus-visible {
   outline-color: var(--aims-chartreuse);
@@ -69,12 +70,16 @@
 }
 
 .body {
-  padding: 0 var(--space-5);
-  margin-top: -88px;
+  margin-top: var(--space-5);
   position: relative;
 }
 
 .card {
+  /* The navy panel: a frame round a white sheet, the card's first
+     heading on its band (2026-11-29). */
+  composes: bandHost from "../../../../../components/ui/ui.module.css";
+  --band-pad-y: 20px;
+  --band-pad-x: 24px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -89,8 +94,119 @@
 
 .top {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 20px;
+  align-items: start;
+  margin-bottom: var(--space-5);
+}
+
+.topNoParts {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.topSide {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* The score in the header (option B, 2026-11-29). */
+.heroResult {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-5) var(--space-6);
+  align-items: end;
+  margin-top: var(--space-5);
+}
+
+.heroLabel {
+  margin: 0 0 6px;
+  font: 800 11px var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--aims-chartreuse);
+}
+
+.heroResult .scoreNumber {
+  color: var(--aims-white);
+}
+
+.heroResult .scoreDenom,
+.heroResult .scoreNote {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.heroResult .delta {
+  display: inline-flex;
+  margin-top: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--aims-white);
+}
+
+.heroResult .delta[data-up="true"] {
+  background: rgba(120, 200, 130, 0.2);
+  color: #cfefd2;
+}
+
+.heroStats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.heroStat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.heroStat .glanceValue {
+  color: var(--aims-white);
+}
+
+.heroStat .glanceLabel {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* How each part scored: the navy panel, the gauges in their light
+   colours (PartGauges onNavy). */
+.partsPanel {
+  border-radius: var(--panel-radius);
+  background: var(--panel-bg);
+  box-shadow: var(--panel-shadow);
+  color: var(--aims-white);
+  padding: 20px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.panelTitle {
+  margin: 0;
+  font: var(--text-h3);
+  color: var(--aims-white);
+}
+
+.partsPanel .pillLink {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--aims-white);
+}
+
+.tryLabel {
+  margin: 0;
+  font: 800 11px var(--font-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--aims-navy);
+  opacity: 0.75;
 }
 /* The score video (0331), first in the row, as the prototype. The
    player (dashboard/RecapPlayer) fills its frame and returns to the
@@ -99,9 +215,9 @@
   grid-template-columns: 220px minmax(0, 1.1fr) minmax(0, 1fr);
 }
 .videoCard {
+  --band-pad-y: 12px;
+  --band-pad-x: 12px;
   padding: 12px;
-  background: var(--aims-midnight);
-  border-color: var(--aims-midnight);
 }
 .videoFrame {
   position: relative;
@@ -186,6 +302,11 @@
   text-decoration: underline;
 }
 .tryCard {
+  /* Chartreuse: the one step to take (2026-11-29). */
+  border-radius: var(--panel-radius);
+  background: linear-gradient(115deg, #e8f08e, #c8d648);
+  color: var(--aims-navy);
+  box-shadow: var(--panel-shadow);
   padding: var(--space-5);
   display: flex;
   flex-direction: column;
@@ -196,7 +317,7 @@
   font-weight: 700;
   font-size: 20px;
   line-height: 1.3;
-  color: var(--text-heading);
+  color: var(--aims-navy);
   margin: 0;
 }
 .accent {
@@ -425,7 +546,13 @@
   padding: 20px 24px;
 }
 .parts {
+  --band-pad-y: 8px;
+  --band-pad-x: 8px;
   padding: 8px;
+}
+
+.partsTitle {
+  margin: 0;
 }
 .part {
   border-bottom: 1px solid var(--aims-navy-tint);
@@ -607,10 +734,10 @@
 }
 @media (max-width: 560px) {
   .hero {
-    padding: var(--space-5) var(--space-4) 110px;
+    padding: var(--space-5) var(--space-4);
   }
-  .body {
-    padding: 0;
+  .heroResult {
+    grid-template-columns: minmax(0, 1fr);
   }
   .h1 {
     font-size: 28px;
@@ -637,4 +764,30 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* In a card's band: the section number and its level read on navy. */
+.sectionHead .sectionNum {
+  background: var(--aims-chartreuse);
+  color: var(--aims-navy);
+}
+
+.sectionHead .chip {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--aims-white);
+}
+
+.sectionHead .h3 {
+  color: var(--aims-white);
+}
+
+.topSide .videoFrame {
+  /* A phone-shaped video in the side column: 236px wide is 420px tall. */
+  width: min(100%, 236px);
+  margin: 0 auto;
+}
+
+/* Room between a card's band and what follows it. */
+.card > :first-child {
+  margin-bottom: 16px;
 }
