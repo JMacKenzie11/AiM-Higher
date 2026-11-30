@@ -180,7 +180,8 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
             })}
           </>
         ) : (
-          <section className={`${styles.card} ${styles.section}`} aria-label="Summary">
+          <section className={`${styles.card} ${styles.section}`} aria-labelledby="summary-title">
+            <h3 id="summary-title" className={styles.h3}>Summary</h3>
             {props.truncated ? (
               <p className={styles.muted} role="status">
                 This summary was cut short before it finished. The commitments and the score are complete, because
@@ -274,6 +275,7 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
         </div>
       </div>
       <div className={`${styles.card} ${styles.parts}`}>
+        <h3 className={styles.partsTitle}>Part by part</h3>
         {rubric.parts.map((part, i) => (
           <details key={part.key} className={styles.part}>
             <summary className={styles.partHead}>
@@ -334,7 +336,8 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
       </div>
     </div>
   ) : (
-    <section className={`${styles.card} ${styles.section}`} aria-label="How the meeting was run">
+    <section className={`${styles.card} ${styles.section}`} aria-labelledby="run-title">
+      <h3 id="run-title" className={styles.h3}>How the meeting was run</h3>
       <p className={styles.overview}>
         This meeting was analysed before the facilitation rubric, so there is no part-by-part breakdown.
         {score ? ` Its score at the time was ${scoreText(score)} out of 10.` : ""}
@@ -370,7 +373,8 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
 
   // ---- Transcript tab ---------------------------------------------
   const transcriptTab = (
-    <section className={`${styles.card} ${styles.transcript}`} aria-label="Transcript">
+    <section className={`${styles.card} ${styles.transcript}`} aria-labelledby="transcript-title">
+      <h3 id="transcript-title" className={styles.h3}>Transcript</h3>
       {props.transcript.length === 0 ? (
         <p className={styles.muted}>This meeting has no transcript.</p>
       ) : (
@@ -397,76 +401,73 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
           <span>{props.dateLabel}</span>
           {props.attendeeCount > 0 ? <span>{props.attendeeCount} attended</span> : null}
         </div>
+        {/* THE RESULT FIRST (Jason, 2026-11-29, option B of
+            https://claude.ai/artifact/JC5SXJAsCKPmGn4wx4auy5): the score
+            and the meeting's numbers in the header, nothing overlapping it. */}
+        <div className={styles.heroResult}>
+          <div>
+            <h2 id="score" className={styles.heroLabel}>Meeting score</h2>
+            {score ? (
+              <>
+                <div className={styles.scoreLine}>
+                  <span className={styles.scoreNumber}>{scoreText(score)}</span>
+                  <span className={styles.scoreDenom}>/ 10</span>
+                </div>
+                {rubric ? null : <div className={styles.scoreNote}>Scored before the facilitation rubric</div>}
+              </>
+            ) : (
+              <div className={styles.scoreNote}>{props.banner ? "Scoring when the analysis finishes." : "No score for this meeting."}</div>
+            )}
+            {delta ? (
+              <span className={styles.delta} data-up={delta.up ? "true" : "false"}>
+                {delta.text}
+              </span>
+            ) : null}
+          </div>
+          <ul className={styles.heroStats} aria-label="At a glance">
+            {glance.map((g) => (
+              <li key={g.label} className={styles.heroStat}>
+                <span className={styles.glanceValue}>{g.value}</span>
+                <span className={styles.glanceLabel}>{g.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <div className={styles.body}>
-        <div className={`${styles.top} ${props.video ? styles.topWithVideo : ""}`}>
-          {props.video ? (
-            <section className={`${styles.card} ${styles.videoCard}`} aria-label="Meeting score video">
-              <div className={styles.videoFrame}>
-                <RecapPlayer src={props.video.embedUrl} poster={props.video.poster} />
-              </div>
+        <div className={`${styles.top} ${rubric ? "" : styles.topNoParts}`}>
+          {rubric ? (
+            <section className={styles.partsPanel} aria-labelledby="parts-scored">
+              <h2 id="parts-scored" className={styles.panelTitle}>How each part scored</h2>
+              <PartGauges parts={rubric.parts} onNavy />
+              <a className={styles.pillLink} href="#how-it-was-run">
+                See what earned each score
+              </a>
             </section>
           ) : null}
-          <section className={`${styles.card} ${styles.scoreCard}`} aria-labelledby="score">
-            <div className={styles.scoreHead}>
-              <div>
-                <h2 id="score" className={styles.caps}>Meeting score</h2>
-                {score ? (
-                  <>
-                    <div className={styles.scoreLine}>
-                      <span className={styles.scoreNumber}>{scoreText(score)}</span>
-                      <span className={styles.scoreDenom}>/ 10</span>
-                    </div>
-                    {/* The total out of 50 was taken off the card (Jason,
-                        2026-11-27); the parts below say where it came from. */}
-                    {rubric ? null : <div className={styles.scoreNote}>Scored before the facilitation rubric</div>}
-                  </>
-                ) : (
-                  <div className={styles.scoreNote}>{props.banner ? "Scoring when the analysis finishes." : "No score for this meeting."}</div>
-                )}
-              </div>
-              {delta ? (
-                <span className={styles.delta} data-up={delta.up ? "true" : "false"}>
-                  {delta.text}
-                </span>
-              ) : null}
-            </div>
-            {rubric ? (
-              <>
-                {/* Each part named, with its level as dots, as on How it was
-                    run. Numbered bars meant nothing without the breakdown
-                    open (Jason, 2026-11-27). */}
-                <PartGauges parts={rubric.parts} />
-                <a className={styles.pillLink} href="#how-it-was-run">
-                  See what earned each score
-                </a>
-              </>
+          <div className={styles.topSide}>
+            {next ? (
+              <section className={styles.tryCard} aria-labelledby="try">
+                <h2 id="try" className={styles.tryLabel}>Try this next week</h2>
+                <p className={styles.tryTitle}>{next.step}</p>
+                <p className={styles.tryBody}>One step for {next.part}, the part with the most room to grow this week.</p>
+              </section>
+            ) : (
+              <section className={styles.tryCard} aria-labelledby="try">
+                <h2 id="try" className={styles.tryLabel}>At a glance</h2>
+                <p className={styles.tryBody}>{summary?.overview ?? "The summary, commitments and transcript are in the tabs below."}</p>
+              </section>
+            )}
+            {props.video ? (
+              <section className={`${styles.card} ${styles.videoCard}`} aria-labelledby="score-video">
+                <h3 id="score-video">Score video</h3>
+                <div className={styles.videoFrame}>
+                  <RecapPlayer src={props.video.embedUrl} poster={props.video.poster} />
+                </div>
+              </section>
             ) : null}
-          </section>
-
-          {next ? (
-            <section className={`${styles.card} ${styles.tryCard}`} aria-labelledby="try">
-              <h2 id="try" className={styles.caps}>Try this next week</h2>
-              <p className={styles.tryTitle}>{next.step}</p>
-              <span className={styles.accent} aria-hidden="true" />
-              <p className={styles.tryBody}>One step for {next.part}, the part with the most room to grow this week.</p>
-            </section>
-          ) : (
-            <section className={`${styles.card} ${styles.tryCard}`} aria-labelledby="try">
-              <h2 id="try" className={styles.caps}>At a glance</h2>
-              <p className={styles.tryBody}>{summary?.overview ?? "The summary, commitments and transcript are in the tabs below."}</p>
-            </section>
-          )}
-        </div>
-
-        <div className={styles.glance}>
-          {glance.map((g) => (
-            <div key={g.label} className={`${styles.card} ${styles.glanceItem}`}>
-              <span className={styles.glanceValue}>{g.value}</span>
-              <span className={styles.glanceLabel}>{g.label}</span>
-            </div>
-          ))}
+          </div>
         </div>
 
         {props.banner}

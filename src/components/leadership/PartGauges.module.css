@@ -106,3 +106,28 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* On a navy panel (the meeting page, 2026-11-29): light empty segments,
+   a sky-to-white ramp, and see-through level badges. */
+.partList[data-tone="navy"] .partItem {
+  color: rgba(255, 255, 255, 0.9);
+}
+.partList[data-tone="navy"] .seg {
+  background: rgba(255, 255, 255, 0.14);
+}
+.partList[data-tone="navy"] .seg[data-n="1"] { --seg: #c7e3f1; }
+.partList[data-tone="navy"] .seg[data-n="2"] { --seg: var(--aims-sky); }
+.partList[data-tone="navy"] .seg[data-n="3"] { --seg: #6e8fe6; }
+.partList[data-tone="navy"] .seg[data-n="4"] { --seg: #a9bdf2; }
+.partList[data-tone="navy"] .seg[data-n="5"] { --seg: var(--aims-white); }
+.partList[data-tone="navy"] .seg[data-on="true"] {
+  background: var(--seg);
+}
+.partList[data-tone="navy"] .partLevel {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--aims-white);
+}
+.partList[data-tone="navy"] .partLevel[data-top="true"] {
+  background: var(--aims-chartreuse);
+  color: var(--aims-navy);
+}
