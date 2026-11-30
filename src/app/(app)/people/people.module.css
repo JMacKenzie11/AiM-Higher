@@ -266,7 +266,8 @@
 .personLink {
   color: var(--primary);
   text-decoration: none;
-  font-weight: 500;
+  /* The row's name stands out from its details (Jason, 2026-11-29). */
+  font-weight: 600;
 }
 
 .personLink:hover {
