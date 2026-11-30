@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, signIn, users } from "./fixtures";
 
-// A Capacity Diagnostic client's login (0307), end to end. The system
+// A client's login (0307), end to end. The system
 // admin adds a client, two tasks (one deployed), a bot, and a person
 // who can sign in.
 // The invite email is not followed here: the person's password is set

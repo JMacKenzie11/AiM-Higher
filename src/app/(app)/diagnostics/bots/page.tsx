@@ -39,7 +39,7 @@ export default async function BotsPage() {
 
   return (
     <PageShell
-      eyebrow="Capacity Diagnostic"
+      eyebrow="Automation"
       title="Bots"
       subtitle="Every client's bots, the ones needing a look first."
       flush

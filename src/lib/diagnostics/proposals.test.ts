@@ -9,13 +9,13 @@ describe("the proposal template", () => {
     for (const s of t) expect(docText(s.doc).trim().length).toBeGreaterThan(0);
   });
 
-  it("names the owner and the lead, and follows the four stages", () => {
+  it("names the owner and the lead, and follows the three stages", () => {
     expect(docText(t[0].doc)).toContain("Anna Lane");
     expect(docText(t[0].doc)).toContain("Jason Mackenzie");
     const plan = docText(t.find((s) => s.key === "plan")!.doc);
-    for (const stage of ["Capacity Diagnostic", "Your readout", "Deployment", "Support"]) expect(plan).toContain(stage);
+    for (const stage of ["The work, weeks 1 to 3", "Deployment", "Support"]) expect(plan).toContain(stage);
     expect(plan).toContain("60 day warranty");
-    expect(plan).toContain("support continues until the results we agree at the readout are realized");
+    expect(plan).toContain("support continues until the results we agree are realized");
   });
 
   it("carries no dashes in its copy", () => {

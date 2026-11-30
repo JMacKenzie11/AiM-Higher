@@ -13,22 +13,18 @@ type PageProps = { params: Promise<{ clientId: string }> };
 // A SYSTEM ADMIN'S PREVIEW OF A CLIENT'S DASHBOARD (0313; Jason,
 // 2026-10-31). The client's portal page as they see it, from the same
 // component and, through portal_preview_dashboard(), the same database
-// body. Read only: it links to the admin's own proposal and readout
-// pages, where nothing can be signed for the client. Outside the (app)
+// body. Read only: it links to the admin's own proposal pages, where nothing can be signed for the client. Outside the (app)
 // group, as the portal is, so it looks as theirs does.
 export default async function PortalPreviewPage({ params }: PageProps) {
   await requireDiagnostics();
   const { clientId } = await params;
   const preview = await getPortalPreview(clientId);
   if (!preview) notFound();
-  const { view, proposals, readoutDiagnosticId } = preview;
+  const { view, proposals } = preview;
   const back = `/diagnostics/clients/${clientId}`;
-  const readout = readoutDiagnosticId ? `/diagnostics/${readoutDiagnosticId}/readout` : back;
   const links: PortalLinks = {
     proposal: (id) => `/diagnostics/proposals/${id}`,
     proposalPdf: (id) => `/diagnostics/proposals/${id}/pdf`,
-    readout,
-    readoutPdf: readoutDiagnosticId ? `${readout}/pdf` : back,
   };
   return (
     <div className={styles.page}>
