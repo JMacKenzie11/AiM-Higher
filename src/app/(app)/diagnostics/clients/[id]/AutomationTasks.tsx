@@ -206,7 +206,7 @@ function TaskRow({ task: t, canDrag, botById, onOpen }: { task: ClientTask; canD
             return b ? (
               <span key={id} className={a.bot}>
                 <BotDot status={b.health.status} />
-                <code>{b.bot.code}</code>
+                <span>{b.bot.name}</span>
               </span>
             ) : null;
           })
@@ -322,7 +322,7 @@ function TaskDrawer({ clientId, task, bots, archived, onClose }: { clientId: str
                   setForm((f) => ({ ...f, bot_ids: e.target.checked ? [...(f.bot_ids ?? []), b.bot.id] : (f.bot_ids ?? []).filter((x) => x !== b.bot.id) }))
                 }
               />
-              <code>{b.bot.code}</code>
+              <span>{b.bot.name}</span>
               <span className={a.pickStatus}>
                 <BotDot status={b.health.status} />
               </span>

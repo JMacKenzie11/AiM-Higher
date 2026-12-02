@@ -38,6 +38,8 @@ export const RUN_EVERY: Array<{ value: RunEvery; label: string }> = [
 export type BotRow = {
   id: string;
   client_id: string;
+  // The plain name the lists show (0336); code is the key runs report under.
+  name: string;
   code: string;
   run_every: RunEvery;
   hourly_rate: number;
@@ -47,7 +49,7 @@ export type BotRow = {
   created_at: string;
 };
 
-export const BOT_COLUMNS = "id, client_id, code, run_every, hourly_rate, currency, alert_status, alert_status_at, created_at";
+export const BOT_COLUMNS = "id, client_id, name, code, run_every, hourly_rate, currency, alert_status, alert_status_at, created_at";
 
 export type BotRun = { ran_at: string; result: "worked" | "failed"; items?: number; note?: string | null };
 

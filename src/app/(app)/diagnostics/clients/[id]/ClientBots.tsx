@@ -12,7 +12,7 @@ import styles from "../../diagnostics.module.css";
 import a from "./automation.module.css";
 
 // A client's bots (0308, simplified in 0334; Jason, 2026-11-30): each
-// bot's code, the tasks it does, how often it should run at least, and
+// bot's name and code (0336), the tasks it does, how often it should run at least, and
 // its dollar figure per hour. The bot reports each run through the MCP
 // server's record_bot_run, signed in as the client's automation
 // account; its health comes from those runs (lib/diagnostics/bots.ts).
@@ -76,7 +76,7 @@ export function ClientBots({
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>Bot code</th>
+                <th>Bot</th>
                 <th>Works on</th>
                 <th>Should run</th>
                 <th>Rate</th>
@@ -90,8 +90,11 @@ export function ClientBots({
                 <tr key={b.bot.id}>
                   <td>
                     <button type="button" className={`${styles.link} ${styles.linkButton}`} onClick={() => setEditing(b)}>
-                      <code>{b.bot.code}</code>
+                      {b.bot.name}
                     </button>
+                    <div className={styles.muted}>
+                      <code>{b.bot.code}</code>
+                    </div>
                   </td>
                   <td>{b.tasks.length ? <span className={a.links}>{b.tasks.map((t) => <span key={t.id} className={a.linkChip}>{t.name}</span>)}</span> : <span className={styles.muted}>No task</span>}</td>
                   <td>{runEveryLabel(b.bot.run_every)}</td>
@@ -141,6 +144,7 @@ function BotDrawer({
   onClose: () => void;
 }) {
   const [form, setForm] = useState<BotInput>({
+    name: bot?.bot.name ?? "",
     code: bot?.bot.code ?? suggestBotCode(clientName, ""),
     run_every: bot?.bot.run_every ?? "week",
     hourly_rate: bot ? String(bot.bot.hourly_rate || "") : "",
@@ -160,7 +164,7 @@ function BotDrawer({
       onClose={onClose}
       name="client-bot"
       eyebrow={bot ? "Bot" : "Add a bot"}
-      title={bot?.bot.code ?? "New bot"}
+      title={bot?.bot.name ?? "New bot"}
       footer={
         archived ? null : (
           <>
@@ -202,6 +206,13 @@ function BotDrawer({
       }
     >
       <div className={styles.body}>
+        <div className={admin.field}>
+          <label className={admin.label} htmlFor="bot-name">
+            Bot name
+          </label>
+          <input id="bot-name" className={admin.input} value={form.name} onChange={set("name")} maxLength={100} placeholder="Invoice reminders" disabled={archived} />
+          <p className={a.note}>What the bot is called in the lists.</p>
+        </div>
         <div className={admin.field}>
           <label className={admin.label} htmlFor="bot-code">
             Bot code

@@ -28,7 +28,7 @@ export default async function BotsPage() {
   await requireDiagnostics();
   const [allBots, managers] = await Promise.all([listBots(), listAutomationAccounts(null)]);
   const bots = allBots.sort(
-    (a, b) => ORDER[a.health.status] - ORDER[b.health.status] || a.client.name.localeCompare(b.client.name) || a.bot.code.localeCompare(b.bot.code)
+    (a, b) => ORDER[a.health.status] - ORDER[b.health.status] || a.client.name.localeCompare(b.client.name) || a.bot.name.localeCompare(b.bot.name)
   );
   const today = new Date();
   const dayStart = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
@@ -79,10 +79,10 @@ export default async function BotsPage() {
                   <tr key={b.bot.id}>
                     <td>
                       <Link href={`/diagnostics/clients/${b.client.id}`} className={styles.link}>
-                        <code>{b.bot.code}</code>
+                        {b.bot.name}
                       </Link>
                       <div className={styles.muted}>
-                        {[b.tasks.map((t) => t.name).join(", ") || "No task", runEveryLabel(b.bot.run_every)].join(" · ")}
+                        <code>{b.bot.code}</code> · {[b.tasks.map((t) => t.name).join(", ") || "No task", runEveryLabel(b.bot.run_every)].join(" · ")}
                       </div>
                     </td>
                     <td>{b.client.name}</td>

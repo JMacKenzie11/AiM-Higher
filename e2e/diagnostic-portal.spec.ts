@@ -60,6 +60,7 @@ test.describe("Diagnostic client portal", () => {
     const bots = page.getByRole("region", { name: "Bots" });
     await bots.getByRole("button", { name: "Add a bot" }).click();
     const botDrawer = page.getByTestId("drawer-panel");
+    await botDrawer.getByLabel("Bot name").fill(`E2E portal bot ${stamp}`);
     await botDrawer.getByLabel("Bot code").fill(`e2e-portal-${stamp}`);
     await botDrawer.getByLabel("Dollars per hour saved").fill("45");
     await botDrawer.getByLabel("Currency").selectOption("CAD");

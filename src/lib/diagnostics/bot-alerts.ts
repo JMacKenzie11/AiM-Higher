@@ -33,7 +33,7 @@ export type BotAlert = {
   event: "bot.status_changed";
   // automation: the bot's task names joined, kept for receivers built
   // before tasks (0334); tasks: the same, as a list.
-  bot: { code: string; automation: string; tasks: string[]; client: string };
+  bot: { name: string; code: string; automation: string; tasks: string[]; client: string };
   status: BotStatus;
   status_label: string;
   previous_status: BotStatus | null;
@@ -125,7 +125,7 @@ export async function checkBots(admin: SupabaseClient, opts: { botId?: string; n
     if (alertWorthy(bot.alert_status, health.status)) {
       const outcome = await sendAlert({
         event: "bot.status_changed",
-        bot: { code: bot.code, automation: tasks.map((t) => t.name).join(", "), tasks: tasks.map((t) => t.name), client: bot.diagnostic_clients!.name },
+        bot: { name: bot.name, code: bot.code, automation: tasks.map((t) => t.name).join(", "), tasks: tasks.map((t) => t.name), client: bot.diagnostic_clients!.name },
         status: health.status,
         status_label: botStatusLabel(health.status),
         previous_status: bot.alert_status,
