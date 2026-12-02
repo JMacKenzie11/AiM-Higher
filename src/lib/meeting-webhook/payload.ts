@@ -1,4 +1,4 @@
-import type { StoredRubric } from "@/lib/leadership/rubric/stored";
+import { storedOutOf, type StoredRubric } from "@/lib/leadership/rubric/stored";
 
 // The "meeting ready" webhook (2026-11-19): what it says, and whether
 // it is configured. Pure, so the tests can reach it without
@@ -45,7 +45,8 @@ export type MeetingReadyPayload = {
 export type MeetingReadyScore = {
   out_of_ten: string;
   total: number;
-  out_of: 50;
+  // Five per part: 30 for the six parts of rubric version 2.
+  out_of: number;
   try_next_week: { step: string; part: string } | null;
   parts: Array<{ name: string; level: number; went_well: string[]; even_better: string[] }>;
   set_video_with: "set_meeting_score_video";
@@ -60,7 +61,7 @@ export function scoreForWebhook(rubric: StoredRubric | null): MeetingReadyScore 
   return {
     out_of_ten: rubric.outOfTen,
     total: rubric.total,
-    out_of: 50,
+    out_of: storedOutOf(rubric),
     try_next_week: pick
       ? { step: pick.better[0].text.replace(/\s*\([^)]*\)(?=\.?$)/, ""), part: pick.name }
       : null,

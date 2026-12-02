@@ -9,14 +9,16 @@ import { RUBRIC, RUBRIC_VERSION, SUPPORTING_CHECKS } from "./rubric";
 
 // FROM CHECKS TO A SCORE. Pure arithmetic: no model, no judgement.
 //
-// A part's level is the highest level whose checks, and every check
-// below it, were all met. Level 1 needs nothing. So a part can never
-// read 4 while a level-3 check is open, and the checks shown under a
-// score always explain it.
+// A part starts at level 1 and gains one level for each of its checks
+// met, in any order (rubric version 2, 2026-12-02). Four checks, so the
+// top is 5. A check that does not apply to this meeting counts as met,
+// so a team is never held down by something it had no chance to do.
+// Version 1 gated each level on every check below it, and one open
+// check held a part down whatever was met above it.
 //
-// The total is the ten levels added up, out of 50, and the score out
-// of 10 is that divided by 5 (the rubric's own rule). Integers all the
-// way: 40 / 5 is "8.0", never 7.999.
+// The total is the parts' levels added up, out of five per part (30
+// for six parts), and the score out of 10 is total / outOf * 10,
+// rounded to one decimal: 25 of 30 is "8.3".
 
 // One reading of the meeting, every check answered.
 export function answerChecks(input: CheckInput): Record<string, CheckAnswer & { moment: string | null }> {
@@ -58,7 +60,6 @@ export function mergeReadings(
       results.push({
         id: check.id,
         part: part.key,
-        level: check.level,
         source: check.source,
         met,
         na,
@@ -78,42 +79,41 @@ function tidy(text: string): string {
 }
 
 export function partLevel(results: CheckResult[]): number {
-  let level = 1;
-  for (const l of [2, 3, 4, 5] as const) {
-    const at = results.filter((r) => r.level === l);
-    if (at.every((r) => r.met)) level = l;
-    else break;
-  }
-  return level;
+  return 1 + results.filter((r) => r.met).length;
+}
+
+// Tenths, from integers: 25 of 30 is 83 tenths, never 8.33333.
+function tenthsOf(total: number, outOf: number): number {
+  return Math.round((total * 100) / outOf);
 }
 
 export function scoreRubric(results: CheckResult[]): RubricScore {
   const parts: PartScore[] = RUBRIC.map((part) => {
     const own = results.filter((r) => r.part === part.key);
     // A supporting check feeds a derived check and is scored only
-    // through it. Gating a level on it too counted it twice, and a
-    // fallback question nobody needed could hold a part at 1 with
-    // every shown check met (the second eval, 2026-11-27).
-    const level = partLevel(own.filter((r) => !SUPPORTING_CHECKS.has(r.id)));
-    const shown = own.filter((r) => !SUPPORTING_CHECKS.has(r.id) && !r.na);
-    // What would take it higher: the open checks at the next level up,
-    // the step the team can actually take next week. Higher levels
-    // wait their turn, so the list stays short.
-    const nextLevel = level + 1;
+    // through it. Counting it too would count it twice.
+    const scored = own.filter((r) => !SUPPORTING_CHECKS.has(r.id));
+    const shown = scored.filter((r) => !r.na);
+    // What would take it higher: every open check. Each one is a level,
+    // and there are at most four.
     return {
       key: part.key,
       name: part.name,
-      level,
+      level: partLevel(scored),
       wins: shown.filter((r) => r.met),
-      better: shown.filter((r) => !r.met && r.level === nextLevel),
+      better: shown.filter((r) => !r.met),
     };
   });
   const total = parts.reduce((sum, p) => sum + p.level, 0);
+  const outOf = parts.length * 5;
+  const tenths = tenthsOf(total, outOf);
   return {
     rubricVersion: RUBRIC_VERSION,
     parts,
     total,
-    outOfTen: `${Math.floor((total * 2) / 10)}.${(total * 2) % 10}`,
+    outOf,
+    outOfTen: `${Math.floor(tenths / 10)}.${tenths % 10}`,
+    value: tenths / 10,
     split: results.filter((r) => r.runs > 1 && r.agreed < r.runs).map((r) => r.id),
   };
 }

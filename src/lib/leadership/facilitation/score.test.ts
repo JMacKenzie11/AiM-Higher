@@ -179,7 +179,7 @@ describe("the help page", () => {
   // Since 2026-11-27 the score is the facilitation rubric's, and the
   // help page explains that, not the five weighted parts above (which
   // only older meetings carry, with no breakdown shown).
-  it("names the rubric's ten parts, in order", () => {
+  it("names the rubric's parts, in order", () => {
     const help = readFileSync(join(process.cwd(), "docs/help/leadership.meetings._id.md"), "utf8");
     let from = help.indexOf("## How the score is made");
     expect(from).toBeGreaterThan(-1);

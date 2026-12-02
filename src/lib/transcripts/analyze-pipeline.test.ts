@@ -518,7 +518,7 @@ describe("the facilitation rubric and the page summary", () => {
   const stored = () =>
     (h.writes.find((w) => w.table === "meeting_analyses" && w.op === "insert")?.payload ?? {}) as {
       score_overall?: number | null;
-      facilitation_review_json?: { overall?: number; rubric?: { value: number; total: number }; page_summary?: { overview: string } } | null;
+      facilitation_review_json?: { overall?: number; rubric?: { value: number; total: number; outOf: number }; page_summary?: { overview: string } } | null;
     };
 
   beforeEach(() => {
@@ -538,7 +538,7 @@ describe("the facilitation rubric and the page summary", () => {
     expect(review.rubric).toBeTruthy();
     expect(review.overall).toBe(review.rubric!.value);
     expect(stored().score_overall).toBe(review.rubric!.value);
-    expect(review.rubric!.value).toBe(review.rubric!.total / 5);
+    expect(review.rubric!.value).toBe(Math.round((review.rubric!.total * 100) / review.rubric!.outOf) / 10);
     expect(review.page_summary?.overview).toBe("The team agreed the quote goes out Friday.");
   });
 

@@ -32,27 +32,27 @@ describe("observerSchema", () => {
 describe("parseReading", () => {
   it("keeps a met answer whose moment is in the transcript", () => {
     const { obs, momentsRejected } = parseReading(
-      { answers: [{ id: "checkin_held", answer: true, moment: "thank you all for a big week" }] },
+      { answers: [{ id: "checkin_real", answer: true, moment: "thank you all for a big week" }] },
       facts,
       index
     );
-    expect(obs.judged.checkin_held).toEqual({ met: true, moment: "thank you all for a big week" });
+    expect(obs.judged.checkin_real).toEqual({ met: true, moment: "thank you all for a big week" });
     expect(momentsRejected).toEqual([]);
   });
 
   it("turns a met answer with a made-up moment into not met, and says so", () => {
     const { obs, momentsRejected } = parseReading(
-      { answers: [{ id: "checkin_held", answer: true, moment: "Dana thanked the whole team warmly" }] },
+      { answers: [{ id: "checkin_real", answer: true, moment: "Dana thanked the whole team warmly" }] },
       facts,
       index
     );
-    expect(obs.judged.checkin_held.met).toBe(false);
-    expect(momentsRejected).toEqual(["checkin_held"]);
+    expect(obs.judged.checkin_real.met).toBe(false);
+    expect(momentsRejected).toEqual(["checkin_real"]);
   });
 
   it("keeps a met answer about something not happening without a moment", () => {
-    const { obs } = parseReading({ answers: [{ id: "headlines_no_long_stories", answer: true, moment: "" }] }, facts, index);
-    expect(obs.judged.headlines_no_long_stories.met).toBe(true);
+    const { obs } = parseReading({ answers: [{ id: "headlines_short", answer: true, moment: "" }] }, facts, index);
+    expect(obs.judged.headlines_short.met).toBe(true);
   });
 
   it("drops items AiMS HQ did not supply, and reads a missing answer as not met", () => {
@@ -70,6 +70,6 @@ describe("parseReading", () => {
     expect(Object.keys(obs.goals)).toEqual(["p1"]);
     expect(obs.headlineAreasSpoken).toEqual(["f1"]);
     expect(obs.topics[0].outcome).toBe("open");
-    expect(obs.judged.values_linked.met).toBe(false);
+    expect(obs.judged.reframed_or_values.met).toBe(false);
   });
 });

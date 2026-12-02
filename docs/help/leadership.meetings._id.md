@@ -11,7 +11,7 @@ One team meeting: how it went, what was said and decided, and what the team comm
 At the top:
 
 - **The score video**, when there is one: a short video going over how the meeting scored. It plays in place and goes back to its first frame when it ends.
-- **Meeting score**, out of 10, with each of the ten parts of the meeting and its level, 1 to 5. *See what earned each score* opens the breakdown. When the last meeting was scored the same way, a chip says how this one compares.
+- **Meeting score**, out of 10, with each of the six parts of the meeting and its level, 1 to 5. *See what earned each score* opens the breakdown. When the last meeting was scored the same way, a chip says how this one compares.
 - **Try this next week**: one step, from the part of the meeting with the most room to grow.
 - A row of quick numbers: decisions, new commitments, last week's commitments done, and issues worked.
 
@@ -57,26 +57,22 @@ A small *Possibly already captured* badge means a commitment or issue looks a lo
 
 ## How the score is made
 
-The score follows the AiMS meeting facilitation rubric. It has ten parts, each scored 1 to 5:
+The score follows the AiMS meeting facilitation rubric. It has six parts, each scored 1 to 5:
 
-1. **Positive check-in**: a real check-in where everyone shares, and wins are celebrated by name.
-2. **Headlines**: a short headline from every area, in the meeting or sent ahead, with bigger conversations moved to Issues.
-3. **Critical Success Factors and data**: numbers updated before the meeting, the whole scorecard reviewed, and off-track measures flagged or moved to Issues.
-4. **Goals and priorities**: each goal named with where it stands, last week's priority commitments reviewed, and new ones with an owner and a date.
-5. **Operational commitments**: the same, for commitments not tied to a priority.
-6. **Generative dialogue**: open, curious questions, and issues chosen, reframed and worked through to a commitment.
-7. **Focus and decisions**: staying on the agenda, and closing each topic with a decision, a small group to decide, or a spot on next week's agenda.
-8. **Meeting container**: ideas heard and understood before they're challenged, everyone invited in, and strengths and values named.
-9. **Structure**: every part of the meeting covered, closing by confirming what was agreed or pointing the team to AiMS HQ.
-10. **Engagement**: everyone taking part, with no one voice holding the floor.
+1. **Connection**: a real check-in where most people share, wins celebrated, and someone thanked by name or a strength named.
+2. **Updates and numbers**: short headlines from most areas, in the meeting or sent ahead; numbers in before the meeting; talking about what they mean; and off-track numbers flagged or moved to Issues.
+3. **Commitments**: priorities given real time, most goals named with where they stand, most of last week's commitments reviewed as done or not done, and every new commitment with an owner and a date.
+4. **Solving issues**: an issue worked toward a way forward and ending with a commitment someone owns, topics closed with an outcome, and the meeting kept on its agenda.
+5. **Curiosity and listening**: open questions, ideas heard before they're challenged, quieter voices invited in, and looking toward what the team wants or linking a choice to its values.
+6. **Flow and energy**: every part of the meeting covered, no one voice holding the floor, most of the team taking part, and a close that confirms what was agreed.
 
-The ten scores add up to a total out of 50, and that divided by 5 is the score out of 10.
+Each part has four checks. It starts at 1 and goes up one for each check met, in any order, to a top of 5. "Most" means more than half. The six scores add up to a total out of 30, and the score out of 10 is that total divided by 3.
 
-Each part is made of checks, and a part earns a level only when every check at that level and below it is met. Open a part on *How it was run* to see **What went well** and **To do it even better**. Some checks come from your team's own records in AiMS HQ (commitments, measures, headlines sent ahead), some are counted from the meeting (who spoke, which items came up), and some are read from the conversation. Something read from the conversation that went well shows the words it rests on.
+Open a part on *How it was run* to see **What went well** and **To do it even better**. Some checks come from your team's own records in AiMS HQ (commitments, measures, headlines sent ahead), some are counted from the meeting (who spoke, which items came up), and some are read from the conversation. Something read from the conversation that went well shows the words it rests on.
 
 A commitment due **By next meeting** counts as having a date.
 
-Meetings analysed before 27 November 2026 keep the score they were given at the time, without the ten-part breakdown.
+Meetings analysed before 27 November 2026 keep the score they were given at the time, without the part-by-part breakdown.
 
 ::: role system_admin
 ## Running a meeting again

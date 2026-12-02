@@ -8,7 +8,8 @@ import { isUnknownSpeaker } from "./turns";
 // meeting without asking the model again.
 export type StoredCheck = {
   id: string;
-  level: number;
+  // Version 1 only: the level the check belonged to.
+  level?: number;
   source: CheckSource;
   met: boolean;
   na: boolean;
@@ -20,11 +21,15 @@ export type StoredCheck = {
 
 export type StoredRubric = {
   version: number;
-  total: number; // 10 to 50
-  outOfTen: string; // "8.0"
-  value: number; // 8.0, as a number
+  total: number; // version 2: 6 to 30; version 1: 10 to 50
+  // What the total is out of: five per part. Absent on version 1 rows,
+  // which were out of 50 (storedOutOf).
+  outOf?: number;
+  outOfTen: string; // "8.3"
+  value: number; // 8.3, as a number
   parts: Array<{
-    key: PartKey;
+    // A version 2 PartKey, or one of version 1's ten keys on an older row.
+    key: PartKey | string;
     name: string;
     level: number;
     wins: StoredCheck[];
@@ -44,7 +49,6 @@ export type StoredRubric = {
 function check(r: StoredCheck): StoredCheck {
   return {
     id: r.id,
-    level: r.level,
     source: r.source,
     met: r.met,
     na: r.na,
@@ -59,8 +63,9 @@ export function toStoredRubric(run: RubricRun): StoredRubric {
   return {
     version: run.score.rubricVersion,
     total: run.score.total,
+    outOf: run.score.outOf,
     outOfTen: run.score.outOfTen,
-    value: run.score.total / 5,
+    value: run.score.value,
     parts: run.score.parts.map((p) => ({
       key: p.key,
       name: p.name,
@@ -88,4 +93,10 @@ export function readStoredRubric(raw: unknown): StoredRubric | null {
   const r = raw as Partial<StoredRubric>;
   if (typeof r.total !== "number" || !Array.isArray(r.parts) || r.parts.length === 0) return null;
   return r as StoredRubric;
+}
+
+// What a stored total is out of. Version 1 rows did not say: ten parts,
+// so 50.
+export function storedOutOf(r: Pick<StoredRubric, "outOf" | "parts">): number {
+  return r.outOf ?? r.parts.length * 5;
 }

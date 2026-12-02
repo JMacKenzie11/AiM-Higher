@@ -48,7 +48,7 @@ describe("meetingReadyPayload", () => {
 
   it("carries the rubric score's wording for the score video, never the quoted moments", () => {
     const check = (id: string, text: string, moment: string | null) => ({
-      id, level: 3, source: "judge" as const, met: true, na: false, text, moment, agreed: 3, runs: 3,
+      id, source: "judge" as const, met: true, na: false, text, moment, agreed: 3, runs: 3,
     });
     const p = meetingReadyPayload({
       meetingId: "m1",
@@ -58,13 +58,14 @@ describe("meetingReadyPayload", () => {
       meetingDateIso: "2026-11-19",
       origin: "https://www.aims-hq.com",
       rubric: {
-        version: 1,
-        total: 38,
-        outOfTen: "7.6",
-        value: 7.6,
+        version: 2,
+        total: 23,
+        outOf: 30,
+        outOfTen: "7.7",
+        value: 7.7,
         parts: [
-          { key: "checkin", name: "Positive check-in", level: 5, wins: [check("a", "Everyone shared a check-in (6 of 6)", "thanks everyone for a big week")], better: [] },
-          { key: "data", name: "Critical Success Factors and data", level: 2, wins: [], better: [check("b", "Walk every measure on the scorecard (8 of 12 came up this week).", null)] },
+          { key: "connection", name: "Connection", level: 5, wins: [check("a", "Most people shared in the check-in (6 of 6)", "thanks everyone for a big week")], better: [] },
+          { key: "updates", name: "Updates and numbers", level: 2, wins: [], better: [check("b", "Flag each off-track number, or move it to Issues (0 of 2 this week).", null)] },
         ],
         checks: [],
         talk: { attendees: 6, engaged: 5, topShare: 0.34 },
@@ -72,13 +73,13 @@ describe("meetingReadyPayload", () => {
       },
     });
     expect(p.score).toEqual({
-      out_of_ten: "7.6",
-      total: 38,
-      out_of: 50,
-      try_next_week: { step: "Walk every measure on the scorecard.", part: "Critical Success Factors and data" },
+      out_of_ten: "7.7",
+      total: 23,
+      out_of: 30,
+      try_next_week: { step: "Flag each off-track number, or move it to Issues.", part: "Updates and numbers" },
       parts: [
-        { name: "Positive check-in", level: 5, went_well: ["Everyone shared a check-in (6 of 6)"], even_better: [] },
-        { name: "Critical Success Factors and data", level: 2, went_well: [], even_better: ["Walk every measure on the scorecard (8 of 12 came up this week)."] },
+        { name: "Connection", level: 5, went_well: ["Most people shared in the check-in (6 of 6)"], even_better: [] },
+        { name: "Updates and numbers", level: 2, went_well: [], even_better: ["Flag each off-track number, or move it to Issues (0 of 2 this week)."] },
       ],
       set_video_with: "set_meeting_score_video",
     });

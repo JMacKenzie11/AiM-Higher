@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readStoredRubric, toStoredRubric } from "./stored";
+import { readStoredRubric, storedOutOf, toStoredRubric } from "./stored";
 import { withThisMeeting } from "./this-meeting";
 import { scoreForRow } from "@/lib/leadership/facilitation/score";
 import type { RubricRun } from "./score-meeting";
@@ -7,10 +7,12 @@ import type { RubricFacts } from "./types";
 
 const run = {
   score: {
-    rubricVersion: 1,
-    parts: [{ key: "checkin", name: "Positive check-in", level: 4, wins: [], better: [] }],
-    total: 38,
-    outOfTen: "7.6",
+    rubricVersion: 2,
+    parts: [{ key: "connection", name: "Connection", level: 4, wins: [], better: [] }],
+    total: 23,
+    outOf: 30,
+    outOfTen: "7.7",
+    value: 7.7,
     split: [],
   },
   results: [],
@@ -30,9 +32,10 @@ const run = {
 } as unknown as RubricRun;
 
 describe("the stored rubric", () => {
-  it("stores the value as total / 5, and the people who spoke, not the unknown voices", () => {
+  it("stores the value and what the total is out of, and the people who spoke, not the unknown voices", () => {
     const s = toStoredRubric(run);
-    expect(s.value).toBe(7.6);
+    expect(s.value).toBe(7.7);
+    expect(s.outOf).toBe(30);
     expect(s.talk.speakers?.map((x) => x.name)).toEqual(["Dana", "Jo"]);
     expect(readStoredRubric(s)).toEqual(s);
     expect(readStoredRubric({ total: "38" })).toBeNull();
@@ -41,13 +44,21 @@ describe("the stored rubric", () => {
   it("is the meeting's score wherever a score is read, whatever else the row holds", () => {
     const s = toStoredRubric(run);
     const row = { created_at: "2026-11-28T10:00:00Z", score_positive_framing: 9, score_rhythm: 9, score_accountability: 9, score_alignment: 9, score_agenda: 5, score_weights: { positive_framing: 25, accountability: 25, rhythm: 20, alignment: 15, agenda: 15 } };
-    expect(scoreForRow(row, { insufficient_transcript: false, overall: 7.6, rubric: s })).toEqual({
+    expect(scoreForRow(row, { insufficient_transcript: false, overall: 7.7, rubric: s })).toEqual({
       kind: "rubric",
-      value: 7.6,
-      total: 38,
-      outOfTen: "7.6",
+      value: 7.7,
+      total: 23,
+      outOfTen: "7.7",
     });
     expect(scoreForRow(row, { insufficient_transcript: false, overall: 7 })?.kind).toBe("computed");
+  });
+});
+
+describe("storedOutOf", () => {
+  it("reads version 2's out-of, and treats a version 1 row of ten parts as out of 50", () => {
+    expect(storedOutOf({ outOf: 30, parts: [] })).toBe(30);
+    const ten = Array.from({ length: 10 }, (_, i) => ({ key: `p${i}`, name: "", level: 3, wins: [], better: [] }));
+    expect(storedOutOf({ parts: ten })).toBe(50);
   });
 });
 
