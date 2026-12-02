@@ -14720,7 +14720,7 @@ insert into public.diagnostic_ai_use (id, participant_id, tool, provided_by) val
 insert into public.diagnostic_clients (id, name) values ('${CL2}', 'Harness 0306 other client');
 insert into public.diagnostics (id, client_id) values ('${DX3}', '${CL2}');
 insert into public.diagnostic_automations (id, client_id, diagnostic_id, title) values ('${AU}', '${CL}', '${DX}', 'Harness automation');
-insert into public.diagnostic_bots (id, automation_id, client_id, code, kind, every) values ('${BT}', '${AU}', '${CL}', 'harness-${BT.slice(0, 8)}', 'scheduled', 'day');
+insert into public.diagnostic_bots (id, automation_id, client_id, name, code, kind, every) values ('${BT}', '${AU}', '${CL}', 'Harness bot', 'harness-${BT.slice(0, 8)}', 'scheduled', 'day');
 insert into public.diagnostic_bot_runs (bot_id, result, items) values ('${BT}', 'worked', 2);
 insert into public.diagnostic_task_categories (id, diagnostic_id, name) values ('${CA}', '${DX}', 'Harness outreach'), ('${CA2}', '${DX2}', 'Harness other');
 create temp table _p (k text, v text) on commit drop;
@@ -14961,9 +14961,9 @@ insert into public.profiles (id, company_id, full_name, role, status) values
   ('${P}', null, 'Harness 0307 client person', 'diagnostic_client', 'active'),
   ('${PEND}', null, 'Harness 0307 pending person', 'diagnostic_client', 'pending');
 insert into public.diagnostic_client_members (profile_id, client_id) values ('${P}', '${CL}'), ('${PEND}', '${CL}');
-insert into public.diagnostic_bots (id, automation_id, client_id, code, kind, every, minutes_per_item, hourly_rate) values
-  ('${BT}', '${AU}', '${CL}', 'harness-own-${BT.slice(0, 8)}', 'scheduled', 'day', 5, 45),
-  ('${BT2}', '${AU2}', '${CL2}', 'harness-other-${BT2.slice(0, 8)}', 'scheduled', 'day', 5, 45);
+insert into public.diagnostic_bots (id, automation_id, client_id, name, code, kind, every, minutes_per_item, hourly_rate) values
+  ('${BT}', '${AU}', '${CL}', 'Harness own bot', 'harness-own-${BT.slice(0, 8)}', 'scheduled', 'day', 5, 45),
+  ('${BT2}', '${AU2}', '${CL2}', 'Harness other bot', 'harness-other-${BT2.slice(0, 8)}', 'scheduled', 'day', 5, 45);
 insert into public.diagnostic_bot_runs (bot_id, result, items, note) values
   ('${BT}', 'worked', 12, null), ('${BT}', 'failed', 0, 'Harness secret failure reason'), ('${BT2}', 'worked', 7, null);
 -- 0334: each client's task, the own one deployed and done by its bot.
@@ -15109,8 +15109,8 @@ create or replace function public.assistant_client_trusted(p_client_id text) ret
 create or replace function public.assistant_through_route() returns boolean language sql as 'select true';
 insert into public.diagnostic_clients (id, name) values ('${CL}', 'Harness 0308 client');
 insert into public.diagnostic_automations (id, client_id, title, stage, goes_live) values ('${AU}', '${CL}', 'Harness invoice matching', 'live', current_date);
-insert into public.diagnostic_bots (id, automation_id, client_id, code, kind, every, minutes_per_item, hourly_rate)
-  values ('${BT}', '${AU}', '${CL}', '${CODE}', 'scheduled', 'day', 5, 45);
+insert into public.diagnostic_bots (id, automation_id, client_id, name, code, kind, every, minutes_per_item, hourly_rate)
+  values ('${BT}', '${AU}', '${CL}', 'Harness bot', '${CODE}', 'scheduled', 'day', 5, 45);
 create temp table _p (k text, v text) on commit drop;
 grant all on _p to authenticated;
 set local role authenticated;
@@ -15237,8 +15237,8 @@ values ${user(ACC)}, ${user(MGR)}, ${user(PEND)};
 insert into public.diagnostic_clients (id, name) values ('${CL}', 'Harness 0314 client'), ('${CL2}', 'Harness 0314 other client');
 insert into public.diagnostic_automations (id, client_id, title, stage, goes_live) values
   ('${AU}', '${CL}', 'Harness 0314 automation', 'live', current_date), ('${AU2}', '${CL2}', 'Harness 0314 other automation', 'live', current_date);
-insert into public.diagnostic_bots (id, automation_id, client_id, code, kind, every, minutes_per_item, hourly_rate) values
-  ('${BT}', '${AU}', '${CL}', '${CODE}', 'scheduled', 'day', 5, 45), ('${BT2}', '${AU2}', '${CL2}', '${CODE2}', 'scheduled', 'day', 5, 45);
+insert into public.diagnostic_bots (id, automation_id, client_id, name, code, kind, every, minutes_per_item, hourly_rate) values
+  ('${BT}', '${AU}', '${CL}', 'Harness bot', '${CODE}', 'scheduled', 'day', 5, 45), ('${BT2}', '${AU2}', '${CL2}', 'Harness other bot', '${CODE2}', 'scheduled', 'day', 5, 45);
 insert into public.profiles (id, company_id, full_name, role, status) values
   ('${ACC}', null, 'Harness 0314 client account', 'bot_account', 'active'),
   ('${MGR}', null, 'Harness 0314 management account', 'bot_account', 'active'),
@@ -15361,8 +15361,8 @@ insert into auth.users (id, instance_id, aud, role, email, encrypted_password, e
 values ('${OWNER}', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '${OWNER}@example.invalid', '', now(), now(), now());
 insert into public.diagnostic_clients (id, name) values ('${CL}', 'Harness 0313 client'), ('${CL2}', 'Harness 0313 other client');
 insert into public.diagnostic_automations (id, client_id, title, stage) values ('${AU}', '${CL}', 'Harness 0313 automation', 'live');
-insert into public.diagnostic_bots (id, client_id, automation_id, code, kind, every, minutes_per_item, hourly_rate, currency)
-values ('${BOT}', '${CL}', '${AU}', 'harness-0313-${BOT.slice(0, 8)}', 'scheduled', 'day', 5, 50, 'CAD');
+insert into public.diagnostic_bots (id, client_id, automation_id, name, code, kind, every, minutes_per_item, hourly_rate, currency)
+values ('${BOT}', '${CL}', '${AU}', 'Harness 0313 bot', 'harness-0313-${BOT.slice(0, 8)}', 'scheduled', 'day', 5, 50, 'CAD');
 insert into public.profiles (id, company_id, full_name, role, status) values ('${OWNER}', null, 'Harness 0313 client login', 'diagnostic_client', 'active');
 insert into public.diagnostic_client_members (profile_id, client_id) values ('${OWNER}', '${CL2}');
 create temp table _p (k text, v text) on commit drop;

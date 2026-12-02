@@ -226,6 +226,7 @@ async function replaceLinks(supabase: Db, clientId: string, side: "task_id" | "b
 // ---- Bots (0308, simplified in 0334) -------------------------------
 
 export type BotInput = {
+  name: string;
   code: string;
   run_every?: string;
   hourly_rate?: string | number | null;
@@ -238,6 +239,8 @@ const RUN_EVERY = ["day", "week", "month", "quarter"];
 
 export async function saveBotAction(clientId: string, id: string | null, input: BotInput): Promise<DxResult> {
   const supabase = await caller();
+  const name = (input.name ?? "").trim().replace(/\s+/g, " ");
+  if (name.length < 1 || name.length > 100) return { ok: false, message: "Give the bot a name, up to 100 characters." };
   const code = (input.code ?? "").trim().toLowerCase();
   if (code.length < 3 || code.length > 60 || !BOT_CODE.test(code)) {
     return { ok: false, message: "A bot code is 3 to 60 lower case letters and digits, joined by hyphens." };
@@ -248,7 +251,7 @@ export async function saveBotAction(clientId: string, id: string | null, input: 
   if (rate === "bad") return { ok: false, message: "The hourly rate should be a number, like 50." };
   // kind stays 'triggered' with no safety net: the old schedule columns
   // (0308) are no longer read, and that pair satisfies their checks.
-  const row = { code, run_every: every, hourly_rate: rate ?? 0, currency: input.currency === "USD" ? "USD" : "CAD" };
+  const row = { name, code, run_every: every, hourly_rate: rate ?? 0, currency: input.currency === "USD" ? "USD" : "CAD" };
   let botId = id;
   if (id) {
     const { data, error } = await supabase.from("diagnostic_bots").update(row).eq("id", id).eq("client_id", clientId).select("id");

@@ -71,6 +71,7 @@ export async function listBots({ db }: Ctx, args: { problems_only?: boolean }): 
   const bots = ((data ?? []) as Listed[]).map((b) => {
     const health = botHealth(b.bot, b.tasks.filter((t) => t.status === "deployed").map((t) => t.deployed_on), b.runs, now);
     return {
+      name: b.bot.name,
       bot: b.bot.code,
       tasks: b.tasks.map((t) => t.name),
       client: b.client,

@@ -23,6 +23,7 @@ test.describe("Diagnostic bots", () => {
     const stamp = Date.now();
     const clientName = `E2E Bot Client ${stamp}`;
     const code = `e2e-bot-${stamp}`;
+    const botName = `E2E bot ${stamp}`;
 
     await signIn(page, users.admin());
     await page.goto("/diagnostics/clients");
@@ -46,6 +47,7 @@ test.describe("Diagnostic bots", () => {
     const bots = page.getByRole("region", { name: "Bots" });
     await bots.getByRole("button", { name: "Add a bot" }).click();
     const add = page.getByTestId("drawer-panel");
+    await add.getByLabel("Bot name").fill(botName);
     await add.getByLabel("Bot code").fill(code);
     await add.getByLabel("Should run at least once every").selectOption("day");
     await add.getByLabel("Dollars per hour saved").fill("forty");
@@ -59,7 +61,7 @@ test.describe("Diagnostic bots", () => {
     await expect(row).toHaveCount(1);
     await expect(row.getByText("$45 CAD/h")).toBeVisible();
     await expect(row.getByText("Invoice matching")).toBeVisible();
-    await expect(task.getByText(code)).toBeVisible();
+    await expect(task.getByText(botName)).toBeVisible();
 
     // ---- a failed run, as a bot would report it ----
     const admin = devAdmin();
@@ -67,7 +69,7 @@ test.describe("Diagnostic bots", () => {
     await admin.from("diagnostic_bot_runs").insert({ bot_id: bot!.id, result: "failed", items: 0, note: "E2E CRM did not respond" });
     await page.reload();
     await expect(row.getByText("Needs attention", { exact: true })).toBeVisible({ timeout: 15_000 });
-    await row.getByRole("button", { name: code }).click();
+    await row.getByRole("button", { name: botName }).click();
     await expect(page.getByTestId("drawer-panel").getByText("Failed: E2E CRM did not respond", { exact: true })).toBeVisible();
     await page.getByTestId("drawer-panel").getByRole("button", { name: "Cancel" }).click();
 
@@ -82,7 +84,7 @@ test.describe("Diagnostic bots", () => {
     // ---- tidy ----
     await listed.getByRole("link", { name: code }).click();
     await expect(page).toHaveURL(/\/diagnostics\/clients\/[0-9a-f-]{36}$/, { timeout: 15_000 });
-    await row.getByRole("button", { name: code }).click();
+    await row.getByRole("button", { name: botName }).click();
     const again = page.getByTestId("drawer-panel");
     await again.getByRole("button", { name: "Remove", exact: true }).click();
     await again.getByRole("button", { name: "Remove the bot and its runs" }).click();
