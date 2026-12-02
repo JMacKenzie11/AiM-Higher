@@ -35,3 +35,14 @@ export const figtree = localFont({
   display: "swap",
   variable: "--next-font-figtree",
 });
+
+// IBM Plex Serif 700: headings on the public Hours Back scorecard
+// (/hours) only, matching the AiMS Hours Back landing page. Google
+// Fonts' Latin file (v20), SIL Open Font License.
+export const plexSerif = localFont({
+  src: "./fonts/ibm-plex-serif-latin-700.woff2",
+  weight: "700",
+  style: "normal",
+  display: "swap",
+  variable: "--font-plex-serif",
+});

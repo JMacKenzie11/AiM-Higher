@@ -139,6 +139,7 @@ export const PAGES: readonly PageEntry[] = [
   { pattern: "/diagnostics/clients", roles: ["system_admin"], feature: null, link: false },
   { pattern: "/diagnostics/clients/[id]", roles: ["system_admin"], feature: null, link: false },
   { pattern: "/diagnostics/bots", roles: ["system_admin"], feature: null, link: false },
+  { pattern: "/diagnostics/leads", roles: ["system_admin"], feature: null, link: false },
   { pattern: "/diagnostics/proposals/[id]", roles: ["system_admin"], feature: null, link: false },
 ];
 

@@ -66,6 +66,10 @@ the environment named in each section.
 | `MEETING_READY_WEBHOOK_URL` | Optional. Where the "meeting ready" webhook posts after a team meeting is analysed (a Cursor automation today). Unset means off |
 | `MEETING_READY_WEBHOOK_HEADER` | Optional. The header name that receiver checks |
 | `MEETING_READY_WEBHOOK_KEY` | Optional, mark Sensitive. That header's value |
+| `KIT_API_KEY` | Optional, mark Sensitive. A Kit v4 API key, for the Hours Back scorecard (`/hours`, spec §11c). Unset means the scorecard saves leads and sends Kit nothing |
+| `KIT_HOURS_BACK_STARTED_TAG_ID` | Optional. The Kit tag added when someone starts the scorecard (the number in the tag's address in Kit) |
+| `KIT_HOURS_BACK_FINISHED_TAG_ID` | Optional. The Kit tag added when they reach their plan; the Kit automation that sends the results starts from it |
+| `HOURS_BACK_BOOKING_URL` | Optional. Where **Reserve your discovery call** goes. Unset means the landing page's deposit checkout |
 
 The control plane lives in the production project today, so
 `CONTROL_PLANE_SUPABASE_URL` and `PROD_SUPABASE_URL` currently hold the

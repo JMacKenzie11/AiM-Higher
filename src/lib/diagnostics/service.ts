@@ -291,3 +291,31 @@ export async function getPortalProposal(id: string): Promise<PortalProposal | nu
   const p = data as PortalProposal;
   return { ...p, sections: isProposalSections(p.sections) ? p.sections : [] };
 }
+
+// ---- Hours Back leads (0337) ---------------------------------------
+//
+// From the public scorecard at /hours. Read as the signed-in system
+// admin; RLS admits nobody else, and nobody off the primary instance.
+export type HoursBackLead = {
+  id: string;
+  first_name: string;
+  email: string;
+  arrived_via: "link" | "kit";
+  hours_a_week: number;
+  hourly_value: number | null;
+  top_tasks: string[];
+  plan_seen_at: string | null;
+  booking_clicked_at: string | null;
+  kit_synced_at: string | null;
+  created_at: string;
+};
+
+export async function listHoursBackLeads(limit = 200): Promise<HoursBackLead[]> {
+  const { data, error } = await (await db())
+    .from("hours_back_leads")
+    .select("id, first_name, email, arrived_via, hours_a_week, hourly_value, top_tasks, plan_seen_at, booking_clicked_at, kit_synced_at, created_at")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(`Could not read Hours Back leads: ${error.message}`);
+  return (data ?? []).map((r) => ({ ...r, hours_a_week: Number(r.hours_a_week) })) as HoursBackLead[];
+}
