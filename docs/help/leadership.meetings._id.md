@@ -17,7 +17,7 @@ At the top:
 
 Below are four tabs:
 
-- **Summary** opens first. The meeting part by part, in the order of the AiMS weekly meeting: check-in, headlines, scorecard, goals and priorities, solving issues together, and commitments. Each part shows its score. Each issue shows which of the 4Ws the meeting reached (What, Want, Way, Who), and where one wasn't reached, the question to ask next time. Beside it: the decisions, who spoke and how much, and where the company's values showed up.
+- **Summary** opens first. An **Overview** card says what the meeting covered in a few sentences. Then the meeting part by part, in the order of the AiMS weekly meeting: check-in, headlines, scorecard, goals and priorities, solving issues together, and commitments. Each part shows its score. Each issue shows which of the 4Ws the meeting reached (What, Want, Way, Who), and where one wasn't reached, the question to ask next time. Beside it: the decisions, who spoke and how much, and where the company's values showed up.
 - **How it was run**: the score's breakdown (see below).
 - **Commitments**: the commitments and issues that came out of the meeting, and last week's commitments with where each one stands.
 - **Transcript**: everything that was said.

@@ -136,7 +136,14 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
       <div className={styles.stack}>
         {summary ? (
           <>
-            {summary.overview ? <p className={styles.overview}>{summary.overview}</p> : null}
+            {/* The overview on its own card, titled like every other
+                (Jason, 2026-12-02). */}
+            {summary.overview ? (
+              <section className={`${styles.card} ${styles.section}`} aria-labelledby="sec-overview">
+                <h3 id="sec-overview">Overview</h3>
+                <p className={styles.overview}>{summary.overview}</p>
+              </section>
+            ) : null}
             {summary.sections.map((sec, i) => {
               const level = levelOf(SECTION_PART[sec.part]);
               return (
