@@ -2,6 +2,9 @@
 // videos again.
 //
 //   npx tsx --tsconfig scripts/tsconfig.json scripts/rescore-rubric.mts [--apply] [--instance <sub>] [meetingId ...]
+//   ... --webhook-only <meetingId ...>   post the webhook again with the
+//       score already stored, no readings, nothing written (a resend
+//       after the receiver refused one)
 //
 // Finds every team meeting whose stored rubric score is older than
 // RUBRIC_VERSION (rubric.ts), on every active instance or the one named,
@@ -52,38 +55,55 @@ for (const f of [".env.provisioning", ".env.local"]) {
   } catch {}
 }
 
-const argv = process.argv.slice(2);
-const APPLY = argv.includes("--apply");
-const instanceArg = argv.includes("--instance") ? argv[argv.indexOf("--instance") + 1] : null;
-const ids = argv.filter((a, i) => !a.startsWith("--") && argv[i - 1] !== "--instance");
-
 function fail(msg: string): never {
   console.error(`\n  ${msg}\n`);
   process.exit(1);
 }
 
-// The webhook's Production settings, read from Vercel for this run.
+const argv = process.argv.slice(2);
+const WEBHOOK_ONLY = argv.includes("--webhook-only");
+const APPLY = argv.includes("--apply") || WEBHOOK_ONLY;
+if (WEBHOOK_ONLY && argv.filter((a) => !a.startsWith("--")).length === 0) fail("--webhook-only needs meeting ids.");
+const instanceArg = argv.includes("--instance") ? argv[argv.indexOf("--instance") + 1] : null;
+const ids = argv.filter((a, i) => !a.startsWith("--") && argv[i - 1] !== "--instance");
+
+// The webhook's Production settings for this run. Each is read
+// decrypted from the Vercel project's Production env (the project
+// listing returns values still encrypted). A variable Vercel holds as
+// sensitive returns no value: pass it in this run's environment instead
+// (MEETING_READY_WEBHOOK_KEY=... npx tsx ...), never in a file. The app's
+// address defaults to the primary instance's.
 async function productionWebhook(): Promise<{ config: MeetingReadyConfig; appUrl: string }> {
   const token = process.env.VERCEL_TOKEN;
   const project = process.env.VERCEL_PROJECT_ID;
   if (!token || !project) fail("VERCEL_TOKEN and VERCEL_PROJECT_ID are needed to read the webhook settings.");
-  const team = process.env.VERCEL_TEAM_ID ? `&teamId=${process.env.VERCEL_TEAM_ID}` : "";
-  const res = await fetch(`https://api.vercel.com/v9/projects/${project}/env?decrypt=true${team}`, {
-    headers: { authorization: `Bearer ${token}` },
-  });
-  if (!res.ok) fail(`Vercel answered ${res.status} reading the project's env.`);
-  const body = (await res.json()) as { envs: Array<{ key: string; value?: string; target?: string[]; type: string }> };
-  const wanted = ["MEETING_READY_WEBHOOK_URL", "MEETING_READY_WEBHOOK_HEADER", "MEETING_READY_WEBHOOK_KEY", "NEXT_PUBLIC_APP_URL"];
+  const team = process.env.VERCEL_TEAM_ID ? `teamId=${process.env.VERCEL_TEAM_ID}` : "";
+  const auth = { headers: { authorization: `Bearer ${token}` } };
+  const res = await fetch(`https://api.vercel.com/v9/projects/${project}/env?${team}`, auth);
+  if (!res.ok) fail(`Vercel answered ${res.status} listing the project's env.`);
+  const body = (await res.json()) as { envs: Array<{ id: string; key: string; target?: string[]; type: string }> };
   const env: Record<string, string | undefined> = {};
-  for (const key of wanted) {
+  for (const key of ["MEETING_READY_WEBHOOK_URL", "MEETING_READY_WEBHOOK_HEADER", "MEETING_READY_WEBHOOK_KEY"]) {
+    if (process.env[key]) {
+      env[key] = process.env[key];
+      continue;
+    }
     const row = body.envs.find((e) => e.key === key && (e.target ?? []).includes("production"));
-    if (row && row.type === "sensitive") fail(`${key} is a sensitive variable; Vercel does not return its value.`);
-    env[key] = row?.value;
+    if (!row) continue;
+    if (row.type === "sensitive") fail(`${key} is sensitive in Vercel; pass it in this run's environment.`);
+    const one = await fetch(`https://api.vercel.com/v1/projects/${project}/env/${row.id}?${team}`, auth);
+    if (!one.ok) fail(`Vercel answered ${one.status} reading ${key}.`);
+    env[key] = ((await one.json()) as { value?: string }).value;
+  }
+  // An Authorization header carries a bearer token. The receiver (a
+  // Cursor automation) refused the bare key with 401 (2026-12-02).
+  if (env.MEETING_READY_WEBHOOK_HEADER?.toLowerCase() === "authorization" && env.MEETING_READY_WEBHOOK_KEY && !/^bearer /i.test(env.MEETING_READY_WEBHOOK_KEY)) {
+    env.MEETING_READY_WEBHOOK_KEY = `Bearer ${env.MEETING_READY_WEBHOOK_KEY}`;
   }
   const config = webhookConfig(env);
   if (!config) fail("MEETING_READY_WEBHOOK_URL is not set in Production.");
-  if (!env.NEXT_PUBLIC_APP_URL) fail("NEXT_PUBLIC_APP_URL is not set in Production.");
-  return { config, appUrl: env.NEXT_PUBLIC_APP_URL };
+  if (env.MEETING_READY_WEBHOOK_HEADER && !config.header) fail("The webhook header has no key; pass MEETING_READY_WEBHOOK_KEY.");
+  return { config, appUrl: process.env.RESCORE_APP_URL ?? "https://www.aims-hq.com" };
 }
 
 type AnalysisRow = {
@@ -107,6 +127,38 @@ function levels(r: StoredRubric): string {
 }
 
 const webhook = APPLY ? await productionWebhook() : null;
+
+// The meeting ready webhook, with this score. Primary instance only.
+async function post(sub: string, m: MeetingRow, companyName: string, title: string, date: string, rubric: StoredRubric) {
+  if (sub !== "@") {
+    console.log("  webhook: not the primary instance, not sent");
+    return;
+  }
+  const payload = meetingReadyPayload({
+    meetingId: m.id,
+    companyId: m.company_id,
+    companyName,
+    meetingTitle: title,
+    meetingDateIso: date,
+    origin: instanceOrigin("@", webhook!.appUrl),
+    rubric,
+  });
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (webhook!.config.header) headers[webhook!.config.header.name] = webhook!.config.header.value;
+  try {
+    const res = await fetch(webhook!.config.url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(10_000),
+    });
+    console.log(`  webhook: receiver answered ${res.status}`);
+    if (!res.ok) failed++;
+  } catch (err) {
+    failed++;
+    console.log(`  webhook: not sent (${err instanceof Error ? err.message : String(err)})`);
+  }
+}
 const client = new Anthropic();
 const model = transcriptModel();
 
@@ -177,6 +229,13 @@ for (const sub of subs) {
       const speakerBlock = formatSpeakerMap(map);
       const companyBlock = formatCompanyContext(ctx);
 
+      const title = m.meeting_title ?? m.file_name.replace(/\.(txt|vtt|docx)$/i, "").replace(/[_-]+/g, " ").trim();
+      const date = meetingDateIn(m.created_at, timezone);
+      if (WEBHOOK_ONLY) {
+        console.log(`${sub} ${ctx.companyName} ${date} ${m.id}: resending with the stored v${old.version} ${old.outOfTen}`);
+        await post(sub, m, ctx.companyName, title, date, old);
+        continue;
+      }
       const run = await scoreMeeting(client, {
         model,
         transcript: m.transcript_text,
@@ -184,8 +243,6 @@ for (const sub of subs) {
         facts,
         names,
       });
-      const title = m.meeting_title ?? m.file_name.replace(/\.(txt|vtt|docx)$/i, "").replace(/[_-]+/g, " ").trim();
-      const date = meetingDateIn(m.created_at, timezone);
       if (!run) {
         failed++;
         console.log(`${sub} ${ctx.companyName} ${date} ${m.id}: the readings failed; left as it was`);
@@ -215,39 +272,12 @@ for (const sub of subs) {
       }
       console.log("  stored");
 
-      if (sub !== "@") {
-        console.log("  webhook: not the primary instance, not sent");
-        continue;
-      }
-      const payload = meetingReadyPayload({
-        meetingId: m.id,
-        companyId: m.company_id,
-        companyName: ctx.companyName,
-        meetingTitle: title,
-        meetingDateIso: date,
-        origin: instanceOrigin("@", webhook!.appUrl),
-        rubric: fresh,
-      });
-      const headers: Record<string, string> = { "content-type": "application/json" };
-      if (webhook!.config.header) headers[webhook!.config.header.name] = webhook!.config.header.value;
-      try {
-        const res = await fetch(webhook!.config.url, {
-          method: "POST",
-          headers,
-          body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(10_000),
-        });
-        console.log(`  webhook: receiver answered ${res.status}`);
-        if (!res.ok) failed++;
-      } catch (err) {
-        failed++;
-        console.log(`  webhook: not sent (${err instanceof Error ? err.message : String(err)})`);
-      }
+      await post(sub, m, ctx.companyName, title, date, fresh);
     }
   });
 }
 
 console.log(
-  `\n${found} meeting(s) ${APPLY ? "re-scored" : "read (dry run, nothing written)"}${failed ? `, ${failed} problem(s)` : ""}${unchecked ? `, ${unchecked} instance(s) not checked` : ""}.`
+  `\n${found} meeting(s) ${WEBHOOK_ONLY ? "resent" : APPLY ? "re-scored" : "read (dry run, nothing written)"}${failed ? `, ${failed} problem(s)` : ""}${unchecked ? `, ${unchecked} instance(s) not checked` : ""}.`
 );
 if (failed) process.exit(1);
