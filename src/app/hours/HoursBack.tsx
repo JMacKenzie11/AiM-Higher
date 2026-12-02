@@ -6,7 +6,6 @@ import {
   MAX_HOURS,
   OWN,
   SHARE_OFF,
-  WEEKS_A_YEAR,
   defaultAnswers,
   dollars,
   fixFor,
@@ -444,12 +443,6 @@ export function HoursBack({
         )}
       </main>
 
-      <footer className={styles.wrap}>
-        <p className={styles.footer}>
-          Figures are estimates from your answers, at {WEEKS_A_YEAR} working weeks a year. Estimates assume about {Math.round(SHARE_OFF * 100)}% of each
-          task comes off the team; the discovery call confirms the real numbers. © AiMS Institute
-        </p>
-      </footer>
     </div>
   );
 }
