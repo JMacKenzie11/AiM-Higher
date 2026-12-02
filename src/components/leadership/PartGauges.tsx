@@ -31,7 +31,12 @@ function shortName(p: { key: string; name: string }): string {
 // 2026-11-29), so the empty segments and the ramp are light.
 export function PartGauges({ parts, onNavy = false }: { parts: StoredRubric["parts"]; onNavy?: boolean }) {
   return (
-    <ul className={styles.partList} data-tone={onNavy ? "navy" : undefined} aria-label="Score for each part of the meeting">
+    <ul
+      className={styles.partList}
+      data-tone={onNavy ? "navy" : undefined}
+      style={{ "--rows": Math.ceil(parts.length / 2) } as React.CSSProperties}
+      aria-label="Score for each part of the meeting"
+    >
       {parts.map((p, row) => (
         <li key={p.key} className={styles.partItem}>
           <span className={styles.partShort}>{shortName(p)}</span>

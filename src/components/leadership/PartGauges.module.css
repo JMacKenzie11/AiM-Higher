@@ -1,12 +1,15 @@
-/* The ten rubric parts as gauges: the meeting page's score card and
-   the latest-meeting card on Meeting Summaries. */
+/* The rubric parts as gauges: the meeting page's score card and the
+   latest-meeting card on Meeting Summaries. Two columns, filled down
+   then across; --rows is half the parts, rounded up (PartGauges), so
+   six parts are three and three, and a version 1 score's ten are five
+   and five. */
 .partList {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(5, auto);
+  grid-template-rows: repeat(var(--rows, 3), auto);
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px 28px;
 }
