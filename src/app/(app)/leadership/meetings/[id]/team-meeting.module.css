@@ -212,7 +212,11 @@
    player (dashboard/RecapPlayer) fills its frame and returns to the
    first frame when it ends, as the weekly recap does. */
 .topWithVideo {
-  grid-template-columns: 220px minmax(0, 1.1fr) minmax(0, 1fr);
+  /* The video on the left, the parts and the step stacked on the right
+     (2026-12-02): 276px holds a phone-shaped video about as tall as the
+     two cards beside it. */
+  grid-template-columns: 276px minmax(0, 1fr);
+  align-items: stretch;
 }
 .videoCard {
   --band-pad-y: 12px;
@@ -781,11 +785,7 @@
   color: var(--aims-white);
 }
 
-.topSide .videoFrame {
-  /* A phone-shaped video in the side column: 236px wide is 420px tall. */
-  width: min(100%, 236px);
-  margin: 0 auto;
-}
+
 
 /* Room between a card's band and what follows it. */
 .card > :first-child {
