@@ -130,6 +130,29 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
   const issuesWorked = summary ? summary.issues.length : props.issuesRaised;
   glance.push({ value: String(issuesWorked), label: issuesWorked === 1 ? "issue worked" : "issues worked" });
 
+  // ---- The top row: the parts, the step for next week ---------------
+  const partsPanel = rubric ? (
+    <section className={styles.partsPanel} aria-labelledby="parts-scored">
+      <h2 id="parts-scored" className={styles.panelTitle}>How each part scored</h2>
+      <PartGauges parts={rubric.parts} onNavy />
+      <a className={styles.pillLink} href="#how-it-was-run">
+        See what earned each score
+      </a>
+    </section>
+  ) : null;
+  const tryCard = next ? (
+    <section className={styles.tryCard} aria-labelledby="try">
+      <h2 id="try" className={styles.tryLabel}>Try this next week</h2>
+      <p className={styles.tryTitle}>{next.step}</p>
+      <p className={styles.tryBody}>One step for {next.part}, the part with the most room to grow this week.</p>
+    </section>
+  ) : (
+    <section className={styles.tryCard} aria-labelledby="try">
+      <h2 id="try" className={styles.tryLabel}>At a glance</h2>
+      <p className={styles.tryBody}>{summary?.overview ?? "The summary, commitments and transcript are in the tabs below."}</p>
+    </section>
+  );
+
   // ---- Summary tab ------------------------------------------------
   const summaryTab = (
     <div className={styles.cols}>
@@ -445,39 +468,28 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
       </section>
 
       <div className={styles.body}>
-        <div className={`${styles.top} ${rubric ? "" : styles.topNoParts}`}>
-          {rubric ? (
-            <section className={styles.partsPanel} aria-labelledby="parts-scored">
-              <h2 id="parts-scored" className={styles.panelTitle}>How each part scored</h2>
-              <PartGauges parts={rubric.parts} onNavy />
-              <a className={styles.pillLink} href="#how-it-was-run">
-                See what earned each score
-              </a>
+        {/* The score video first, on the left, with the parts and the
+            step for next week stacked beside it (Jason, 2026-12-02).
+            Without a video, the parts and the step sit side by side. */}
+        {props.video ? (
+          <div className={`${styles.top} ${styles.topWithVideo}`}>
+            <section className={`${styles.card} ${styles.videoCard}`} aria-labelledby="score-video">
+              <h3 id="score-video">Score video</h3>
+              <div className={styles.videoFrame}>
+                <RecapPlayer src={props.video.embedUrl} poster={props.video.poster} />
+              </div>
             </section>
-          ) : null}
-          <div className={styles.topSide}>
-            {next ? (
-              <section className={styles.tryCard} aria-labelledby="try">
-                <h2 id="try" className={styles.tryLabel}>Try this next week</h2>
-                <p className={styles.tryTitle}>{next.step}</p>
-                <p className={styles.tryBody}>One step for {next.part}, the part with the most room to grow this week.</p>
-              </section>
-            ) : (
-              <section className={styles.tryCard} aria-labelledby="try">
-                <h2 id="try" className={styles.tryLabel}>At a glance</h2>
-                <p className={styles.tryBody}>{summary?.overview ?? "The summary, commitments and transcript are in the tabs below."}</p>
-              </section>
-            )}
-            {props.video ? (
-              <section className={`${styles.card} ${styles.videoCard}`} aria-labelledby="score-video">
-                <h3 id="score-video">Score video</h3>
-                <div className={styles.videoFrame}>
-                  <RecapPlayer src={props.video.embedUrl} poster={props.video.poster} />
-                </div>
-              </section>
-            ) : null}
+            <div className={styles.topSide}>
+              {partsPanel}
+              {tryCard}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className={`${styles.top} ${rubric ? "" : styles.topNoParts}`}>
+            {partsPanel}
+            <div className={styles.topSide}>{tryCard}</div>
+          </div>
+        )}
 
         {props.banner}
 
