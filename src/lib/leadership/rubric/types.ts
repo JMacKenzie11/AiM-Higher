@@ -1,24 +1,17 @@
 // THE FACILITATION RUBRIC'S SHAPES.
 //
-// The rubric (AiMS-HQ Meeting Facilitation Rubric, Jason, 2026-11-27)
-// scores ten parts of a team meeting 1 to 5 each. Here every level is
-// a set of checks, and a part's score is worked out in code from which
-// checks were met (engine.ts). The model never picks a number: it
+// The rubric (AiMS-HQ Meeting Facilitation Rubric, Jason, 2026-11-27;
+// simplified to version 2 on 2026-12-02) scores six parts of a team
+// meeting 1 to 5 each. Every part is four checks, and a part's score is
+// worked out in code from how many were met (engine.ts). The model never picks a number: it
 // answers narrow questions about the conversation, and every other
 // check comes from AiMS HQ's own records or is counted from the
 // transcript. That is what makes the score repeatable.
 
-export type PartKey =
-  | "checkin"
-  | "headlines"
-  | "data"
-  | "priorities"
-  | "operational"
-  | "dialogue"
-  | "focus"
-  | "container"
-  | "structure"
-  | "engagement";
+// Version 2's parts. A meeting scored with version 1 keeps its own ten
+// keys in its stored score; the pages fall back to the part's name for
+// a key they do not know (PartGauges).
+export type PartKey = "connection" | "updates" | "commitments" | "issues" | "curiosity" | "flow";
 
 // Where a check's answer comes from. Shown beside each check on the
 // meeting page, so a reader can tell a record from a reading.
@@ -27,8 +20,6 @@ export type PartKey =
 //          answers about a list AiMS HQ supplied
 //   judge  read from the conversation, with the moment it rests on
 export type CheckSource = "hq" | "count" | "judge";
-
-export type Level = 2 | 3 | 4 | 5;
 
 // The meeting's own facts, from AiMS HQ (facts.ts).
 export type RubricFacts = {
@@ -110,7 +101,6 @@ export type CheckAnswer = { met: boolean; detail?: string | null; na?: boolean }
 
 export type RubricCheck = {
   id: string;
-  level: Level;
   source: CheckSource;
   // Shown when met. `{detail}` is replaced with the count, if any.
   well: string;
@@ -139,7 +129,6 @@ export type RubricPart = {
 export type CheckResult = {
   id: string;
   part: PartKey;
-  level: Level;
   source: CheckSource;
   met: boolean;
   na: boolean;
@@ -161,9 +150,11 @@ export type PartScore = {
 export type RubricScore = {
   rubricVersion: number;
   parts: PartScore[];
-  total: number; // 10 to 50
-  // total / 5, as text with one decimal: "8.0"
+  total: number; // 6 to 30
+  outOf: number; // 30: five for each part
+  // total / 3, rounded to one decimal, as text: "8.3"
   outOfTen: string;
+  value: number; // the same, as a number
   // Checks the runs split on. Shown nowhere yet; the eval reads it.
   split: string[];
 };

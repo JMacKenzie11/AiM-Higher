@@ -5,27 +5,21 @@ import { findBannedPhrases } from "@/lib/voice/banned";
 const checks = RUBRIC.flatMap((p) => p.checks);
 
 describe("the rubric as checks", () => {
-  it("has the rubric's ten parts, in its order", () => {
+  it("has version 2's six parts, in the meeting's order", () => {
     expect(RUBRIC.map((p) => p.name)).toEqual([
-      "Positive check-in",
-      "Headlines",
-      "Critical Success Factors and data",
-      "Goals and priorities",
-      "Operational commitments",
-      "Generative dialogue",
-      "Focus and decisions",
-      "Meeting container",
-      "Structure",
-      "Engagement",
+      "Connection",
+      "Updates and numbers",
+      "Commitments",
+      "Solving issues",
+      "Curiosity and listening",
+      "Flow and energy",
     ]);
   });
 
-  it("gives every part at least one scored check at each level from 2 to 5", () => {
+  it("gives every part exactly four scored checks, so the top level is 5", () => {
     for (const part of RUBRIC) {
-      for (const level of [2, 3, 4, 5]) {
-        const scored = part.checks.filter((c) => c.level === level && !SUPPORTING_CHECKS.has(c.id));
-        expect(scored.length, `${part.key} level ${level}`).toBeGreaterThan(0);
-      }
+      const scored = part.checks.filter((c) => !SUPPORTING_CHECKS.has(c.id));
+      expect(scored.length, part.key).toBe(4);
     }
   });
 

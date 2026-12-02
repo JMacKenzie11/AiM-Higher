@@ -51,70 +51,117 @@ function score(obs: Observation, f: RubricFacts = facts, c: TalkCounts = counts)
   return scoreRubric(mergeReadings([answerChecks(input)]));
 }
 
+const no = { met: false, moment: null };
+
 describe("scoreRubric", () => {
-  it("gives every part a 5 when every check is met: 50, so 10.0", () => {
+  it("gives every part a 5 when every check is met: 30 of 30, so 10.0", () => {
     const s = score(allYes());
-    expect(s.parts.map((p) => p.level)).toEqual([5, 5, 5, 5, 5, 5, 5, 5, 5, 5]);
-    expect(s.total).toBe(50);
+    expect(s.parts.map((p) => p.level)).toEqual([5, 5, 5, 5, 5, 5]);
+    expect(s.total).toBe(30);
+    expect(s.outOf).toBe(30);
     expect(s.outOfTen).toBe("10.0");
+    expect(s.value).toBe(10);
   });
 
-  it("stops a part at the first level with an open check, whatever is met above it", () => {
+  it("gives a level for each check met, in any order", () => {
     const obs = allYes();
-    obs.judged.checkin_real = { met: false, moment: null };
+    // The first check of Connection open, the rest met: version 1 held
+    // this part at 1.
+    obs.judged.checkin_real = no;
     const s = score(obs);
-    expect(s.parts[0].level).toBe(2);
-    expect(s.total).toBe(47);
-    expect(s.outOfTen).toBe("9.4");
+    expect(s.parts[0].level).toBe(4);
+    expect(s.total).toBe(29);
+    expect(s.outOfTen).toBe("9.7");
   });
 
-  it("names only the next level's open checks as the step to take", () => {
+  it("rounds the score out of 10 to one decimal", () => {
     const obs = allYes();
-    obs.judged.checkin_real = { met: false, moment: null };
-    obs.judged.acknowledged_specific = { met: false, moment: null };
-    const part = score(obs).parts[0];
-    expect(part.better.map((b) => b.id)).toEqual(["checkin_real"]);
-    expect(part.wins.map((w) => w.id)).not.toContain("acknowledged_specific");
+    obs.judged.checkin_real = no;
+    obs.judged.wins_celebrated = no;
+    obs.judged.thanked_by_name = no;
+    obs.judged.issue_to_commitment = no;
+    obs.judged.close_confirmed = no;
+    // 25 of 30.
+    expect(score(obs).outOfTen).toBe("8.3");
   });
 
-  it("reads counts from AiMS HQ into the wording", () => {
-    const f = { ...facts, measures: [...facts.measures!, { id: "m2", name: "Spoilage", updated: true, offTrack: false }] };
-    const part = score(allYes(), f).parts[2];
-    expect(part.level).toBe(3);
-    expect(part.better[0].text).toBe("Walk every measure on the scorecard (1 of 2 came up this week).");
+  it("names every open check as a step to take", () => {
+    const obs = allYes();
+    obs.judged.checkin_real = no;
+    obs.judged.thanked_by_name = no;
+    const part = score(obs).parts[0];
+    expect(part.better.map((b) => b.id)).toEqual(["checkin_real", "thanked_by_name"]);
+    expect(part.wins.map((w) => w.id)).toEqual(["checkin_most", "wins_celebrated"]);
+  });
+
+  it("counts more than half as most", () => {
+    const f = {
+      ...facts,
+      goals: [
+        { id: "p1", title: "One" },
+        { id: "p2", title: "Two" },
+        { id: "p3", title: "Three" },
+      ],
+    };
+    const obs = allYes();
+    obs.goals = { p1: { namedWithStatus: true }, p2: { namedWithStatus: true } };
+    expect(score(obs, f).parts[2].wins.map((w) => w.text)).toContain(
+      "Most goals were named with where they stand (2 of 3)"
+    );
+    obs.goals = { p1: { namedWithStatus: true } };
+    expect(score(obs, f).parts[2].better[0].text).toBe("Name each goal and say where it stands (1 of 3 this week).");
+  });
+
+  it("asks for most of each kind of last week's commitments, priority and other", () => {
+    const f = {
+      ...facts,
+      priorCommitments: [
+        { id: "c1", description: "a", owner: null, linkedToPriority: true },
+        { id: "c3", description: "b", owner: null, linkedToPriority: true },
+        { id: "c2", description: "c", owner: null, linkedToPriority: false },
+      ],
+    };
+    const obs = allYes();
+    obs.priorCommitments = { c1: { reviewed: true }, c2: { reviewed: true } };
+    const part = score(obs, f).parts[2];
+    expect(part.level).toBe(4);
+    expect(part.better[0].text).toBe(
+      "Review last week's commitments as done or not done, the priority ones first (priority 1 of 2, other 1 of 1 this week)."
+    );
   });
 
   it("passes a check that does not apply, and shows it nowhere", () => {
     const f = { ...facts, measures: [{ id: "m1", name: "On-time delivery", updated: true, offTrack: false }] };
-    const part = score(allYes(), f).parts[2];
+    const part = score(allYes(), f).parts[1];
     expect(part.level).toBe(5);
     expect([...part.wins, ...part.better].map((r) => r.id)).not.toContain("off_track_flagged");
   });
 
   it("falls back to the judged question when the company keeps no scorecard", () => {
     const obs = allYes();
-    obs.judged.scorecard_full_said = { met: false, moment: null };
-    expect(score(obs, { ...facts, measures: null }).parts[2].level).toBe(3);
+    obs.judged.off_track_flagged_said = no;
+    expect(score(obs, { ...facts, measures: null }).parts[1].level).toBe(4);
   });
 
-  it("never lets a supporting check hold a part back", () => {
+  it("needs headlines kept short as well as heard", () => {
     const obs = allYes();
-    obs.judged.operational_mentioned = { met: false, moment: null };
-    obs.judged.issues_identified_said = { met: false, moment: null };
-    const s = score(obs);
-    expect(s.parts[4].level).toBe(5);
-    expect(s.parts[5].level).toBe(5);
+    obs.judged.headlines_short = no;
+    expect(score(obs).parts[1].better.map((b) => b.id)).toEqual(["headlines_most_areas"]);
+    expect(score(obs).parts[1].better[0].text).toBe(
+      "Keep headlines short, and hear from each area, asking anyone away to send theirs ahead (1 of 1 areas heard; an update ran long)."
+    );
   });
 
   it("never shows a supporting check", () => {
     const shown = score(allYes()).parts.flatMap((p) => [...p.wins, ...p.better]).map((r) => r.id);
-    expect(shown).not.toContain("headlines_everyone");
-    expect(shown).not.toContain("operational_mentioned");
+    expect(shown).not.toContain("headlines_short");
+    expect(shown).not.toContain("headlines_most_said");
+    expect(shown).not.toContain("off_track_flagged_said");
   });
 
-  it("marks the meeting down at level 1 when one voice holds more than 65% of the talk", () => {
+  it("takes a level off Flow when one voice holds more than 65% of the talk", () => {
     const c = { ...counts, topShare: 0.7 };
-    expect(score(allYes(), facts, c).parts[9].level).toBe(1);
+    expect(score(allYes(), facts, c).parts[5].level).toBe(4);
   });
 });
 
@@ -122,25 +169,26 @@ describe("mergeReadings", () => {
   const input = (obs: Observation): CheckInput => ({ obs, facts, counts });
 
   it("takes the majority of three readings, and records the split", () => {
-    const no = allYes();
-    no.judged.issues_prioritized = { met: false, moment: null };
-    const results = mergeReadings([answerChecks(input(allYes())), answerChecks(input(no)), answerChecks(input(allYes()))]);
-    const r = results.find((x) => x.id === "issues_prioritized")!;
+    const one = allYes();
+    one.judged.on_agenda = no;
+    const results = mergeReadings([answerChecks(input(allYes())), answerChecks(input(one)), answerChecks(input(allYes()))]);
+    const r = results.find((x) => x.id === "on_agenda")!;
     expect(r).toMatchObject({ met: true, agreed: 2, runs: 3 });
-    expect(scoreRubric(results).split).toEqual(["issues_prioritized"]);
+    expect(scoreRubric(results).split).toEqual(["on_agenda"]);
   });
 
   it("does not count a tie as met", () => {
-    const no = allYes();
-    no.judged.issues_prioritized = { met: false, moment: null };
-    const results = mergeReadings([answerChecks(input(allYes())), answerChecks(input(no))]);
-    expect(results.find((x) => x.id === "issues_prioritized")!.met).toBe(false);
+    const one = allYes();
+    one.judged.on_agenda = no;
+    const results = mergeReadings([answerChecks(input(allYes())), answerChecks(input(one))]);
+    expect(results.find((x) => x.id === "on_agenda")!.met).toBe(false);
   });
 });
 
 describe("partLevel", () => {
-  it("is 1 when a level-2 check is open", () => {
-    const base = { part: "checkin" as const, source: "judge" as const, na: false, text: "", moment: null, agreed: 1, runs: 1 };
-    expect(partLevel([{ ...base, id: "a", level: 2, met: false }, { ...base, id: "b", level: 3, met: true }])).toBe(1);
+  it("is 1 plus the checks met", () => {
+    const base = { part: "connection" as const, source: "judge" as const, na: false, text: "", moment: null, agreed: 1, runs: 1 };
+    expect(partLevel([{ ...base, id: "a", met: false }, { ...base, id: "b", met: true }])).toBe(2);
+    expect(partLevel([])).toBe(1);
   });
 });

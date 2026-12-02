@@ -59,14 +59,16 @@ const SECTION_TITLES: Record<PageSectionKey, string> = {
   commitments: "Commitments and close",
 };
 
-// The rubric part each agenda section is scored by.
+// The rubric part each agenda section is scored by (version 2). A
+// meeting scored with version 1 has none of these keys, and its
+// sections show no level chip.
 const SECTION_PART: Record<PageSectionKey, PartKey> = {
-  checkin: "checkin",
-  headlines: "headlines",
-  scorecard: "data",
-  priorities: "priorities",
-  issues: "dialogue",
-  commitments: "operational",
+  checkin: "connection",
+  headlines: "updates",
+  scorecard: "updates",
+  priorities: "commitments",
+  issues: "issues",
+  commitments: "commitments",
 };
 
 function scoreText(score: MeetingScore): string {
@@ -269,8 +271,8 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
         <div className={`${styles.card} ${styles.runIntroCard}`}>
           <h2 className={styles.h2}>How the meeting was run</h2>
           <p className={styles.overview} style={{ marginTop: 8, fontSize: 14 }}>
-            Each part is scored 1 to 5 against the AiMS facilitation rubric. Open a part to see what went well, and the
-            next step that would make it even better.
+            Each part of the meeting has four checks. It starts at 1 and goes up one for each check met, to a top of 5.
+            Open a part to see what went well, and the steps that would make it even better.
           </p>
         </div>
       </div>

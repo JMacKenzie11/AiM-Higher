@@ -7,7 +7,7 @@ import styles from "./latest-meeting.module.css";
 
 // THE LATEST MEETING, at the top of Meeting Summaries' Team meetings
 // (Jason, 2026-11-29: option B, one wide card). The score video, the
-// score with its change on the meeting before and the last six, the ten
+// score with its change on the meeting before and the last six, the
 // parts, a row of counts, and the way into the full summary. A company
 // with no summarized meeting yet gets the same card shape, saying what
 // will show and how to get the first meeting in.

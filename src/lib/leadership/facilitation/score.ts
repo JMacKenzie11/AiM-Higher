@@ -183,7 +183,7 @@ export function computeOverall(
 //   original  everything else: the review's own `overall`, exactly as
 //             it was given. Never recomputed from its parts.
 //   rubric    analysed with the facilitation rubric (2026-11-27 on):
-//             ten parts, 1 to 5, total out of 50, divided by 5. Read
+//             parts 1 to 5, scaled to 10 (version 2: six parts, out of 30). Read
 //             first, whatever else the row holds.
 export type MeetingScore =
   | { kind: "rubric"; value: number; total: number; outOfTen: string }
