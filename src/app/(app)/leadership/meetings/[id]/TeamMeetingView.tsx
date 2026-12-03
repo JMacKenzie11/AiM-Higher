@@ -4,6 +4,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { AnalysisTabs } from "./AnalysisTabs";
 import { AskAimeeCard } from "./AskAimeeCard";
+import { CorrectSummaryLink } from "./CorrectSummaryLink";
 import { AimeeAvatar } from "@/components/aimee/AimeeMark";
 import { RecapPlayer } from "@/app/(app)/dashboard/RecapPlayer";
 import styles from "./team-meeting.module.css";
@@ -56,6 +57,9 @@ export type TeamMeetingViewProps = {
   footer: ReactNode;
   // The meeting's score video (0331), when Grok Bot has handed one back.
   video: { embedUrl: string; poster: string | null } | null;
+  // May ask Aimee to correct the summary (0338): the company's admins
+  // and its coach, as isAdminForCompany says.
+  canCorrect: boolean;
 };
 
 const SECTION_TITLES: Record<PageSectionKey, string> = {
@@ -236,6 +240,7 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
                 </section>
               );
             })}
+            {props.canCorrect ? <CorrectSummaryLink /> : null}
           </>
         ) : (
           <section className={`${styles.card} ${styles.section}`} aria-labelledby="summary-title">

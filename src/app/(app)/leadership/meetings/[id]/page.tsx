@@ -637,6 +637,7 @@ export default async function MeetingAnalysisPage({ params }: PageProps) {
         banner={processingBanner}
         footer={reanalyze}
         video={team.video}
+        canCorrect={isAdmin}
       />
     );
   }
