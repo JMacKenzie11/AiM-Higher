@@ -32,6 +32,7 @@
     "seed:user": "node --env-file=.env.local --experimental-strip-types scripts/seed-user.ts",
     "seed:demo": "node --env-file=.env.local --experimental-strip-types scripts/seed-demo.ts",
     "seed:construction": "node --env-file=.env.local --experimental-strip-types scripts/seed-construction.ts",
+    "seed:meridian-current": "tsx --tsconfig scripts/tsconfig.json scripts/seed-meridian-current.ts",
     "seed:meridian-measures": "node --env-file=.env.local --experimental-strip-types scripts/seed-meridian-measures.ts",
     "check:docs": "node --experimental-strip-types scripts/check-docs-touched.ts",
     "check:help": "node --experimental-strip-types scripts/check-help-coverage.ts",
