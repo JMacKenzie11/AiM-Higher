@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { AnalysisTabs } from "./AnalysisTabs";
+import { AskAimeeCard } from "./AskAimeeCard";
+import { AimeeAvatar } from "@/components/aimee/AimeeMark";
 import { RecapPlayer } from "@/app/(app)/dashboard/RecapPlayer";
 import styles from "./team-meeting.module.css";
 import { PartGauges } from "@/components/leadership/PartGauges";
@@ -19,6 +21,12 @@ import type { PartKey } from "@/lib/leadership/rubric/types";
 // A coaching call keeps its own page (page.tsx): private, and never
 // scored. A meeting analysed before the rubric shows here too, with the
 // score and summary it has.
+//
+// WRITTEN BY AIMEE (Jason, 2026-12-03, prototype
+// https://claude.ai/artifact/8j6LBc27VyEB5vxBVYtzc6): the summary is
+// presented as hers. A byline in the header, the overview as her note,
+// her "what I noticed" line on up to three parts, her suggestion for
+// next week, and a card to ask her about the meeting.
 
 export type PriorCommitment = {
   id: string;
@@ -142,7 +150,10 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
   ) : null;
   const tryCard = next ? (
     <section className={styles.tryCard} aria-labelledby="try">
-      <h2 id="try" className={styles.tryLabel}>Try this next week</h2>
+      <div className={styles.tryHead}>
+        <AimeeAvatar />
+        <h2 id="try" className={styles.tryLabel}>Aimee&apos;s suggestion for next week</h2>
+      </div>
       <p className={styles.tryTitle}>{next.step}</p>
       <p className={styles.tryBody}>One step for {next.part}, the part with the most room to grow this week.</p>
     </section>
@@ -161,10 +172,17 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
           <>
             {/* The overview on its own card, titled like every other
                 (Jason, 2026-12-02). */}
+            {/* The overview as Aimee's note to the team (2026-12-03). */}
             {summary.overview ? (
               <section className={`${styles.card} ${styles.section}`} aria-labelledby="sec-overview">
-                <h3 id="sec-overview">Overview</h3>
-                <p className={styles.overview}>{summary.overview}</p>
+                <div className={styles.noteHead}>
+                  <AimeeAvatar size="header" />
+                  <h3 id="sec-overview">Aimee</h3>
+                  <span>Your meeting, in brief</span>
+                </div>
+                <p className={styles.overview} style={{ marginTop: 14 }}>
+                  {summary.overview}
+                </p>
               </section>
             ) : null}
             {summary.sections.map((sec, i) => {
@@ -182,6 +200,14 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
                       <li key={j}>{p}</li>
                     ))}
                   </ul>
+                  {sec.noticed ? (
+                    <p className={styles.noticed}>
+                      <AimeeAvatar size="sm" />
+                      <span>
+                        <strong className={styles.valueName}>What I noticed.</strong> {sec.noticed}
+                      </span>
+                    </p>
+                  ) : null}
                   {sec.part === "issues" && summary.issues.length > 0 ? (
                     <div className={styles.issues}>
                       {summary.issues.map((is, j) => (
@@ -232,6 +258,8 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
       </div>
 
       <div className={styles.stack}>
+        <AskAimeeCard />
+
         {summary && summary.decisions.length > 0 ? (
           <section className={`${styles.card} ${styles.side}`} aria-labelledby="decisions">
             <h3 id="decisions" className={styles.caps}>Decisions</h3>
@@ -247,7 +275,7 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
           <section className={`${styles.card} ${styles.side}`} aria-labelledby="who-spoke">
             <div className={styles.talkRow}>
               <h3 id="who-spoke" className={styles.caps}>Who spoke</h3>
-              <span className={styles.muted}>Share of the talking</span>
+              <span className={styles.muted}>Share of the talking, as Aimee heard it</span>
             </div>
             <div className={styles.talk}>
               {rubric.talk.speakers.slice(0, 8).map((sp) => {
@@ -278,7 +306,7 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
             ))}
             {summary.values_to_name.map((v, i) => (
               <div key={`n${i}`} className={`${styles.value} ${styles.muted}`}>
-                <strong className={styles.valueName}>A moment to name {v.value}.</strong> {v.moment}
+                <strong className={styles.valueName}>Where I&apos;d name {v.value}.</strong> {v.moment}
               </div>
             ))}
           </section>
@@ -301,8 +329,8 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
         <div className={`${styles.card} ${styles.runIntroCard}`}>
           <h2 className={styles.h2}>How the meeting was run</h2>
           <p className={styles.overview} style={{ marginTop: 8, fontSize: 14 }}>
-            Each part of the meeting has four checks. It starts at 1 and goes up one for each check met, to a top of 5.
-            Open a part to see what went well, and the steps that would make it even better.
+            I scored each part of the meeting against four checks. Each part starts at 1 and goes up one for every check
+            met, to a top of 5. Open a part to see what went well, and the steps that would make it even better.
           </p>
         </div>
       </div>
@@ -433,6 +461,15 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
           <span>{props.dateLabel}</span>
           {props.attendeeCount > 0 ? <span>{props.attendeeCount} attended</span> : null}
         </div>
+        {summary || props.summaryMarkdown ? (
+          <div className={styles.byline}>
+            <AimeeAvatar size="header" />
+            <span className={styles.bylineText}>
+              <span className={styles.bylineName}>Written by Aimee</span>
+              <span>Aimee listened to the whole meeting and wrote this summary.</span>
+            </span>
+          </div>
+        ) : null}
         {/* THE RESULT FIRST (Jason, 2026-11-29, option B of
             https://claude.ai/artifact/JC5SXJAsCKPmGn4wx4auy5): the score
             and the meeting's numbers in the header, nothing overlapping it. */}

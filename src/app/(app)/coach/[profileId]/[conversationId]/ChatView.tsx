@@ -142,6 +142,7 @@ export function ChatView({
   composerRef,
   onHasUserTurns,
   onOpenConversation,
+  ask,
 }: {
   conversation: CoachingConversation;
   // Null in general (Ask Aimee) mode — no subject on file.
@@ -218,6 +219,10 @@ export function ChatView({
   // Where a guided session started from Aimee's offer opens. The panel
   // passes one to open it in place; the Aimee page navigates.
   onOpenConversation?: (conversationId: string) => void;
+  // A question a page put to Aimee (lib/aimee/ask.ts), handed over by
+  // the panel: sent as the person's message, or left in the message box
+  // for them to finish. Acted on once per ask (n).
+  ask?: { text: string; send: boolean; n: number } | null;
 }) {
   const inPanel = variant === "panel";
   const isOwner = access === "owner";
@@ -817,6 +822,23 @@ export function ChatView({
   }
 
   const isEmpty = messages.length === 0;
+
+
+  const askTaken = useRef<number | null>(null);
+  useEffect(() => {
+    if (!ask || askTaken.current === ask.n) return;
+    askTaken.current = ask.n;
+    if (ask.send) {
+      void sendMessage(ask.text);
+    } else {
+      setInput(ask.text);
+      const box = composerRef?.current;
+      if (box) {
+        box.focus();
+        box.setSelectionRange(ask.text.length, ask.text.length);
+      }
+    }
+  }, [ask, sendMessage, composerRef]);
 
   return (
     <div

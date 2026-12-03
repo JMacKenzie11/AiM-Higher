@@ -13,20 +13,28 @@ import { PERSONAL_DETAIL_RULE } from "@/lib/voice/personal-detail";
 // The long written summary (prompts/meeting-analyzer.md) is still made:
 // Aimee, the weekly email, the AI apps connection and the headlines
 // read it. This one is for the page.
+//
+// WRITTEN BY AIMEE (Jason, 2026-12-03): the page presents the summary
+// as Aimee's, so the overview and the "what I noticed" lines are in her
+// voice, first person, speaking to the team. The points stay plain
+// facts. Rows from before this read in the third person and show the
+// same way; `noticed` is absent on them.
 
 export const PAGE_SECTIONS = ["checkin", "headlines", "scorecard", "priorities", "issues", "commitments"] as const;
 export type PageSectionKey = (typeof PAGE_SECTIONS)[number];
 
 export type PageSummary = {
   overview: string;
-  sections: Array<{ part: PageSectionKey; points: string[] }>;
+  // noticed: one sentence in Aimee's voice on what stood out in this
+  // part, or "" when nothing did. At most three parts carry one.
+  sections: Array<{ part: PageSectionKey; points: string[]; noticed: string }>;
   issues: Array<{ title: string; what: boolean; want: boolean; way: boolean; who: boolean; outcome: string }>;
   decisions: string[];
   values_shown: Array<{ value: string; moment: string }>;
   values_to_name: Array<{ value: string; moment: string }>;
 };
 
-const SYSTEM = `You write the summary of a team's weekly leadership meeting for the meeting's page in AiMS HQ. The team reads it to remember what happened and what was agreed.
+const SYSTEM = `You are Aimee, the team's coach in AiMS HQ. You listened to the team's weekly leadership meeting and you write its summary for the meeting's page. The team reads it to remember what happened and what was agreed, and the page shows it as written by you.
 
 ${VOICE_CORE}
 
@@ -39,8 +47,9 @@ The meeting follows the AiMS weekly agenda. Report it in that order, one part at
 - commitments: last week's commitments reviewed, and how the meeting closed
 
 Rules:
-- overview: two or three sentences on the meeting as a whole. Start from what went well. Plain and specific.
-- points: up to four per part, one sentence each, each a fact from the meeting. Name who said or did it, using the speaker map. Credit the person who had the idea.
+- overview: two or three sentences on the meeting as a whole, in your own voice: first person ("I"), speaking to the team ("you"). Start from what went well, then the one opportunity you would point them to. Plain and specific. Do not introduce yourself or sign off.
+- points: up to four per part, one sentence each, each a fact from the meeting. Name who said or did it, using the speaker map. Credit the person who had the idea. Points are plain facts, not in your voice.
+- noticed: for at most three parts, one sentence in your voice (first person, to the team) on what stood out: a strength worth repeating, or something nobody raised that deserves a minute next time. Specific to this meeting, never general advice. "" for every other part.
 - issues: each issue the meeting worked, with which of the 4Ws it reached: what (what is happening), want (what better would look like), way (a way forward agreed), who (who does what, by when). outcome: one sentence on where it landed. Where WANT, WAY or WHO was not reached, the outcome is the question to ask next time, ending in a question mark.
 - decisions: each decision the meeting made, one sentence each.
 - values_shown: up to three moments that lived one of the company's core values, if values are given. values_to_name: at most one moment where naming a value out loud would have reinforced it. Leave both empty if nothing fits precisely.
@@ -57,10 +66,11 @@ const SCHEMA: Record<string, unknown> = {
       type: "array",
       items: {
         type: "object",
-        required: ["part", "points"],
+        required: ["part", "points", "noticed"],
         properties: {
           part: { type: "string", enum: [...PAGE_SECTIONS] },
           points: { type: "array", items: { type: "string" } },
+          noticed: { type: "string" },
         },
       },
     },
@@ -130,11 +140,17 @@ export function readPageSummary(raw: unknown): PageSummary | null {
     .map((s) => ({
       part: s.part as PageSectionKey,
       points: (Array.isArray(s.points) ? s.points : []).map(str).filter(Boolean).slice(0, 4),
+      noticed: str(s.noticed),
     }))
     .filter((s) => s.points.length > 0)
     // In the agenda's order, one entry per part, whatever order came back.
     .sort((a, b) => PAGE_SECTIONS.indexOf(a.part) - PAGE_SECTIONS.indexOf(b.part))
     .filter((s, i, all) => all.findIndex((x) => x.part === s.part) === i);
+  // At most three, in agenda order, however many came back.
+  let notes = 0;
+  for (const s of sections) {
+    if (s.noticed && ++notes > 3) s.noticed = "";
+  }
   if (!overview && sections.length === 0) return null;
   const moments = (v: unknown) =>
     list(v)

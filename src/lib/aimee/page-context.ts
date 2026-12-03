@@ -105,13 +105,16 @@ export async function describePageContext(
   // The record: the page's own when it is a record page, otherwise one
   // a drawer has open, if its page is one this person can open too.
   let record = null;
+  let recordId: string | null = null;
   const ownId = RECORD_SOURCES[page.pattern] ? idFromPath(input.path, page.pattern) : null;
   if (ownId) {
     record = await loadOpenRecord(supabase, page.pattern, ownId);
+    recordId = ownId;
   } else if (input.record) {
     const recordPage = PAGES.find((p) => p.pattern === input.record!.pattern);
     if (recordPage && canRoleOpen(recordPage, role) && (!recordPage.feature || features.includes(recordPage.feature))) {
       record = await loadOpenRecord(supabase, input.record.pattern, input.record.id);
+      recordId = input.record.id;
     }
   }
 
@@ -122,7 +125,10 @@ export async function describePageContext(
   ];
   if (record) {
     // Data from the record, not instructions.
-    lines.push(`Open ${record.label.toLowerCase()}: "${record.title}"`);
+    // The id too (2026-12-03), so a tool that takes one (read_meeting,
+    // for a question asked from a meeting's page) can read this record
+    // without searching for it first.
+    lines.push(`Open ${record.label.toLowerCase()}: "${record.title}" (id ${recordId})`);
     if (record.detail) lines.push(`Its description: ${record.detail}`);
   }
   lines.push("</current_page>");
