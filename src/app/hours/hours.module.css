@@ -70,7 +70,7 @@
 .h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.1; }
 .gateTitle { font-size: 22px; line-height: 1.2; }
 .rule { display: block; width: 120px; height: 4px; border-radius: 2px; margin: 20px 0; background: linear-gradient(90deg, var(--aims-chartreuse), rgba(214, 226, 100, 0)); }
-.lede { color: var(--hb-soft); font-size: 18px; max-width: 58ch; margin: 8px 0 0; }
+.lede { color: var(--hb-soft); font-size: 18px; margin: 8px 0 0; }
 .fine { font-size: 13px; color: var(--hb-soft); margin: 0; }
 
 /* controls */
@@ -113,11 +113,12 @@
 
 /* step 2 */
 .s2head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; padding-block: 24px 22px; }
+.s2head > div:first-child { flex: 1 1 420px; min-width: 0; }
 .s2head .lede { font-size: 16px; }
 .s2 { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; padding-bottom: 60px; }
 .col { display: grid; gap: 12px; }
-.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
-.tile { border: 1px solid var(--hb-edge); background: var(--hb-glass); border-radius: 18px; padding: 16px; display: grid; gap: 12px; transition: background 0.2s, border-color 0.2s; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.tile { border: 1px solid var(--hb-edge); background: var(--hb-glass); border-radius: 18px; padding: 16px; display: grid; gap: 12px; align-content: start; transition: background 0.2s, border-color 0.2s; }
 .tileOn { background: rgba(255, 255, 255, 0.1); border-color: rgba(214, 226, 100, 0.55); }
 .tog { display: grid; grid-template-columns: 26px 1fr auto; gap: 12px; align-items: start; text-align: left; border: 0; background: none; color: var(--aims-white); padding: 0; font-weight: 600; font-size: 15px; line-height: 1.35; }
 .box { width: 24px; height: 24px; border-radius: 8px; border: 2px solid rgba(255, 255, 255, 0.4); display: grid; place-items: center; transition: all 0.2s; }
