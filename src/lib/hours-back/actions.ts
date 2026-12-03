@@ -1,7 +1,7 @@
 "use server";
 
 import { after } from "next/server";
-import { defaultAnswers, dollars, normaliseAnswers, oneDecimal, totals, type Answers } from "./scorecard";
+import { canFinish, defaultAnswers, dollars, normaliseAnswers, oneDecimal, totals, type Answers } from "./scorecard";
 import { findSubscriber, kitEnabled, tagSubscriber, upsertSubscriber, type KitFields } from "./kit";
 import { clientIpHash, derived, leadFromCookie, publicContext, resultsLink, setLeadCookie, type Ctx, type LeadRow } from "./store";
 
@@ -74,6 +74,7 @@ export async function finishScorecard(raw: unknown): Promise<{ ok: boolean }> {
   const lead = ctx && (await leadFromCookie(ctx));
   if (!ctx || !lead) return { ok: false };
   const answers = normaliseAnswers(raw);
+  if (!canFinish(answers)) return { ok: false };
   const now = new Date().toISOString();
   const { data, error } = await ctx.db
     .from("hours_back_leads")

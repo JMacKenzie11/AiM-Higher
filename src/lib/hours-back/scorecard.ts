@@ -3,7 +3,9 @@
 // A free tool for business owners, reached from the AiMS Hours Back
 // landing page and from Kit emails. They tick the repetitive work in
 // their week, set roughly how many hours a week each takes, and see the
-// hours, the yearly cost, and their three biggest tasks.
+// hours, the yearly cost, and their three biggest tasks. Every task
+// starts unticked at zero, and the plan opens only once at least one
+// has hours (Jason, 2026-12-03): no example answers.
 //
 // Shared by the page (client) and the actions (server): the server
 // never trusts the page's totals and works them out again from the
@@ -16,30 +18,30 @@
 // together; the first automation runs in the first week, starting with
 // the quickest win. No other timelines, no hour guarantees.
 
-export type TaskDef = { key: string; name: string; hours: number; on: boolean; fix: string };
+export type TaskDef = { key: string; name: string; fix: string };
 
 export const TASKS: readonly TaskDef[] = [
-  { key: "retyping", name: "Retyping information from emails, forms and PDFs", hours: 2, on: true,
+  { key: "retyping", name: "Retyping information from emails, forms and PDFs",
     fix: "An assistant that reads incoming emails, forms and PDFs and fills in your system. Your team only checks and approves." },
-  { key: "copying", name: "Copying information from one system to another", hours: 1.5, on: true,
+  { key: "copying", name: "Copying information from one system to another",
     fix: "A direct connection between the two systems, so the information moves on its own." },
-  { key: "estimates", name: "Preparing estimates and quotes", hours: 3, on: true,
+  { key: "estimates", name: "Preparing estimates and quotes",
     fix: "An estimating assistant that turns call or site-visit notes into a priced, ready-to-send estimate, in your wording and with your rates." },
-  { key: "quote_followup", name: "Following up on quotes", hours: 1.5, on: true,
+  { key: "quote_followup", name: "Following up on quotes",
     fix: "Follow-ups that go out on schedule for every open quote, and tell you who replied." },
-  { key: "inbox", name: "Sorting and answering your inbox", hours: 5, on: true,
+  { key: "inbox", name: "Sorting and answering your inbox",
     fix: "An inbox assistant that sorts your email each morning, passes on what others can handle, and drafts your replies." },
-  { key: "same_questions", name: "Answering the same questions from customers and staff", hours: 1.5, on: false,
+  { key: "same_questions", name: "Answering the same questions from customers and staff",
     fix: "An assistant that knows your business and drafts answers to the questions you hear most." },
-  { key: "reports", name: "Pulling together reports and numbers", hours: 3, on: true,
+  { key: "reports", name: "Pulling together reports and numbers",
     fix: "A dashboard that pulls your numbers together and sends you a one-page summary every week." },
-  { key: "team_updates", name: "Chasing your team for updates", hours: 1, on: false,
+  { key: "team_updates", name: "Chasing your team for updates",
     fix: "Automatic check-ins that collect your team's updates and give you one list of what needs you." },
-  { key: "meeting_notes", name: "Writing up meeting notes and action items", hours: 1.5, on: true,
+  { key: "meeting_notes", name: "Writing up meeting notes and action items",
     fix: "Notes and action items written up and sent to the right people after every meeting." },
-  { key: "invoices", name: "Sending invoices and chasing payments", hours: 1.5, on: false,
+  { key: "invoices", name: "Sending invoices and chasing payments",
     fix: "Invoices sent and reminders scheduled automatically, with a weekly list of who still owes you." },
-  { key: "bookings", name: "Booking appointments and sending reminders", hours: 1, on: false,
+  { key: "bookings", name: "Booking appointments and sending reminders",
     fix: "Confirmations and reminders sent on their own from the calendar you already use, so fewer no-shows." },
 ];
 
@@ -71,7 +73,7 @@ export type Answers = { tasks: TaskAnswer[]; rate: number; own: string[] };
 
 export function defaultAnswers(): Answers {
   return {
-    tasks: TASKS.map((t) => ({ key: t.key, name: t.name, hours: t.hours, on: t.on })),
+    tasks: TASKS.map((t) => ({ key: t.key, name: t.name, hours: 0, on: false })),
     rate: DEFAULT_RATE,
     own: [...DEFAULT_OWN],
   };
@@ -138,6 +140,11 @@ export function totals(a: Answers): Totals {
     hoursBack,
     yearlyBack: hoursBack * a.rate * WEEKS_A_YEAR,
   };
+}
+
+// The plan needs something to plan: at least one ticked task with hours.
+export function canFinish(a: Answers): boolean {
+  return totals(a).hours > 0;
 }
 
 export function fixFor(t: TaskAnswer): string {

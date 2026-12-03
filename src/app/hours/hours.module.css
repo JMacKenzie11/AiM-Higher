@@ -82,6 +82,9 @@
 .go { background: var(--aims-chartreuse); border-color: var(--aims-chartreuse); color: var(--aims-midnight); box-shadow: 0 10px 30px -10px rgba(214, 226, 100, 0.6); }
 .btn:hover:not(:disabled) { transform: translateY(-1px); }
 .btn:disabled { opacity: 0.7; cursor: progress; }
+.notYet:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.goWrap { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.need { margin: 0; font-size: 13px; color: var(--hb-soft); }
 .arr { transition: transform 0.2s; }
 .btn:hover .arr { transform: translateX(3px); }
 .glass { background: var(--hb-glass); border: 1px solid var(--hb-edge); border-radius: 22px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.45); }

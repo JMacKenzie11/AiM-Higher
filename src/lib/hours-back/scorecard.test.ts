@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { TASKS, defaultAnswers, fixFor, normaliseAnswers, totals, CUSTOM_FIX } from "./scorecard";
+import { TASKS, canFinish, defaultAnswers, fixFor, normaliseAnswers, totals, CUSTOM_FIX } from "./scorecard";
 
 describe("hours back scorecard", () => {
-  it("starts with the example answers adding to 17.5 hours", () => {
-    expect(totals(defaultAnswers()).hours).toBe(17.5);
+  it("starts every task unticked at zero, so there is no plan yet", () => {
+    const a = defaultAnswers();
+    expect(a.tasks.every((x) => x.hours === 0 && !x.on)).toBe(true);
+    expect(totals(a).hours).toBe(0);
+    expect(canFinish(a)).toBe(false);
+  });
+
+  it("opens the plan once a ticked task has hours, not before", () => {
+    const a = defaultAnswers();
+    const tick = (key: string, hours: number) => ({ ...a, tasks: a.tasks.map((x) => (x.key === key ? { ...x, on: true, hours } : x)) });
+    expect(canFinish(tick("inbox", 0))).toBe(false);
+    expect(canFinish(tick("inbox", 0.5))).toBe(true);
   });
 
   it("has Preparing estimates and quotes, and nothing else about writing quotes", () => {
@@ -13,7 +23,9 @@ describe("hours back scorecard", () => {
   });
 
   it("ranks the three biggest ticked tasks and works out the estimate", () => {
-    const t = totals(defaultAnswers());
+    const hours: Record<string, number> = { retyping: 2, copying: 1.5, estimates: 3, quote_followup: 1.5, inbox: 5, reports: 3, meeting_notes: 1.5 };
+    const a = defaultAnswers();
+    const t = totals({ ...a, tasks: a.tasks.map((x) => (x.key in hours ? { ...x, on: true, hours: hours[x.key] } : x)) });
     expect(t.top.map((x) => x.key)).toEqual(["inbox", "estimates", "reports"]);
     expect(t.topHours).toBe(11);
     expect(t.hoursBack).toBeCloseTo(7.7);

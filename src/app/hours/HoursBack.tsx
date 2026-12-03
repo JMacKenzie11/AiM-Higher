@@ -6,6 +6,7 @@ import {
   MAX_HOURS,
   OWN,
   SHARE_OFF,
+  canFinish,
   defaultAnswers,
   dollars,
   fixFor,
@@ -42,6 +43,7 @@ export function HoursBack({
   const top = useRef<HTMLDivElement>(null);
 
   const t = totals(answers);
+  const ready = canFinish(answers);
 
   // Save as they go, a moment after the last change.
   const firstSave = useRef(true);
@@ -57,6 +59,7 @@ export function HoursBack({
 
   function go(n: Step) {
     if (n > 1 && !started) return;
+    if (n === 3 && !ready) return;
     if (n === 3) void finishScorecard(answers);
     setStep(n);
     top.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -96,7 +99,7 @@ export function HoursBack({
     e.preventDefault();
     const name = newTask.trim().slice(0, 120);
     if (!name) return;
-    setAnswers((a) => ({ ...a, tasks: [...a.tasks, { key: `custom_${Date.now().toString(36)}`, name, hours: 2, on: true, custom: true }] }));
+    setAnswers((a) => ({ ...a, tasks: [...a.tasks, { key: `custom_${Date.now().toString(36)}`, name, hours: 0, on: true, custom: true }] }));
     setNewTask("");
   }
 
@@ -139,7 +142,7 @@ export function HoursBack({
                     type="button"
                     onClick={() => go(n)}
                     aria-label={`Step ${n}: ${label}`}
-                    disabled={n > 1 && !started}
+                    disabled={(n > 1 && !started) || (n === 3 && !ready && step !== 3)}
                     aria-current={step === n ? "step" : undefined}
                     className={`${styles.stepBtn} ${n < step ? styles.stepDone : ""}`}
                   >
@@ -228,12 +231,15 @@ export function HoursBack({
                 <p className={styles.eyebrow}>Step 2 of 3</p>
                 <h2 className={styles.h2}>What repetitive work fills your week?</h2>
                 <p className={styles.lede}>
-                  Count it across your whole team, including you, and set roughly how many hours a week each one takes. Example answers are filled in.
+                  Count it across your whole team, including you, and tick each one that applies, and set roughly how many hours a week it takes.
                 </p>
               </div>
-              <button type="button" className={`${styles.btn} ${styles.go}`} onClick={() => go(3)}>
-                See my fix plan <span className={styles.arr}>→</span>
-              </button>
+              <div className={styles.goWrap}>
+                <button type="button" className={`${styles.btn} ${styles.go} ${styles.notYet}`} onClick={() => go(3)} disabled={!ready}>
+                  See my plan <span className={styles.arr}>→</span>
+                </button>
+                {!ready && <p className={styles.need}>Add hours to at least one task to see your plan.</p>}
+              </div>
             </div>
             <div className={styles.s2}>
               <div className={styles.col}>
@@ -252,7 +258,7 @@ export function HoursBack({
                             <button
                               type="button"
                               aria-label={`Fewer hours for ${task.name}`}
-                              onClick={() => setTask(task.key, { hours: Math.max(0.5, roundHalf(task.hours - 0.5)) })}
+                              onClick={() => setTask(task.key, { hours: Math.max(0, roundHalf(task.hours - 0.5)) })}
                             >
                               −
                             </button>
