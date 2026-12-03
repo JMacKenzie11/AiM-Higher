@@ -24,6 +24,20 @@ describe("readPageSummary", () => {
     expect(s.values_shown).toHaveLength(1);
   });
 
+  it("keeps Aimee's notes on at most three parts, and reads rows from before them", () => {
+    const s = readPageSummary({
+      overview: "A steady meeting.",
+      sections: [
+        { part: "checkin", points: ["a"], noticed: " A warm start. " },
+        { part: "headlines", points: ["b"], noticed: "Short and clear." },
+        { part: "scorecard", points: ["c"], noticed: "Spoilage went unmentioned." },
+        { part: "issues", points: ["d"], noticed: "A fourth note." },
+        { part: "commitments", points: ["e"] },
+      ],
+    })!;
+    expect(s.sections.map((x) => x.noticed)).toEqual(["A warm start.", "Short and clear.", "Spoilage went unmentioned.", "", ""]);
+  });
+
   it("reads nothing from an empty or broken answer", () => {
     expect(readPageSummary(null)).toBeNull();
     expect(readPageSummary({ overview: "", sections: [] })).toBeNull();

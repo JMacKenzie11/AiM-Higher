@@ -208,11 +208,11 @@ function makeMeetingTools(args: { companyId: string }): CoachTool[] {
     definition: {
       name: "read_meeting",
       description:
-        "One meeting's full written summary and its commitments, by the id recent_meetings returned. " +
+        "One meeting's full written summary and its commitments, by the id recent_meetings returned, or the id of the meeting open beside the panel (current_page). " +
         "Use it when the opening of the summary is not enough to answer. Returns found=false for a meeting that is gone or not visible to this person.",
       input_schema: {
         type: "object",
-        properties: { meeting_id: { type: "string", description: "An id from recent_meetings." } },
+        properties: { meeting_id: { type: "string", description: "An id from recent_meetings, or the open meeting's id from current_page." } },
         required: ["meeting_id"],
       },
     },

@@ -22,9 +22,14 @@ export function AimeeAvatar({
   size = "md",
 }: {
   live?: boolean;
-  size?: "md" | "header";
+  // sm: beside a line of text, as the meeting page's notes from Aimee.
+  size?: "md" | "header" | "sm";
 }) {
-  const cls = [styles.avatar, size === "header" ? styles.avatarHeader : "", live ? styles.glow : ""]
+  const cls = [
+    styles.avatar,
+    size === "header" ? styles.avatarHeader : size === "sm" ? styles.avatarSm : "",
+    live ? styles.glow : "",
+  ]
     .filter(Boolean)
     .join(" ");
   return (

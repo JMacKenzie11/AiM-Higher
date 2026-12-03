@@ -107,7 +107,7 @@ const kindOf = (req: { system: Array<{ text: string }> }) =>
       ? "headlines"
     : req.system[0].text.startsWith("Each item below")
       ? "reword"
-    : req.system[0].text.startsWith("You write the summary of a team's weekly leadership meeting")
+    : req.system[0].text.startsWith("You are Aimee, the team's coach in AiMS HQ. You listened to the team's weekly leadership meeting")
       ? "page_summary"
     : req.system[0].text.startsWith("You read the transcript of a team's weekly leadership meeting")
       ? "rubric"

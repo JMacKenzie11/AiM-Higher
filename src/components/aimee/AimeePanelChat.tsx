@@ -17,6 +17,7 @@ import type { NotificationItem } from "@/lib/notifications/service";
 import { forYouLabel } from "@/lib/notifications/kinds";
 import { useReadOpenRecord } from "./OpenRecord";
 import { panelGreeting, suggestionsFor } from "@/lib/aimee/suggestions";
+import type { AimeeAsk } from "@/lib/aimee/ask";
 import styles from "./AimeeLauncher.module.css";
 
 // THE CONVERSATION IN AIMEE'S PANEL (Steps 3 and 5).
@@ -47,6 +48,8 @@ export function AimeePanelChat({
   notifications,
   composerRef,
   focusOnLoad = false,
+  ask = null,
+  onAskTaken,
 }: {
   active: boolean;
   notifications: NotificationItem[];
@@ -55,6 +58,12 @@ export function AimeePanelChat({
   // (the first open, when there was nothing to focus yet). Not on a
   // phone, where it would throw up the keyboard.
   focusOnLoad?: boolean;
+  // A question a page put to Aimee (lib/aimee/ask.ts). It goes into a
+  // panel conversation with nothing in it yet: the one on screen when
+  // it is empty, else a new one, so it never lands in the middle of
+  // another thread or in a conversation someone shared.
+  ask?: (AimeeAsk & { n: number }) | null;
+  onAskTaken?: () => void;
 }) {
   const router = useRouter();
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -149,6 +158,21 @@ export function AimeePanelChat({
 
   const chat = state.kind === "ready" ? state.chat : null;
   const isPanelConversation = chat?.conversation.origin === "panel";
+
+  // The page's question, handed to the conversation once it is one it
+  // can go into. `delivered` is what ChatView acts on.
+  const [delivered, setDelivered] = useState<(AimeeAsk & { n: number }) | null>(null);
+  const takingAsk = useRef<number | null>(null);
+  useEffect(() => {
+    if (!ask || !chat || busy || takingAsk.current === ask.n) return;
+    takingAsk.current = ask.n;
+    const give = () => {
+      setDelivered(ask);
+      onAskTaken?.();
+    };
+    if (isPanelConversation && !hasTurns) give();
+    else run(newPanelChatAction, "A new conversation could not be started. Try again.", give);
+  }, [ask, chat, busy, isPanelConversation, hasTurns, run, onAskTaken]);
 
   return (
     <section className={styles.chat} aria-label="Conversation with Aimee">
@@ -252,6 +276,7 @@ export function AimeePanelChat({
           composerRef={composerRef}
           onHasUserTurns={setHasTurns}
           onOpenConversation={openSession}
+          ask={delivered && delivered.n === takingAsk.current ? delivered : null}
         />
       ) : state.kind === "error" ? (
         <p className={styles.chatNote} role="status">

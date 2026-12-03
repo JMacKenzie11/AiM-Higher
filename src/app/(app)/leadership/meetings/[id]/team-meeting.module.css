@@ -791,3 +791,118 @@
 .card > :first-child {
   margin-bottom: 16px;
 }
+
+/* ---- Written by Aimee (2026-12-03) ------------------------------- */
+.byline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: var(--space-4);
+  padding: 8px 16px 8px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.bylineText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.bylineName {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--aims-white);
+}
+.tryHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.noteHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.noteHead span:last-child {
+  font-size: 13px;
+}
+.noticed {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--aims-cobalt-tint);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.askHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.askHead h3 {
+  margin: 0;
+}
+.askChips {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.askChip {
+  text-align: left;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.35;
+  padding: 10px 14px;
+  min-height: 44px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--surface);
+  color: var(--text-heading);
+  box-shadow: inset 0 0 0 1.5px var(--border);
+  cursor: pointer;
+}
+.askChip:hover {
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+.askRow {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.askRow input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+}
+.askRow button {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 0 16px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--aims-navy);
+  color: var(--aims-white);
+  cursor: pointer;
+}
+.askRow button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

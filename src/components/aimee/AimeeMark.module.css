@@ -47,6 +47,20 @@
 
 .avatarHeader .mark { height: 17px; }
 
+.avatarSm {
+  width: 24px;
+  height: 24px;
+}
+
+.avatarSm .mark {
+  height: 11px;
+  gap: 1.5px;
+}
+
+.avatarSm .mark span {
+  width: 3px;
+}
+
 .glow {
   animation: glow 1.6s ease-in-out infinite;
 }

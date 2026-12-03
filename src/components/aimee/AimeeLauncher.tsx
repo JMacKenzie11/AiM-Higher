@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Drawer } from "@/components/ui/Drawer";
 import { trackClient } from "@/lib/analytics/track-client";
 import { recordPanelEventAction } from "@/lib/aimee/panel-actions";
+import { AIMEE_ASK_EVENT, readAimeeAsk, type AimeeAsk } from "@/lib/aimee/ask";
 import { AimeeIcon } from "./AimeeIcons";
 import type { NotificationItem } from "@/lib/notifications/service";
 import { useArriving } from "@/lib/notifications/use-arriving";
@@ -102,6 +103,22 @@ export function AimeeLauncher({
   // The message box, where focus goes on a computer. Not on a phone:
   // focusing it there throws the keyboard up the moment the panel opens.
   const composer = useRef<HTMLTextAreaElement>(null);
+  // A question a page put to Aimee (lib/aimee/ask.ts), with a number so
+  // the same question asked twice is still a new ask.
+  const [ask, setAsk] = useState<(AimeeAsk & { n: number }) | null>(null);
+  useEffect(() => {
+    let n = 0;
+    function onAsk(e: Event) {
+      const a = readAimeeAsk(e);
+      if (!a) return;
+      void loadPanelChat();
+      setAsk({ ...a, n: ++n });
+      setOpen(true);
+      trackClient("aimee.panel_opened", { pathname: window.location.pathname, via: "page_ask" });
+    }
+    window.addEventListener(AIMEE_ASK_EVENT, onAsk);
+    return () => window.removeEventListener(AIMEE_ASK_EVENT, onAsk);
+  }, []);
 
   // Counted in the database for the weekly report (aimee:uptake), as
   // well as in analytics. Only that it opened.
@@ -182,7 +199,14 @@ export function AimeeLauncher({
       >
         <div id="aimee-panel" className={styles.body}>
           {open || everOpened ? (
-            <AimeePanelChat active={open} notifications={notifications} composerRef={composer} focusOnLoad={!phone} />
+            <AimeePanelChat
+              active={open}
+              notifications={notifications}
+              composerRef={composer}
+              focusOnLoad={!phone}
+              ask={ask}
+              onAskTaken={() => setAsk(null)}
+            />
           ) : null}
         </div>
       </Drawer>

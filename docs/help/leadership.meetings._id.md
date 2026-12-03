@@ -4,7 +4,7 @@ title: Meeting analysis
 
 # Meeting analysis
 
-One team meeting: how it went, what was said and decided, and what the team committed to.
+One team meeting: how it went, what was said and decided, and what the team committed to. Aimee listens to the meeting and writes the summary, so it's marked *Written by Aimee* under the meeting's name.
 
 ## How the page is laid out
 
@@ -12,12 +12,12 @@ At the top:
 
 - **The score video**, when there is one, on the left under the header, with how each part scored and the step to try next week beside it: a short video going over how the meeting scored. It plays in place and goes back to its first frame when it ends.
 - **Meeting score**, out of 10, with each of the six parts of the meeting and its level, 1 to 5. *See what earned each score* opens the breakdown. When the last meeting was scored the same way, a chip says how this one compares.
-- **Try this next week**: one step, from the part of the meeting with the most room to grow.
+- **Aimee's suggestion for next week**: one step, from the part of the meeting with the most room to grow.
 - A row of quick numbers: decisions, new commitments, last week's commitments done, and issues worked.
 
 Below are four tabs:
 
-- **Summary** opens first. An **Overview** card says what the meeting covered in a few sentences. Then the meeting part by part, in the order of the AiMS weekly meeting: check-in, headlines, scorecard, goals and priorities, solving issues together, and commitments. Each part shows its score. Each issue shows which of the 4Ws the meeting reached (What, Want, Way, Who), and where one wasn't reached, the question to ask next time. Beside it: the decisions, who spoke and how much, and where the company's values showed up.
+- **Summary** opens first. Aimee's note says what the meeting covered in a few sentences, and the one thing she'd point you to. Then the meeting part by part, in the order of the AiMS weekly meeting: check-in, headlines, scorecard, goals and priorities, solving issues together, and commitments. Each part shows its score, and on up to three parts Aimee adds what she noticed. Each issue shows which of the 4Ws the meeting reached (What, Want, Way, Who), and where one wasn't reached, the question to ask next time. Beside it: *Ask Aimee about this meeting*, the decisions, who spoke and how much, and where the company's values showed up.
 - **How it was run**: the score's breakdown (see below).
 - **Commitments**: the commitments and issues that came out of the meeting, and last week's commitments with where each one stands.
 - **Transcript**: everything that was said.
@@ -25,6 +25,12 @@ Below are four tabs:
 Each tab has its own link. Add `#summary`, `#how-it-was-run`, `#commitments` or `#transcript` to the page address to send someone straight to it.
 
 A commitment where nobody named a day shows **By next meeting** instead of a date.
+
+## Ask Aimee about this meeting
+
+Click one of the questions on the card, such as *Who owns what from this meeting?*, or type your own and click *Ask*. Aimee's panel opens beside the page and she answers there, from this meeting's summary and commitments. Each question starts a new conversation in the panel, so it doesn't land in the middle of one you already had open. You'll find it later in *Recent conversations* on the Aimee page.
+
+Meetings summarised before 3 December 2026 read in the third person and have no notes from Aimee on their parts.
 
 ::: role team_member,company_admin,aims_guide,system_admin
 ## A coaching call
@@ -37,7 +43,7 @@ A coaching call's page has *Coaching call analysis* above its name and a line sa
 
 - **Read the meeting.** Everything on the page is open to everyone at your company: the summary, the score and how it was made, the commitments and the transcript.
 - **See the commitments it created.** Each one is also on Commitments, where its owner closes it out or reschedules it.
-- **Pick up one thing for next week.** *Try this next week* is a single step the whole team can take.
+- **Pick up one thing for next week.** *Aimee's suggestion for next week* is a single step the whole team can take.
 :::
 
 ::: role company_admin,aims_guide,system_admin
