@@ -382,7 +382,7 @@ async function main() {
     for (const [i, p] of list.entries()) {
       const row = await must(
         db.from("priorities").insert({
-          company_id: C, quarter_id: quarterId.get(q.label), annual_goal_id: goalId.get(p.goal), sfa_id: goalSfa.get(p.goal),
+          company_id: C, quarter_id: quarterId.get(q.label), annual_goal_id: goalId.get(p.goal), // a goal or a focus area, never both
           title: p.title, description: p.description, owner_id: personId.get(p.owner), status: p.status,
           due_date: addDays(q.end, -p.dueOffset), sort_order: i,
         }).select("id").single<{ id: string }>(),
