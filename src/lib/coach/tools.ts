@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { companyHasFeature } from "@/lib/subscriptions/service";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { buildHistoryTools } from "./history-tools";
+import { makeCorrectSummaryTool } from "./correction-tool";
 import { buildLiveTools } from "./live-tools";
 import { makeAboutAimsTool } from "./aims-context";
 import { makeMemoryLookupTool } from "./memory-tool";
@@ -108,6 +109,11 @@ export async function buildCoachTools(args: {
   // The live state beside the record: the plan as it stands, open
   // issues, this month's measures (live-tools.ts). Same scope rules.
   tools.push(...buildLiveTools({ companyId: args.companyId }));
+
+  // Correcting a meeting's summary when the person says it is wrong
+  // (correction-tool.ts, 0338). The one write here besides memory and
+  // the commitment draft; the database decides who may.
+  tools.push(makeCorrectSummaryTool({ companyId: args.companyId }));
 
   // AiMS in its own words, for questions about AiMS itself
   // (aims-context.ts). Reads no company data at all.

@@ -4397,6 +4397,154 @@ reset role;`;
   };
 }
 
+// Correcting a meeting's summary through Aimee (0338).
+//
+// meeting_analyses has read rules only, and `authenticated` no UPDATE.
+// public.correct_meeting_page_summary is the one way to change a
+// stored page summary. Allowed: system_admin, the meeting company's
+// company_admin, is_content_admin_for (an assigned guide, a portfolio
+// admin switched on as that company's admin). Refused: a team member,
+// a portfolio admin only assigned, a company admin on another company's
+// meeting, any coaching call, and a write against a summary that
+// changed since it was read.
+async function meetingSummaryCorrection(
+  run: Runner,
+  ids: Identities,
+  pending: string = ""
+): Promise<CaseResult> {
+  const name = "meeting-summary-correction";
+  const hazard = "Someone who doesn't manage a company's meetings rewrites its meeting summary, or a coaching call's";
+  const [exists] = await run<{ ok: boolean }>(
+    ["begin;", pending,
+      `select count(*) > 0 as ok from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'public' and p.proname = 'correct_meeting_page_summary';`,
+      "rollback;"].join("\n")
+  );
+  if (!exists?.ok) {
+    return {
+      name, hazard,
+      wrong: "function not on this schema", right: "function not on this schema", ok: true,
+      detail: "not applicable: 0338 has not landed here yet. Runs for real under --pending 0338_correct_meeting_summary.sql.",
+    };
+  }
+  const CO = ids.companyAdminCompany;
+  const OTHER_CO = ids.otherCompany;
+  const GCO = ids.guideCompany;
+  const [fx] = await run<{ sys: string | null }>(
+    ["begin;", pending,
+      `select (select id from public.profiles where role='system_admin' and status='active' order by created_at limit 1) as sys;`,
+      "rollback;"].join("\n")
+  );
+  const SYS = fx?.sys;
+  if (!SYS || !ids.guide || !GCO || !ids.companyAdmin || !CO || !OTHER_CO) {
+    return { name, hazard, wrong: "NOT PROVEN", right: "NOT PROVEN", ok: false,
+      detail: "NOT PROVEN: needs an active system admin, a company admin, an assigned guide and a second company." };
+  }
+  const uid = (tag: string) => `aaaa0338-0000-4000-8000-0000000000${tag}`;
+  const PA = uid("01");
+  const TM = uid("02");
+  const M_CO = uid("11");
+  const M_GCO = uid("12");
+  const M_OTHER = uid("13");
+  const M_CALL = uid("14");
+  const BEFORE = `'{"overview":"harness 0338 before","sections":[]}'::jsonb`;
+  const AFTER = `'{"overview":"harness 0338 after","sections":[]}'::jsonb`;
+  const user = (id: string) =>
+    `('${id}', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '${id}@example.invalid', '', now(), now(), now())`;
+  const meeting = (id: string, company: string, kind: string) => `
+insert into public.meetings (id, company_id, source_id, provider_file_id, file_name, content_hash, transcript_text, meeting_title, status, kind)
+values ('${id}', '${company}', null, 'harness:${id}', 'h.txt', 'harness-${id}', 'Speaker 1: hi', 'Harness 0338', 'complete', '${kind}');
+insert into public.meeting_analyses (meeting_id, analysis_markdown, model, facilitation_review_json)
+values ('${id}', '## Harness 0338', 'harness', jsonb_build_object('page_summary', ${BEFORE}));`;
+  const seed = `
+insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
+values ${[PA, TM].map(user).join(", ")};
+insert into public.profiles (id, company_id, full_name, role, status)
+values ('${PA}', null, 'Harness 0338 PA', 'portfolio_admin', 'active'),
+       ('${TM}', '${CO}', 'Harness 0338 Member', 'team_member', 'active');
+insert into public.portfolio_assignments (portfolio_admin_id, company_id) values ('${PA}', '${CO}');
+${meeting(M_CO, CO, "team")}
+${meeting(M_GCO, GCO, "team")}
+${meeting(M_OTHER, OTHER_CO, "team")}
+${meeting(M_CALL, CO, "coaching")}`;
+  const as = (sub: string) =>
+    `set local role authenticated;\nset local request.jwt.claims = '{"sub":"${sub}","role":"authenticated"}';`;
+  const switchOn = `${as(SYS)}
+update public.portfolio_assignments set acts_as_company_admin = true where portfolio_admin_id = '${PA}' and company_id = '${CO}';
+reset role;`;
+  const correct = (m: string, expected = BEFORE) =>
+    `select public.correct_meeting_page_summary('${m}', ${expected}, ${AFTER}, 'harness note');`;
+  const changed = (m: string) =>
+    `select count(*)::int as n from public.meeting_analyses
+      where meeting_id = '${m}'
+        and facilitation_review_json -> 'page_summary' ->> 'overview' = 'harness 0338 after'
+        and jsonb_array_length(facilitation_review_json -> 'summary_corrections') = 1;`;
+  const attempt = async (who: string, m: string, setup = "", expected = BEFORE): Promise<number> => {
+    try {
+      const [r] = await run<{ n: number }>(
+        ["begin;", pending, seed, setup, as(who), correct(m, expected), "reset role;", changed(m), "rollback;"].join("\n")
+      );
+      return r?.n ?? -1;
+    } catch {
+      return 0;
+    }
+  };
+  const allowed = {
+    sys: await attempt(SYS, M_CO),
+    admin: await attempt(ids.companyAdmin, M_CO),
+    guide: await attempt(ids.guide, M_GCO),
+    paOn: await attempt(PA, M_CO, switchOn),
+  };
+  const refused = {
+    member: await attempt(TM, M_CO),
+    paOff: await attempt(PA, M_CO),
+    adminOther: await attempt(ids.companyAdmin, M_OTHER),
+    call: await attempt(ids.companyAdmin, M_CALL),
+    stale: await attempt(ids.companyAdmin, M_CO, "", `'{"overview":"something else"}'::jsonb`),
+  };
+  // No way round the function: no permissive rule lets anyone UPDATE the table
+  // (restrictive ones, the coaching boundary and the assistant refusals, only narrow)
+  // directly, and the company's own admin trying it changes nothing.
+  const [rules] = await run<{ n: number }>(
+    ["begin;", pending,
+      `select count(*)::int as n from pg_policies
+        where schemaname = 'public' and tablename = 'meeting_analyses' and cmd in ('UPDATE', 'ALL')
+          and permissive = 'PERMISSIVE';`,
+      "rollback;"].join("\n")
+  );
+  let direct = -1;
+  try {
+    const [d] = await run<{ n: number }>(
+      ["begin;", pending, seed, as(ids.companyAdmin),
+        `update public.meeting_analyses set facilitation_review_json = jsonb_build_object('page_summary', ${AFTER}) where meeting_id = '${M_CO}';`,
+        "reset role;",
+        `select count(*)::int as n from public.meeting_analyses where meeting_id = '${M_CO}' and facilitation_review_json -> 'page_summary' ->> 'overview' = 'harness 0338 after';`,
+        "rollback;"].join("\n")
+    );
+    direct = d?.n ?? -1;
+  } catch {
+    direct = 0;
+  }
+  const priv = { no_update: rules?.n === 0 && direct === 0 };
+  const ok =
+    allowed.sys === 1 && allowed.admin === 1 && allowed.guide === 1 && allowed.paOn === 1 &&
+    refused.member === 0 && refused.paOff === 0 && refused.adminOther === 0 && refused.call === 0 && refused.stale === 0 &&
+    priv?.no_update === true;
+  const got =
+    `allowed sys/admin/guide/switched-on PA ${allowed.sys}/${allowed.admin}/${allowed.guide}/${allowed.paOn} (want 1 each); ` +
+    `refused member/assigned PA/admin on other company/coaching call/stale ${refused.member}/${refused.paOff}/${refused.adminOther}/${refused.call}/${refused.stale} (want 0 each); ` +
+    `update rules ${rules?.n}, direct update by the company admin ${direct} (want 0, 0)`;
+  return {
+    name, hazard,
+    wrong: "a team member, an assigned-only portfolio admin, another company's admin, or a coaching call gets a summary changed",
+    right: got,
+    ok,
+    detail: ok
+      ? "A system admin, the company's admin, its assigned guide and a switched-on portfolio admin correct a team meeting's summary, each correction noted. A team member, a portfolio admin only assigned, another company's admin, a coaching call and a stale read are all refused, and no rule lets anyone update meeting_analyses directly."
+      : got,
+  };
+}
+
 // A company sees and ends a portfolio admin's assignment (0205).
 //
 // This reverses decision 5, so the case that used to assert the
@@ -17479,6 +17627,10 @@ async function main(): Promise<void> {
     [
       "guide-reads-ask-once",
       (r: Runner, i: Identities) => guideReadsAskOnce(r, i, pendingSql),
+    ],
+    [
+      "meeting-summary-correction",
+      (r: Runner, i: Identities) => meetingSummaryCorrection(r, i, pendingSql),
     ],
   ] as const;
 
