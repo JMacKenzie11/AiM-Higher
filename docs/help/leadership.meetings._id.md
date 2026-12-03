@@ -54,6 +54,7 @@ A coaching call's page has *Coaching call analysis* above its name and a line sa
     - *Resolved in meeting* closes it straight away, for something the team already talked through. It lands on the resolved list on the Issues page marked *Resolved in meeting*.
     - *Add to open issues* puts it on the open list on the Issues page, where someone can add the desired outcome, a commitment and an owner.
   These are on the Commitments tab. Whichever you click first wins, and clicking twice won't add it twice. A tick in a circle means it was closed in the room; a plus in a circle means it went on the list.
+- **Correct the summary.** If something in it is wrong, click *Tell me and I'll fix it* under the summary. Aimee's panel opens with the start of a message: say what's wrong and send it. Aimee shows you the change she'll make, the words now and the words instead, and makes it once you say yes. Refresh the page to see it. Each correction is noted with who made it.
 - **Reword anything tagged *Needs rewording*.** It mentions something personal about someone, and AiMS couldn't reword it for you. Add it as usual. The commitment or issue it becomes carries the tag until someone edits its text on Commitments or Issues.
 
 ## Possible duplicates
