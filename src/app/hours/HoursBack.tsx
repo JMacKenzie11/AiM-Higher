@@ -121,7 +121,7 @@ export function HoursBack({
 
   return (
     <div className={styles.page} ref={top}>
-      {step === 2 && (
+      {step === 2 && t.hours > 0 && (
         <div className={styles.mini} aria-hidden="true">
           <span>Lost each week</span>
           <span>
@@ -287,66 +287,67 @@ export function HoursBack({
                 </form>
               </div>
 
-              <aside className={`${styles.glass} ${styles.result}`} aria-live="polite">
-                <div className={styles.big}>
-                  <span>{oneDecimal(t.hours)}</span>
-                  <small>
-                    hours
-                    <br />a week
-                  </small>
-                </div>
-                <p className={styles.say}>
-                  That&rsquo;s <b>{oneDecimal(t.hours / 8)} working days</b> every week, or <b>{dollars(t.yearlyCost)} a year</b> at{" "}
-                  {dollars(answers.rate)} an hour.
-                </p>
-                <div className={styles.week} aria-hidden="true">
-                  {DAYS.map((d, di) => (
-                    <div key={d} className={styles.day}>
-                      <span>{d}</span>
-                      {blocks.slice(di * 8, di * 8 + 8).map((f, k) => (
-                        <span key={k} className={styles.blk}>
-                          <i style={{ transform: `scaleX(${f})`, transitionDelay: `${(di * 8 + k) * 12}ms` }} />
-                        </span>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-                <p className={styles.key}>
-                  One block is one hour of a 40-hour week.{" "}
-                  {t.hours > 40 && <em>Plus {oneDecimal(t.hours - 40)} more hours than one person&rsquo;s week holds.</em>}
-                </p>
-                <div>
-                  <h3 className={styles.topTitle}>Your three biggest tasks</h3>
-                  {t.top.length === 0 ? (
-                    <p className={styles.fine}>Tick a task to see it here.</p>
-                  ) : (
-                    t.top.map((x, i) => (
-                      <div key={x.key} className={styles.trow}>
-                        <span>{x.name}</span>
-                        <b>{oneDecimal(taskHours(x))} h</b>
-                        <span className={styles.bar}>
-                          <i className={i === 0 ? styles.barFirst : undefined} style={{ width: `${Math.round((taskHours(x) / taskHours(t.top[0])) * 100)}%` }} />
-                        </span>
+              {t.hours > 0 && (
+                <aside className={`${styles.glass} ${styles.result}`} aria-live="polite">
+                  <div className={styles.big}>
+                    <span>{oneDecimal(t.hours)}</span>
+                    <small>
+                      hours
+                      <br />a week
+                    </small>
+                  </div>
+                  <p className={styles.say}>
+                    That&rsquo;s <b>{oneDecimal(t.hours / 8)} working days</b> every week, or <b>{dollars(t.yearlyCost)} a year</b> at{" "}
+                    <label className={styles.rateInline} htmlFor="hb-rate">
+                      <span aria-hidden="true">$</span>
+                      <input
+                        id="hb-rate"
+                        type="number"
+                        min={1}
+                        max={1000}
+                        step={5}
+                        aria-label="An hour of your team's time is worth, in dollars"
+                        value={answers.rate}
+                        onChange={(e) => setAnswers((a) => ({ ...a, rate: Math.min(1000, Math.max(1, Math.round(Number(e.target.value) || 1))) }))}
+                      />
+                    </label>{" "}
+                    an hour.
+                  </p>
+                  <p className={styles.rateHint}>Change the hourly value to match your team.</p>
+                  <div className={styles.week} aria-hidden="true">
+                    {DAYS.map((d, di) => (
+                      <div key={d} className={styles.day}>
+                        <span>{d}</span>
+                        {blocks.slice(di * 8, di * 8 + 8).map((f, k) => (
+                          <span key={k} className={styles.blk}>
+                            <i style={{ transform: `scaleX(${f})`, transitionDelay: `${(di * 8 + k) * 12}ms` }} />
+                          </span>
+                        ))}
                       </div>
-                    ))
-                  )}
-                </div>
-                <div className={styles.rate}>
-                  <label htmlFor="hb-rate">An hour of your team&rsquo;s time is worth</label>
-                  <span className={styles.money}>
-                    $
-                    <input
-                      id="hb-rate"
-                      type="number"
-                      min={1}
-                      max={1000}
-                      step={5}
-                      value={answers.rate}
-                      onChange={(e) => setAnswers((a) => ({ ...a, rate: Math.min(1000, Math.max(1, Math.round(Number(e.target.value) || 1))) }))}
-                    />
-                  </span>
-                </div>
-              </aside>
+                    ))}
+                  </div>
+                  <p className={styles.key}>
+                    One block is one hour of a 40-hour week.{" "}
+                    {t.hours > 40 && <em>Plus {oneDecimal(t.hours - 40)} more hours than one person&rsquo;s week holds.</em>}
+                  </p>
+                  <div>
+                    <h3 className={styles.topTitle}>Your three biggest tasks</h3>
+                    {t.top.length === 0 ? (
+                      <p className={styles.fine}>Tick a task to see it here.</p>
+                    ) : (
+                      t.top.map((x, i) => (
+                        <div key={x.key} className={styles.trow}>
+                          <span>{x.name}</span>
+                          <b>{oneDecimal(taskHours(x))} h</b>
+                          <span className={styles.bar}>
+                            <i className={i === 0 ? styles.barFirst : undefined} style={{ width: `${Math.round((taskHours(x) / taskHours(t.top[0])) * 100)}%` }} />
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </aside>
+              )}
             </div>
           </section>
         )}

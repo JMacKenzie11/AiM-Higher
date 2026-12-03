@@ -135,7 +135,7 @@
 .page .addRow input { padding: 10px 12px; }
 .addRow button { border: 1px solid var(--aims-white); background: none; color: var(--aims-white); border-radius: 999px; padding: 0 18px; font-weight: 600; white-space: nowrap; }
 
-.result { position: sticky; top: 20px; padding: 26px; display: grid; gap: 18px; }
+.result { position: sticky; top: 20px; padding: 26px; display: grid; gap: 18px; animation: hbIn 0.4s ease both; }
 .big { display: flex; align-items: baseline; gap: 10px; }
 .big span { font: 800 clamp(64px, 7vw, 84px) / 0.9 var(--hb-sans); color: var(--aims-chartreuse); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .big small { font-size: 16px; font-weight: 600; color: var(--aims-white); line-height: 1.2; }
@@ -153,9 +153,10 @@
 .bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--hb-off); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--aims-sky); transition: width 0.45s; }
 .bar .barFirst { background: var(--aims-chartreuse); }
-.rate { display: flex; align-items: center; gap: 10px; padding-top: 16px; border-top: 1px solid var(--hb-edge); font-size: 14px; color: var(--hb-soft); }
-.money { display: flex; align-items: center; gap: 4px; margin-left: auto; }
-.page .money input { width: 84px; text-align: right; padding: 8px 10px; }
+.rateInline { display: inline-flex; align-items: center; gap: 2px; padding: 0 2px 0 10px; border: 1px solid var(--aims-chartreuse); border-radius: 10px; background: rgba(0, 0, 0, 0.18); color: var(--aims-white); font-weight: 700; vertical-align: middle; cursor: text; }
+.rateInline:focus-within { box-shadow: 0 0 0 3px rgba(140, 196, 223, 0.25); border-color: var(--aims-sky); }
+.page .rateInline input { width: 64px; padding: 4px 6px 4px 0; border: 0; background: none; font-weight: 700; box-shadow: none; }
+.rateHint { margin: -10px 0 0; font-size: 12px; color: var(--hb-soft); }
 .mini { display: none; }
 
 /* step 3 */
