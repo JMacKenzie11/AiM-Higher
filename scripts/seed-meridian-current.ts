@@ -326,11 +326,13 @@ async function main() {
   }
 
   // ---- 1. clear the time-based layer ------------------------------
+  // meetings-kind: every meeting of the demo company, both kinds, cleared for the rebuild.
   const oldMeetings = await must(db.from("meetings").select("id").eq("company_id", C), "meetings");
   await must(db.from("commitments").delete().eq("company_id", C), "clear commitments");
   await must(db.from("issues").delete().eq("company_id", C), "clear issues");
   await must(db.from("meeting_headlines").delete().eq("company_id", C), "clear headlines");
   await must(db.from("meeting_checkins").delete().eq("company_id", C), "clear check-ins");
+  // meetings-kind: the ids read just above.
   if (oldMeetings.length) await must(db.from("meetings").delete().in("id", oldMeetings.map((m: { id: string }) => m.id)), "clear meetings");
   await must(db.from("priorities").delete().eq("company_id", C), "clear priorities");
   await must(db.from("annual_goals").delete().eq("company_id", C), "clear goals");
@@ -473,6 +475,7 @@ async function main() {
   for (const [i, day] of meetingDays.entries()) {
     const text = transcripts[i]!;
     const row = await must(
+      // meetings-kind: a write, creating a team meeting.
       db.from("meetings").insert({
         company_id: C, source_id: source.id, kind: "team",
         provider_file_id: `meridian-demo-week-${i + 1}-${day}`,
@@ -506,6 +509,7 @@ async function main() {
     // The issues it raised: the last meeting's stay open, the rest were
     // worked through.
     const analysis = await must(
+      // meetings-kind: the analysis of the team meeting this run just created.
       db.from("meeting_analyses").select("issues_json, facilitation_review_json").eq("meeting_id", row.id).single<{ issues_json: Array<{ title: string }> | null; facilitation_review_json: { rubric?: unknown } | null }>(),
       "analysis"
     );
