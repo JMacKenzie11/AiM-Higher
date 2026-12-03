@@ -63,25 +63,27 @@ evidence that a gate passed.
 route, a server action, a document. A second change to one already in flight
 waits for it, or stacks on it.
 
-**Fleet migrations and spine-touching merges go through Jason.** Anything
-that runs against provisioned instances, and any merge into shared structure
-the rest of the app hangs off, is his call and his timing.
+**Default: open a PR, merge it when CI is green, and run its migrations
+on the fleet** (Jason, 2026-12-03). Unless Jason says otherwise for a
+piece of work, a session finishes the job itself, not stopping at a
+branch or an open PR:
 
-**Fleet migrations and any write to a live database are executed by Jason,
-or on his explicit per-run instruction. Never inferred from prior
-approval.** Not from an identical command approved an hour ago, not from a
-clean dry run, not from a settled pattern. The rule holds hardest where
-running it looks obviously fine, because obviously-fine is where this
-project's incidents have lived, and a rule that relaxes on convenience is a
-convention rather than a rule.
+1. Open the PR.
+2. Apply its migrations to the dev clone (`npm run migrate:dev`), then the
+   fleet (`npm run migrate:instances`): dry run first, then apply.
+   Before the merge, so code never deploys ahead of its schema.
+3. Watch CI. When it is green, merge (squash).
+4. Report: the PR, the CI run, each migration and each instance's
+   result, and the Docs line.
 
-**One standing exception: a session's own migrations on the dev clone**
-(Jason, 2026-10-05). A session may apply the migrations in its own PR to
-the dev clone through `npm run migrate:dev` without asking each time:
-dry run first, then apply, and the report names the migration and the
-result. Nothing else is covered. Production, `migrate:instances` and
-every other instance, the seed scripts (they write to production), and
-any data write outside a migration stay as above: Jason, every run.
+Red CI is fixed, never merged around. A failed or partial fleet run
+stops there and is reported; nothing is retried blind, and the PR does
+not merge.
+
+**What this does not cover, still Jason every run:** the seed scripts
+(they write to production), any data write outside a migration, raw
+SQL, and a migration from a PR this session did not open. "Unless I
+tell you otherwise" wins: if Jason asks to see it first, hold the merge.
 
 ## Migrations
 
