@@ -1,7 +1,7 @@
 // WHERE A COMPANY IS IN THE AiMS PROCESS (2026-11-29). Pure: the facts
 // come from load.ts, the rule is here so it can be tested.
 //
-// Four steps: build a team, build planning and execution muscle, the
+// Four steps: build a team, build the team's planning and execution muscle, the
 // strategic plan, the rhythms. A company may start anywhere (Jeff,
 // 2026-11-26: "if you want to start with your strategic plan, that's
 // fine"), so each step is judged on its own facts. The step it is ON is

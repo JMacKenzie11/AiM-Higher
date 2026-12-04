@@ -8,7 +8,7 @@ import styles from "./ProcessMap.module.css";
 // THE AiMS PROCESS (Jason and Jeff, 2026-11-26 working meeting; prototype
 // https://claude.ai/artifact/PMr2JAwanMTF1Hzx7XjuAL, version 3, Jason
 // 2026-11-29: "I like that new image - go with that"). The first card on
-// AiMS Implementation: build a team, build planning and execution muscle,
+// AiMS Implementation: build a team, build the team's planning and execution muscle,
 // the strategic plan, then the rhythms (quarterly and annual sessions in
 // a loop), with the weekly and monthly work underneath. Each step says
 // where the company is, from its own data (lib/process/status.ts), and
@@ -176,7 +176,7 @@ function RhythmLoop() {
       className={styles.loop}
       viewBox={`0 0 ${LOOP.width} ${LOOP.height}`}
       role="img"
-      aria-label="Rhythms: a quarterly session each quarter and an annual session, in a cycle"
+      aria-label="Implement the rhythms: a quarterly session each quarter and an annual session, in a cycle"
     >
       <defs>
         <linearGradient id="process-arc" x1="0" y1="0" x2="1" y2="1">
@@ -207,11 +207,16 @@ function RhythmLoop() {
         </g>
       ))}
       <rect x={LOOP.cx - 66} y={LOOP.cy - 36} width={132} height={72} rx={14} fill="url(#process-box)" filter="url(#process-shadow)" />
-      <text x={LOOP.cx} y={LOOP.cy - 8} textAnchor="middle" className={styles.boxNum}>
+      <text x={LOOP.cx} y={LOOP.cy - 14} textAnchor="middle" className={styles.boxNum}>
         STEP 4
       </text>
-      <text x={LOOP.cx} y={LOOP.cy + 16} textAnchor="middle" className={styles.boxText}>
-        Rhythms
+      {/* Two lines to fit the box (Jeff, 2026-12-04: "implement the
+          rhythms, quarterly and annual"). */}
+      <text x={LOOP.cx} y={LOOP.cy + 5} textAnchor="middle" className={styles.boxText}>
+        Implement
+      </text>
+      <text x={LOOP.cx} y={LOOP.cy + 23} textAnchor="middle" className={styles.boxText}>
+        the rhythms
       </text>
     </svg>
   );
@@ -249,11 +254,11 @@ export function ProcessMap({
         ? aimee("/ask-aimee/new?agent=functional-chart-builder", "Opens Aimee with the Functional Chart Builder")
         : aimee("/ask-aimee/new", "Opens a conversation with Aimee"),
     },
-    { n: 2, key: "muscle", title: "Build planning and execution muscle", tone: "cobalt", s: muscle, helper: aimee("/ask-aimee/new", "Opens a conversation with Aimee") },
+    { n: 2, key: "muscle", title: "Build the team's planning and execution muscle", tone: "cobalt", s: muscle, helper: aimee("/ask-aimee/new", "Opens a conversation with Aimee") },
     {
       n: 3,
       key: "plan",
-      title: "Strategic plan",
+      title: "Co-create a strategic plan",
       tone: "navy",
       s: plan,
       // A label, not a link, when the buttons under the step are there:
@@ -304,8 +309,25 @@ export function ProcessMap({
           ))}
           <li className={styles.rhythms} data-now={rhythms.state === "now" ? "true" : undefined}>
             <RhythmLoop />
-            {/* No helper on step 4 (Jason, 2026-11-29). */}
-            <Meta s={rhythms} />
+            {/* No helper on step 4 (Jason, 2026-11-29). The two design
+                buttons are placeholders to show what is coming (Jeff,
+                2026-12-04: "they won't link to anything yet"), for the
+                same people who see step 3's design buttons. */}
+            <Meta
+              s={rhythms}
+              action={
+                planAction ? (
+                  <div className={styles.actions}>
+                    <button type="button" className={styles.actionSecondary} aria-disabled="true" title="Coming soon">
+                      Design your annual
+                    </button>
+                    <button type="button" className={styles.actionSecondary} aria-disabled="true" title="Coming soon">
+                      Design a quarterly
+                    </button>
+                  </div>
+                ) : null
+              }
+            />
           </li>
         </ol>
         <section className={styles.rhythm} aria-labelledby="operating-rhythm">

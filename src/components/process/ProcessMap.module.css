@@ -336,7 +336,7 @@ a.helper:hover {
 .boxText {
   font-family: var(--font-sans);
   font-weight: 700;
-  font-size: 18px;
+  font-size: 15px;
   fill: var(--aims-white);
 }
 @keyframes draw {
@@ -697,4 +697,11 @@ a.helper:hover {
   background: var(--aims-chartreuse);
   border-color: var(--aims-chartreuse);
   color: var(--aims-navy);
+}
+
+/* Step 4's placeholder design buttons (Jeff, 2026-12-04): shown, not
+   yet wired, so they read as not clickable. */
+.actionSecondary[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.75;
 }

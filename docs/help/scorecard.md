@@ -7,12 +7,13 @@ roles: [aims_guide, system_admin, portfolio_admin]
 
 How consistently the company is practising the AiMS disciplines, scored out of 10. Coaches, system admins and portfolio admins see this page.
 
-The first card, *The AiMS Process*, shows the four steps of AiMS: build a team, build planning and execution muscle, the strategic plan, and the rhythms of quarterly and annual planning. Each step says where your company is, from your own data. *You are here* marks the step you're on. Under steps 1 and 2, *With Aimee* opens Aimee for that step. Under step 3, the buttons open your workshop design or start one. Under the steps, *Your operating rhythm* shows what you do every week and every month between quarterly sessions. Click any of them to open its page.
+The first card, *The AiMS Process*, shows the four steps of AiMS: build a team, build the team's planning and execution muscle, co-create a strategic plan, and implement the rhythms of quarterly and annual planning. Each step says where your company is, from your own data. *You are here* marks the step you're on. Under steps 1 and 2, *With Aimee* opens Aimee for that step. Under step 3, the buttons open your workshop design or start one. Under the steps, *Your operating rhythm* shows what you do every week and every month between quarterly sessions. Click any of them to open its page.
 
 ::: role aims_guide,system_admin
 ## What you can do here
 
 - **Start or continue a workshop design.** You also see *Design the workshop* under step 3. It opens SOAR-In, which helps you design your strategic planning workshop one phase at a time. Once you've started, the button reads *Continue your design* and takes you back to where you were, and *Start a new workshop design* sits beside it. Six months on, when it's time to plan again, *Design a new workshop* comes first, and *Open your last design* takes you to the previous one.
+- **Coming soon: annual and quarterly designs.** Under step 4, *Design your annual* and *Design a quarterly* show what's on the way. They don't do anything yet.
 - **Get help building the team.** Under step 1, *With Aimee* opens Aimee with the Functional Chart Builder ready.
 
 - **Work through the setup checklist.** The *Set up {company}* card at the top has five steps, and each one ticks itself off when it's done:
