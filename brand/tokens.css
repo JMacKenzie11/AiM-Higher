@@ -91,6 +91,7 @@
     var(--aims-chartreuse) 60%,
     color-mix(in srgb, var(--aims-chartreuse) 30%, transparent) 100%
   ); /* the signature tapered rule under key headings — always this */
+  --grad-accent-card: linear-gradient(115deg, #E8F08E, #C8D648); /* the chartreuse "one step to take" card */
   --glass-bg: rgba(255, 255, 255, 0.08);        /* glass cards on dark/gradient surfaces */
   --glass-border: rgba(255, 255, 255, 0.14);
   --glass-blur: 14px;                            /* backdrop-filter: blur(var(--glass-blur)) */

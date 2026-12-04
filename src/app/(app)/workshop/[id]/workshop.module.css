@@ -135,7 +135,7 @@
   pointer-events: none;
 }
 .phase[aria-current="step"] .chev {
-  background: linear-gradient(115deg, #e8f08e, #c8d648);
+  background: var(--grad-accent-card);
   color: var(--aims-navy);
 }
 .phase[data-soon="true"] .chev {
@@ -468,7 +468,7 @@
   color: var(--aims-white);
 }
 .count[data-done="true"] {
-  background: linear-gradient(135deg, #e8f08e, #c8d648);
+  background: var(--grad-accent-card);
   color: var(--aims-navy);
 }
 .tag {

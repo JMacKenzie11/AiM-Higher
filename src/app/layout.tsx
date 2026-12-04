@@ -32,6 +32,9 @@ export default function RootLayout({
       // The simplification switches (lib/ui/simplify.ts), for the CSS
       // that reads them. Absent when every change is off.
       data-simplify={simplifyAttr()}
+      // The SOAR demo switch sets data-brand here before hydration
+      // (components/brand/SoarMark.tsx); this lets React accept it.
+      suppressHydrationWarning
     >
       <body>{children}</body>
     </html>

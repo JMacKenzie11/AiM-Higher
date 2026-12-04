@@ -308,7 +308,7 @@
 .tryCard {
   /* Chartreuse: the one step to take (2026-11-29). */
   border-radius: var(--panel-radius);
-  background: linear-gradient(115deg, #e8f08e, #c8d648);
+  background: var(--grad-accent-card);
   color: var(--aims-navy);
   box-shadow: var(--panel-shadow);
   padding: var(--space-5);
