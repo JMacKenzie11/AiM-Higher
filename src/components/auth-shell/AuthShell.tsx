@@ -1,6 +1,8 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import styles from "./AuthShell.module.css";
+import { BrandAttribute, SoarMark } from "@/components/brand/SoarMark";
+import { getInstanceBrand } from "@/lib/brand/instance-brand";
 
 // AiMS HQ wordmark, white on the --grad-brand auth stage.
 // ASSUMPTION: served from /public/brand (mirror of brand/assets/) to
@@ -21,24 +23,30 @@ export type AuthShellProps = {
 // Shared full-viewport --grad-brand shell for every unauthenticated page.
 // Reproduces the Section 8.1 composition exactly and hosts each page's
 // specific form inside its glass card.
-export function AuthShell({
+export async function AuthShell({
   headline,
   subtitle,
   children,
   footer,
   cardLabel,
 }: AuthShellProps) {
+  const brand = await getInstanceBrand();
   return (
     <main className={styles.stage}>
+      <BrandAttribute brand={brand} />
       <div className={styles.column}>
-        <Image
-          src={LOGO_WHITE_SRC}
-          alt="AiMS HQ"
-          priority
-          width={LOGO_INTRINSIC_WIDTH}
-          height={LOGO_INTRINSIC_HEIGHT}
-          className={styles.logo}
-        />
+        {brand === "soar" ? (
+          <SoarMark size="stage" />
+        ) : (
+          <Image
+            src={LOGO_WHITE_SRC}
+            alt="AiMS HQ"
+            priority
+            width={LOGO_INTRINSIC_WIDTH}
+            height={LOGO_INTRINSIC_HEIGHT}
+            className={styles.logo}
+          />
+        )}
 
         <h1 className={styles.headline}>{headline}</h1>
         {subtitle ? (

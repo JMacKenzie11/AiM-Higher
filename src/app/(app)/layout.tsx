@@ -30,6 +30,9 @@ import type { ModuleFeature } from "@/lib/subscriptions/service";
 import styles from "./layout.module.css";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { NavInfoProvider } from "@/components/sidebar/NavInfo";
+import { getInstanceBrand } from "@/lib/brand/instance-brand";
+import { BrandAttribute } from "@/components/brand/SoarMark";
+import { SoarRename } from "@/components/brand/SoarRename";
 
 // Layout for authenticated routes. Guards on session + profile and
 // renders the gradient nav band. When a system_admin or aims_guide
@@ -172,8 +175,12 @@ export default async function AppLayout({
     company_name: analyticsCompanyName,
   };
 
+  const brand = await getInstanceBrand();
+
   return (
     <InstanceProvider config={toPublicInstanceConfig(await getCurrentInstanceConfig())}>
+      <BrandAttribute brand={brand} />
+      {brand === "soar" ? <SoarRename /> : null}
       <PostHogProvider user={analyticsUser}>
         <div
           className={styles.frame}
@@ -185,6 +192,7 @@ export default async function AppLayout({
             Skip to content
           </a>
           <Sidebar
+            brand={brand}
             userName={session.profile.full_name}
             userAvatarUrl={session.profile.avatar_url}
             userRole={session.profile.role}

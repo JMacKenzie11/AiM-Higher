@@ -157,7 +157,7 @@
   background: linear-gradient(115deg, #34528c, var(--aims-navy));
 }
 .step[data-now="true"] .chev {
-  background: linear-gradient(115deg, #e4ee86, #c8d648);
+  background: var(--grad-accent-card);
   color: var(--aims-navy);
 }
 .doneMark {
@@ -607,7 +607,7 @@ a.helper:hover {
   background: linear-gradient(115deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.1));
 }
 .panel .step[data-now="true"] .chev {
-  background: linear-gradient(115deg, #e8f08e, #c8d648);
+  background: var(--grad-accent-card);
 }
 .panel .doneMark {
   background: var(--aims-white);
