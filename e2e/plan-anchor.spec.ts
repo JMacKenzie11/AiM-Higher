@@ -1,16 +1,8 @@
-import { test, expect, signIn, users, openPlanAdd, openFocusAreaAdd } from "./fixtures";
+import { test, expect, signIn, users, openPlanAdd, openFocusAreaAdd, archiveOpenPlanItem } from "./fixtures";
 import type { Page } from "@playwright/test";
 
-// A DISCLOSURE IS SELECTED AS A <summary>, NEVER BY ITS TEXT.
-//
-// Every add panel has a summary that opens it and a submit button
-// that commits it, and since the labels lost their typed "+" the two
-// differ only by capitalisation — which getByText ignores. Selecting
-// the element type says which one is meant and survives the next
-// copy change.
-
-// The /plan cascade is linkable BY ROW: a detail page's back link
-// carries `#goal-<id>`, and landing there opens whatever is
+// The /plan cascade is linkable BY ROW: `/plan#goal-<id>` lands
+// on the goal's row, and landing there opens whatever is
 // collapsed above that row before scrolling to it.
 //
 // The interesting case is the collapsed one, so this test makes it:
@@ -24,11 +16,12 @@ import type { Page } from "@playwright/test";
 // Creates its own rows and archives them again, per docs/e2e.md.
 
 // A CASCADE CARD IS FOUND BY ITS OWN TITLE LINK, NEVER BY hasText.
-// Every focus-area card carries an "Add goal" form whose parent
-// picker lists EVERY focus area by name, so each card's text
-// contains every other card's title and `hasText` matches all of
-// them. That is silent while a single one exists and a strict-mode
-// violation the moment a second does.
+// Every focus-area card used to carry an "Add goal" form whose parent
+// picker listed EVERY focus area by name, so each card's text
+// contained every other card's title and `hasText` matched all of
+// them: silent while a single one existed, a strict-mode violation
+// the moment a second did. The forms are in the drawer now; the rule
+// stays.
 function sfaCard(page: Page, title: string) {
   return page
     .locator("details[data-sfa-id]")
@@ -41,14 +34,9 @@ function goalCard(page: Page, title: string) {
     .filter({ has: page.getByRole("link", { name: title, exact: true }) });
 }
 
-// Archive whatever detail page we are on, and wait for the redirect
-// that only happens once the write succeeded.
+// The drawer's Archive, for whichever item is open in it.
 async function archiveFromDetail(page: Page) {
-  await page.getByRole("button", { name: "Archive", exact: true }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible({ timeout: 10_000 });
-  await dialog.getByRole("button", { name: "Archive", exact: true }).click();
-  await expect(page).toHaveURL(/\/plan$/, { timeout: 30_000 });
+  await archiveOpenPlanItem(page);
 }
 
 // Rows this spec created are real rows on the clone. A run that dies
@@ -67,7 +55,7 @@ async function sweepLeftovers(page: Page) {
   throw new Error("Could not clear E2E anchor leftovers from /plan.");
 }
 
-test("a back link lands on /plan with the goal revealed", async ({ page }) => {
+test("a link to a goal's row lands on /plan with the goal revealed", async ({ page }) => {
   test.setTimeout(180_000);
   const stamp = Date.now();
   const sfaTitle = `E2E anchor SFA ${stamp}`;
@@ -103,7 +91,8 @@ test("a back link lands on /plan with the goal revealed", async ({ page }) => {
   await page.getByRole("button", { name: "Collapse all" }).click();
   await expect(goal).toBeHidden();
 
-  // The link a detail page renders.
+  // A link straight to the goal's row: the cascade opens its way down
+  // to it, even though the focus area was left closed.
   await page.goto(`/plan#goal-${goalId}`);
   const goalLink = page.getByRole("link", { name: goalTitle, exact: true });
   await expect(goalLink).toBeVisible({ timeout: 30_000 });

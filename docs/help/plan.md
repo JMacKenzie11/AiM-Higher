@@ -10,6 +10,10 @@ Your company's plan for the quarter: Focus Areas at the top, Goals under them, a
 
 Each Priority shows how many commitments are still **open** on it, which is what's left to do. The bar beside it shows how much is already done. That's why a Priority can say "1 open commitment" and 50% at the same time.
 
+Click **"3 open commitments"** under a Priority to see its **Action Plan** right there: the commitments still open on it, with *Add a commitment* at the foot. Tick, reschedule or open one the same way as on Commitments. *Expand all* opens every Action Plan at once; *Collapse all* folds them away again.
+
+Click the name of any Focus Area, Goal or Priority and it opens in a panel on the right, with the plan still behind it. A Priority's panel shows its whole Action Plan, including what was done in earlier weeks. Open a commitment from there and *Back to the quarterly priority* at the top takes you back. A Goal's panel lists its Priorities and a Focus Area's lists what sits under it, and clicking one of those opens it in the same panel. Press Escape, click the X or click outside the panel to close it.
+
 A commitment that repeats weekly counts once for every week it's closed out, so a standing commitment kept for six weeks moves the bar six times.
 
 The Goal in the middle is optional. A Priority can sit straight under a Focus Area when that Focus Area is just this quarter's push. Priorities placed that way sit beside the Goals under their Focus Area, and count toward its progress the same way a Goal does.
@@ -19,11 +23,10 @@ The Goal in the middle is optional. A Priority can sit straight under a Focus Ar
 ::: role team_member
 ## What you can do here
 
-- **See how the work fits together.** Follow each Priority up to its Goal and Focus Area.
-- **Open a row.** Click any Focus Area, Goal or Priority to see its owner, its progress and, for a Priority, its **Action Plan**: the commitments feeding it.
-- **Update your own.** If you own a Goal or Priority, or sponsor a Focus Area, you can set its status on its page: *Not started*, *On track*, *Behind*, *Complete* or *Ongoing*.
-- **Add a commitment to a Priority**, for yourself or for someone else on the team. Open the Priority and add it at the top of its *Action Plan*. It also shows on Commitments.
-- **Get back to where you were.** The back link on a row's page brings you back here to the row you came from, and opens its Focus Area if you'd collapsed it.
+- **See how the work fits together.** Follow each Priority up to its Goal and Focus Area, and down to the commitments in its Action Plan.
+- **Open a row.** Click any Focus Area, Goal or Priority to see its owner, its progress and, for a Priority, its whole **Action Plan**.
+- **Update your own.** If you own a Goal or Priority, or sponsor a Focus Area, open it and set its status under *Update status*: *Not started*, *On track*, *Behind*, *Complete* or *Ongoing*.
+- **Add a commitment to a Priority**, for yourself or for someone else on the team. Open its Action Plan under the Priority and click *Add a commitment*, or open the Priority and use *Add a commitment* beside its Action Plan. It also shows on Commitments.
 
 Adding a Focus Area, Goal or Priority is done by your company admin.
 :::
@@ -31,12 +34,12 @@ Adding a Focus Area, Goal or Priority is done by your company admin.
 ::: role company_admin,system_admin
 ## What you can do here
 
-- **Add to the plan.** Use the *Add* controls at the top right to add a Focus Area, a Goal, a Quarterly Priority (once a quarter is open) or a commitment (once there's a Priority to attach it to). Each opens a panel on the right. It closes when the row is added, or press Escape, click the X or click outside it.
-- **Add a Goal or a Priority straight to a Focus Area.** Use the *Add* button in the Focus Area's dark header and pick *Goal* or *Quarterly priority*. The form opens at the top of that Focus Area; *Cancel* closes it. On the Focus Area's own page, *Add goal* and *Add quarterly priority* sit at the bottom.
-- **Add a commitment from here.** *Add commitment* asks which Priority it belongs to, grouped by what each one sits under. It then shows on that Priority and on Commitments.
-- **Choose what a Priority sits under.** The *Parent* picker lists Goals and Focus Areas together. A Priority sits under one of them: picking a Focus Area clears its Goal, and the other way round. You'll find it on the add panel, on the Priority's *Edit priority* form, and on any Standalone row.
+- **Add to the plan.** Use the *Add* controls at the top right to add a Focus Area, a Goal, a Quarterly Priority (once a quarter is open) or a commitment (once there's a Priority to attach it to). Each opens a panel on the right. It closes when the row is added, or press Escape, click the X or click outside it. If you've started typing, it asks before throwing that away.
+- **Add a Goal or a Priority straight to a Focus Area.** Use the *Add* button in the Focus Area's dark header and pick *Goal* or *Quarterly priority*. The panel opens with that Focus Area already chosen. *Add quarterly priority* under a Goal does the same for that Goal. An open Focus Area or Goal has its own *Add a goal* and *Add a priority* buttons too.
+- **Add a commitment from here.** *Add commitment* asks which Priority it's *Linked to*. It then shows on that Priority and on Commitments. From a Priority's own Action Plan, it's linked to that Priority already.
+- **Choose what a Priority sits under.** The *Parent* picker lists Goals and Focus Areas together. A Priority sits under one of them: picking a Focus Area clears its Goal, and the other way round. You'll find it on the add panel, in the Priority's *Edit* form, and on any Standalone row.
 - **Add something before its parent exists.** Leave the picker on *Not linked (yet)*. The row lands under Standalone and you can link it later from the row itself.
-- **Edit, complete or archive a row.** Open it and use its *Edit* button or *Archive*. Goals and Priorities also have *Mark complete*. Archiving takes a row off the plan; its commitments stay in history. Archiving a Focus Area also archives the Goals under it that are marked complete. Goals still in progress stay on the plan, under *Goals without a focus area*, ready to be linked somewhere new.
+- **Edit, complete or archive a row.** Open it and use *Edit* or *Archive*. Goals and Priorities also have *Mark complete*. *Edit* turns the panel into a form; *Save* keeps your changes and *Cancel* drops them. Archiving takes a row off the plan; its commitments stay in history. Archiving a Focus Area also archives the Goals under it that are marked complete. Goals still in progress stay on the plan, under *Goals without a focus area*, ready to be linked somewhere new.
 - **Put the Focus Areas in order.** Drag a Focus Area by the handle at the left of its row. From the keyboard: focus the handle, press Space, move with the arrow keys, press Space again. Everyone in the company sees the order you set.
 :::
 
@@ -44,8 +47,8 @@ Adding a Focus Area, Goal or Priority is done by your company admin.
 ## What you can do here
 
 - **Read the plan** and open any Focus Area, Goal or Priority to see its owner, progress and Action Plan.
-- **Edit, complete or archive a Priority** from its own page with *Edit priority*, *Mark complete* and *Archive*.
-- **Add a commitment to a Priority** for anyone at the company. Open the Priority, add it at the top of its *Action Plan*, and pick the owner.
+- **Edit, complete or archive a Priority.** Open it and use *Edit*, *Mark complete* and *Archive*.
+- **Add a commitment to a Priority** for anyone at the company. Use *Add a commitment* in its Action Plan and pick the owner.
 :::
 
 ::: role portfolio_admin
@@ -53,7 +56,7 @@ Adding a Focus Area, Goal or Priority is done by your company admin.
 
 Read the plan and open any row to see its owner, progress and Action Plan.
 
-If you're assigned to this company, you can also add a commitment of your own to a Priority: open it and add it at the top of its *Action Plan*.
+If you're assigned to this company, you can also add a commitment of your own to a Priority: use *Add a commitment* in its Action Plan.
 
 Where a system admin has made you this company's admin, you can change the plan the same as its admins do: add, edit, link, complete and archive Focus Areas, Annual Goals and Quarterly Priorities, and start the strategy again. Otherwise, other changes are made by the company's own people.
 :::
@@ -88,4 +91,4 @@ Use *Open your first quarter* or *Open next quarter* in the toolbar to start one
 
 **Do we have to have Goals?** No. A Focus Area can hold Goals, Priorities or both. A plan with no Goals at all is complete, and the AiMS Implementation score treats it that way.
 
-**Can one thing be closed without closing the whole plan?** Yes. Every Focus Area, Goal and Priority can be archived on its own page, and Goals and Priorities can be marked complete there too. A Focus Area often outlives the Goals inside it, so closing a Goal and keeping its Focus Area open is normal.
+**Can one thing be closed without closing the whole plan?** Yes. Open any Focus Area, Goal or Priority and archive it from its panel. Goals and Priorities can be marked complete there too. A Focus Area often outlives the Goals inside it, so closing a Goal and keeping its Focus Area open is normal.

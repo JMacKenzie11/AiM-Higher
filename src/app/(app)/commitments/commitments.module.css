@@ -1491,6 +1491,61 @@ a.fromMeetingChip:hover {
   justify-self: start;
 }
 
+/* On a phone the stacked row is a wrapping line rather than a grid:
+   the tick and the text on top, the text taking everything beside the
+   tick, then owner, date and status (and delete and the clarity dot)
+   flowing along the line below. Grid columns beside the text
+   left it a column one word wide inside a card on /plan, and empty
+   ones under it squeezed the owner into the date (Jason, 2026-12-05). */
+@media (max-width: 640px) {
+  .rowCompact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-2);
+    row-gap: var(--space-2);
+  }
+  .rowCompact > * {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .rowCompact > :nth-child(1) {
+    order: 1;
+    flex: 0 0 40px;
+  }
+  .rowCompact > :nth-child(4) {
+    order: 2;
+    flex: 1 1 calc(100% - 40px - var(--space-2));
+  }
+  /* The second line: owner, date, status, then delete and the clarity
+     dot. Those two go LAST because quiet-rows hides them until hover,
+     still holding their width, and a phone never hovers: in front they
+     pushed the date onto a line of its own. The line starts under the
+     tick, not indented under the text: inside a card on /plan the
+     indent alone was enough to wrap the date. */
+  .rowCompact > :nth-child(5) {
+    order: 3;
+  }
+  .rowCompact > :nth-child(7) {
+    order: 4;
+  }
+  .rowCompact > :nth-child(8) {
+    order: 5;
+  }
+  .rowCompact > :nth-child(3) {
+    order: 6;
+  }
+  .rowCompact > :nth-child(2) {
+    order: 7;
+  }
+  /* What opens under a row (the resolve strips, the clarity panel)
+     stays under it, on a line of its own. */
+  .rowCompact > :nth-child(n + 9) {
+    order: 8;
+    flex-basis: 100%;
+  }
+}
+
 button.fromIssuePill {
   cursor: pointer;
 }

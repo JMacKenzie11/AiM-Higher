@@ -77,9 +77,9 @@ describe("company admin actions admit the switched-on portfolio admin", () => {
 
 // Pages whose `isAdmin` was system_admin || company_admin by role.
 const PAGES = [
+  // The goal, focus area and priority pages were here too. They only
+  // redirect into PlanView's drawer now (2026-12-05), which decides.
   "src/app/(app)/plan/PlanView.tsx",
-  "src/app/(app)/plan/goal/[id]/page.tsx",
-  "src/app/(app)/plan/sfa/[id]/page.tsx",
   "src/app/(app)/people/page.tsx",
   "src/app/(app)/people/[id]/page.tsx",
   "src/app/(app)/dashboard/page.tsx",

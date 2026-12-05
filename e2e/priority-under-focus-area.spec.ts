@@ -1,13 +1,5 @@
-import { test, expect, signIn, users, openPlanAdd, openFocusAreaAdd } from "./fixtures";
+import { test, expect, signIn, users, openPlanAdd, openFocusAreaAdd, archiveOpenPlanItem } from "./fixtures";
 import type { Page } from "@playwright/test";
-
-// A DISCLOSURE IS SELECTED AS A <summary>, NEVER BY ITS TEXT.
-//
-// Every add panel has a summary that opens it and a submit button
-// that commits it, and since the labels lost their typed "+" the two
-// differ only by capitalisation — which getByText ignores. Selecting
-// the element type says which one is meant and survives the next
-// copy change.
 
 // A quarterly priority hanging straight off a focus area, walked
 // end to end (migration 0209).
@@ -15,8 +7,8 @@ import type { Page } from "@playwright/test";
 // The unit tests pin the RULES — one parent, both columns written,
 // where each row buckets. This walks the thing a person actually
 // does, across the four surfaces the change touches: the grouped
-// parent picker, the cascade, the priority page, and the focus area
-// page. It is the only test that would have caught a picker whose
+// parent picker, the cascade, the priority's drawer, and the focus
+// area's drawer. It is the only test that would have caught a picker whose
 // option values the server action cannot parse, because every layer
 // of that is green in isolation.
 //
@@ -35,12 +27,9 @@ function sfaCard(page: Page, title: string) {
     .filter({ has: page.getByRole("link", { name: title, exact: true }) });
 }
 
+// The drawer's Archive, for whichever item is open in it.
 async function archiveFromDetail(page: Page) {
-  await page.getByRole("button", { name: "Archive", exact: true }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible({ timeout: 10_000 });
-  await dialog.getByRole("button", { name: "Archive", exact: true }).click();
-  await expect(page).toHaveURL(/\/plan$/, { timeout: 30_000 });
+  await archiveOpenPlanItem(page);
 }
 
 async function sweep(page: Page) {
@@ -150,32 +139,26 @@ test("a priority under a focus area, end to end", async ({ page }) => {
   });
   expect(duplicateIds).toEqual([]);
 
-  // ---- The priority detail page ------------------------------
+  // ---- The priority, in the drawer --------------------------
   await priLink.click();
-  await expect(page).toHaveURL(/\/plan\/priority\//, { timeout: 30_000 });
-  await expect(page.getByText(`Focus area: ${faTitle}`)).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: /Back to focus area/i })
-  ).toBeVisible();
+  const drawer = page.getByTestId("drawer-panel");
+  await expect(drawer.getByRole("heading", { name: priTitle })).toBeVisible({ timeout: 30_000 });
+  const toFocusArea = drawer.getByRole("button", { name: `Focus area: ${faTitle}` });
+  await expect(toFocusArea).toBeVisible();
 
-  // The back link lands on /plan, positioned on the focus area.
-  await page.getByRole("link", { name: /Back to focus area/i }).click();
-  await expect(page).toHaveURL(/\/plan#sfa-/, { timeout: 30_000 });
-  await expect(page.getByRole("link", { name: faTitle, exact: true })).toBeInViewport();
-
-  // ---- The focus area detail page ----------------------------
-  await page.getByRole("link", { name: faTitle, exact: true }).click();
-  await expect(page).toHaveURL(/\/plan\/sfa\//, { timeout: 30_000 });
-  await expect(
-    page.getByRole("heading", { name: /Goals and priorities under this focus area/i })
-  ).toBeVisible();
-  await expect(page.getByRole("link", { name: priTitle, exact: true })).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: goalTitle, exact: true })
-  ).toBeVisible();
+  // ---- Its focus area, from there, with the way back ---------
+  await toFocusArea.click();
+  await expect(drawer.getByRole("heading", { name: faTitle })).toBeVisible({ timeout: 30_000 });
+  await expect(drawer.getByRole("heading", { name: "Goals and priorities" })).toBeVisible();
+  // Both peers listed, each named by its level.
+  await expect(drawer.getByRole("button", { name: new RegExp(priTitle) })).toBeVisible();
+  await expect(drawer.getByRole("button", { name: new RegExp(goalTitle) })).toBeVisible();
+  await drawer.getByRole("button", { name: /Back to the quarterly priority/ }).click();
+  await expect(drawer.getByRole("heading", { name: priTitle })).toBeVisible({ timeout: 30_000 });
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden({ timeout: 15_000 });
 
   // ---- Clean up ----------------------------------------------
-  await page.goto("/plan");
   await priLink.click();
   await archiveFromDetail(page);
   await sweep(page);
