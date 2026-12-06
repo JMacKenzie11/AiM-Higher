@@ -11,7 +11,6 @@ import { leadsAnyFunction } from "@/lib/practices/function-leads";
 import { RoleDescriptionsCard } from "@/components/role-descriptions/RoleDescriptionsCard";
 import { InviteForm } from "../admin/companies/[id]/InviteForm";
 import { RowActionsMenu } from "./RowActionsMenu";
-import { TrackOnMount } from "@/lib/analytics/TrackOnMount";
 import type { Profile } from "@/lib/types";
 import styles from "./people.module.css";
 import adminStyles from "../admin/companies/admin.module.css";
@@ -151,7 +150,6 @@ export default async function PeoplePage() {
       title="Team"
       subtitle="Everyone on the team, with how their week is going."
     >
-      <TrackOnMount event="people.opened" />
       <section className={styles.card} aria-labelledby="roster">
         {/* Every card has a title on its navy band (Jason, 2026-11-29). */}
         <header className={styles.cardHead}>

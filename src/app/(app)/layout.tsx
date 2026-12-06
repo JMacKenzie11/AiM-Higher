@@ -20,10 +20,6 @@ import {
 } from "@/lib/notifications/service";
 import { getCompanyBasics } from "@/lib/companies/basics";
 import { splitNotifications } from "@/lib/notifications/kinds";
-import {
-  PostHogProvider,
-  type PostHogUser,
-} from "@/lib/analytics/PostHogProvider";
 import { InstanceProvider } from "@/lib/instances/InstanceProvider";
 import { toPublicInstanceConfig } from "@/lib/instances/current";
 import type { ModuleFeature } from "@/lib/subscriptions/service";
@@ -105,15 +101,9 @@ export default async function AppLayout({
   //   companyTimezone      — the effective company's zone, needed by
   //                          notifications to compute today /
   //                          this-Friday in the right one.
-  //   analyticsCompanyName — raw company name for the analytics
-  //                          identify call. Kept separate from
-  //                          contextLabel because the latter is
-  //                          display-formatted ("System admin · Acme
-  //                          Co").
   const {
     contextLabel,
     scopedCompanyName,
-    analyticsCompanyName,
     companyTimezone,
   } = deriveCompanyContext({
     isCrossCompanyRole,
@@ -166,22 +156,12 @@ export default async function AppLayout({
   // Home starts closed; opened, it stays open for the browser session.
   const initialHomeOpen = homeOpenFrom(cookieStore.get(HOME_OPEN_COOKIE)?.value);
 
-  const analyticsUser: PostHogUser = {
-    id: session.profile.id,
-    email: session.email ?? null,
-    full_name: session.profile.full_name,
-    role: session.profile.role,
-    company_id: effectiveCompanyId,
-    company_name: analyticsCompanyName,
-  };
-
   const brand = await getInstanceBrand();
 
   return (
     <InstanceProvider config={toPublicInstanceConfig(await getCurrentInstanceConfig())}>
       <BrandAttribute brand={brand} />
       {brand === "soar" ? <SoarRename /> : null}
-      <PostHogProvider user={analyticsUser}>
         <div
           className={styles.frame}
           data-nav-collapsed={initialCollapsed ? "true" : undefined}
@@ -224,7 +204,6 @@ export default async function AppLayout({
             <AimeeLauncher notifications={aimeeNotifications} />
           </OpenRecordProvider>
         </div>
-      </PostHogProvider>
     </InstanceProvider>
   );
 }

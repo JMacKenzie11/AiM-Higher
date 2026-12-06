@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { requireProfile } from "@/lib/auth/current-user";
-import { trackAfter } from "@/lib/analytics/track";
 import {
   canWriteOwnedRow,
   isFacilitatorFor,
@@ -232,17 +231,6 @@ export async function markKeptAction(
     });
     if (!rolled.ok) return rolled;
     revalidateCommitmentSurfaces(commitment.priority_id, commitment.issue_id);
-    trackAfter(
-      session.profile.id,
-      "commitment.marked_kept",
-      {
-        was_late: newStatus === "kept_late",
-        resolver_role: role,
-        had_reason: Boolean(trimmedReason),
-        is_ongoing: true,
-      },
-      { company: commitment.company_id }
-      );
     return { ok: true, commitment: rolled.commitment };
   }
 
@@ -264,17 +252,6 @@ export async function markKeptAction(
   }
 
   revalidateCommitmentSurfaces(commitment.priority_id, commitment.issue_id);
-  trackAfter(
-    session.profile.id,
-    "commitment.marked_kept",
-    {
-      was_late: newStatus === "kept_late",
-      resolver_role: role,
-      had_reason: Boolean(trimmedReason),
-      is_ongoing: false,
-    },
-    { company: commitment.company_id }
-    );
   return { ok: true, commitment: data };
 }
 
@@ -369,16 +346,6 @@ export async function markMissedAction(
     });
     if (!rolled.ok) return rolled;
     revalidateCommitmentSurfaces(commitment.priority_id, commitment.issue_id);
-    trackAfter(
-      session.profile.id,
-      "commitment.marked_missed",
-      {
-        resolver_role: role,
-        had_reason: Boolean(trimmedReason),
-        is_ongoing: true,
-      },
-      { company: commitment.company_id }
-      );
     return { ok: true, commitment: rolled.commitment };
   }
 
@@ -397,16 +364,6 @@ export async function markMissedAction(
   if (error || !data) return { ok: false, message: "Couldn't close that." };
 
   revalidateCommitmentSurfaces(commitment.priority_id, commitment.issue_id);
-  trackAfter(
-    session.profile.id,
-    "commitment.marked_missed",
-    {
-      resolver_role: role,
-      had_reason: Boolean(trimmedReason),
-      is_ongoing: false,
-    },
-    { company: commitment.company_id }
-    );
   return { ok: true, commitment: data };
 }
 
@@ -509,20 +466,6 @@ export async function rescheduleCommitmentAction(
   }
 
   revalidateCommitmentSurfaces(commitment.priority_id, commitment.issue_id);
-  const daysMoved = Math.round(
-    (Date.parse(trimmedDate) - Date.parse(commitment.due_date)) /
-      (24 * 60 * 60 * 1000)
-  );
-  trackAfter(
-    session.profile.id,
-    "commitment.rescheduled",
-    {
-      days_moved: daysMoved,
-      resolver_role: role,
-      had_reason: Boolean(trimmedReason),
-    },
-    { company: commitment.company_id }
-    );
   return { ok: true, commitment: data };
 }
 
@@ -750,23 +693,6 @@ export async function linkPriorityAction(
 
   revalidateCommitmentSurfaces(previousPriorityId);
   revalidateCommitmentSurfaces(priorityId);
-  // Only fire when the link actually changed (Link + Unlink + Move).
-  // Skips no-op saves from the picker.
-  if (previousPriorityId !== priorityId) {
-    trackAfter(
-      session.profile.id,
-      "commitment.linked_to_priority",
-      {
-        action:
-          priorityId === null
-            ? "unlinked"
-            : previousPriorityId === null
-              ? "linked"
-              : "moved",
-      },
-      { company: commitment.company_id }
-      );
-  }
   return { ok: true, commitment: data };
 }
 
@@ -869,17 +795,6 @@ export async function changeCommitmentLinkAction(
   revalidateCommitmentSurfaces(previousPriorityId);
   revalidateCommitmentSurfaces(priorityId);
   if (previousIssueId) revalidatePath("/issues");
-  trackAfter(
-    session.profile.id,
-    "commitment.link_changed",
-    {
-      to: target.type,
-      from_priority: Boolean(previousPriorityId),
-      from_issue: Boolean(previousIssueId),
-      from_functional_area: Boolean(commitment.functional_area_id),
-    },
-    { company: commitment.company_id }
-  );
   return { ok: true, commitment: data };
 }
 

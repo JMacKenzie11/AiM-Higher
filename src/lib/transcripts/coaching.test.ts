@@ -15,7 +15,6 @@ describe("what an analysis run may write, by kind (0326)", () => {
     expect(coachingRunPlan("team")).toEqual({
       createCommitments: true,
       fillHeadlines: true,
-      trackEvent: true,
       scoreReview: true,
     });
   });
@@ -30,7 +29,6 @@ describe("what an analysis run may write, by kind (0326)", () => {
     expect(coachingRunPlan("coaching")).toEqual({
       createCommitments: false,
       fillHeadlines: false,
-      trackEvent: false,
       scoreReview: false,
     });
   });

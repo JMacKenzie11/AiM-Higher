@@ -5,7 +5,6 @@ import { requireProfile } from "@/lib/auth/current-user";
 import { isAdminForCompany } from "@/lib/auth/permissions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { fridayOf } from "@/lib/dates";
-import { trackAfter } from "@/lib/analytics/track";
 import type { Commitment, Issue } from "@/lib/types";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 
@@ -124,12 +123,6 @@ export async function addExtractedIssueToOpenIssuesAction(
 
   revalidatePath("/issues");
   revalidatePath(`/leadership/meetings/${meetingId}`);
-  trackAfter(
-    session.profile.id,
-    "issue.added_from_meeting",
-    {},
-    { company: meeting.company_id }
-  );
   return { ok: true };
 }
 
@@ -206,12 +199,6 @@ export async function addExtractedIssueAsResolvedAction(
 
   revalidatePath("/issues");
   revalidatePath(`/leadership/meetings/${meetingId}`);
-  trackAfter(
-    session.profile.id,
-    "issue.resolved_from_meeting",
-    {},
-    { company: meeting.company_id }
-  );
   return { ok: true };
 }
 
@@ -320,12 +307,6 @@ export async function addExtractedCommitmentAction(input: {
 
   revalidatePath("/commitments");
   revalidatePath(`/leadership/meetings/${input.meetingId}`);
-  trackAfter(
-    session.profile.id,
-    "commitment.added_from_meeting",
-    { link_type: input.target.type },
-    { company: meeting.company_id }
-  );
   return { ok: true };
 }
 
@@ -394,11 +375,5 @@ export async function convertExtractedCommitmentToIssueAction(
 
   revalidatePath("/issues");
   revalidatePath(`/leadership/meetings/${meetingId}`);
-  trackAfter(
-    session.profile.id,
-    "issue.converted_from_extraction",
-    {},
-    { company: meeting.company_id }
-  );
   return { ok: true };
 }

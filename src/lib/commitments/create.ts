@@ -2,7 +2,6 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
-import { trackAfter } from "@/lib/analytics/track";
 import { isAdminForCompany, worksTeamIn } from "@/lib/auth/permissions";
 import type { requireProfile, SessionProfile } from "@/lib/auth/current-user";
 import { getEffectiveCompanyId } from "@/lib/admin/scope";
@@ -115,19 +114,6 @@ export async function createCommitment(
 
   const row = result.commitment;
   revalidateCommitmentSurfaces(row.priority_id, row.issue_id);
-  trackAfter(
-    session.profile.id,
-    "commitment.created",
-    {
-      has_priority: Boolean(row.priority_id),
-      has_issue: Boolean(row.issue_id),
-      has_functional_area: Boolean(row.functional_area_id),
-      is_ongoing: row.is_ongoing,
-      for_self: row.owner_id === session.profile.id,
-      from_aimee: Boolean(input.coachingMessageId),
-    },
-    { company: row.company_id }
-  );
   return result;
 }
 

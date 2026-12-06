@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import posthog from "posthog-js";
 import { IntentLink } from "./IntentLink";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -962,10 +961,7 @@ function SidebarUserMenu({
               </button>
             </form>
           ) : null}
-          <form
-            action={signOutAction}
-            onSubmit={() => posthog.reset()}
-          >
+          <form action={signOutAction}>
             <button
               type="submit"
               className={styles.userMenuItem}

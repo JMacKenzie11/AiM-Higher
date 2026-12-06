@@ -47,7 +47,6 @@
     "analysis:weekly": "tsx --tsconfig scripts/tsconfig.json scripts/analysis-weekly.ts",
     "fixture:analyze": "tsx --tsconfig scripts/tsconfig.json scripts/analyze-fixture-meeting.ts",
     "lead:sample": "node scripts/lead-analysis-sample.run.mjs",
-    "posthog:insights": "node --env-file=.env.local --experimental-strip-types scripts/setup-posthog-insights.ts",
     "instance:primary": "tsx --tsconfig scripts/tsconfig.json scripts/mark-primary.ts"
   },
   "dependencies": {
@@ -69,8 +68,6 @@
     "mammoth": "^1.12.0",
     "mcp-handler": "2.2.0",
     "next": "15.5.20",
-    "posthog-js": "^1.418.12",
-    "posthog-node": "^5.51.1",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-markdown": "^10.1.0",

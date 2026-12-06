@@ -18,7 +18,6 @@ describe("deriveCompanyContext — cross-tenant roles", () => {
     ).toEqual({
       contextLabel: "System admin · Meridian Construction",
       scopedCompanyName: "Meridian Construction",
-      analyticsCompanyName: "Meridian Construction",
       companyTimezone: "America/Anchorage",
     });
   });
@@ -36,7 +35,6 @@ describe("deriveCompanyContext — cross-tenant roles", () => {
     ).toEqual({
       contextLabel: "AiMS Coach",
       scopedCompanyName: undefined,
-      analyticsCompanyName: null,
       companyTimezone: null,
     });
   });
@@ -69,7 +67,6 @@ describe("deriveCompanyContext — company users", () => {
     ).toEqual({
       contextLabel: "Meridian Construction",
       scopedCompanyName: undefined,
-      analyticsCompanyName: "Meridian Construction",
       companyTimezone: "America/Anchorage",
     });
   });
@@ -84,7 +81,6 @@ describe("deriveCompanyContext — company users", () => {
     ).toEqual({
       contextLabel: undefined,
       scopedCompanyName: undefined,
-      analyticsCompanyName: null,
       companyTimezone: null,
     });
   });

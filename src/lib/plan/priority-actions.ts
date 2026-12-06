@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { requireProfile, requireRole } from "@/lib/auth/current-user";
 import { COMPANY_ADMIN_ROLES, isAdminForCompany, scopedCompanyId } from "@/lib/auth/permissions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { trackAfter } from "@/lib/analytics/track";
 import { nullableString } from "@/lib/utils";
 import type { CascadeStatus, Priority } from "@/lib/types";
 import { parseStatus, type PlanResult } from "./_shared";
@@ -59,18 +58,6 @@ export async function createPriorityAction(
   revalidatePath("/plan");
   if (parent.kind === "goal") revalidatePath(`/plan/goal/${parent.id}`);
   if (parent.kind === "sfa") revalidatePath(`/plan/sfa/${parent.id}`);
-  trackAfter(
-    session.profile.id,
-    "priority_created",
-    {
-      has_annual_goal: Boolean(data.annual_goal_id),
-      has_focus_area: Boolean(data.sfa_id),
-      has_owner: Boolean(data.owner_id),
-      has_due_date: Boolean(data.due_date),
-      initial_status: data.status,
-    },
-    { company: data.company_id }
-  );
   return { ok: true, item: data };
 }
 
@@ -149,14 +136,6 @@ export async function updatePriorityStatusAction(
 
   revalidatePath("/plan");
   revalidatePath(`/plan/priority/${priorityId}`);
-  if (existing.status !== status) {
-    trackAfter(
-      session.profile.id,
-      "priority.status_changed",
-      { from: existing.status, to: status },
-      { company: existing.company_id }
-      );
-  }
   return { ok: true, item: data };
 }
 

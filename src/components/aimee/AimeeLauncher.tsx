@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Drawer } from "@/components/ui/Drawer";
-import { trackClient } from "@/lib/analytics/track-client";
 import { recordPanelEventAction } from "@/lib/aimee/panel-actions";
 import { AIMEE_ASK_EVENT, readAimeeAsk, type AimeeAsk } from "@/lib/aimee/ask";
 import { AimeeIcon } from "./AimeeIcons";
@@ -114,14 +113,13 @@ export function AimeeLauncher({
       void loadPanelChat();
       setAsk({ ...a, n: ++n });
       setOpen(true);
-      trackClient("aimee.panel_opened", { pathname: window.location.pathname, via: "page_ask" });
     }
     window.addEventListener(AIMEE_ASK_EVENT, onAsk);
     return () => window.removeEventListener(AIMEE_ASK_EVENT, onAsk);
   }, []);
 
-  // Counted in the database for the weekly report (aimee:uptake), as
-  // well as in analytics. Only that it opened.
+  // Counted in the database for the weekly report (aimee:uptake).
+  // Only that it opened.
   useEffect(() => {
     if (open) void recordPanelEventAction("opened").catch(() => {});
   }, [open]);
@@ -143,7 +141,6 @@ export function AimeeLauncher({
       e.preventDefault();
       if (!open) {
         setOpen(true);
-        trackClient("aimee.panel_opened", { pathname, via: "shortcut" });
       } else {
         (composer.current ?? document.querySelector<HTMLElement>('[data-testid="aimee-panel"]'))?.focus();
       }
@@ -173,7 +170,6 @@ export function AimeeLauncher({
         onClick={() => {
           setOpen((prev) => {
             const next = !prev;
-            if (next) trackClient("aimee.panel_opened", { pathname, via: "button" });
             return next;
           });
         }}

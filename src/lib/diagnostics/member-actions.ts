@@ -26,7 +26,7 @@ function touched(clientId: string) {
 }
 
 export async function inviteClientPersonAction(clientId: string, input: { name: string; email: string }): Promise<DxResult & { warning?: string }> {
-  const { session, supabase } = await caller();
+  const { supabase } = await caller();
   const name = input.name.trim().slice(0, 200);
   const email = input.email.trim().toLowerCase();
   if (!name || !email) return { ok: false, message: "Enter their name and email." };
@@ -49,7 +49,7 @@ export async function inviteClientPersonAction(clientId: string, input: { name: 
   }
   touched(clientId);
 
-  const invite = await dispatchInvite(created.profileId, email, session.profile.id);
+  const invite = await dispatchInvite(created.profileId, email);
   if (!invite.ok) return { ok: true, warning: `Added, but the invite email didn't send: ${invite.message}` };
   return { ok: true };
 }
@@ -73,7 +73,7 @@ async function memberOf(supabase: Awaited<ReturnType<typeof caller>>["supabase"]
 }
 
 export async function resendClientInviteAction(clientId: string, profileId: string): Promise<DxResult> {
-  const { session, supabase } = await caller();
+  const { supabase } = await caller();
   const person = await memberOf(supabase, clientId, profileId);
   if (!person) return { ok: false, message: "That person wasn't found." };
   // An active person can be sent one again: the link signs them in
@@ -83,7 +83,7 @@ export async function resendClientInviteAction(clientId: string, profileId: stri
   const admin = await createSupabaseAdminClient(getCurrentInstanceConfig());
   const { data: user } = await admin.auth.admin.getUserById(profileId);
   if (!user?.user?.email) return { ok: false, message: "Couldn't find their email." };
-  const sent = await dispatchInvite(profileId, user.user.email, session.profile.id);
+  const sent = await dispatchInvite(profileId, user.user.email);
   if (!sent.ok) return sent;
   touched(clientId);
   return { ok: true };
@@ -114,7 +114,7 @@ export async function removeClientPersonAction(clientId: string, profileId: stri
 const botPath = (clientId: string | null) => (clientId ? `/diagnostics/clients/${clientId}` : "/diagnostics/bots");
 
 export async function inviteAutomationAccountAction(clientId: string | null, input: { name: string; email: string }): Promise<DxResult & { warning?: string }> {
-  const { session, supabase } = await caller();
+  const { supabase } = await caller();
   const name = input.name.trim().slice(0, 200);
   const email = input.email.trim().toLowerCase();
   if (!name || !email) return { ok: false, message: "Enter a name and email for the account." };
@@ -139,7 +139,7 @@ export async function inviteAutomationAccountAction(clientId: string | null, inp
   }
   revalidatePath(botPath(clientId));
 
-  const invite = await dispatchInvite(created.profileId, email, session.profile.id);
+  const invite = await dispatchInvite(created.profileId, email);
   if (!invite.ok) return { ok: true, warning: `Added, but the invite email didn't send: ${invite.message}` };
   return { ok: true };
 }
@@ -156,14 +156,14 @@ async function accountOf(supabase: Awaited<ReturnType<typeof caller>>["supabase"
 }
 
 export async function resendAutomationInviteAction(clientId: string | null, profileId: string): Promise<DxResult> {
-  const { session, supabase } = await caller();
+  const { supabase } = await caller();
   const account = await accountOf(supabase, clientId, profileId);
   if (!account) return { ok: false, message: "That account wasn't found." };
   if (account.status !== "pending") return { ok: false, message: "It has already been set up." };
   const admin = await createSupabaseAdminClient(getCurrentInstanceConfig());
   const { data: user } = await admin.auth.admin.getUserById(profileId);
   if (!user?.user?.email) return { ok: false, message: "Couldn't find its email." };
-  const sent = await dispatchInvite(profileId, user.user.email, session.profile.id);
+  const sent = await dispatchInvite(profileId, user.user.email);
   if (!sent.ok) return sent;
   revalidatePath(botPath(clientId));
   return { ok: true };

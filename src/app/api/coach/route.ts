@@ -18,8 +18,8 @@ import { recordRuleBreak } from "@/lib/aimee/rule-breaks";
 import { checkVoice, COUNTED, dropActuallyFromQuestions } from "@/lib/aimee/voice-check";
 import { stripEmDashes } from "@/lib/voice/strip-dashes";
 import { logCoachTokenUsage } from "@/lib/coach/usage";
+import { logTurnShape } from "@/lib/coach/turn-shape";
 import { STRENGTH_CHECK_MODEL } from "@/lib/coach/strength-check";
-import { trackAfter } from "@/lib/analytics/track";
 import { resolveAgent } from "@/lib/practices/resolve";
 import { resolveRuntimeConfig } from "@/lib/practices/version-config";
 import { getAccessForConversation, type CoachingConversation, type CoachingMessage } from "@/lib/coach/service";
@@ -97,7 +97,7 @@ const MAX_TOKENS = 8000;
 const MAX_TOOL_ITERATIONS = 4;
 
 export async function POST(req: NextRequest): Promise<Response> {
-  // Turn timing, sent with coach.turn_shape: setup before the model is
+  // Turn timing, logged with coach.turn_shape: setup before the model is
   // asked, and the wait until its first text.
   const startedAt = performance.now();
   const session = await requireProfile();
@@ -233,26 +233,6 @@ export async function POST(req: NextRequest): Promise<Response> {
       return new Response("Couldn't save your message", { status: 500 });
     }
     userRow = inserted;
-  }
-
-  // Fire coach.message_sent as soon as the user's message is
-  // persisted. This is the honest "user sent something" moment;
-  // the streaming assistant response is a separate concern.
-  // Suppressed on the opener-generation path — no user turn
-  // exists there, so it wouldn't be an honest event.
-  if (!isGenerateOpener) {
-    trackAfter(
-      session.profile.id,
-      "coach.message_sent",
-      {
-        mode: convo.mode,
-        context_kind: convo.context_kind,
-        retry: isRetry,
-        message_length: userMessage.length,
-        attachments: attachments.length,
-      },
-      { company: convo.company_id }
-    );
   }
 
   // Load the turn-by-turn history so the model sees the same thread
@@ -770,49 +750,44 @@ export async function POST(req: NextRequest): Promise<Response> {
         // visible_chars beside output_tokens is the ratio that
         // started this: tool arguments are output tokens somebody
         // pays for and waits for and never sees.
-        trackAfter(
-          session.profile.id,
-          "coach.turn_shape",
-          {
-            conversation_id: conversationId,
-            mode: convo.mode,
-            practice: practice?.id ?? null,
-            model,
-            iterations,
-            tool_calls: toolTally.length,
-            tools: toolTally.map((t) => t.name),
-            tool_input_bytes: toolTally.reduce((n, t) => n + t.inputBytes, 0),
-            output_tokens: turnUsage.output_tokens,
-            visible_chars: assistantText.length,
-            // WHAT THIS IS FOR.
-            //
-            // The question on the table is whether to stop the model
-            // thinking on the pass where it only decides which
-            // lookup to run. That is nearly free if most turns look
-            // something up, and a real cost to answer quality if
-            // many turns answer straight away — because those answer
-            // on the first pass, and the first pass is the one that
-            // would lose its reasoning.
-            //
-            // answered_without_lookup is that split. It is the fact
-            // the decision needs, and it cannot be read off the
-            // code: it depends on what people ask.
-            iteration_shape: iterationShape,
-            answered_without_lookup:
-              iterationShape[0]?.stop_reason !== "tool_use",
-            // Setup before the model was asked; the wait until its first
-            // text (held-back turns show it later, all at once); whether
-            // a checked turn was sent back (2026-11-14).
-            pre_stream_ms: preStreamMs,
-            first_text_ms: firstTextAt === null ? null : Math.round(firstTextAt - startedAt),
-            total_ms: Math.round(performance.now() - startedAt),
-            retried,
-            tool_pass_output_tokens: iterationShape
-              .filter((i) => i.stop_reason === "tool_use")
-              .reduce((n, i) => n + i.output_tokens, 0),
-          },
-          { company: convo.company_id }
-        );
+        logTurnShape({
+          conversation_id: conversationId,
+          company_id: convo.company_id,
+          mode: convo.mode,
+          practice: practice?.id ?? null,
+          model,
+          iterations,
+          tool_calls: toolTally.length,
+          tools: toolTally.map((t) => t.name),
+          tool_input_bytes: toolTally.reduce((n, t) => n + t.inputBytes, 0),
+          output_tokens: turnUsage.output_tokens,
+          visible_chars: assistantText.length,
+          // WHAT THIS IS FOR.
+          //
+          // The question on the table is whether to stop the model
+          // thinking on the pass where it only decides which
+          // lookup to run. That is nearly free if most turns look
+          // something up, and a real cost to answer quality if
+          // many turns answer straight away — because those answer
+          // on the first pass, and the first pass is the one that
+          // would lose its reasoning.
+          //
+          // answered_without_lookup is that split. It is the fact
+          // the decision needs, and it cannot be read off the
+          // code: it depends on what people ask.
+          iteration_shape: iterationShape,
+          answered_without_lookup: iterationShape[0]?.stop_reason !== "tool_use",
+          // Setup before the model was asked; the wait until its first
+          // text (held-back turns show it later, all at once); whether
+          // a checked turn was sent back (2026-11-14).
+          pre_stream_ms: preStreamMs,
+          first_text_ms: firstTextAt === null ? null : Math.round(firstTextAt - startedAt),
+          total_ms: Math.round(performance.now() - startedAt),
+          retried,
+          tool_pass_output_tokens: iterationShape
+            .filter((i) => i.stop_reason === "tool_use")
+            .reduce((n, i) => n + i.output_tokens, 0),
+        });
 
         // Bump updated_at so the list view re-sorts.
         await supabase

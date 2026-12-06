@@ -8,7 +8,6 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { clearScopedCompanyCookie } from "@/lib/admin/scope";
 import { sendResetEmail } from "@/lib/email";
-import { trackAfter } from "@/lib/analytics/track";
 import type { Profile } from "@/lib/types";
 import { currentRequestOrigin } from "@/lib/instances/origin";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
@@ -38,7 +37,7 @@ export async function signInAction(
   }
 
   const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
-  const { data, error } = await supabase.auth.signInWithPassword({
+  const { error } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
@@ -61,11 +60,6 @@ export async function signInAction(
   // session for a different user entirely. See the binding note in
   // lib/admin/scope.ts for what that cost on production.
   await clearScopedCompanyCookie();
-
-  const userId = data?.user?.id;
-  if (userId) {
-    trackAfter(userId, "user.signed_in", { method: "password" });
-  }
 
   revalidatePath("/", "layout");
   // Back to an outside assistant's consent request when that is where
@@ -318,8 +312,6 @@ export async function completeAcceptInviteAction(
   await clearScopedCompanyCookie();
 
   revalidatePath("/", "layout");
-  const acceptedUserId = otpData.session.user.id;
-  trackAfter(acceptedUserId, "invite.accepted", {});
   return { ok: true };
 }
 

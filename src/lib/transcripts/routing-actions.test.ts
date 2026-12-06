@@ -124,7 +124,6 @@ const mocks = vi.hoisted(() => {
   const requireProfile = vi.fn();
   const isAdminForCompany = vi.fn();
   const revalidatePath = vi.fn();
-  const trackAfter = vi.fn();
   const fridayOf = vi.fn(() => "2026-08-28");
 
   return {
@@ -145,7 +144,6 @@ const mocks = vi.hoisted(() => {
     requireProfile,
     isAdminForCompany,
     revalidatePath,
-    trackAfter,
     fridayOf,
   };
 });
@@ -168,10 +166,6 @@ vi.mock("@/lib/dates", () => ({
 
 vi.mock("next/cache", () => ({
   revalidatePath: mocks.revalidatePath,
-}));
-
-vi.mock("@/lib/analytics/track", () => ({
-  trackAfter: mocks.trackAfter,
 }));
 
 import {

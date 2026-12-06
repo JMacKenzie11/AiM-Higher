@@ -6,7 +6,6 @@ import { requireProfile } from "@/lib/auth/current-user";
 import { canCoachAbout } from "@/lib/auth/permissions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { companyHasFeature } from "@/lib/subscriptions/service";
-import { trackAfter } from "@/lib/analytics/track";
 import { insertNotification } from "@/lib/notifications/service";
 import type { Profile } from "@/lib/types";
 import {
@@ -101,12 +100,6 @@ export async function createConversationAction(
   }
 
   revalidatePath(`/coach/${subject.id}`);
-  trackAfter(
-    session.profile.id,
-    "coach.thread_opened",
-    { mode: "about", context_kind: contextKind },
-    { company: subject.company_id! }
-    );
   return { ok: true, item: data };
 }
 
@@ -312,12 +305,6 @@ export async function setConversationAgentAction(
     }
   }
 
-  trackAfter(
-    session.profile.id,
-    "coach.agent_set",
-    { agent: nextPractice?.id ?? null },
-    { company: convo.company_id }
-  );
 
   revalidatePath(`/ask-aimee/${conversationId}`);
   return {
@@ -641,12 +628,6 @@ export async function shareConversationAction(
     return { ok: false, message: `Couldn't share that conversation.${detail}` };
   }
 
-  trackAfter(
-    session.profile.id,
-    "coach.thread_shared",
-    { access, mode: convo.mode },
-    { company: convo.company_id }
-  );
 
   // Fire the recipient's notification. Best-effort: a notification
   // failure never rolls back the share (the share is authoritative;
