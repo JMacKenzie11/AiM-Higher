@@ -136,6 +136,28 @@ const actuallyInQuestion = pattern(
   questions
 );
 
+// AND DONE BY CODE, ON A HELD-BACK TURN (2026-12-05). Of 39 first
+// replies sent back in three eval runs, 11 broke this rule and nothing
+// else: a whole second model call to take out one word. Like dashes
+// (voice/strip-dashes.ts), it is a habit, not a sentence the model
+// chose, so it comes out by string. "What does it actually look like?"
+// is "What does it look like?". A question with a quote in it is left
+// to the check, which ignores quoted words; the rule stays above, for
+// the retry and the counts.
+export function dropActuallyFromQuestions(text: string): string {
+  return text.replace(/[^.?!\n]*\?/g, (q) => {
+    if (!/\bactually\b/i.test(q) || /["“”]/.test(q)) return q;
+    const lead = /^\s*/.exec(q)![0];
+    const was = q.slice(lead.length);
+    let body = was
+      .replace(/,?\s*\bactually\b,?/gi, "")
+      .replace(/^\s+/, "")
+      .replace(/\s+\?$/, "?");
+    if (/^[A-Z]/.test(was)) body = body.charAt(0).toUpperCase() + body.slice(1);
+    return lead + body;
+  });
+}
+
 // More than one question, or two asks joined in one: "..., and how long
 // has this...?", "..., or is it not clear...?" (principles: "Ask one
 // question at a time").

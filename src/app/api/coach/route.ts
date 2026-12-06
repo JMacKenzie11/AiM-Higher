@@ -15,7 +15,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { toolLabel } from "@/lib/coach/tool-labels";
 import { HANDOFF_OPENER_PROMPT } from "@/lib/aimee/session-offers";
 import { recordRuleBreak } from "@/lib/aimee/rule-breaks";
-import { checkVoice, COUNTED } from "@/lib/aimee/voice-check";
+import { checkVoice, COUNTED, dropActuallyFromQuestions } from "@/lib/aimee/voice-check";
 import { stripEmDashes } from "@/lib/voice/strip-dashes";
 import { logCoachTokenUsage } from "@/lib/coach/usage";
 import { STRENGTH_CHECK_MODEL } from "@/lib/coach/strength-check";
@@ -595,6 +595,9 @@ export async function POST(req: NextRequest): Promise<Response> {
                 usage,
               }),
           });
+          // "actually" out of her questions first, by code: no retry
+          // for one word (voice-check.ts).
+          assistantText = dropActuallyFromQuestions(assistantText);
           const first = await check(assistantText);
           let kept = first;
           if (first.faults.length > 0) {
@@ -628,7 +631,7 @@ export async function POST(req: NextRequest): Promise<Response> {
               // undercounted each turn that needed one (investigation,
               // 2026-09-28).
               addUsage(turnUsage, retry.usage);
-              const retried = textOf(retry.content).trim();
+              const retried = dropActuallyFromQuestions(textOf(retry.content).trim());
               // Only if it actually helped. A retry that returns
               // nothing, or no better than the first attempt, leaves
               // the first in place: a blank turn is worse than one

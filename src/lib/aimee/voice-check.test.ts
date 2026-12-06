@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { checkVoice, COUNTED, SENT_BACK } from "./voice-check";
+import { checkVoice, COUNTED, SENT_BACK, dropActuallyFromQuestions } from "./voice-check";
 
 const counted = (text: string, userText = "") => checkVoice(text, COUNTED, { userText }).rules;
 const firstReply = (text: string, skippedStrength: string | null = null) =>
@@ -197,5 +197,24 @@ describe("the retry", () => {
 
   it("says what is wrong with the words that broke it, for a model to read", () => {
     expect(checkVoice("Read the room.", SENT_BACK.opener).describe).toBe('the room ("Read the room.")');
+  });
+});
+
+describe("dropActuallyFromQuestions", () => {
+  const drop = dropActuallyFromQuestions;
+  it("takes actually out of a question, leaving the sentence whole", () => {
+    expect(drop("Good. What does the agenda actually look like right now?")).toBe("Good. What does the agenda look like right now?");
+    expect(drop("Actually, what would help most?")).toBe("What would help most?");
+    expect(drop("Is it working, actually?")).toBe("Is it working?");
+    expect(drop("Is it, actually, working?")).toBe("Is it working?");
+  });
+  it("leaves statements, quotes and other words alone", () => {
+    expect(drop("It actually helps. What would you change?")).toBe("It actually helps. What would you change?");
+    expect(drop('When he said "is it actually done?", what did you hear?')).toBe('When he said "is it actually done?", what did you hear?');
+    expect(drop("Is that factually right?")).toBe("Is that factually right?");
+  });
+  it("leaves nothing for the check to send back", () => {
+    const text = drop("That sounds hard. What have you actually seen them do?");
+    expect(checkVoice(text, SENT_BACK["first reply"], { userText: "" }).rules).not.toContain("actually in the question");
   });
 });
