@@ -72,7 +72,9 @@
   grid-template-columns: 104px minmax(0, 1fr);
   border: 1px solid var(--border);
   border-radius: 14px;
-  overflow: hidden;
+  /* No overflow: hidden here. It rounded the panel's corners, and it
+     also clipped every menu that opens inside the tile (the tick's
+     Mark kept menu, 2026-12-05). The panel rounds its own corners. */
   background: var(--surface);
   list-style: none;
 }
@@ -87,6 +89,8 @@
   overflow: hidden;
   background: var(--aims-navy);
   color: var(--aims-white);
+  /* Inside the tile's 1px border: its own corners, 1px tighter. */
+  border-radius: 13px 0 0 13px;
   padding: 14px 12px;
   display: flex;
   flex-direction: column;
@@ -165,6 +169,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .side {
+    border-radius: 13px 13px 0 0;
     flex-direction: row;
     align-items: center;
     flex-wrap: wrap;
