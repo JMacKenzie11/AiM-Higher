@@ -4,8 +4,8 @@ import { getAssignablePeople } from "@/lib/people/assignable";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getIssuesPageData } from "@/lib/issues/service";
 import { getCurrentQuarter } from "@/lib/quarters/service";
+import { loadLinkablePriorities, type LinkablePriority } from "@/lib/commitments/linkable-priorities";
 import { todayInTimezone } from "@/lib/dates";
-import type { Priority } from "@/lib/types";
 import { IssuesBoard } from "./IssuesBoard";
 import { AddIssueButton } from "./AddIssueButton";
 import { FilterPills } from "./FilterPills";
@@ -67,15 +67,10 @@ export async function IssuesView({
       // its owner picker was the narrower of the two even before
       // guides could be picked at all.
       getAssignablePeople(supabase, companyId),
+      // Open priorities only, grouped and A to Z (linkable-priorities.ts).
       openQuarter
-        ? supabase
-            .from("priorities")
-            .select("id, title")
-            .eq("company_id", companyId)
-            .eq("quarter_id", openQuarter.id)
-            .eq("archived", false)
-            .order("title")
-        : Promise.resolve({ data: [] as Array<Pick<Priority, "id" | "title">> }),
+        ? loadLinkablePriorities(supabase, companyId, openQuarter.id).then((data) => ({ data }))
+        : Promise.resolve({ data: [] as LinkablePriority[] }),
       supabase
         .from("functions")
         .select("id, title")
@@ -83,9 +78,7 @@ export async function IssuesView({
         .eq("archived", false)
         .order("title"),
     ]);
-  const priorityOptions = (priorityRows ?? []) as Array<
-    Pick<Priority, "id" | "title">
-  >;
+  const priorityOptions: LinkablePriority[] = priorityRows ?? [];
   const functionalAreaOptions = (fnRows ?? []) as Array<{ id: string; title: string }>;
 
   const isAdmin = isAdminForCompany(session.profile, companyId);

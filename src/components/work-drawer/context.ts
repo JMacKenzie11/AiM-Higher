@@ -19,11 +19,16 @@ import type { Priority, Profile } from "@/lib/types";
 
 export type Roster = Array<Pick<Profile, "id" | "full_name">>;
 
+// A priority a commitment can be linked to. `group` is what it sits
+// under, from linkable-priorities.ts; the drawer's selects show the
+// groups, in the order the list arrives.
+export type PriorityOption = Pick<Priority, "id" | "title"> & { group?: string | null };
+
 // What a commitment row knows about who is looking at it, which the
 // drawer needs to offer the same edits the row does.
 export type CommitmentContext = {
   roster: Roster;
-  priorityOptions: Array<Pick<Priority, "id" | "title">>;
+  priorityOptions: PriorityOption[];
   functionalAreaOptions: Array<{ id: string; title: string }>;
   todayIso: string;
   canResolve: boolean;
@@ -38,7 +43,7 @@ export type CommitmentContext = {
 
 export type IssueContext = {
   roster: Roster;
-  priorityOptions: Array<Pick<Priority, "id" | "title">>;
+  priorityOptions: PriorityOption[];
   // For the commitment drawer's Linked to picker.
   functionalAreaOptions: Array<{ id: string; title: string }>;
   todayIso: string;
@@ -54,7 +59,7 @@ export type IssueContext = {
 // offered. `fixedPriorityId` pins the link on a priority's own page.
 export type NewCommitmentContext = {
   roster: Roster;
-  priorityOptions: Array<Pick<Priority, "id" | "title">>;
+  priorityOptions: PriorityOption[];
   functionalAreaOptions: Array<{ id: string; title: string }>;
   thisFriday: string;
   currentUserId: string;
@@ -101,6 +106,10 @@ export type PlanDrawerData = {
   currentUserId: string;
   // May this person add a commitment in this company (canOwnWorkIn).
   canAddCommitment: boolean;
+  // The priorities a commitment can be added to: the open quarter's,
+  // not complete (linkable-priorities.ts). A completed priority, or one
+  // in a closed quarter, offers no Add.
+  linkablePriorityIds: string[];
   todayIso: string;
   thisFriday: string;
 };

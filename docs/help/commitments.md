@@ -71,7 +71,7 @@ Without an assignment the page is read only, and changes are made by the company
 ## Adding a commitment
 
 ::: feature ui_add_panel
-Press **Add a commitment** at the top right of the first list. A panel opens on the right. Say what you'll do, pick what it's linked to, the owner and the due date, add notes if you like, and press *Add commitment*. The panel stays open and empties, ready for the next one. Close it with the X or Escape.
+Press **Add a commitment** at the top right of the first list. A panel opens on the right. Say what you'll do, pick what it's linked to (the open quarter's Priorities that aren't complete, grouped under their Focus Area and Goal, A to Z in each), the owner and the due date, add notes if you like, and press *Add commitment*. The panel stays open and empties, ready for the next one. Close it with the X or Escape.
 :::
 
 ::: feature ui_add_panel_off

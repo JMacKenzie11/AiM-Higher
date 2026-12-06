@@ -37,6 +37,7 @@ import {
   type SimilarMatch,
 } from "@/lib/transcripts/similarity";
 import { getCurrentQuarter } from "@/lib/quarters/service";
+import { loadLinkablePriorities } from "@/lib/commitments/linkable-priorities";
 import {
   ExtractedIssuesSection,
   type ExtractedIssueRow,
@@ -395,13 +396,8 @@ export default async function MeetingAnalysisPage({ params }: PageProps) {
       if (!openQuarter) {
         return { data: [] as Array<Pick<Priority, "id" | "title">> };
       }
-      return supabase
-        .from("priorities")
-        .select("id, title")
-        .eq("company_id", companyId)
-        .eq("quarter_id", openQuarter.id)
-        .eq("archived", false)
-        .order("title");
+      // Open priorities only, grouped and A to Z (linkable-priorities.ts).
+      return { data: await loadLinkablePriorities(supabase, companyId, openQuarter.id) };
     })(),
     coaching
       ? Promise.resolve({ data: [] as Array<{ id: string; title: string }> })

@@ -524,8 +524,10 @@ describe("getCommitmentsPageData — header stats and enrichment", () => {
 
     expect(data.thisFriday).toBe(THIS_FRIDAY);
     expect(data.timezone).toBe("America/Anchorage");
+    // Grouped by what each sits under (linkable-priorities.ts); this
+    // seed has no focus areas or goals, so it is the ungrouped run.
     expect(data.priorityOptions).toEqual([
-      { id: "p_1", title: "Ship the thing" },
+      { id: "p_1", title: "Ship the thing", group: null },
     ]);
     expect(data.functionalAreaOptions).toEqual([
       { id: "f_1", title: "Operations" },

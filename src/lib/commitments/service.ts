@@ -13,6 +13,7 @@ import {
   summarizeKeepRate,
 } from "@/lib/utils";
 import { isNeedsAttention } from "./needs-attention";
+import { loadLinkablePriorities, type LinkablePriority } from "./linkable-priorities";
 import type {
   Commitment,
   Priority,
@@ -155,7 +156,7 @@ export type CommitmentsPageData = {
   todayIso: string;
   thisFriday: string;
   openQuarter: Quarter | null;
-  priorityOptions: Array<Pick<Priority, "id" | "title">>;
+  priorityOptions: LinkablePriority[];
   functionalAreaOptions: Array<{ id: string; title: string }>;
   roster: Array<Pick<Profile, "id" | "full_name" | "position">>;
   // Single flat list: past-week still-open + this-week rows (open and
@@ -345,7 +346,7 @@ export async function getCommitmentsPageData(
       // Open-quarter priorities feed the link picker's Priorities group.
       openQuarter
         ? loadOpenPriorityOptions(supabase, companyId, openQuarter.id)
-        : Promise.resolve([] as Array<Pick<Priority, "id" | "title">>),
+        : Promise.resolve([] as LinkablePriority[]),
       supabase
         .from("commitments")
         .select("*")
@@ -563,19 +564,14 @@ export async function getCommitmentsPageData(
   };
 }
 
-async function loadOpenPriorityOptions(
+// The open quarter's open priorities, grouped and A to Z: the one
+// rule for every link picker (linkable-priorities.ts).
+function loadOpenPriorityOptions(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
   companyId: string,
   quarterId: string
-) {
-  const { data } = await supabase
-    .from("priorities")
-    .select("id, title")
-    .eq("company_id", companyId)
-    .eq("quarter_id", quarterId)
-    .eq("archived", false)
-    .order("title");
-  return (data ?? []) as Array<Pick<Priority, "id" | "title">>;
+): Promise<LinkablePriority[]> {
+  return loadLinkablePriorities(supabase, companyId, quarterId);
 }
 
 // Sort by earliest due date, then owner. The order the main list
@@ -604,7 +600,7 @@ function byOwnerThenDue(a: CommitmentWithMeta, b: CommitmentWithMeta): number {
 // page's link picker, open-quarter priorities and the chart's
 // functions. Read under the caller's own session.
 export async function getCommitmentLinkOptions(companyId: string): Promise<{
-  priorityOptions: Array<Pick<Priority, "id" | "title">>;
+  priorityOptions: LinkablePriority[];
   functionalAreaOptions: Array<{ id: string; title: string }>;
 }> {
   const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
