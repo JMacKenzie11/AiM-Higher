@@ -4,9 +4,9 @@
 // Pulled out of the (app) layout because the branching is fiddly and
 // easy to get subtly wrong: a cross-tenant role with no scoped company
 // must still show its role label, a company user with no company row
-// must show nothing at all. It was refactored during the layout parallelisation, which
-// is exactly the kind of change that silently swaps an undefined for a
-// null. A React server component can't be unit-tested with the tooling
+// must show nothing at all. It was refactored during the layout
+// parallelisation, which is exactly the kind of change that silently
+// swaps an undefined for a null. A React server component can't be unit-tested with the tooling
 // in this repo; a pure function can.
 
 export type CompanyContext = {

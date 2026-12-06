@@ -63,7 +63,8 @@ const MAX_FIT_FULLSCREEN = 1.25;
 function fitToView(
   api: ReactZoomPanPinchRef,
   frame: HTMLElement | null,
-  maxFit: number
+  maxFit: number,
+  clearControls: boolean
 ) {
   const wrapper = api.instance.wrapperComponent;
   const content = api.instance.contentComponent;
@@ -79,7 +80,7 @@ function fitToView(
   const narrow = cW < NARROW;
   const padX = narrow ? FIT_PADDING_NARROW : FIT_PADDING;
   const padBottom = narrow ? FIT_PADDING_NARROW : FIT_PADDING;
-  const padTop = narrow ? CONTROLS_CLEARANCE : FIT_PADDING;
+  const padTop = narrow || clearControls ? CONTROLS_CLEARANCE : FIT_PADDING;
 
   // WIDTH FIRST, AND WIDTH ALONE, and that ordering is what keeps
   // this from oscillating. We are about to change the frame's height,
@@ -125,10 +126,17 @@ function fitToView(
 
 export function PanZoomTree({
   title,
+  clearControls = false,
   children,
 }: {
   // Shown in the bar across the top in full screen.
   title: string;
+  // Start the tree below the +/-/fit/Full screen controls at every
+  // width, not only on a phone. The Functional Chart's top corners are
+  // empty, so it leaves this off; the plan's Overview has focus areas
+  // edge to edge across its top row, and the controls sat on the
+  // last one (Jason, 2026-12-06).
+  clearControls?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<ReactZoomPanPinchRef>(null);
@@ -144,10 +152,11 @@ export function PanZoomTree({
       fitToView(
         ref.current,
         frameRef.current,
-        fullscreenRef.current ? MAX_FIT_FULLSCREEN : MAX_FIT_PAGE
+        fullscreenRef.current ? MAX_FIT_FULLSCREEN : MAX_FIT_PAGE,
+        clearControls
       );
     }
-  }, []);
+  }, [clearControls]);
 
   // Full screen: Escape leaves, the page behind stops scrolling, and
   // focus goes to Exit and comes back to the button that opened it.

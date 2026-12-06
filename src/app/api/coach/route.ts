@@ -18,7 +18,7 @@ import { recordRuleBreak } from "@/lib/aimee/rule-breaks";
 import { checkVoice, COUNTED, dropActuallyFromQuestions } from "@/lib/aimee/voice-check";
 import { stripEmDashes } from "@/lib/voice/strip-dashes";
 import { logCoachTokenUsage } from "@/lib/coach/usage";
-import { logTurnShape } from "@/lib/coach/turn-shape";
+import { logTurnShape, type TurnShape } from "@/lib/coach/turn-shape";
 import { STRENGTH_CHECK_MODEL } from "@/lib/coach/strength-check";
 import { resolveAgent } from "@/lib/practices/resolve";
 import { resolveRuntimeConfig } from "@/lib/practices/version-config";
@@ -750,7 +750,9 @@ export async function POST(req: NextRequest): Promise<Response> {
         // visible_chars beside output_tokens is the ratio that
         // started this: tool arguments are output tokens somebody
         // pays for and waits for and never sees.
-        logTurnShape({
+        // Measured here, written after `done` below: the numbers are
+        // the turn's, and the line itself stays off the person's wait.
+        const turnShape: TurnShape = {
           conversation_id: conversationId,
           company_id: convo.company_id,
           mode: convo.mode,
@@ -787,7 +789,7 @@ export async function POST(req: NextRequest): Promise<Response> {
           tool_pass_output_tokens: iterationShape
             .filter((i) => i.stop_reason === "tool_use")
             .reduce((n, i) => n + i.output_tokens, 0),
-        });
+        };
 
         // Bump updated_at so the list view re-sorts.
         await supabase
@@ -801,6 +803,7 @@ export async function POST(req: NextRequest): Promise<Response> {
             usage: finalUsage,
           })
         );
+        logTurnShape(turnShape);
 
         // Fire-and-forget title generation after the first exchange.
         // Passes the request signal so a client disconnect between

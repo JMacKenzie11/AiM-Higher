@@ -167,12 +167,7 @@ export function AimeeLauncher({
         title="Aimee (Ctrl+.)"
         onPointerEnter={() => void loadPanelChat()}
         onFocus={() => void loadPanelChat()}
-        onClick={() => {
-          setOpen((prev) => {
-            const next = !prev;
-            return next;
-          });
-        }}
+        onClick={() => setOpen((prev) => !prev)}
       >
         <AimeeIcon />
         {notifications.length > 0 ? (

@@ -83,7 +83,6 @@ export async function GET(
 
   const filename = `Role Description - ${sanitizeFilename(detail.fn.title)} - v${snap.versionNumber}.docx`;
 
-
   return new NextResponse(new Uint8Array(buffer), {
     status: 200,
     headers: {

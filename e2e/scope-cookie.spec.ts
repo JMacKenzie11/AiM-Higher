@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test";
 // until none has been in flight for half a second. The tests below
 // prove that a hover or a scroll sets NO cookie, so they have to wait
 // until every prefetch those gestures started has come back, not for
-// a fixed length of time. Other hosts (analytics) are left out: they
+// a fixed length of time. Other hosts (Sentry) are left out: they
 // never reach middleware and would keep the page from ever going quiet.
 function trackRequests(page: Page) {
   const origin = new URL(page.url() === "about:blank" ? "http://localhost" : page.url()).origin;
