@@ -454,11 +454,25 @@ async function main() {
   for (const feature of ["meeting_facilitation_review", "automated_commitment_tracking"]) {
     await must(db.from("company_features").upsert({ company_id: C, feature }, { onConflict: "company_id,feature", ignoreDuplicates: true }), `feature ${feature}`);
   }
-  const source = await must(
-    db.from("transcript_sources").select("id").eq("scope", "coach").eq("status", "active").limit(1).maybeSingle<{ id: string }>(),
-    "transcript source"
+  // The demo's meetings are filed under a source of Meridian's own,
+  // PAUSED so no poller ever reads its folder (there is none). Made
+  // here when missing, so the seed runs on any database, the dev clone
+  // included; it used to borrow a coach's live source, which the dev
+  // clone does not have.
+  const DEMO_FOLDER = "meridian-demo-transcripts";
+  let source = await must(
+    db.from("transcript_sources").select("id").eq("company_id", C).eq("folder_id", DEMO_FOLDER).maybeSingle<{ id: string }>(),
+    "demo transcript source"
   );
-  if (!source) throw new Error("No active coach transcript source to file the meetings under.");
+  if (!source) {
+    source = await must(
+      db.from("transcript_sources").insert({
+        company_id: C, scope: "company", kind: "team", provider: "google_drive",
+        folder_id: DEMO_FOLDER, folder_name: "Meridian demo (seeded, never polled)", status: "paused",
+      }).select("id").single<{ id: string }>(),
+      "create demo transcript source"
+    );
+  }
 
   const instance: InstanceConfig = {
     subdomain: "@",

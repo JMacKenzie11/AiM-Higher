@@ -64,8 +64,13 @@ names this file.
     action, because server actions queue behind each other.
 11. **Measure, then optimise.** `coach.turn_shape`, one JSON line per
     turn in the server log (search Vercel's logs for it), carries
-    `pre_stream_ms`, `first_text_ms`, `total_ms` and `retried`. Quote
-    those before and after a speed change.
+    `pre_stream_ms`, `first_text_ms` (when the model wrote text),
+    `first_shown_ms` (when the person saw it: later on a held-back
+    turn), `total_ms`, `retried`, `held_back`, `check_ms`, `retry_ms`,
+    per-pass `ttft_ms`, `ms` and cache reads and writes
+    (`iteration_shape`), per-tool `tool_ms`, `turn_index` and `origin`.
+    A turn that fails or is abandoned logs a line too, with `failed`.
+    Quote those before and after a speed change.
 
 ## Safety nets
 
@@ -73,7 +78,15 @@ names this file.
     does updates `route-characterisation.test.ts` on purpose, in the PR
     that makes it. Prompt hashes are regenerated only for a deliberate
     instruction change.
-13. **Run Aimee's real-model tests** before merging a change to her: 
+13. **Measure what she says is true.** A change to her tools, her
+    data or her instructions runs `npm run eval:accuracy -- <label>`
+    before and after (dev server on 3200, Meridian seeded on the dev
+    clone), and both summaries go in the PR. It drives the real route
+    through Grokbot's conversations and grades every reply against the
+    database: wrong and invented facts, false "I can't see", disputing
+    the person, wrong entity, visible self-corrections, stock phrases,
+    and time to first visible text. *`scripts/aimee-accuracy-eval.mts`.*
+14. **Run Aimee's real-model tests** before merging a change to her: 
     `aimee-panel`, `aimee-named-person`, `aimee-record-for-its-people`,
     `aimee-session-offers`, `aimee-live-state`, `coach-history`,
     `coach-memory`, `aimee-panel-memory` (`npm run e2e:build`, then
@@ -83,7 +96,7 @@ names this file.
 
 ## Guidance that comes with its data
 
-14. **A rule about a data block rides with the block.** How to use a
+15. **A rule about a data block rides with the block.** How to use a
     strengths profile, and how to voice each kind of memory note, sit
     in `prompts/guidance/` and arrive right after their block, only
     when it is there (`lib/coach/guidance-blocks.ts`). A rule that must
@@ -91,7 +104,7 @@ names this file.
     memory you were not given) stays in the base. *Enforced by
     `guidance-blocks.test.ts`: every moved rule arrives with its
     block, none without it, none twice.*
-15. **A job's instructions can be a skill.** A file in `prompts/skills/`
+16. **A job's instructions can be a skill.** A file in `prompts/skills/`
     (`name`, a one-line `when`, then the instructions), listed in every
     system prompt and loaded with `load_skill`. Write a skill when the
     instructions matter only at one moment. A rule that must hold when

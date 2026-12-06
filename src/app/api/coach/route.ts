@@ -299,7 +299,16 @@ export async function POST(req: NextRequest): Promise<Response> {
     async start(controller) {
       const preStreamMs = Math.round(performance.now() - startedAt);
       let firstTextAt: number | null = null;
+      // When the person first SAW text, which on a held-back turn is
+      // long after the model wrote it (first_text_ms).
+      let firstShownAt: number | null = null;
+      const show = (text: string) => {
+        firstShownAt ??= performance.now();
+        controller.enqueue(encodeEvent("delta", { text }));
+      };
       let retried = false;
+      let checkMs: number | null = null;
+      let retryMs: number | null = null;
       try {
         controller.enqueue(
           encodeEvent("ready", { userMessageId: userRow?.id ?? null })
@@ -334,7 +343,16 @@ export async function POST(req: NextRequest): Promise<Response> {
           iteration: number;
           output_tokens: number;
           stop_reason: string | null;
+          // Time to the pass's first token and its whole length, and
+          // how much of its prompt came from the cache: what a slow
+          // turn is made of, pass by pass.
+          ttft_ms: number | null;
+          ms: number;
+          input_tokens: number;
+          cache_read: number;
+          cache_write: number;
         }> = [];
+        const toolMs: Array<{ name: string; ms: number }> = [];
 
         const turnUsage = {
           input_tokens: 0,
@@ -398,7 +416,10 @@ export async function POST(req: NextRequest): Promise<Response> {
             { signal: abortSignal }
           );
 
+          const passStartedAt = performance.now();
+          let passFirstTokenAt: number | null = null;
           for await (const event of messageStream) {
+            if (event.type === "content_block_delta" || event.type === "content_block_start") passFirstTokenAt ??= performance.now();
             if (
               event.type === "content_block_delta" &&
               event.delta.type === "text_delta"
@@ -410,11 +431,7 @@ export async function POST(req: NextRequest): Promise<Response> {
               // changing under somebody's eyes, which is worse than
               // the fault. Held back, the turn can be checked and
               // rewritten before anybody has read a word of it.
-              if (!checkedTurn) {
-                controller.enqueue(
-                  encodeEvent("delta", { text: event.delta.text })
-                );
-              }
+              if (!checkedTurn) show(event.delta.text);
             }
           }
 
@@ -427,6 +444,11 @@ export async function POST(req: NextRequest): Promise<Response> {
             iteration: iter,
             output_tokens: final.usage.output_tokens ?? 0,
             stop_reason: final.stop_reason ?? null,
+            ttft_ms: passFirstTokenAt === null ? null : Math.round(passFirstTokenAt - passStartedAt),
+            ms: Math.round(performance.now() - passStartedAt),
+            input_tokens: final.usage.input_tokens ?? 0,
+            cache_read: final.usage.cache_read_input_tokens ?? 0,
+            cache_write: final.usage.cache_creation_input_tokens ?? 0,
           });
 
           // THE MODEL RAN OUT OF ROOM. Said out loud rather than
@@ -471,6 +493,7 @@ export async function POST(req: NextRequest): Promise<Response> {
             toolUses.map(async (tu) => {
               const tool = tools.find((t) => t.definition.name === tu.name);
               let payload: unknown;
+              const toolStartedAt = performance.now();
               if (!tool) {
                 payload = { status: "error", message: `unknown tool: ${tu.name}` };
               } else {
@@ -483,6 +506,7 @@ export async function POST(req: NextRequest): Promise<Response> {
                   payload = { status: "error", message: "tool execution failed" };
                 }
               }
+              toolMs.push({ name: tu.name, ms: Math.round(performance.now() - toolStartedAt) });
               return {
                 type: "tool_result",
                 tool_use_id: tu.id,
@@ -492,7 +516,7 @@ export async function POST(req: NextRequest): Promise<Response> {
           );
 
           // THE DISPLAY BLOCKS RIDE WITH WHAT SHE LOOKED UP (2026-11-29;
-          // docs/aimee-rules.md rule 14). Quick replies and the records
+          // docs/aimee-rules.md rule 15). Quick replies and the records
           // card are about data, so how to write them arrives after her
           // first lookup on a turn and never otherwise. In the system
           // prompt it was read on every reply and measured worse: over
@@ -578,7 +602,9 @@ export async function POST(req: NextRequest): Promise<Response> {
           // "actually" out of her questions first, by code: no retry
           // for one word (voice-check.ts).
           assistantText = dropActuallyFromQuestions(assistantText);
+          const checkStartedAt = performance.now();
           const first = await check(assistantText);
+          checkMs = Math.round(performance.now() - checkStartedAt);
           let kept = first;
           if (first.faults.length > 0) {
             console.log(
@@ -590,6 +616,7 @@ export async function POST(req: NextRequest): Promise<Response> {
               // tool calls switched off: the retry reuses the cache (it
               // paid the whole prompt uncached before, ~15k tokens) and
               // still looks nothing up. The person's cancel stops it too.
+              const retryStartedAt = performance.now();
               const retry = await client.messages.create(
                 {
                   model,
@@ -611,6 +638,7 @@ export async function POST(req: NextRequest): Promise<Response> {
               // undercounted each turn that needed one (investigation,
               // 2026-09-28).
               addUsage(turnUsage, retry.usage);
+              retryMs = Math.round(performance.now() - retryStartedAt);
               const retried = dropActuallyFromQuestions(textOf(retry.content).trim());
               // Only if it actually helped. A retry that returns
               // nothing, or no better than the first attempt, leaves
@@ -669,7 +697,7 @@ export async function POST(req: NextRequest): Promise<Response> {
           }
           // Whatever it ended up being, send it now. This is the
           // first and only text the reader gets for this turn.
-          controller.enqueue(encodeEvent("delta", { text: assistantText }));
+          show(assistantText);
         }
 
         // The reply is already on the person's screen. If saving it
@@ -784,8 +812,16 @@ export async function POST(req: NextRequest): Promise<Response> {
           // a checked turn was sent back (2026-11-14).
           pre_stream_ms: preStreamMs,
           first_text_ms: firstTextAt === null ? null : Math.round(firstTextAt - startedAt),
+          // What the person waited, which is the number that matters.
+          first_shown_ms: firstShownAt === null ? null : Math.round(firstShownAt - startedAt),
           total_ms: Math.round(performance.now() - startedAt),
           retried,
+          held_back: checkedTurn ?? null,
+          check_ms: checkMs,
+          retry_ms: retryMs,
+          tool_ms: toolMs,
+          turn_index: history.filter((m) => m.role === "user").length,
+          origin: convo.origin ?? null,
           tool_pass_output_tokens: iterationShape
             .filter((i) => i.stop_reason === "tool_use")
             .reduce((n, i) => n + i.output_tokens, 0),
@@ -841,6 +877,24 @@ export async function POST(req: NextRequest): Promise<Response> {
         } catch {
           // Controller may already be closed.
         }
+        // The slowest turns are the ones people give up on, and they
+        // used to leave no line at all.
+        logTurnShape({
+          conversation_id: conversationId,
+          company_id: convo.company_id,
+          mode: convo.mode,
+          model,
+          failed: abortSignal.aborted ? "aborted" : "error",
+          error: abortSignal.aborted ? null : message.slice(0, 300),
+          pre_stream_ms: preStreamMs,
+          first_text_ms: firstTextAt === null ? null : Math.round(firstTextAt - startedAt),
+          first_shown_ms: firstShownAt === null ? null : Math.round(firstShownAt - startedAt),
+          total_ms: Math.round(performance.now() - startedAt),
+          retried,
+          held_back: checkedTurn ?? null,
+          turn_index: history.filter((m) => m.role === "user").length,
+          origin: convo.origin ?? null,
+        });
         try {
           controller.close();
         } catch {
