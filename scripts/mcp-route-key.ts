@@ -74,11 +74,11 @@ async function main(): Promise<void> {
   const vercel = dev
     ? null
     : createVercelClient({
-        token: process.env.VERCEL_TOKEN ?? fail("VERCEL_TOKEN is not set."),
-        projectId: process.env.VERCEL_PROJECT_ID ?? fail("VERCEL_PROJECT_ID is not set."),
+        token: process.env.VERCEL_TOKEN || fail("VERCEL_TOKEN is not set."),
+        projectId: process.env.VERCEL_PROJECT_ID || fail("VERCEL_PROJECT_ID is not set."),
         // The team, from the env or the repo's own Vercel link.
         teamId:
-          process.env.VERCEL_TEAM_ID ??
+          process.env.VERCEL_TEAM_ID ||
           (JSON.parse(readFileSync(".vercel/project.json", "utf8")) as { orgId?: string }).orgId,
       });
 

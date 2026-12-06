@@ -88,7 +88,7 @@ async function main() {
   const password = required("SEED_USER_PASSWORD");
   const fullName = required("SEED_USER_NAME");
   const companyName = required("SEED_USER_COMPANY");
-  const role = (process.env.SEED_USER_ROLE ?? "team_member").trim();
+  const role = (process.env.SEED_USER_ROLE || "team_member").trim();
   const position = process.env.SEED_USER_POSITION?.trim() || null;
 
   if (role !== "team_member" && role !== "company_admin") {

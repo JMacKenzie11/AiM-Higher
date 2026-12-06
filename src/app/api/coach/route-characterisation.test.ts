@@ -310,6 +310,7 @@ describe("setup", () => {
   it("reports how long setup took, the wait for first text, and whether the reply was sent back", async () => {
     const { logTurnShape } = await import("@/lib/coach/turn-shape");
     await post();
+    expect(logTurnShape).toHaveBeenCalledTimes(1);
     const shape = vi.mocked(logTurnShape).mock.calls[0][0] as Row;
     expect(shape.pre_stream_ms).toEqual(expect.any(Number));
     expect(shape.first_text_ms).toEqual(expect.any(Number));

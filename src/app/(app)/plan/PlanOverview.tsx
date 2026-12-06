@@ -18,8 +18,8 @@ import styles from "./plan-overview.module.css";
 // ORDER (Jason, 2026-12-06). Focus areas, goals and priorities in the
 // order Details shows them (the cascade's own), so switching views
 // never rearranges anything. Commitments run down each priority by due
-// date, kept and open together: the spine reads as a timeline, kept at
-// the top, then what is late, then what is still to come.
+// date alone, kept and open together, so the spine reads as a
+// timeline of the quarter.
 
 type Props = {
   cascade: Cascade;
@@ -41,7 +41,7 @@ export function PlanOverview({ cascade, commitments, quarterLabel, todayIso }: P
 
   return (
     <div className={styles.frame}>
-      <PanZoomTree title="Goals & Priorities">
+      <PanZoomTree title="Goals & Priorities" clearControls>
         <ul className={styles.sfaRow}>
           {cascade.sfas.map((sfa) => (
             <li key={sfa.id} className={styles.sfaCol}>
@@ -109,11 +109,8 @@ function Branch({
       {direct.length > 0 ? (
         <li className={styles.goalCol}>
           <div className={styles.directLabel} data-testid="plan-overview-direct">
-            <span className={styles.eyebrow}>Not under a goal</span>
-            <span className={styles.directCount}>
-              {direct.length} {direct.length === 1 ? "priority" : "priorities"} linked straight to the
-              focus area
-            </span>
+            <span className={styles.eyebrow}>Not linked to a goal</span>
+            <span className={styles.directCount}>{direct.length}</span>
           </div>
           <Priorities priorities={direct} ctx={ctx} />
         </li>

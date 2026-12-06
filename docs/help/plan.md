@@ -16,11 +16,11 @@ Click the name of any Focus Area, Goal or Priority and it opens in a panel on th
 
 A commitment that repeats weekly counts once for every week it's closed out, so a standing commitment kept for six weeks moves the bar six times.
 
-The Goal in the middle is optional. A Priority can sit straight under a Focus Area when that Focus Area is just this quarter's push. Priorities placed that way come after its Goals, under a bar that says *Priorities not under a goal*, and count toward its progress the same way a Goal does.
+The Goal in the middle is optional. A Priority can sit straight under a Focus Area when that Focus Area is just this quarter's push. Priorities placed that way come after its Goals, under a heading that says *Not linked to a goal*, and count toward its progress the same way a Goal does.
 
 ## Details and Overview
 
-The switch at the top right changes how the plan is shown. **Details** is the page described above. **Overview** puts the whole quarter on one chart: Focus Areas side by side across the top, each one's Goals underneath, each Goal's Priorities under it, and each Priority's commitments down a line beside it. Kept commitments have a green tick; open ones that are late say so in red. Priorities with no Goal have their own column at the end of their Focus Area, headed *Not under a goal*.
+The switch at the top right changes how the plan is shown. **Details** is the page described above. **Overview** puts the whole quarter on one chart: Focus Areas side by side across the top, each one's Goals underneath, each Goal's Priorities under it, and each Priority's commitments down a line beside it. Kept commitments have a green tick; open ones that are late say so in red. Priorities with no Goal have their own column at the end of their Focus Area, headed *Not linked to a goal*.
 
 The chart works like the Functional Chart. Use **+** and **−**, or hold Ctrl (⌘ on a Mac) and scroll, to zoom; drag to move around; and the fit button to see all of it again. A big plan opens small, so zoom in to read it. **Full screen** gives it the whole window; press Escape or *Exit full screen* to come back. Click any Focus Area, Goal or Priority to open it, the same as in Details.
 

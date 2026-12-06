@@ -97,7 +97,9 @@ test("a link to a goal's row lands on /plan with the goal in view, and the Overv
   await page.getByTestId("plan-view-overview").click();
   await expect(page).toHaveURL(/[?&]view=overview/, { timeout: 30_000 });
   await expect(page.getByTestId("plan-view-overview")).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("link", { name: goalTitle, exact: true })).toBeVisible({ timeout: 30_000 });
+  // By id, not by name: on the tree a goal's link also holds its
+  // "Goal" label and owner, so its name is more than the title.
+  await expect(page.locator(`[data-plan-item="goal:${goalId}"]`)).toBeVisible({ timeout: 30_000 });
   await page.getByTestId("plan-view-details").click();
   await expect(page).not.toHaveURL(/view=overview/, { timeout: 30_000 });
 
