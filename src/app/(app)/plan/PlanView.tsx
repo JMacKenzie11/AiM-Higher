@@ -13,7 +13,9 @@ import { getPlanCommitments } from "@/lib/commitments/service";
 import { loadLinkablePriorities } from "@/lib/commitments/linkable-priorities";
 import { getQuartersForCompany } from "@/lib/quarters/service";
 import { StatusChip } from "@/components/plan/StatusChip";
-import { ProgressBar } from "@/components/plan/ProgressBar";
+import { ProgressRing } from "@/components/plan/ProgressRing";
+import { OwnerAvatar } from "@/components/plan/OwnerAvatar";
+import tiles from "@/components/plan/plan-tiles.module.css";
 import { QuarterSwitcher } from "./QuarterSwitcher";
 import { LinkGoalToSfaSelect } from "./LinkGoalToSfaSelect";
 import { SortableSfaList, SfaDragHandle } from "./SortableSfaList";
@@ -158,6 +160,7 @@ export async function PlanView({
     todayIso: planCommitments.todayIso,
     currentUserId: session.profile.id,
     isAdmin,
+    thisFriday: planCommitments.thisFriday,
   };
   const actionPlanFor = (priorityId: string): ActionPlanProps => ({
     commitments: planCommitments.byPriority[priorityId] ?? [],
@@ -245,10 +248,11 @@ export async function PlanView({
                   </div>
                   <div className={styles.summaryEnd}>
                     <StatusChip status={sfa.status} />
-                    <ProgressBar
-                      percent={sfa.percent}
-                      label="No progress yet"
-                    />
+                    {/* The band's number, big and chartreuse, as on
+                        the Scoreboard's navy panels. */}
+                    <span className={sfa.percent === null ? styles.bandPercentNone : styles.bandPercent}>
+                      {sfa.percent === null ? "No progress yet" : `${Math.round(sfa.percent)}%`}
+                    </span>
                     {isAdmin ? (
                       <SfaAddMenu
                         sfaId={sfa.id}
@@ -281,6 +285,7 @@ export async function PlanView({
                             open
                           >
                             <summary className={styles.goalSummary}>
+                              <ProgressRing id={goal.id} percent={goal.percent} label="No priorities yet" />
                               <div className={styles.summaryMain}>
                                 <span className={styles.levelLabel}>
                                   Goal
@@ -288,7 +293,8 @@ export async function PlanView({
                                 <PlanItemLink kind="goal" id={goal.id} className={styles.goalTitle}>
                                   {goal.title}
                                 </PlanItemLink>
-                                <span className={styles.rowMeta}>
+                                <span className={`${styles.rowMeta} ${tiles.person}`}>
+                                  <OwnerAvatar name={goal.owner?.full_name} size="xs" />
                                   {goal.owner?.full_name ?? "Unassigned"}
                                   {goal.target_date
                                     ? ` · Target ${goal.target_date}`
@@ -297,10 +303,6 @@ export async function PlanView({
                               </div>
                               <div className={styles.summaryEnd}>
                                 <StatusChip status={goal.status} />
-                                <ProgressBar
-                                  percent={goal.percent}
-                                  label="No priorities yet"
-                                />
                               </div>
                             </summary>
                             <div className={styles.goalBody}>
@@ -374,6 +376,7 @@ export async function PlanView({
                       id={goalAnchorId(goal.id)}
                       className={styles.goalItem}
                     >
+                      <ProgressRing id={goal.id} percent={goal.percent} label="No priorities yet" />
                       <div className={styles.summaryMain}>
                         <span className={styles.levelLabel}>
                           Goal
@@ -381,17 +384,14 @@ export async function PlanView({
                         <PlanItemLink kind="goal" id={goal.id} className={styles.goalTitle}>
                           {goal.title}
                         </PlanItemLink>
-                        <span className={styles.rowMeta}>
+                        <span className={`${styles.rowMeta} ${tiles.person}`}>
+                          <OwnerAvatar name={goal.owner?.full_name} size="xs" />
                           {goal.owner?.full_name ?? "Unassigned"}
                           {goal.target_date ? ` · Target ${goal.target_date}` : ""}
                         </span>
                       </div>
                       <div className={styles.summaryEnd}>
                         <StatusChip status={goal.status} />
-                        <ProgressBar
-                          percent={goal.percent}
-                          label="No priorities yet"
-                        />
                         {isAdmin ? (
                           <LinkGoalToSfaSelect
                             goalId={goal.id}

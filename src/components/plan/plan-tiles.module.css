@@ -1,0 +1,216 @@
+/* The navy tiles on Goals & Priorities (Jason, 2026-12-05; option B
+   of https://claude.ai/artifact/KRTcwLYcZJ6y89L74qYT7c). The
+   Scoreboard's split tile, small: a priority's number in chartreuse
+   on a navy panel beside it, a goal's progress as a ring, owners as
+   initials. Navy is --aims-navy, not --surface, as on SplitTile: it
+   stays navy in the dark theme, where --surface turns navy itself. */
+
+/* ---- Owner initials ---- */
+.avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.avatarXs {
+  width: 20px;
+  height: 20px;
+  font-size: 8px;
+}
+
+.avatarNavy {
+  background: var(--aims-navy);
+  color: var(--aims-white);
+}
+
+.avatarCobalt {
+  background: var(--aims-cobalt);
+  color: var(--aims-white);
+}
+
+.avatarSky {
+  background: var(--aims-sky);
+  color: var(--aims-midnight);
+}
+
+/* A name with its initials before it. */
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* ---- A goal's ring ---- */
+.ring {
+  flex: none;
+}
+
+.ringTrack {
+  stroke: var(--border);
+}
+
+.ringText {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 12px;
+  fill: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- A priority as a split tile ---- */
+.tile {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  list-style: none;
+}
+
+.tile + .tile {
+  margin-top: var(--space-3);
+}
+
+.side {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--aims-navy);
+  color: var(--aims-white);
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* The cobalt glow in the panel's corner, as on SplitTile. */
+.side::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 140px;
+  height: 140px;
+  bottom: -90px;
+  left: -60px;
+  border-radius: 50%;
+  background: var(--aims-cobalt);
+  filter: blur(40px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.percent {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--aims-chartreuse);
+  font-variant-numeric: tabular-nums;
+}
+
+.percentNone {
+  color: var(--aims-sky);
+}
+
+.done {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--aims-sky);
+}
+
+.side > :last-child {
+  margin-top: 8px;
+}
+
+.body {
+  min-width: 0;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bodyTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.bodyMain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+/* A phone stacks the tile, as every split tile does: the panel a
+   strip across the top, its number, "done" and the status in a row. */
+@media (max-width: 640px) {
+  .tile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+  }
+  .side > :last-child {
+    margin-top: 0;
+    margin-left: auto;
+  }
+  .percent {
+    font-size: 22px;
+  }
+}
+
+/* ---- The action plan's groups: Late, This week, Later ---- */
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-heading);
+}
+
+.groupHead::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--aims-sky);
+}
+
+.groupLate {
+  color: var(--aims-danger);
+}
+
+.groupLate::before {
+  background: var(--aims-danger);
+}
+
+.groupThisWeek::before {
+  background: var(--aims-chartreuse);
+  box-shadow: 0 0 0 3px var(--aims-chartreuse-tint);
+}

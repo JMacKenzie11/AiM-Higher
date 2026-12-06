@@ -1453,6 +1453,9 @@ a.fromMeetingChip:hover {
 .rowCompact > :nth-child(1) {
   grid-area: circle;
   align-self: start;
+  /* Its own 28px, not the 40px column: stretched, the circle was an
+     oval. */
+  justify-self: start;
 }
 .rowCompact > :nth-child(2) {
   grid-area: delete;
@@ -1491,59 +1494,91 @@ a.fromMeetingChip:hover {
   justify-self: start;
 }
 
-/* On a phone the stacked row is a wrapping line rather than a grid:
-   the tick and the text on top, the text taking everything beside the
-   tick, then owner, date and status (and delete and the clarity dot)
-   flowing along the line below. Grid columns beside the text
-   left it a column one word wide inside a card on /plan, and empty
-   ones under it squeezed the owner into the date (Jason, 2026-12-05). */
-@media (max-width: 640px) {
-  .rowCompact {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: var(--space-2);
-    row-gap: var(--space-2);
-  }
-  .rowCompact > * {
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-  .rowCompact > :nth-child(1) {
-    order: 1;
-    flex: 0 0 40px;
-  }
-  .rowCompact > :nth-child(4) {
-    order: 2;
-    flex: 1 1 calc(100% - 40px - var(--space-2));
-  }
-  /* The second line: owner, date, status, then the clarity dot and
-     delete, pushed to its right end. Those two go LAST so that when the
-     line is full it is they that wrap, never the date. The line
-     starts under the tick, not indented under the text: inside a card
-     on /plan the indent alone was enough to wrap the date. */
+/* The stacked row is a wrapping line, not a grid, at every width
+   (the navy tiles, Jason 2026-12-05): the tick and the text on top,
+   the text taking everything beside the tick, then owner, date and
+   status (and the clarity dot and delete) along the line below. As a
+   grid, the hidden-until-hover delete and dot columns held 80px
+   between the tick and the text; on a phone, columns beside the text
+   left it one word wide inside a card on /plan. */
+.rowCompact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: var(--space-2);
+}
+.rowCompact > * {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.rowCompact > :nth-child(1) {
+  order: 1;
+  flex: 0 0 auto;
+}
+.rowCompact > :nth-child(4) {
+  order: 2;
+  flex: 1 1 calc(100% - 28px - var(--space-2));
+}
+/* The second line: owner, date, status, then the clarity dot and
+   delete, pushed to its right end. Those two go LAST so that when the
+   line is full it is they that wrap, never the date. */
+.rowCompact > :nth-child(5) {
+  order: 3;
+}
+.rowCompact > :nth-child(7) {
+  order: 4;
+}
+.rowCompact > :nth-child(8) {
+  order: 5;
+}
+.rowCompact > :nth-child(3) {
+  order: 6;
+  margin-left: auto;
+}
+.rowCompact > :nth-child(2) {
+  order: 7;
+}
+/* What opens under a row (the resolve strips, the clarity panel)
+   stays under it, on a line of its own. */
+.rowCompact > :nth-child(n + 9) {
+  order: 8;
+  flex-basis: 100%;
+}
+
+/* Wider than a phone, the second line starts under the text. On a
+   phone it starts under the tick: inside a card the indent alone
+   wrapped the date. */
+@media (min-width: 641px) {
   .rowCompact > :nth-child(5) {
-    order: 3;
+    margin-left: calc(28px + var(--space-2));
   }
-  .rowCompact > :nth-child(7) {
-    order: 4;
-  }
-  .rowCompact > :nth-child(8) {
-    order: 5;
-  }
-  .rowCompact > :nth-child(3) {
-    order: 6;
-    margin-left: auto;
-  }
-  .rowCompact > :nth-child(2) {
-    order: 7;
-  }
-  /* What opens under a row (the resolve strips, the clarity panel)
-     stays under it, on a line of its own. */
-  .rowCompact > :nth-child(n + 9) {
-    order: 8;
-    flex-basis: 100%;
-  }
+}
+
+/* The stacked rows in the navy tiles' colours (2026-12-05): an open
+   commitment's circle in cobalt rather than grey, a kept one filled
+   chartreuse with a midnight check, as on the Hours Back scorecard.
+   A late one too: its group heading and red date already say it's
+   late (quiet-rows' one signal per fact). The owner's initials sit
+   before the name. */
+.rowCompact .resolveCircle:not(.resolveCircleChecked):not(.resolveCircleClosed) {
+  border-color: var(--aims-cobalt);
+}
+
+.rowCompact .resolveCircleChecked {
+  background: var(--aims-chartreuse);
+  border-color: var(--aims-chartreuse);
+}
+
+.rowCompact .resolveCircleChecked .checkmark {
+  color: var(--aims-midnight);
+}
+
+.rowCompact .rowOwner,
+.rowCompact .rowOwnerButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 button.fromIssuePill {
