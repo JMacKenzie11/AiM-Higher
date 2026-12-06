@@ -1,5 +1,6 @@
 "use client";
 
+import { OwnerAvatar } from "@/components/plan/OwnerAvatar";
 import Link from "next/link";
 import { useState, useTransition, useMemo, useEffect } from "react";
 import {
@@ -673,6 +674,7 @@ export function CommitmentRow({
         setPickingOwner={setPickingOwner}
         reassignTo={reassignTo}
         pending={pending}
+        withAvatar={inDrawer || compact}
       />
 
       {hidePriority ? (
@@ -1106,6 +1108,7 @@ function OwnerCell({
   setPickingOwner,
   reassignTo,
   pending,
+  withAvatar = false,
 }: {
   commitment: CommitmentWithMeta;
   roster: Array<Pick<Profile, "id" | "full_name">>;
@@ -1117,7 +1120,11 @@ function OwnerCell({
   setPickingOwner: (b: boolean) => void;
   reassignTo: (id: string) => void;
   pending: boolean;
+  // The stacked rows (the drawer, an action plan on /plan) show the
+  // owner's initials before the name: the navy tiles (2026-12-05).
+  withAvatar?: boolean;
 }) {
+  const avatar = withAvatar ? <OwnerAvatar name={commitment.owner?.full_name} size="xs" /> : null;
   const canClaim =
     commitment.owner_id === null && !isAdmin && !canReassign && !readOnly;
   const pickerRoster = useMemo(
@@ -1170,6 +1177,7 @@ function OwnerCell({
         disabled={pending}
         aria-label={`Reassign owner from ${commitment.owner?.full_name ?? "owner"}`}
       >
+        {avatar}
         {commitment.owner?.full_name ?? "—"}
       </button>
     );
@@ -1177,6 +1185,7 @@ function OwnerCell({
 
   return (
     <span className={styles.rowOwner}>
+      {avatar}
       {commitment.owner?.full_name ?? "—"}
     </span>
   );

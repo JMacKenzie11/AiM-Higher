@@ -1232,3 +1232,50 @@
     padding-left: var(--space-2);
   }
 }
+
+/* ---- The navy tiles (Jason, 2026-12-05) ----
+   The band's number, big and chartreuse on navy as on the Scoreboard,
+   in place of its bar. Chartreuse is 9:1 on navy. */
+.bandPercent {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--aims-chartreuse);
+  font-variant-numeric: tabular-nums;
+}
+
+.bandPercentNone {
+  font: var(--text-body-sm);
+  color: var(--aims-sky);
+}
+
+/* A goal's ring sits before its title, on a phone too: stacked above
+   it, the ring read as a row of its own. */
+.goalSummary,
+.goalItem {
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .goalSummary,
+  .orphanCard .goalItem {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .goalSummary > .summaryMain,
+  .orphanCard .goalItem > .summaryMain {
+    flex: 1 1 180px;
+  }
+  .bandPercent {
+    font-size: 24px;
+  }
+}
+
+/* The priority tiles inside a goal or a focus area: a little air
+   from the goal rows around them. */
+.rowList > li[data-testid="plan-priority-row"] {
+  margin-top: var(--space-3);
+}

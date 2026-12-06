@@ -8,9 +8,9 @@ Your company's plan for the quarter: Focus Areas at the top, Goals under them, a
 
 ## Reading the plan
 
-Each Priority shows how many commitments are still **open** on it, which is what's left to do. The bar beside it shows how much is already done. That's why a Priority can say "1 open commitment" and 50% at the same time.
+Each Priority is a small tile. The big number on its navy panel is how much is already done, with its status underneath. Beside it, the Priority says how many commitments are still **open** on it, which is what's left to do. That's why a Priority can say "1 open commitment" and 50% at the same time. A Goal shows the same thing as a ring, and a Focus Area as the number in its header.
 
-Click **"3 open commitments"** under a Priority to see its **Action Plan** right there: the commitments still open on it, with *Add a commitment* at the foot. Tick, reschedule or open one the same way as on Commitments. *Expand all* opens every Action Plan at once; *Collapse all* folds them away again.
+Click **"3 open commitments"** under a Priority to see its **Action Plan** right there: the commitments still open on it, sorted under *Late*, *This week* and *Later*, with *Add a commitment* at the foot. Tick, reschedule or open one the same way as on Commitments. *Expand all* opens every Action Plan at once; *Collapse all* folds them away again.
 
 Click the name of any Focus Area, Goal or Priority and it opens in a panel on the right, with the plan still behind it. A Priority's panel shows its whole Action Plan, including what was done in earlier weeks. Open a commitment from there and *Back to the quarterly priority* at the top takes you back. A Goal's panel lists its Priorities and a Focus Area's lists what sits under it, and clicking one of those opens it in the same panel. Press Escape, click the X or click outside the panel to close it.
 
