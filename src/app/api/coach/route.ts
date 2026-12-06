@@ -128,11 +128,17 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
-  const { data: convo } = await supabase
-    .from("coaching_conversations")
-    .select("*")
-    .eq("id", conversationId)
-    .maybeSingle<CoachingConversation>();
+  // The conversation and the caller's access to it, read together
+  // (2026-12-05): neither needs the other, and one after the other
+  // cost a round trip on every turn.
+  const [{ data: convo }, access] = await Promise.all([
+    supabase
+      .from("coaching_conversations")
+      .select("*")
+      .eq("id", conversationId)
+      .maybeSingle<CoachingConversation>(),
+    getAccessForConversation(conversationId, session.profile.id),
+  ]);
   if (!convo) {
     return new Response("Conversation not found", { status: 404 });
   }
@@ -140,10 +146,6 @@ export async function POST(req: NextRequest): Promise<Response> {
   // read-share may not (they get a legible 403 rather than a raw
   // policy denial from the insert below). Non-sharees get 403 too
   // — 404 would leak existence to a probe attempt.
-  const access = await getAccessForConversation(
-    conversationId,
-    session.profile.id
-  );
   if (access !== "owner" && access !== "write") {
     return new Response("Forbidden", { status: 403 });
   }
@@ -151,6 +153,35 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (attachments.length > 0 && !convo.practice_id) {
     return new Response("Files can be attached in agent conversations only", { status: 400 });
   }
+
+  // SETUP STARTS NOW, WHILE THE MESSAGE IS SAVED (2026-12-05). The
+  // agent, the context, the help, the offers and the tools need
+  // nothing from this turn's message, so they are read alongside the
+  // save and the history read below instead of after them. Only the
+  // messages wait for the history (prepareTurn). On the rare early
+  // returns below (a saved opener, a failed save) the reads finish
+  // unused and nothing is sent.
+  const agentResolved = resolveAgent(convo.practice_id).then(async (practice) => ({
+    practice,
+    agentConfig: practice ? await resolveRuntimeConfig(practice, convo.agent_version_id ?? null) : null,
+  }));
+  let historyIn!: (rows: Array<Pick<CoachingMessage, "role" | "content">>) => void;
+  const historyReady = new Promise<Array<Pick<CoachingMessage, "role" | "content">>>((resolve) => {
+    historyIn = resolve;
+  });
+  const turnReady = prepareTurn({
+    convo,
+    session,
+    supabase,
+    access,
+    agent: agentResolved,
+    history: historyReady,
+    isGenerateOpener,
+    pageContext: body.pageContext,
+  });
+  // Awaited below; this only keeps a failure on an early return from
+  // going unhandled.
+  turnReady.catch(() => {});
 
   // ONE OPENER PER CONVERSATION. A second request to open a
   // conversation that already has one gets the saved opener back,
@@ -233,13 +264,9 @@ export async function POST(req: NextRequest): Promise<Response> {
   // company/person context is re-injected every send and grounds
   // the model regardless.
   const HISTORY_LIMIT = 200;
-  // The agent this conversation runs on, resolved alongside the
-  // history read. Its config comes from the conversation's OWN pinned
+  // The agent this conversation runs on, resolved above alongside the
+  // save. Its config comes from the conversation's OWN pinned
   // version, never the agent's live pointer (version-config.ts).
-  const agentResolved = resolveAgent(convo.practice_id).then(async (practice) => ({
-    practice,
-    agentConfig: practice ? await resolveRuntimeConfig(practice, convo.agent_version_id ?? null) : null,
-  }));
   const [{ data: recentRows }, { practice, agentConfig }] = await Promise.all([
     supabase
       .from("coaching_messages")
@@ -284,17 +311,8 @@ export async function POST(req: NextRequest): Promise<Response> {
       "Coach isn't configured yet — ANTHROPIC_API_KEY is missing on the server."
     );
   }
-  const { model, systemPromptText, messages, tools, toolDefs, checkedTurn } = await prepareTurn({
-    convo,
-    session,
-    supabase,
-    access,
-    practice,
-    agentConfig,
-    history,
-    isGenerateOpener,
-    pageContext: body.pageContext,
-  });
+  historyIn(history);
+  const { model, systemPromptText, messages, tools, toolDefs, checkedTurn } = await turnReady;
   const client = new Anthropic({ apiKey });
 
   const stream = new ReadableStream<Uint8Array>({
