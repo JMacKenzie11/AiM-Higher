@@ -57,6 +57,15 @@ then `rm -rf` it; check first that nothing untracked is in there.
 typecheck`, `lint` or `test` is local green. Useful while working, never
 evidence that a gate passed.
 
+**Every PR gets a code review in CI, and its findings are answered
+before merge.** `.github/workflows/code-review.yml` reviews each PR
+into main once it is out of draft and posts inline comments. It is
+advisory, not a gate: a review with findings still runs green. Each
+finding is either fixed in the PR or answered in a reply saying why
+not, and the report says which: `Review: 3 findings, 2 fixed, 1
+answered`. A run skipped for a missing key is reported as skipped,
+never as clean.
+
 ## Scope
 
 **One change in flight per surface.** A surface is a table's policies, a

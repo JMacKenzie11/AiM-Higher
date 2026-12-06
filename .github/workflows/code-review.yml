@@ -1,0 +1,66 @@
+# A Claude code review on every PR into main (Jason, 2026-12-05).
+#
+# It reads the diff and posts its findings as inline comments on the PR.
+# Advisory, not a gate: the job goes red only if the review itself
+# breaks, never because it found something. Findings are fixed or
+# answered in the PR before it merges (CLAUDE.md, Gates).
+#
+# Its own workflow rather than a step in checks.yml, for the same
+# reason as docs.yml: it needs the pull request, and checks.yml also
+# runs on plain pushes.
+#
+# Needs the ANTHROPIC_API_KEY repository secret. Without it the review
+# step is skipped with a notice, so a missing key never turns every PR
+# red. Each review is billed to that key.
+#
+# Drafts are skipped; marking a PR ready for review runs it. Pushes to
+# an open PR run it again, but the review plugin itself skips a PR it
+# has already commented on, so a PR is normally reviewed once.
+
+name: Code review
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, ready_for_review, reopened]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      id-token: write
+    steps:
+      - name: Check for the API key
+        id: key
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" = "true" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::ANTHROPIC_API_KEY is not set, so the code review was skipped."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+        if: steps.key.outputs.present == 'true'
+        with:
+          fetch-depth: 1
+
+      - name: Review
+        if: steps.key.outputs.present == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          plugin_marketplaces: "https://github.com/anthropics/claude-plugins-official.git"
+          plugins: "code-review@claude-plugins-official"
+          prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
+          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
