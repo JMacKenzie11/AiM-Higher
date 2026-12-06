@@ -34,7 +34,7 @@ test("a priority whose goal was archived says so", async ({ page }) => {
   });
   await expect(standalone).toBeVisible({ timeout: 30_000 });
 
-  const rows = standalone.locator("li");
+  const rows = standalone.getByTestId("plan-priority-row");
   const withChip = rows.filter({ hasText: "Original goal archived" });
   const rowCount = await rows.count();
   const chipCount = await withChip.count();
@@ -54,13 +54,13 @@ test("a priority whose goal was archived says so", async ({ page }) => {
     neverLinked.filter({ hasText: "Original goal archived" })
   ).toHaveCount(0);
 
-  // ---- and it follows through to the priority's own page ---------
-  await withChip.first().getByRole("link").first().click();
-  await expect(page).toHaveURL(/\/plan\/priority\//, { timeout: 30_000 });
+  // ---- and it follows through to the priority's drawer ------------
+  await withChip.first().locator("a[data-plan-item]").first().click();
+  const drawer = page.getByTestId("drawer-panel");
+  await expect(drawer).toBeVisible({ timeout: 30_000 });
 
-  await expect(page.getByText("Original goal archived").first()).toBeVisible();
+  await expect(drawer.getByText("Original goal archived").first()).toBeVisible();
   // The link #274 removed stays removed. Saying the goal is archived
   // and then linking to it would be worse than either alone.
-  await expect(page.getByRole("link", { name: /^Goal:/ })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Back to goal/i })).toHaveCount(0);
+  await expect(drawer.getByRole("button", { name: /^Goal:/ })).toHaveCount(0);
 });

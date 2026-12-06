@@ -1,4 +1,4 @@
-import { test, expect, signIn, users, simplifyOn } from "./fixtures";
+import { test, expect, signIn, users, simplifyOn, openPlanAdd } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 // Scoped into a company that actually HAS measures, because the
@@ -102,6 +102,9 @@ test("no form control on a phone is small enough to zoom Safari", async ({
     // The Team page's form opens from Add a person under the
     // "adds-on-top" switch (change 6): open it, so its fields are
     // measured.
+    // The plan's add forms open in the drawer, mounted only while open
+    // (2026-12-05): open one, so its fields are measured.
+    if (path === "/plan") await openPlanAdd(page, "goal");
     if (path === "/people" && simplifyOn("adds-on-top")) {
       await page.getByRole("button", { name: "Add a person", exact: true }).click();
       await expect(page.getByTestId("drawer-panel")).toBeVisible({ timeout: 30_000 });

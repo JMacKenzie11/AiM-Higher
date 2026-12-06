@@ -17,6 +17,7 @@ import { TermTooltip } from "@/components/ui/TermTooltip";
 import type { Profile } from "@/lib/types";
 import styles from "../people.module.css";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
+import { planItemHref } from "@/lib/plan/item-href";
 
 export const metadata = { title: "Scorecard" };
 
@@ -232,7 +233,7 @@ export default async function PersonScorecardPage({ params }: PageProps) {
                       <td className={styles.mutedCell}>
                         {commitment.priority ? (
                           <Link
-                            href={`/plan/priority/${commitment.priority.id}`}
+                            href={planItemHref("priority", commitment.priority.id)}
                             className={styles.personLink}
                           >
                             {commitment.priority.title}
@@ -300,7 +301,7 @@ export default async function PersonScorecardPage({ params }: PageProps) {
                         <td className={styles.mutedCell}>
                           {commitment.priority ? (
                             <Link
-                              href={`/plan/priority/${commitment.priority.id}`}
+                              href={planItemHref("priority", commitment.priority.id)}
                               className={styles.personLink}
                             >
                               {commitment.priority.title}

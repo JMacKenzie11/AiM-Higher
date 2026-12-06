@@ -1,39 +1,45 @@
-import { isAdminForCompany } from "@/lib/auth/permissions";
+import {
+  canOwnWorkIn,
+  canWriteOwnedRow,
+  isAdminForCompany,
+} from "@/lib/auth/permissions";
 import Link from "next/link";
 import { MobileAddMenu } from "./MobileAddMenu";
 import { PlanAddDrawers } from "./PlanAddDrawers";
 import { PlusIcon } from "../../../components/ui/PlusIcon";
 import type { requireProfile } from "@/lib/auth/current-user";
-import { getCascade } from "@/lib/plan/service";
+import { getCascade, type CascadePriority } from "@/lib/plan/service";
+import { getPlanCommitments } from "@/lib/commitments/service";
 import { getQuartersForCompany } from "@/lib/quarters/service";
 import { StatusChip } from "@/components/plan/StatusChip";
 import { ProgressBar } from "@/components/plan/ProgressBar";
 import { QuarterSwitcher } from "./QuarterSwitcher";
-import { AddGoalForm } from "./AddGoalForm";
-import { AddPriorityForm } from "./AddPriorityForm";
 import { LinkGoalToSfaSelect } from "./LinkGoalToSfaSelect";
 import { SortableSfaList, SfaDragHandle } from "./SortableSfaList";
 import { LinkPriorityToParentSelect } from "./LinkPriorityToParentSelect";
-import { CascadePriorityRow } from "./CascadePriorityRow";
+import { CascadePriorityRow, type ActionPlanProps } from "./CascadePriorityRow";
 import { formatParentRef, NO_PARENT } from "@/lib/plan/parent-ref";
 import { PlanCascadeController } from "./PlanCascadeController";
-import { addPanelId, goalAnchorId, sfaAnchorId } from "./cascade-anchor";
+import { goalAnchorId, sfaAnchorId } from "./cascade-anchor";
 import { SfaAddMenu } from "./SfaAddMenu";
+import { PlanAddButton, PlanDrawerBridge, PlanItemLink } from "./PlanDrawerBits";
+import type { NewCommitmentContext, PlanDrawerData } from "@/components/work-drawer/context";
 import styles from "./plan.module.css";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
-import { getCompanyBasics } from "@/lib/companies/basics";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
-import { thisFriday } from "@/lib/dates";
-import { fromMeeting } from "@/lib/meeting/return";
 
 // Goals & Priorities' working part (Section 8.3): everything under the
 // page header. /plan renders it in its PageShell and the weekly
 // meeting's Strategy step renders it in the meeting, so the two are
 // one surface and cannot drift apart. `q` is the quarter picked in
-// the switcher; none means the open one. `from` is the meeting's
-// address when the meeting shows it, carried on every link into a
-// focus area, goal or priority so that page offers the way back.
+// the switcher; none means the open one.
+//
+// A focus area, goal or priority opens in the work drawer, over the
+// plan, and so does every Add (Jason, 2026-12-05). `open` is the item
+// a link asked for (/plan?open=priority:<id>, where the old detail
+// pages redirect): with no quarter picked, a priority's own quarter is
+// shown, so the priority is on the page to open.
 
 type Session = Awaited<ReturnType<typeof requireProfile>>;
 
@@ -54,35 +60,45 @@ export async function PlanView({
   session,
   companyId,
   q,
-  from,
+  open,
 }: {
   session: Session;
   companyId: string;
   q: string | undefined;
-  from?: string;
+  open?: string;
 }) {
-  const back = fromMeeting(from);
+  const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
   const quarters = await getQuartersForCompany(companyId);
   const openQuarter = quarters.find((quarter) => quarter.status === "open");
+  const linkedQuarterId = q ? null : await quarterOfLinkedPriority(supabase, companyId, open);
   const selectedQuarter =
     (q && quarters.find((quarter) => quarter.id === q)) ||
+    (linkedQuarterId && quarters.find((quarter) => quarter.id === linkedQuarterId)) ||
     openQuarter ||
     quarters[0] ||
     null;
 
-  // The cascade, the roster and the company's timezone, together: the
-  // last two need only the company.
-  const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
-  const [cascade, { data: people }, companyRow] = await Promise.all([
+  // The cascade and the company's people, together: the second needs
+  // only the company.
+  const [cascade, { data: people }] = await Promise.all([
     getCascade(companyId, selectedQuarter ? selectedQuarter.id : null),
     supabase
       .from("profiles")
       .select("id, full_name")
       .eq("company_id", companyId)
       .order("full_name"),
-    getCompanyBasics(companyId),
   ]);
   const roster = (people ?? []) as Pick<Profile, "id" | "full_name">[];
+
+  // Every priority on the page, wherever it renders, and every
+  // commitment under them: the action plans, and each priority's
+  // drawer.
+  const allPriorities: CascadePriority[] = [
+    ...cascade.sfas.flatMap((sfa) => [...sfa.goals.flatMap((g) => g.priorities), ...sfa.priorities]),
+    ...cascade.orphanGoals.flatMap((g) => g.priorities),
+    ...cascade.orphanPriorities,
+  ];
+  const planCommitments = await getPlanCommitments(companyId, allPriorities);
 
   // A company's admins: its company_admin, an assigned guide, a
   // portfolio admin a system admin switched on as its admin.
@@ -121,9 +137,6 @@ export async function PlanView({
     })),
   ];
 
-  // This Friday in the COMPANY's timezone, not the reader's laptop's.
-  const defaultDueDate = thisFriday(companyRow?.timezone ?? "America/Anchorage");
-
   const sfaOptions = cascade.sfas.map((sfa) => ({ id: sfa.id, title: sfa.title }));
   const goalOptions = [
     ...cascade.sfas.flatMap((sfa) =>
@@ -132,8 +145,52 @@ export async function PlanView({
     ...cascade.orphanGoals.map((g) => ({ id: g.id, title: g.title })),
   ];
 
+  // What the drawer needs to show any item on the page (context.ts).
+  const canAddCommitment = canOwnWorkIn(session.profile, companyId);
+  const writable = Object.values(planCommitments.byPriority)
+    .flat()
+    .filter((c) => canWriteOwnedRow(session.profile, c))
+    .map((c) => c.id);
+  const plan: PlanDrawerData = {
+    companyId,
+    cascade,
+    commitments: planCommitments.byPriority,
+    writable,
+    roster: planCommitments.roster,
+    planPeople: roster,
+    quarters: quarters.map((quarter) => ({ id: quarter.id, label: quarter.label, status: quarter.status })),
+    quarterId: selectedQuarter?.id ?? null,
+    isAdmin,
+    currentUserId: session.profile.id,
+    canAddCommitment,
+    todayIso: planCommitments.todayIso,
+    thisFriday: planCommitments.thisFriday,
+  };
+  const newCommitment = (priorityId: string | null): NewCommitmentContext => ({
+    roster: planCommitments.roster,
+    priorityOptions: priorityId ? [] : priorityChoices.map((p) => ({ id: p.id, title: p.title })),
+    functionalAreaOptions: [],
+    thisFriday: planCommitments.thisFriday,
+    currentUserId: session.profile.id,
+    isAdmin,
+    fixedPriorityId: priorityId,
+  });
+  const rowsCtx: ActionPlanProps["rows"] = {
+    writable,
+    roster: planCommitments.roster,
+    todayIso: planCommitments.todayIso,
+    currentUserId: session.profile.id,
+    isAdmin,
+  };
+  const actionPlanFor = (priorityId: string): ActionPlanProps => ({
+    commitments: planCommitments.byPriority[priorityId] ?? [],
+    rows: rowsCtx,
+    addCtx: canAddCommitment ? newCommitment(priorityId) : null,
+  });
+
   return (
     <>
+      <PlanDrawerBridge plan={plan} />
       {/* The bar under the header (2026-11-23): the quarter, Expand
           all and Collapse all, and Add. It is always there: focus
           areas and goals aren't quarter-scoped, so the top of the
@@ -165,20 +222,13 @@ export async function PlanView({
                 + {quarters.length === 0 ? "Open your first quarter" : "Open next quarter"}
               </Link>
             ) : null}
-            {/* The four add buttons, and the one drawer they share.
-                They were four <details> with floating panels; the
-                drawer gives the dismissals AddPanels used to hand-roll
-                and stops a 560px panel hanging off the right edge of
-                a card on a phone. See PlanAddDrawers. */}
+            {/* The four adds. Each opens the work drawer, where the
+                plan's items open too. See PlanAddDrawers. */}
             <PlanAddDrawers
-              roster={roster}
-              sfaOptions={sfaOptions}
-              goalOptions={goalOptions}
-              priorityChoices={priorityChoices}
-              quarterId={selectedQuarter?.id ?? null}
-              noParentValue={NO_PARENT}
-              defaultOwnerId={session.profile.id}
-              defaultDueDate={defaultDueDate}
+              canAddPriority={selectedQuarter !== null}
+              commitmentCtx={
+                canAddCommitment && priorityChoices.length > 0 ? newCommitment(null) : null
+              }
             />
           </MobileAddMenu>
         ) : null
@@ -209,12 +259,9 @@ export async function PlanView({
                     <span className={styles.levelLabel}>
                       Focus Area
                     </span>
-                    <Link
-                      href={`/plan/sfa/${sfa.id}${back}`}
-                      className={styles.sfaTitle}
-                    >
+                    <PlanItemLink kind="sfa" id={sfa.id} className={styles.sfaTitle}>
                       {sfa.title}
-                    </Link>
+                    </PlanItemLink>
                     <span className={styles.sponsorLabel}>
                       Sponsor: {sfa.sponsor?.full_name ?? "No sponsor yet"}
                     </span>
@@ -236,53 +283,6 @@ export async function PlanView({
                 </summary>
 
                 <div className={styles.sfaBody}>
-                  {isAdmin ? (
-                    <div className={styles.bandAddRow}>
-                      {/* Opened from the Add in the band above
-                          (SfaAddMenu), so the summaries show only
-                          while open, as Cancel. name= groups the two
-                          so opening one closes the other, scoped per
-                          focus area. */}
-                      <details
-                        className={styles.addDetails}
-                        name={`sfa-add-${sfa.id}`}
-                        id={addPanelId(sfa.id, "goal")}
-                        data-testid="sfa-add-goal-panel"
-                      >
-                        <summary className={styles.bandPanelClose}>
-                          Cancel
-                        </summary>
-                        <AddGoalForm
-                          defaultSfaId={sfa.id}
-                          sfaOptions={sfaOptions}
-                          people={roster}
-                        />
-                      </details>
-
-                      {selectedQuarter ? (
-                        <details
-                          className={styles.addDetails}
-                          name={`sfa-add-${sfa.id}`}
-                          id={addPanelId(sfa.id, "priority")}
-                          data-testid="sfa-add-priority-panel"
-                        >
-                          <summary className={styles.bandPanelClose}>
-                            Cancel
-                          </summary>
-                          <AddPriorityForm
-                            quarterId={selectedQuarter.id}
-                            defaultParent={formatParentRef({
-                              kind: "sfa",
-                              id: sfa.id,
-                            })}
-                            goalOptions={goalOptions}
-                            sfaOptions={sfaOptions}
-                            people={roster}
-                          />
-                        </details>
-                      ) : null}
-                    </div>
-                  ) : null}
                   {/* Goals and direct priorities are PEERS here: one
                       list, same indent, each row named by its own
                       level eyebrow. `sfa_progress` averages them
@@ -308,12 +308,9 @@ export async function PlanView({
                                 <span className={styles.levelLabel}>
                                   Goal
                                 </span>
-                                <Link
-                                  href={`/plan/goal/${goal.id}${back}`}
-                                  className={styles.goalTitle}
-                                >
+                                <PlanItemLink kind="goal" id={goal.id} className={styles.goalTitle}>
                                   {goal.title}
-                                </Link>
+                                </PlanItemLink>
                                 <span className={styles.rowMeta}>
                                   {goal.owner?.full_name ?? "Unassigned"}
                                   {goal.target_date
@@ -340,33 +337,27 @@ export async function PlanView({
                                 <ul className={styles.rowList}>
                                   {goal.priorities.map((priority) => (
                                     <CascadePriorityRow
-                                      from={from}
                                       key={priority.id}
                                       priority={priority}
+                                      actionPlan={actionPlanFor(priority.id)}
                                     />
                                   ))}
                                 </ul>
                               )}
 
                               {isAdmin && selectedQuarter ? (
-                                <details
-                                  className={styles.addDetails}
-                                  data-testid="goal-add-priority-panel"
+                                <PlanAddButton
+                                  add={{
+                                    plan: {
+                                      what: "priority",
+                                      parent: formatParentRef({ kind: "goal", id: goal.id }),
+                                    },
+                                  }}
+                                  className={styles.addSummaryNested}
+                                  testId="goal-add-priority"
                                 >
-                                  <summary className={`${styles.addSummaryNested}`}>
-                                    <PlusIcon />Add quarterly priority
-                                  </summary>
-                                  <AddPriorityForm
-                                    quarterId={selectedQuarter.id}
-                                    defaultParent={formatParentRef({
-                                      kind: "goal",
-                                      id: goal.id,
-                                    })}
-                                    goalOptions={goalOptions}
-                                    sfaOptions={sfaOptions}
-                                    people={roster}
-                                  />
-                                </details>
+                                  <PlusIcon />Add quarterly priority
+                                </PlanAddButton>
                               ) : null}
                             </div>
                           </details>
@@ -374,9 +365,9 @@ export async function PlanView({
                       ))}
                       {sfa.priorities.map((priority) => (
                         <CascadePriorityRow
-                          from={from}
                           key={priority.id}
                           priority={priority}
+                          actionPlan={actionPlanFor(priority.id)}
                         />
                       ))}
                     </ul>
@@ -410,12 +401,9 @@ export async function PlanView({
                         <span className={styles.levelLabel}>
                           Goal
                         </span>
-                        <Link
-                          href={`/plan/goal/${goal.id}${back}`}
-                          className={styles.goalTitle}
-                        >
+                        <PlanItemLink kind="goal" id={goal.id} className={styles.goalTitle}>
                           {goal.title}
-                        </Link>
+                        </PlanItemLink>
                         <span className={styles.rowMeta}>
                           {goal.owner?.full_name ?? "Unassigned"}
                           {goal.target_date ? ` · Target ${goal.target_date}` : ""}
@@ -458,9 +446,9 @@ export async function PlanView({
                 <ul className={styles.rowList}>
                   {cascade.orphanPriorities.map((priority) => (
                     <CascadePriorityRow
-                      from={from}
                       key={priority.id}
                       priority={priority}
+                      actionPlan={actionPlanFor(priority.id)}
                       explainOrphan
                       trailing={
                         isAdmin ? (
@@ -498,4 +486,22 @@ function EmptyCascade({ isAdmin }: { isAdmin: boolean }) {
       </p>
     </section>
   );
+}
+
+// The quarter of the priority a link names (?open=priority:<id>), so
+// the plan shows the quarter it is in. Only a priority of this company:
+// anything else shows the plan as it would be without the link.
+async function quarterOfLinkedPriority(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  companyId: string,
+  open: string | undefined
+): Promise<string | null> {
+  const m = open ? /^priority:([0-9a-f-]{36})$/i.exec(open) : null;
+  if (!m) return null;
+  const { data } = await supabase
+    .from("priorities")
+    .select("quarter_id, company_id")
+    .eq("id", m[1])
+    .maybeSingle<{ quarter_id: string; company_id: string }>();
+  return data && data.company_id === companyId ? data.quarter_id : null;
 }

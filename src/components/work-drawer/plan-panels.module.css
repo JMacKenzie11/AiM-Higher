@@ -1,0 +1,156 @@
+/* A focus area, goal or priority in the work drawer (PlanPanels). */
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg);
+  border-radius: var(--radius-md);
+}
+
+.fact {
+  min-width: 0;
+}
+
+.factValue {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.ghost,
+.danger {
+  min-height: var(--control-h-btn);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  color: var(--text-heading);
+  font: var(--text-button);
+}
+
+.ghost:hover:not(:disabled) {
+  border-color: var(--border-interactive);
+  color: var(--primary);
+}
+
+.danger {
+  margin-left: auto;
+  color: var(--aims-danger);
+}
+
+.danger:hover:not(:disabled) {
+  border-color: var(--aims-danger);
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.addPair {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.addButton {
+  min-height: var(--control-h-btn-sm);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  color: var(--primary);
+  font: var(--text-button-sm);
+}
+
+.addButton:hover {
+  border-color: var(--border-interactive);
+  color: var(--primary-hover);
+}
+
+.weekHead {
+  margin: var(--space-4) 0 var(--space-1);
+  font: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.childList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.childRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.childOpen {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--text);
+}
+
+.childOpen:hover .childTitle {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.childKind {
+  font: var(--text-caption);
+  color: var(--text-muted);
+}
+
+.childTitle {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.childEnd {
+  display: inline-flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+@media (max-width: 480px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

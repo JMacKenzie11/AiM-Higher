@@ -1,4 +1,4 @@
-import { test, expect, signIn, users, openPlanAdd, openFocusAreaAdd } from "./fixtures";
+import { test, expect, signIn, users, openPlanAdd, openFocusAreaAdd, archiveOpenPlanItem } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 // Two things a company admin does to a focus area on /plan, walked
@@ -26,12 +26,9 @@ function sfaCard(page: Page, title: string) {
     .filter({ has: page.getByRole("link", { name: title, exact: true }) });
 }
 
+// The drawer's Archive, for whichever item is open in it.
 async function archiveFromDetail(page: Page) {
-  await page.getByRole("button", { name: "Archive", exact: true }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible({ timeout: 10_000 });
-  await dialog.getByRole("button", { name: "Archive", exact: true }).click();
-  await expect(page).toHaveURL(/\/plan$/, { timeout: 30_000 });
+  await archiveOpenPlanItem(page);
 }
 
 async function sweep(page: Page) {
@@ -139,10 +136,7 @@ test("focus areas reorder by their drag handles, and an archived one takes its f
   // ---- Two goals under the first: one finished, one not --------
   const fa = sfaCard(page, first);
   for (const title of [doneGoal, liveGoal]) {
-    const panel = fa.getByTestId("sfa-add-goal-panel");
-    const addGoal = (await panel.getByLabel("Title").isVisible())
-      ? panel
-      : await openFocusAreaAdd(page, fa, "goal");
+    const addGoal = await openFocusAreaAdd(page, fa, "goal");
     await addGoal.getByLabel("Title").fill(title);
     await addGoal.getByRole("button", { name: "Add goal", exact: true }).click();
     await expect(
@@ -151,15 +145,18 @@ test("focus areas reorder by their drag handles, and an archived one takes its f
   }
 
   await page.getByRole("link", { name: doneGoal, exact: true }).click();
-  await page.getByRole("button", { name: "Mark complete", exact: true }).click();
+  const drawer = page.getByTestId("drawer-panel");
+  await drawer.getByRole("button", { name: "Mark complete", exact: true }).click();
   await page
-    .getByRole("dialog")
+    .getByRole("dialog", { name: "Mark goal complete?" })
     .getByRole("button", { name: "Complete it", exact: true })
     .click();
-  // Once complete the page stops offering to complete it.
+  // Once complete the drawer stops offering to complete it.
   await expect(
-    page.getByRole("button", { name: "Mark complete", exact: true })
+    drawer.getByRole("button", { name: "Mark complete", exact: true })
   ).toHaveCount(0, { timeout: 30_000 });
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden({ timeout: 15_000 });
 
   // ---- Archive the focus area ---------------------------------
   await page.goto("/plan");

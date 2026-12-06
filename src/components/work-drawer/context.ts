@@ -3,6 +3,8 @@
 import { createContext, useContext, useEffect } from "react";
 import type { CommitmentWithMeta } from "@/lib/commitments/service";
 import type { IssueWithCommitments } from "@/lib/issues/service";
+import type { Cascade } from "@/lib/plan/service";
+import { planItemHref, type PlanItemKind } from "@/lib/plan/item-href";
 import type { Priority, Profile } from "@/lib/types";
 
 // THE WORK DRAWER: one drawer for an issue or a commitment, on every
@@ -60,9 +62,56 @@ export type NewCommitmentContext = {
   fixedPriorityId?: string | null;
 };
 
+// ---- The plan (Jason, 2026-12-05) ----
+//
+// A focus area, goal or priority opens in this same drawer, on /plan
+// and on the weekly meeting's Strategy step, in place of the pages
+// they used to have. The plan registers itself whole, the same way
+// rows register: PlanView hands over the cascade it rendered, and the
+// drawer reads the open item from it. After a save the page refreshes,
+// registers again, and the drawer shows the new data.
+
+export type { PlanItemKind };
+export { planItemHref };
+export type PlanItemRef = { kind: PlanItemKind; id: string };
+
+// A new focus area, goal or priority. `parent` is the wire form of a
+// parent ref (lib/plan/parent-ref): "" for none, "sfa:<id>" or
+// "goal:<id>". A goal's parent can only be a focus area.
+export type NewPlanItem = { what: PlanItemKind; parent: string };
+
+export type PlanDrawerData = {
+  companyId: string;
+  cascade: Cascade;
+  // Every commitment under a priority on screen, by priority id,
+  // earliest week first. Parked and deleted ones are left out.
+  commitments: Record<string, CommitmentWithMeta[]>;
+  // The commitments this person may resolve and reassign
+  // (canWriteOwnedRow, decided on the server).
+  writable: string[];
+  // Who a commitment can go to (getAssignablePeople: the team and the
+  // people assigned to it).
+  roster: Roster;
+  // Who can own a goal or priority, or sponsor a focus area: the
+  // company's own people, as the plan's forms have always offered.
+  planPeople: Roster;
+  quarters: Array<{ id: string; label: string; status: string }>;
+  quarterId: string | null;
+  isAdmin: boolean;
+  currentUserId: string;
+  // May this person add a commitment in this company (canOwnWorkIn).
+  canAddCommitment: boolean;
+  todayIso: string;
+  thisFriday: string;
+};
+
 export type WorkDrawerApi = {
   registerCommitment: (c: CommitmentWithMeta, ctx: CommitmentContext) => void;
   registerIssue: (issue: IssueWithCommitments, ctx: IssueContext) => void;
+  registerPlan: (plan: PlanDrawerData) => void;
+  hasPlanItem: (ref: PlanItemRef) => boolean;
+  openPlanItem: (ref: PlanItemRef) => void;
+  openNewPlanItem: (item: NewPlanItem) => void;
   hasIssue: (id: string) => boolean;
   hasCommitment: (id: string) => boolean;
   // `from` is the element clicked: previous and next step through the
@@ -88,6 +137,13 @@ export function useRegisterCommitment(c: CommitmentWithMeta, ctx: CommitmentCont
   const api = useWorkDrawer();
   useEffect(() => {
     api?.registerCommitment(c, ctx);
+  });
+}
+
+export function useRegisterPlan(plan: PlanDrawerData) {
+  const api = useWorkDrawer();
+  useEffect(() => {
+    api?.registerPlan(plan);
   });
 }
 

@@ -48,119 +48,63 @@ export type WeekGroup = {
 };
 
 // --------------------------------------------------------------
-// Priority detail page — commitment history + everything the inline
-// management panel needs (roster, dates, quarter gate) so a single
-// server call replaces what would otherwise be three round trips.
+// The plan's action plans (Jason, 2026-12-05): every commitment under
+// the priorities /plan is showing, in one read, for the action plan
+// under each priority and for a priority's drawer. Same rows and same
+// order as the priority page read one priority at a time: parked and
+// deleted rows left out, earliest week first.
 // --------------------------------------------------------------
 
-export type PriorityCommitmentPanelData = {
-  history: WeekGroup[];
+export type PlanCommitments = {
+  byPriority: Record<string, CommitmentWithMeta[]>;
+  roster: Array<Pick<Profile, "id" | "full_name" | "position">>;
   todayIso: string;
   thisFriday: string;
-  roster: Array<Pick<Profile, "id" | "full_name" | "position">>;
 };
 
-export async function getPriorityCommitmentPanelData(
-  priorityId: string,
-  viewerIsAdmin: boolean
-): Promise<PriorityCommitmentPanelData | null> {
+export async function getPlanCommitments(
+  companyId: string,
+  priorities: Array<Pick<Priority, "id" | "title">>
+): Promise<PlanCommitments> {
   const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
-
-  const { data: priority } = await supabase
-    .from("priorities")
-    .select("id, title, company_id")
-    .eq("id", priorityId)
-    .maybeSingle<Pick<Priority, "id" | "title" | "company_id">>();
-  if (!priority) return null;
-
-  const companyId = priority.company_id;
-  const priorityMeta: Pick<Priority, "id" | "title"> = {
-    id: priority.id,
-    title: priority.title,
-  };
-
-  const { data: company } = await supabase
-    .from("companies")
-    .select("timezone")
-    .eq("id", companyId)
-    .maybeSingle<{ timezone: string }>();
+  const [{ data: company }, roster] = await Promise.all([
+    supabase.from("companies").select("timezone").eq("id", companyId).maybeSingle<{ timezone: string }>(),
+    getAssignablePeople(supabase, companyId),
+  ]);
   const timezone = company?.timezone ?? "America/Anchorage";
   const { iso: todayIso } = todayInTimezone(timezone);
-  const thisFri = thisFriday(timezone);
 
-  // Still loaded: the quarter labels the page and feeds the keep-rate
-  // below. It no longer DECIDES anything.
-  //
-  // It used to gate adding a commitment at all: the open quarter's
-  // date range had to cover this week, or the add row was replaced
-  // with "No quarter is open for this week". That was wrong in three
-  // ways and has been removed.
-  //
-  // A commitment does not need a priority. priority_id is nullable
-  // and plenty have none, so the quarterly planning cycle was
-  // blocking weekly work it has no claim over.
-  //
-  // The gate was not even applied consistently. The Saturday
-  // performance cron inserts commitments through the admin client
-  // with no quarter check at all, so a lapsed quarter left the SYSTEM
-  // able to add commitments to people's lists while the people could
-  // not add their own.
-  //
-  // And nothing validates a quarter's dates beyond end >= start. The
-  // gate was testing this week against a range that means whatever
-  // somebody typed six months ago, with no warning when it lapsed.
-  //
-  // A quarter holds priorities. That is the whole job. Forgetting to
-  // roll one is now a stale keep-rate window and nothing else.
-  const openQuarter = await getCurrentQuarter(companyId);
+  const byPriority: Record<string, CommitmentWithMeta[]> = {};
+  if (priorities.length === 0) {
+    return { byPriority, roster, todayIso, thisFriday: thisFriday(timezone) };
+  }
 
-  // Active company members plus the people ASSIGNED to work with this
-  // company. This used to append `role = 'system_admin'` profiles "so
-  // a coach can be selected as owner"; that query returned zero rows
-  // for every company user, because profiles_select never admitted a
-  // platform role to them. See getAssignablePeople.
-  const roster = await getAssignablePeople(supabase, companyId);
-  const rosterById = new Map(roster.map((p) => [p.id, p]));
-
-  // Ascending by week_ending and due_date so the history reads as
-  // a timeline: earliest week at the top, earliest due date first
-  // within each week. Parked + soft-deleted rows stay out.
-  const { data: commitments } = await supabase
+  const { data } = await supabase
     .from("commitments")
     .select("*")
-    .eq("priority_id", priorityId)
+    .in(
+      "priority_id",
+      priorities.map((p) => p.id)
+    )
     .is("deleted_at", null)
     .is("parked_at", null)
     .order("week_ending", { ascending: true })
     .order("due_date", { ascending: true });
 
-  const rows = (commitments ?? []) as Commitment[];
-
-  const grouped = new Map<string, CommitmentWithMeta[]>();
-  for (const row of rows) {
-    const enriched: CommitmentWithMeta = {
+  const rosterById = new Map(roster.map((p) => [p.id, p]));
+  const priorityById = new Map(priorities.map((p) => [p.id, { id: p.id, title: p.title }]));
+  for (const row of (data ?? []) as Commitment[]) {
+    const priority = row.priority_id ? priorityById.get(row.priority_id) : undefined;
+    if (!priority) continue;
+    (byPriority[priority.id] ??= []).push({
       ...row,
       owner: row.owner_id ? rosterById.get(row.owner_id) ?? null : null,
-      priority: priorityMeta,
-      // Priority-detail-page reads by priority_id, so issue +
-      // functional_area are always null here by construction.
+      priority,
       issue: null,
       functionalArea: null,
-    };
-    if (!grouped.has(row.week_ending)) grouped.set(row.week_ending, []);
-    grouped.get(row.week_ending)!.push(enriched);
+    });
   }
-
-  const history: WeekGroup[] = Array.from(grouped.entries()).map(
-    ([weekEnding, commitments]) => ({ weekEnding, commitments })
-  );
-
-  return {
-    history,
-    todayIso,
-    thisFriday: thisFri,
-    roster,
-  };
+  return { byPriority, roster, todayIso, thisFriday: thisFriday(timezone) };
 }
 
 // --------------------------------------------------------------

@@ -237,13 +237,12 @@ export async function settlePrinciplesCheck(drawer: Locator): Promise<boolean> {
 export { expect };
 export const test = base;
 
-// The /plan toolbar's add controls, which are one drawer with four
-// forms in it rather than four <details>.
+// The /plan toolbar's add controls. Each opens the work drawer
+// (2026-12-05): a focus area, goal or priority on the plan's own form,
+// a commitment on the drawer's New commitment panel.
 //
-// Returns the FORM's scope, not the drawer's. All four forms stay
-// mounted — see PlanAddDrawers for why — so three fields labelled
-// "Title" exist at any moment and a locator scoped to the panel would
-// match the hidden ones.
+// Returns the FORM's scope for the first three (the drawer wraps it in
+// add-<which>-form) and the drawer's panel for a commitment.
 export async function openPlanAdd(
   page: Page,
   which: "sfa" | "goal" | "priority" | "commitment"
@@ -257,17 +256,20 @@ export async function openPlanAdd(
   } else {
     await page.getByTestId(`add-${which}-button`).click();
   }
-  await expect(page.getByTestId("drawer-panel")).toBeVisible({
-    timeout: 30_000,
-  });
-  const form = page.getByTestId(`add-${which}-form`);
+  const panel = page.getByTestId("drawer-panel");
+  await expect(panel).toBeVisible({ timeout: 30_000 });
+  if (which === "commitment") {
+    await expect(panel.getByRole("heading", { name: "New commitment" })).toBeVisible({ timeout: 30_000 });
+    return panel;
+  }
+  const form = panel.getByTestId(`add-${which}-form`);
   await expect(form).toBeVisible({ timeout: 30_000 });
   return form;
 }
 
-// A focus area card's own add panel, opened from the one Add in the
-// card's navy band (SfaAddMenu). Returns the panel, which holds the
-// form. `card` is the focus area's <details>.
+// A focus area card's Add, in the card's navy band (SfaAddMenu). It
+// opens the work drawer on a new goal or priority under that focus
+// area. Returns the form's scope. `card` is the focus area's <details>.
 export async function openFocusAreaAdd(
   page: Page,
   card: Locator,
@@ -277,9 +279,29 @@ export async function openFocusAreaAdd(
   await page
     .getByRole("menuitem", { name: which === "goal" ? "Goal" : "Quarterly priority", exact: true })
     .click();
-  const panel = card.getByTestId(`sfa-add-${which}-panel`);
-  await expect(panel.getByLabel("Title")).toBeVisible({ timeout: 15_000 });
+  const form = page.getByTestId("drawer-panel").getByTestId(`add-${which}-form`);
+  await expect(form.getByLabel("Title")).toBeVisible({ timeout: 15_000 });
+  return form;
+}
+
+// A focus area, goal or priority, opened from its title on /plan: the
+// work drawer, over the plan (2026-12-05). Returns the drawer's panel.
+export async function openPlanItem(page: Page, title: string): Promise<Locator> {
+  await page.getByRole("link", { name: title, exact: true }).first().click();
+  const panel = page.getByTestId("drawer-panel");
+  await expect(panel.getByRole("heading", { name: title })).toBeVisible({ timeout: 30_000 });
   return panel;
+}
+
+// Archives the focus area, goal or priority open in the drawer: its
+// Archive, then the confirmation's. The drawer closes when it is done.
+export async function archiveOpenPlanItem(page: Page): Promise<void> {
+  const panel = page.getByTestId("drawer-panel");
+  await panel.getByRole("button", { name: "Archive", exact: true }).click();
+  const confirm = page.getByRole("dialog", { name: /^Archive "/ });
+  await expect(confirm).toBeVisible({ timeout: 10_000 });
+  await confirm.getByRole("button", { name: "Archive", exact: true }).click();
+  await expect(panel).toBeHidden({ timeout: 30_000 });
 }
 
 // The simplification switches, as the app under test reads them

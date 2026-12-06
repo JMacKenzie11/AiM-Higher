@@ -45,16 +45,18 @@ test.describe("meeting mode", () => {
         // Goals & Priorities' own toolbar: the quarter switcher, or the
         // line it shows before any quarter exists.
         await expect(page.getByRole("tablist", { name: "Quarter" }).or(page.getByText("No quarters yet"))).toBeVisible({ timeout: 30_000 });
-        // A priority opened from the cascade offers the way back to
-        // this step. Only when the fixture company has one this quarter.
-        const priority = page.locator('a[href^="/plan/priority/"]').first();
+        // A priority opens in the drawer, over this step: the meeting
+        // never leaves the page. Only when the fixture company has one
+        // this quarter.
+        const priority = page.locator('a[data-plan-item^="priority:"]').first();
         if ((await priority.count()) > 0) {
-          await expect(priority).toHaveAttribute("href", /\?from=%2Fmeeting%3Fstep%3Dstrategy/);
+          const title = (await priority.textContent())!.trim();
           await priority.click();
-          const back = page.getByRole("link", { name: /Back to the meeting/ });
-          await expect(back).toBeVisible({ timeout: 30_000 });
-          await back.click();
-          await expect(page).toHaveURL(/\/meeting\?step=strategy&started=/, { timeout: 30_000 });
+          const drawer = page.getByTestId("drawer-panel");
+          await expect(drawer.getByRole("heading", { name: title })).toBeVisible({ timeout: 30_000 });
+          await expect(page).toHaveURL(/\/meeting\?step=strategy&started=/);
+          await page.keyboard.press("Escape");
+          await expect(drawer).toBeHidden({ timeout: 15_000 });
         } else {
           test.info().annotations.push({ type: "skipped", description: "no priority this quarter, so the way back was not walked" });
         }

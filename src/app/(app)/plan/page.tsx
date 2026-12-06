@@ -10,7 +10,7 @@ export const metadata = { title: "Goals & Priorities" };
 // which the weekly meeting's Strategy step renders too.
 
 type PageProps = {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; open?: string }>;
 };
 
 export default async function PlanPage({ searchParams }: PageProps) {
@@ -18,7 +18,7 @@ export default async function PlanPage({ searchParams }: PageProps) {
   const companyId = await getEffectiveCompanyId(session);
   if (!companyId) redirect("/admin/companies");
 
-  const { q } = await searchParams;
+  const { q, open } = await searchParams;
 
   return (
     <PageShell
@@ -26,7 +26,7 @@ export default async function PlanPage({ searchParams }: PageProps) {
       title="Goals & Priorities"
       subtitle="The cascade for your company, one quarter at a time."
     >
-      <PlanView session={session} companyId={companyId} q={q} />
+      <PlanView session={session} companyId={companyId} q={q} open={open} />
     </PageShell>
   );
 }

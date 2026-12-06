@@ -1,13 +1,5 @@
-import { test, expect, signIn, users, openPlanAdd, openFocusAreaAdd } from "./fixtures";
+import { test, expect, signIn, users, openPlanAdd, openFocusAreaAdd, archiveOpenPlanItem } from "./fixtures";
 import type { Locator, Page } from "@playwright/test";
-
-// A DISCLOSURE IS SELECTED AS A <summary>, NEVER BY ITS TEXT.
-//
-// Every add panel has a summary that opens it and a submit button
-// that commits it, and since the labels lost their typed "+" the two
-// differ only by capitalisation — which getByText ignores. Selecting
-// the element type says which one is meant and survives the next
-// copy change.
 
 // The Add Commitment panel in the /plan toolbar.
 //
@@ -28,21 +20,13 @@ function sfaCard(page: Page, title: string) {
     .filter({ has: page.getByRole("link", { name: title, exact: true }) });
 }
 
-async function archiveFromDetail(page: Page) {
-  await page.getByRole("button", { name: "Archive", exact: true }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible({ timeout: 10_000 });
-  await dialog.getByRole("button", { name: "Archive", exact: true }).click();
-  await expect(page).toHaveURL(/\/plan$/, { timeout: 30_000 });
-}
-
 async function sweep(page: Page) {
   for (let i = 0; i < 12; i += 1) {
     await page.goto("/plan");
     const leftover = page.getByRole("link", { name: /^E2E addc / }).first();
     if ((await leftover.count()) === 0) return;
     await leftover.click();
-    await archiveFromDetail(page);
+    await archiveOpenPlanItem(page);
   }
 }
 
@@ -115,27 +99,33 @@ test("a commitment added from the plan toolbar lands on its priority", async ({
     page.getByRole("link", { name: priTitle, exact: true })
   ).toBeVisible({ timeout: 30_000 });
 
-  // ---- The toolbar panel -------------------------------------
+  // ---- The toolbar's Add commitment: the drawer's New commitment,
+  // linked to a priority picked from the plan's ----------------
   const panel = await openPlanAdd(page, "commitment");
-  await panel.getByLabel("Commitment").fill(commitment);
-
-  // The picker groups priorities by what they sit under, so a
-  // priority hanging off a focus area is grouped by that focus area.
-  await expect(
-    panel.getByLabel("Quarterly Priority").locator(`optgroup[label="${faTitle}"]`)
-  ).toHaveCount(1);
-  await panel.getByLabel("Quarterly Priority").selectOption({ label: priTitle });
-  await panel.getByRole("button", { name: /Add commitment/i }).click();
+  await panel.getByLabel("New commitment").fill(commitment);
+  await panel.getByLabel("Linked to").selectOption({ label: priTitle });
+  await panel.getByRole("button", { name: "Add commitment", exact: true }).click();
+  // Wait for the add to land: closing while it is still saving rightly
+  // asks about the unsaved text.
+  await expect(panel.getByText("Added. Add another, or close.")).toBeVisible({ timeout: 30_000 });
+  await panel.getByRole("button", { name: "Close" }).first().click();
+  await expect(panel).toBeHidden({ timeout: 30_000 });
 
   // ---- It landed ON THAT PRIORITY ----------------------------
   // The cascade line counts what is still open on the priority, so
   // it reads 1 only if the commitment attached to the right row.
-  await expect(page.getByText("1 open commitment").first()).toBeVisible({
+  // Read on THIS priority's row: other priorities on the fixture
+  // company can say "1 open commitment" too.
+  const priRow = page
+    .getByTestId("plan-priority-row")
+    .filter({ has: page.getByRole("link", { name: priTitle, exact: true }) });
+  const count = priRow.locator("summary", { hasText: "1 open commitment" });
+  await expect(count).toBeVisible({ timeout: 30_000 });
+  // Its action plan, under the row, lists it.
+  await count.click();
+  await expect(priRow.getByTestId("commitment-row").filter({ hasText: commitment })).toBeVisible({
     timeout: 30_000,
   });
-  await page.getByRole("link", { name: priTitle, exact: true }).click();
-  await expect(page).toHaveURL(/\/plan\/priority\//, { timeout: 30_000 });
-  await expect(page.getByText(commitment)).toBeVisible({ timeout: 30_000 });
 
   // ---- Clean up ----------------------------------------------
   await page.goto("/commitments");

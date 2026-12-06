@@ -81,7 +81,7 @@ export function PlanCascadeController({
     const container = containerRef.current;
     if (!container) return;
     const allDetails = container.querySelectorAll<HTMLDetailsElement>(
-      "details[data-sfa-id], details[data-goal-id]"
+      "details[data-sfa-id], details[data-goal-id], details[data-priority-id]"
     );
     for (const details of allDetails) {
       details.open = open;

@@ -85,6 +85,10 @@ export type CommitmentRowProps = {
   // layout, since the drawer is narrow, and no clarity editor, since
   // that is a drawer of its own and drawers never stack.
   inDrawer?: boolean;
+  // The stacked layout without the rest of inDrawer: the text on its
+  // own line, owner, date and status under it. For a list nested in a
+  // card, like a priority's action plan on /plan.
+  compact?: boolean;
   // Look-only: no resolve, delete, rewording, linking or reassigning,
   // whatever isAdmin says. The sysadmin's view of another guide's HQ
   // (/admin/guides/[id]/hq) passes it with isAdmin on, and isAdmin
@@ -108,6 +112,7 @@ export function CommitmentRow({
   companyLabel,
   hidePriority,
   inDrawer = false,
+  compact = false,
   readOnly = false,
 }: CommitmentRowProps) {
   const canResolve = canResolveProp && !readOnly;
@@ -403,7 +408,7 @@ export function CommitmentRow({
 
   const isActive = isOpen;
   const rowClasses = [styles.row];
-  if (inDrawer) rowClasses.push(styles.rowCompact);
+  if (inDrawer || compact) rowClasses.push(styles.rowCompact);
   if (isParked || !isActive) rowClasses.push(styles.rowResolved);
   if (hidePriority) rowClasses.push(styles.rowNoPriority);
 

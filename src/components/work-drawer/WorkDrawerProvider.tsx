@@ -43,17 +43,24 @@ import {
   type CommitmentContext,
   type IssueContext,
   type NewCommitmentContext,
+  type NewPlanItem,
+  type PlanDrawerData,
+  type PlanItemRef,
   type WorkDrawerApi,
+  planItemHref,
 } from "./context";
+import { findPlanItem, planItemLabel, PlanItemPanel, NewPlanItemPanel, planChips } from "./PlanPanels";
 import styles from "./work-drawer.module.css";
 import { commitmentChips, issueChips, ownerLabel } from "@/lib/work/drawer-chips";
 
 // THE WORK DRAWER. See context.ts for how rows feed it.
 //
-// ONE DRAWER, NEVER TWO. It shows one of four things: an issue, a
-// new issue, a commitment, or a new commitment (the add-panel switch). Opening a commitment from inside an
-// issue swaps the content and leaves a back arrow to the issue;
-// previous and next swap it again. Nothing ever opens a second drawer
+// ONE DRAWER, NEVER TWO. It shows one thing at a time: an issue, a
+// new issue, a commitment, a new commitment (the add-panel switch), or
+// a focus area, goal or priority and their adds (PlanPanels, from
+// /plan and the meeting's Strategy step, 2026-12-05). Opening a
+// commitment from inside an issue or a priority swaps the content and
+// leaves a back arrow to it; previous and next swap it again. Nothing ever opens a second drawer
 // over this one, which is also why a commitment row inside it keeps
 // its clarity dot but does not open the clarity editor (`inDrawer`).
 //
@@ -65,11 +72,16 @@ import { commitmentChips, issueChips, ownerLabel } from "@/lib/work/drawer-chips
 // is what lets an issue's delete wait out its undo chip after the
 // person has moved on.
 
+// `back` is the view a commitment, plan item or new item was opened
+// from inside the drawer: the issue or the priority whose list it was
+// on. It gives the "Back to ..." at the top, and nothing else.
 type View =
   | { kind: "issue"; id: string }
   | { kind: "newIssue"; ctx: IssueContext }
-  | { kind: "newCommitment"; ctx: NewCommitmentContext }
-  | { kind: "commitment"; id: string; order: string[]; fromIssue: string | null };
+  | { kind: "newCommitment"; ctx: NewCommitmentContext; back: View | null }
+  | { kind: "commitment"; id: string; order: string[]; back: View | null }
+  | { kind: "plan"; ref: PlanItemRef; back: View | null }
+  | { kind: "newPlan"; item: NewPlanItem; back: View | null };
 
 type Guard = { dirty: () => boolean; save: () => Promise<boolean> };
 
@@ -91,6 +103,7 @@ export function WorkDrawerProvider({ children, assignsOthers = false }: { childr
   const router = useRouter();
   const commitments = useRef(new Map<string, { c: CommitmentWithMeta; ctx: CommitmentContext }>());
   const issues = useRef(new Map<string, { issue: IssueWithCommitments; ctx: IssueContext }>());
+  const plan = useRef<PlanDrawerData | null>(null);
   const [view, setView] = useState<View | null>(null);
   const viewRef = useRef<View | null>(null);
   viewRef.current = view;
@@ -103,7 +116,7 @@ export function WorkDrawerProvider({ children, assignsOthers = false }: { childr
   const isShown = (id: string) => {
     const v = viewRef.current;
     if (!v) return false;
-    if (v.kind === "commitment") return v.id === id || v.fromIssue === id;
+    if (v.kind === "commitment") return v.id === id || (v.back?.kind === "issue" && v.back.id === id);
     return v.kind === "issue" && v.id === id;
   };
 
@@ -124,6 +137,17 @@ export function WorkDrawerProvider({ children, assignsOthers = false }: { childr
     if (prev?.issue !== issue && (isShown(issue.id) || issue.commitments.some((c) => isShown(c.id)))) {
       setVersion((n) => n + 1);
     }
+  }, []);
+
+  // The plan comes whole, every render of PlanView. A plan item open in
+  // the drawer, or a commitment opened from one, shows the fresh copy.
+  const registerPlan = useCallback((next: PlanDrawerData) => {
+    const prev = plan.current;
+    plan.current = next;
+    const v = viewRef.current;
+    const showsPlan =
+      v?.kind === "plan" || v?.kind === "newPlan" || (v && "back" in v && v.back?.kind === "plan");
+    if (prev !== next && showsPlan) setVersion((n) => n + 1);
   }, []);
 
   // ---- Moving between views, through the unsaved-changes question ----
@@ -149,17 +173,29 @@ export function WorkDrawerProvider({ children, assignsOthers = false }: { childr
         if (cid && !order.includes(cid) && el.offsetParent !== null) order.push(cid);
       });
       if (!order.includes(id)) order.push(id);
+      // Opened from a list inside the drawer: an issue's commitments or
+      // a priority's action plan. Back returns to it.
       const v = viewRef.current;
-      const fromIssue =
-        from?.closest("[data-drawer]") && v?.kind === "issue" ? v.id : null;
-      go({ kind: "commitment", id, order, fromIssue });
+      const back =
+        from?.closest("[data-drawer]") && (v?.kind === "issue" || v?.kind === "plan") ? v : null;
+      go({ kind: "commitment", id, order, back });
     },
     [go]
   );
 
   const openIssue = useCallback((id: string) => go({ kind: "issue", id }), [go]);
   const openNewIssue = useCallback((ctx: IssueContext) => go({ kind: "newIssue", ctx }), [go]);
-  const openNewCommitment = useCallback((ctx: NewCommitmentContext) => go({ kind: "newCommitment", ctx }), [go]);
+  // From a priority's drawer, a new commitment keeps the way back to it.
+  const backFromPlan = () => {
+    const v = viewRef.current;
+    return v?.kind === "plan" ? v : null;
+  };
+  const openNewCommitment = useCallback(
+    (ctx: NewCommitmentContext) => go({ kind: "newCommitment", ctx, back: backFromPlan() }),
+    [go]
+  );
+  const openPlanItem = useCallback((ref: PlanItemRef) => go({ kind: "plan", ref, back: null }), [go]);
+  const openNewPlanItem = useCallback((item: NewPlanItem) => go({ kind: "newPlan", item, back: null }), [go]);
 
   // ---- Undo chips ----
   //
@@ -228,6 +264,10 @@ export function WorkDrawerProvider({ children, assignsOthers = false }: { childr
     () => ({
       registerCommitment,
       registerIssue,
+      registerPlan,
+      hasPlanItem: (ref) => (plan.current ? findPlanItem(plan.current, ref) !== null : false),
+      openPlanItem,
+      openNewPlanItem,
       hasIssue: (id) => issues.current.has(id),
       hasCommitment: (id) => commitments.current.has(id),
       openCommitment,
@@ -238,8 +278,26 @@ export function WorkDrawerProvider({ children, assignsOthers = false }: { childr
       deleteIssueWithUndo,
       showUndo,
     }),
-    [registerCommitment, registerIssue, openCommitment, openIssue, openNewIssue, openNewCommitment, hiddenIssues, deleteIssueWithUndo, showUndo]
+    [registerCommitment, registerIssue, registerPlan, openPlanItem, openNewPlanItem, openCommitment, openIssue, openNewIssue, openNewCommitment, hiddenIssues, deleteIssueWithUndo, showUndo]
   );
+
+  // "Back to ..." for a view opened from inside the drawer.
+  const backLabel = (b: View): string => {
+    if (b.kind === "issue") return "Back to the issue";
+    if (b.kind === "plan") return `Back to the ${planItemLabel(b.ref.kind).toLowerCase()}`;
+    return "Back";
+  };
+  const backButton = (b: View | null) =>
+    b ? (
+      <button type="button" className={styles.back} onClick={() => go(b)}>
+        <span aria-hidden>←</span> {backLabel(b)}
+      </button>
+    ) : null;
+  // A plan item opened from inside another (a goal's priority, a
+  // priority's goal): back goes to the one it was opened from.
+  const openPlanFrom = (from: View) => (ref: PlanItemRef) => go({ kind: "plan", ref, back: from });
+  const canOpenPriority = (id: string) =>
+    plan.current !== null && findPlanItem(plan.current, { kind: "priority", id }) !== null;
 
   // ---- What the drawer shows ----
   let title = "";
@@ -275,12 +333,72 @@ export function WorkDrawerProvider({ children, assignsOthers = false }: { childr
   } else if (view?.kind === "newCommitment") {
     title = "New commitment";
     body = (
-      <NewCommitmentPanel
-        key={JSON.stringify(view.ctx.fixedPriorityId ?? "")}
-        ctx={view.ctx}
-        guard={guard}
-        onAdded={() => router.refresh()}
-      />
+      <>
+        {backButton(view.back)}
+        <NewCommitmentPanel
+          key={JSON.stringify(view.ctx.fixedPriorityId ?? "")}
+          ctx={view.ctx}
+          guard={guard}
+          onAdded={() => router.refresh()}
+        />
+      </>
+    );
+  } else if (view?.kind === "plan") {
+    const found = plan.current ? findPlanItem(plan.current, view.ref) : null;
+    title = found?.item.title ?? planItemLabel(view.ref.kind);
+    eyebrow = planItemLabel(view.ref.kind);
+    meta = found && plan.current ? <DrawerChips chips={planChips(found, plan.current)} /> : null;
+    body = (
+      <>
+        {backButton(view.back)}
+        {found && plan.current ? (
+          <PlanItemPanel
+            key={`${view.ref.kind}:${view.ref.id}`}
+            found={found}
+            plan={plan.current}
+            guard={guard}
+            onOpenItem={openPlanFrom(view)}
+            onAddItem={(item) => go({ kind: "newPlan", item, back: view })}
+            onAddCommitment={(ctx) => go({ kind: "newCommitment", ctx, back: view })}
+            onGone={() => {
+              guard.current = null;
+              setView(view.back);
+              router.refresh();
+            }}
+          />
+        ) : (
+          <p className={styles.muted}>
+            This isn&rsquo;t on the plan for this quarter. It may have been archived, or it sits in another quarter.
+          </p>
+        )}
+      </>
+    );
+  } else if (view?.kind === "newPlan") {
+    const what = planItemLabel(view.item.what);
+    title = view.item.what === "priority" ? "New quarterly priority" : `New ${what.toLowerCase()}`;
+    body = (
+      <>
+        {backButton(view.back)}
+        {plan.current ? (
+          <NewPlanItemPanel
+            key={`${view.item.what}:${view.item.parent}`}
+            item={view.item}
+            plan={plan.current}
+            guard={guard}
+            onAdded={() => {
+              // The form asks for a refresh itself, but it is torn down
+              // as the view changes, and a refresh requested from an
+              // unmounting form can be lost (PlanAddDrawers). The
+              // drawer outlives it, so it asks again.
+              router.refresh();
+              guard.current = null;
+              setView(view.back);
+            }}
+          />
+        ) : (
+          <p className={styles.muted}>Open the plan to add to it.</p>
+        )}
+      </>
     );
   } else if (view?.kind === "commitment") {
     const entry = commitments.current.get(view.id);
@@ -296,17 +414,7 @@ export function WorkDrawerProvider({ children, assignsOthers = false }: { childr
     body = (
       <>
         <nav className={styles.stepper} aria-label="Move between commitments">
-          {view.fromIssue ? (
-            <button
-              type="button"
-              className={styles.back}
-              onClick={() => go({ kind: "issue", id: view.fromIssue! })}
-            >
-              <span aria-hidden>←</span> Back to the issue
-            </button>
-          ) : (
-            <span />
-          )}
+          {backButton(view.back) ?? <span />}
           {view.order.length > 1 ? (
             <span className={styles.steps}>
               <button
@@ -343,6 +451,8 @@ export function WorkDrawerProvider({ children, assignsOthers = false }: { childr
             guard={guard}
             onOpenIssue={(id) => go({ kind: "issue", id })}
             canOpenIssue={(id) => issues.current.has(id)}
+            onOpenPriority={(id) => go({ kind: "plan", ref: { kind: "priority", id }, back: view })}
+            canOpenPriority={canOpenPriority}
           />
         ) : (
           <p className={styles.muted}>This commitment is no longer on the list.</p>
@@ -1071,12 +1181,16 @@ function CommitmentPanel({
   guard,
   onOpenIssue,
   canOpenIssue,
+  onOpenPriority,
+  canOpenPriority,
 }: {
   c: CommitmentWithMeta;
   ctx: CommitmentContext;
   guard: React.MutableRefObject<Guard | null>;
   onOpenIssue: (id: string) => void;
   canOpenIssue: (id: string) => boolean;
+  onOpenPriority: (id: string) => void;
+  canOpenPriority: (id: string) => boolean;
 }) {
   const router = useRouter();
   // The same rights the row uses (CommitmentRow): the description and
@@ -1305,9 +1419,15 @@ function CommitmentPanel({
                     </Link>
                   )
                 ) : c.priority && link === `priority:${c.priority.id}` ? (
-                  <Link href={`/plan/priority/${c.priority.id}`} className={styles.linkButton}>
-                    Open the priority
-                  </Link>
+                  canOpenPriority(c.priority.id) ? (
+                    <button type="button" className={styles.linkButton} onClick={() => onOpenPriority(c.priority!.id)}>
+                      Open the priority
+                    </button>
+                  ) : (
+                    <Link href={planItemHref("priority", c.priority.id)} className={styles.linkButton}>
+                      Open the priority
+                    </Link>
+                  )
                 ) : null}
               </>
             ) : c.issue ? (
@@ -1321,9 +1441,15 @@ function CommitmentPanel({
                 </Link>
               )
             ) : c.priority ? (
-              <Link href={`/plan/priority/${c.priority.id}`} className={styles.linkButton}>
-                Priority: {c.priority.title}
-              </Link>
+              canOpenPriority(c.priority.id) ? (
+                <button type="button" className={styles.linkButton} onClick={() => onOpenPriority(c.priority!.id)}>
+                  Priority: {c.priority.title}
+                </button>
+              ) : (
+                <Link href={planItemHref("priority", c.priority.id)} className={styles.linkButton}>
+                  Priority: {c.priority.title}
+                </Link>
+              )
             ) : c.functionalArea ? (
               <p className={styles.readText}>Function: {c.functionalArea.title}</p>
             ) : (

@@ -15,6 +15,7 @@ import { BoardView } from "../measures/board/BoardView";
 import { formatShortDate, formatWeekBeginning } from "@/lib/dates";
 import styles from "./dashboard.module.css";
 import { simplifyOn } from "@/lib/ui/simplify";
+import { planItemHref } from "@/lib/plan/item-href";
 
 // The Dashboard tab: Company Dashboard, Section 8.2. What was the whole
 // /dashboard page until the This week tab joined it (Jason, 2026-11-21).
@@ -265,7 +266,7 @@ export async function CompanyDashboard({
               {data.sfas.map((sfa) => (
                 <li key={sfa.id} className={styles.sfaRow}>
                   <Link
-                    href={`/plan/sfa/${sfa.id}`}
+                    href={planItemHref("sfa", sfa.id)}
                     className={styles.sfaLink}
                   >
                     <div className={styles.sfaLead}>

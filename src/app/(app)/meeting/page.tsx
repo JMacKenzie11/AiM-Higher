@@ -84,8 +84,6 @@ export default async function MeetingPage({ searchParams }: PageProps) {
   const isAdmin = isAdminForCompany(session.profile, companyId);
 
   const href = (s: MeetingStep) => `/meeting?step=${s}&started=${encodeURIComponent(started)}`;
-  // This step, for a page opened from it to come back to.
-  const here = href(step);
   const index = MEETING_STEPS.findIndex((s) => s.key === step);
   const prev = stepBefore(step);
   const next = stepAfter(step);
@@ -160,7 +158,7 @@ export default async function MeetingPage({ searchParams }: PageProps) {
       ) : null}
       {step === "strategy" ? (
         <>
-          <PlanView session={session} companyId={companyId} q={pick(sp.q)} from={here} />
+          <PlanView session={session} companyId={companyId} q={pick(sp.q)} open={pick(sp.open)} />
           <StepNav footer={footer} />
         </>
       ) : null}
@@ -375,8 +373,8 @@ async function Headlines({ companyId, timezone, footer }: { companyId: string; t
 // view, the one its page renders under its header, so the two cannot
 // drift apart: filters, closed and resolved work, adds and edits are
 // the page's. Back and Next sit on a card of their own under it.
-// Strategy's links to a priority, goal or focus area carry the meeting
-// with them, and the page they open offers the way back.
+// On Strategy, a priority, goal or focus area opens in the drawer over
+// the step, so the meeting never leaves the page to look at one.
 function StepNav({ footer }: { footer: ReactNode }) {
   return (
     <nav className={styles.navCard} aria-label="Meeting steps">

@@ -1,7 +1,8 @@
 import { test, expect, signIn, users, openPlanAdd, simplifyOn } from "./fixtures";
 import type { Page } from "@playwright/test";
 
-// The /plan toolbar's add controls, which are one drawer now.
+// The /plan toolbar's add controls, which open the work drawer: the
+// one every plan item and commitment opens in (2026-12-05).
 //
 // What is pinned here is the part that is easy to regress and
 // invisible to a unit test:
@@ -14,12 +15,8 @@ import type { Page } from "@playwright/test";
 //     rule anybody has to implement. The drawer is modal, so the
 //     toolbar is behind its scrim: you close it and open the next,
 //     which is why the switches below press Escape first;
-//   * the forms are never unmounted. That is not a nicety: the add
-//     forms call router.refresh() in an effect on success, and an
-//     earlier attempt to own these panels in React state discarded an
-//     in-flight refresh so the created row never appeared. The
-//     <details> they replaced kept their children mounted; so does
-//     this. See PlanAddDrawers and AddPanels.
+//   * a half-filled add is not lost silently. Leaving it asks first,
+//     as every drawer does.
 
 async function scopeIn(page: Page) {
   await signIn(page, users.admin());
@@ -66,19 +63,13 @@ test("the plan adds open one drawer, outside the page's layout", async ({
   // Still exactly one panel, not two stacked.
   await expect(page.getByTestId("drawer-panel")).toHaveCount(1);
 
-  // ---- The forms are not unmounted ----------------------------
-  // Typed text survives switching away and back. If the drawer
-  // unmounted its children this would come back empty — and so would
-  // an in-flight router.refresh().
-  await goalForm.getByLabel("Title").fill("keep me");
+  // ---- A half-filled add asks before it goes ------------------
+  await goalForm.getByLabel("Title").fill("not finished");
   await page.keyboard.press("Escape");
+  const ask = page.getByRole("dialog", { name: "Save your changes?" });
+  await expect(ask).toBeVisible({ timeout: 10_000 });
+  await ask.getByRole("button", { name: "Discard" }).click();
   await expect(panel).toBeHidden({ timeout: 10_000 });
-  await openPlanAdd(page, "sfa");
-  await expect(page.getByTestId("add-goal-form")).toBeHidden();
-  await page.keyboard.press("Escape");
-  await expect(panel).toBeHidden({ timeout: 10_000 });
-  await openPlanAdd(page, "goal");
-  await expect(goalForm.getByLabel("Title")).toHaveValue("keep me");
 
   // ---- Closing returns focus to the trigger -------------------
   // A 150px button in a toolbar somebody would otherwise have to

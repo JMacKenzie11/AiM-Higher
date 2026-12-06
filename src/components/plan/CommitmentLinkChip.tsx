@@ -9,6 +9,7 @@ import {
 import type { CommitmentWithMeta } from "@/lib/commitments/service";
 import type { Priority } from "@/lib/types";
 import styles from "./CommitmentLinkChip.module.css";
+import { planItemHref } from "@/lib/plan/item-href";
 
 // Unified link chip for commitments. Displays the current link
 // (priority / issue / functional area / operational) and, when
@@ -363,7 +364,7 @@ function getLabel(commitment: CommitmentWithMeta): string {
 }
 
 function getHref(commitment: CommitmentWithMeta): string | null {
-  if (commitment.priority) return `/plan/priority/${commitment.priority.id}`;
+  if (commitment.priority) return planItemHref("priority", commitment.priority.id);
   if (commitment.issue) return `/issues`;
   if (commitment.functionalArea)
     return `/chart/function/${commitment.functionalArea.id}`;
