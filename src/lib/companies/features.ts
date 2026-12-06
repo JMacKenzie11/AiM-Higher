@@ -27,11 +27,20 @@ export const COMPANY_FEATURES: ReadonlyArray<CompanyFeature> = [
     label: "Execution Platform",
     hint: "Commitments, critical success factors, and the coaching dashboard.",
     defaultOnCreate: true,
+    // Hidden 2026-12-06 (Jason): every company has it, so a switch
+    // only offers a way to break one. Still given to every new
+    // company: a hidden default is added by createCompany() whatever
+    // the form sent (alwaysOnFeatures()).
+    hidden: true,
   },
   {
     value: "strengths",
     label: "Strengths",
     hint: "Team strengths assessments, results, and strengths-aware coaching.",
+    // Hidden and switched off everywhere 2026-12-06 (Jason; 0340).
+    // The assessment is not being offered for now. Nothing is
+    // deleted: switching it back on brings every result back.
+    hidden: true,
   },
   {
     value: "performance_tracking",

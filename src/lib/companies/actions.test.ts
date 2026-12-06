@@ -175,8 +175,11 @@ vi.mock("@/lib/quarters/calendar", () => ({
 }));
 
 // VALID_COMPANY_FEATURES is a Set — mock with a fixed set the tests can rely on.
+// COMPANY_FEATURES is empty, so createCompany() adds no always-on
+// defaults here and these tests see exactly what the form sent.
 vi.mock("@/lib/companies/features", () => ({
   VALID_COMPANY_FEATURES: new Set(["strengths", "classroom", "commitments"]),
+  COMPANY_FEATURES: [],
 }));
 
 // ---- Helpers --------------------------------------------------
