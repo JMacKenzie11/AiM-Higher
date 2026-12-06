@@ -1,0 +1,300 @@
+/* Overview: the plan as one tree (PlanOverview.tsx). Connectors are
+   pure CSS, as on the functional chart: a drop from each focus area,
+   a rail across its goals, a drop into each goal, and a spine down
+   each priority's commitments. Columns sit edge to edge (padding, not
+   gap) so the rail across them never breaks. */
+
+.frame {
+  overflow: hidden;
+  position: relative;
+  container-type: inline-size;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.empty {
+  color: var(--text-muted);
+  font: var(--text-body);
+}
+
+.sfaRow {
+  --col: 264px;
+  --drop: 20px;
+  --line: 2px solid var(--border-strong);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-6);
+  width: max-content;
+}
+
+.sfaCol {
+  display: flex;
+  flex-direction: column;
+  min-width: var(--col);
+}
+
+/* ---- Focus area -------------------------------------------------- */
+.sfaBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--aims-navy);
+  border-radius: var(--radius-md);
+  color: var(--aims-white);
+  text-align: center;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+}
+.sfaBox:hover .sfaTitle {
+  text-decoration: underline;
+  text-decoration-color: var(--aims-chartreuse);
+  text-underline-offset: 3px;
+}
+.sfaBoxUnlinked {
+  background: var(--aims-navy-tint);
+  color: var(--text-muted);
+  box-shadow: none;
+  border: 1px dashed var(--border-strong);
+}
+.sfaTitle {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.sfaMeta {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--aims-sky);
+}
+.sfaBoxUnlinked .sfaMeta {
+  color: var(--text-muted);
+}
+
+.nothing {
+  margin: var(--space-3) 0 0;
+  text-align: center;
+  color: var(--text-muted);
+  font: var(--text-caption);
+}
+
+/* ---- Goals: a rail across, a drop into each ---------------------- */
+.goalRow {
+  list-style: none;
+  margin: 0;
+  padding: var(--drop) 0 0;
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+}
+.goalRow::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: var(--drop);
+  border-left: var(--line);
+}
+
+.goalCol {
+  position: relative;
+  width: var(--col);
+  box-sizing: border-box;
+  padding: var(--drop) var(--space-2) 0;
+  display: flex;
+  flex-direction: column;
+}
+.goalCol::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-top: var(--line);
+}
+.goalCol:first-of-type::before {
+  left: 50%;
+}
+.goalCol:last-of-type::before {
+  right: 50%;
+}
+.goalCol:only-of-type::before {
+  display: none;
+}
+.goalCol::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: var(--drop);
+  border-left: var(--line);
+}
+
+.goalBox,
+.priorityBox {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+.goalBox:hover,
+.priorityBox:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.goalBox {
+  background: var(--aims-cobalt-tint);
+  border: 1px solid #B7C3E6;
+}
+
+/* Heads the column of priorities with no goal: plain and dashed, so
+   it reads as a grouping, not as one more goal. */
+.directLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 2px dashed var(--border-strong);
+  border-radius: 10px;
+}
+.directCount {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--aims-navy);
+}
+.noCommitments {
+  margin: var(--space-2) 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.goalTitle,
+.priorityTitle {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--aims-navy);
+}
+.meta {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+/* ---- Priorities: stacked under the goal, a drop into each -------- */
+.priorityStack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.priorityItem {
+  position: relative;
+  padding-top: var(--drop);
+  display: flex;
+  flex-direction: column;
+}
+.priorityItem::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: var(--drop);
+  border-left: var(--line);
+}
+
+.priorityBox {
+  background: var(--aims-chartreuse-tint);
+  border: 1px solid #C9D35F;
+}
+.priorityBox .eyebrow {
+  color: #6A7020;
+}
+
+/* ---- Commitments: a spine down the left, a tick into each -------- */
+.commitmentStack {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--space-3);
+  display: flex;
+  flex-direction: column;
+}
+.commitment {
+  --tick-y: calc(var(--space-2) + 16px);
+  position: relative;
+  margin-top: var(--space-2);
+  margin-left: var(--space-4);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+}
+.commitment::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--space-4) - 1px);
+  top: calc(-1 * var(--space-2) - 1px);
+  bottom: -1px;
+  border-left: var(--line);
+}
+.commitment::after {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--space-4) - 1px);
+  top: 16px;
+  width: var(--space-4);
+  border-top: var(--line);
+}
+.commitment:last-of-type::before {
+  bottom: auto;
+  height: calc(var(--space-2) + 17px);
+  width: var(--space-4);
+  border-bottom: var(--line);
+  border-bottom-left-radius: var(--radius-sm);
+}
+.commitment:last-of-type::after {
+  display: none;
+}
+.commitmentText {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
+}
+/* Done is still shown, quieter, with a tick: the overview is the whole
+   quarter's plan, not only what is left. */
+.commitment[data-status="kept"] .commitmentText {
+  color: var(--text-muted);
+}
+.commitment[data-status="kept"] .commitmentText::before {
+  content: "✓ ";
+  color: var(--aims-success);
+  font-weight: 700;
+}
+
+/* An open commitment past its due date says so, in red. */
+.commitment[data-late="true"] .meta {
+  color: var(--aims-danger);
+}

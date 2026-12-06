@@ -10,13 +10,19 @@ Your company's plan for the quarter: Focus Areas at the top, Goals under them, a
 
 Each Priority is a small tile. The big number on its navy panel is how much is already done, with its status underneath. Beside it, the Priority says how many commitments are still **open** on it, which is what's left to do. That's why a Priority can say "1 open commitment" and 50% at the same time. A Goal shows the same thing as a ring, and a Focus Area as the number in its header.
 
-Click **"3 open commitments"** under a Priority to see its **Action Plan** right there: the commitments still open on it, sorted under *Late*, *This week* and *Later*, with *Add a commitment* at the foot. Tick, reschedule or open one the same way as on Commitments. *Expand all* opens every Action Plan at once; *Collapse all* folds them away again.
+Click **"3 open commitments"** under a Priority to see its **Action Plan** right there: the commitments still open on it, sorted under *Late*, *This week* and *Later*, with *Add a commitment* at the foot. Tick, reschedule or open one the same way as on Commitments. When a Priority has something open, its Action Plan is already showing when you arrive.
 
 Click the name of any Focus Area, Goal or Priority and it opens in a panel on the right, with the plan still behind it. A Priority's panel shows its whole Action Plan, including what was done in earlier weeks. Open a commitment from there and *Back to the quarterly priority* at the top takes you back. A Goal's panel lists its Priorities and a Focus Area's lists what sits under it, and clicking one of those opens it in the same panel. Press Escape, click the X or click outside the panel to close it.
 
 A commitment that repeats weekly counts once for every week it's closed out, so a standing commitment kept for six weeks moves the bar six times.
 
-The Goal in the middle is optional. A Priority can sit straight under a Focus Area when that Focus Area is just this quarter's push. Priorities placed that way sit beside the Goals under their Focus Area, and count toward its progress the same way a Goal does.
+The Goal in the middle is optional. A Priority can sit straight under a Focus Area when that Focus Area is just this quarter's push. Priorities placed that way come after its Goals, under a bar that says *Priorities not under a goal*, and count toward its progress the same way a Goal does.
+
+## Details and Overview
+
+The switch at the top right changes how the plan is shown. **Details** is the page described above. **Overview** puts the whole quarter on one chart: Focus Areas side by side across the top, each one's Goals underneath, each Goal's Priorities under it, and each Priority's commitments down a line beside it. Kept commitments have a green tick; open ones that are late say so in red. Priorities with no Goal have their own column at the end of their Focus Area, headed *Not under a goal*.
+
+The chart works like the Functional Chart. Use **+** and **−**, or hold Ctrl (⌘ on a Mac) and scroll, to zoom; drag to move around; and the fit button to see all of it again. A big plan opens small, so zoom in to read it. **Full screen** gives it the whole window; press Escape or *Exit full screen* to come back. Click any Focus Area, Goal or Priority to open it, the same as in Details.
 
 **Standalone** rows, below the plan, are rows that aren't linked to anything above them yet. A Priority whose Goal was archived lands there too, marked **Original goal archived**, so it isn't mistaken for something nobody got round to linking. Once it's linked to a current Goal or Focus Area, the label goes.
 

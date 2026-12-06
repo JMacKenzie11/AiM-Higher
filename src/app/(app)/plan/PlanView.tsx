@@ -23,6 +23,8 @@ import { LinkPriorityToParentSelect } from "./LinkPriorityToParentSelect";
 import { CascadePriorityRow, type ActionPlanProps } from "./CascadePriorityRow";
 import { formatParentRef, NO_PARENT } from "@/lib/plan/parent-ref";
 import { PlanCascadeController } from "./PlanCascadeController";
+import { PlanOverview } from "./PlanOverview";
+import { PlanViewSwitch, type PlanViewMode } from "./PlanViewSwitch";
 import { goalAnchorId, sfaAnchorId } from "./cascade-anchor";
 import { SfaAddMenu } from "./SfaAddMenu";
 import { PlanAddButton, PlanDrawerBridge, PlanItemLink } from "./PlanDrawerBits";
@@ -64,11 +66,15 @@ export async function PlanView({
   companyId,
   q,
   open,
+  view = "details",
 }: {
   session: Session;
   companyId: string;
   q: string | undefined;
   open?: string;
+  // Details (the cascade, every row) or Overview (the plan as one
+  // tree, PlanOverview). From ?view=overview.
+  view?: PlanViewMode;
 }) {
   const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
   const quarters = await getQuartersForCompany(companyId);
@@ -171,13 +177,14 @@ export async function PlanView({
   return (
     <>
       <PlanDrawerBridge plan={plan} />
-      {/* The bar under the header (2026-11-23): the quarter, Expand
-          all and Collapse all, and Add. It is always there: focus
+      {/* The bar under the header (2026-11-23): the quarter, Details |
+          Overview (2026-12-06, where Expand all and Collapse all
+          were), and Add. It is always there: focus
           areas and goals aren't quarter-scoped, so the top of the
           cascade can be filled in before a quarter is open. Only
           priorities need one, and the priority form gates that. */}
       <PlanCascadeController
-        companyId={companyId}
+        toolbarMiddle={<PlanViewSwitch view={view} />}
         toolbarStart={
           quarters.length > 0 ? (
           <QuarterSwitcher
@@ -214,6 +221,14 @@ export async function PlanView({
         ) : null
         }
       >
+          {view === "overview" ? (
+            <PlanOverview
+              cascade={cascade}
+              commitments={planCommitments.byPriority}
+              quarterLabel={selectedQuarter?.label ?? null}
+              todayIso={planCommitments.todayIso}
+            />
+          ) : (
           <div className={styles.cascade}>
             {cascade.sfas.length === 0 && cascade.orphanGoals.length === 0 &&
               cascade.orphanPriorities.length === 0 ? (
@@ -342,6 +357,42 @@ export async function PlanView({
                           </details>
                         </li>
                       ))}
+                      {/* Where the goals end and the focus area's own
+                          priorities begin (Jason, 2026-12-06): without
+                          it, a priority with no goal read as if it
+                          belonged to the goal just above it. Still
+                          peers in the list, as the comment above
+                          requires: a label, not a lesser indent. */}
+                      {sfa.priorities.length > 0 ? (
+                        <li className={styles.directDivider} data-testid="plan-direct-divider">
+                          <svg
+                            aria-hidden="true"
+                            className={styles.directDividerIcon}
+                            width="22"
+                            height="22"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                          >
+                            <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+                          </svg>
+                          <span className={styles.directDividerText}>
+                            <span className={styles.directDividerLabel}>
+                              {sfa.goals.length > 0
+                                ? "Priorities not under a goal"
+                                : "Priorities in this focus area"}
+                              {` · ${sfa.priorities.length}`}
+                            </span>
+                            <span className={styles.directDividerNote}>
+                              {sfa.goals.length > 0
+                                ? `These count toward ${sfa.title} directly, alongside its goals.`
+                                : `These count toward ${sfa.title} directly.`}
+                            </span>
+                          </span>
+                        </li>
+                      ) : null}
                       {sfa.priorities.map((priority) => (
                         <CascadePriorityRow
                           key={priority.id}
@@ -444,6 +495,7 @@ export async function PlanView({
             ) : null}
 
           </div>
+          )}
           </PlanCascadeController>
 
     </>

@@ -28,9 +28,10 @@ import styles from "./plan.module.css";
 //
 // THE ACTION PLAN (Jason, 2026-12-05). Under the row, "3 open
 // commitments" opens the priority's open commitments, the same rows as
-// the Commitments page, with an Add at the foot. Closed by default, so
-// a plan of fifteen priorities is still fifteen rows; Expand all opens
-// every one. What was done lives in the priority's drawer.
+// the Commitments page, with an Add at the foot. Open on arrival
+// whenever something is open (Jason, 2026-12-06: the page opens fully
+// expanded and Expand all is gone); with nothing open it stays one
+// line. What was done lives in the priority's drawer.
 //
 // THE NAVY TILE (Jason, 2026-12-05). The row is a small split tile:
 // the percent in chartreuse on a navy panel, with its status, beside
@@ -116,7 +117,7 @@ export function CascadePriorityRow({
           {trailing}
         </div>
 
-        <details className={styles.actionPlan} data-priority-id={priority.id}>
+        <details className={styles.actionPlan} data-priority-id={priority.id} open={open.length > 0}>
           <summary className={styles.actionPlanSummary}>
             {openCommitmentsLabel(open.length)}
           </summary>

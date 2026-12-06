@@ -28,7 +28,7 @@
    on /chart. */
 /* The bar under the page header (2026-11-23): no card, as the
    Commitments and Issues filters have none. The quarter switch at
-   the left; Expand all / Collapse all and Add at the right. */
+   the left; Details | Overview and Add at the right. */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -330,8 +330,8 @@
   gap: var(--space-4);
 }
 
-/* Expand all / Collapse all: two actions in the switch's white pill,
-   neither of them selected. */
+/* Details | Overview (PlanViewSwitch): two links in the switch's
+   white pill, the one on show navy. */
 .cascadeSwitch {
   display: inline-flex;
   gap: 4px;
@@ -354,6 +354,17 @@
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-out),
     background var(--duration-fast) var(--ease-out);
+}
+
+.cascadeToggle {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.cascadeToggle[aria-current="page"] {
+  color: var(--on-primary);
+  background: var(--aims-navy);
 }
 
 .cascadeToggle:hover {
@@ -1278,4 +1289,41 @@
    from the goal rows around them. */
 .rowList > li[data-testid="plan-priority-row"] {
   margin-top: var(--space-3);
+}
+
+/* Where a focus area's goals end and its own priorities begin
+   (2026-12-06). A rule across the band with the label on it, so the
+   change of level is seen, not inferred from the row above. */
+/* Where a focus area's goals end and its own priorities begin: a
+   tinted bar across the list, so a priority with no goal does not read
+   as part of the goal above it. */
+.directDivider {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: var(--aims-navy-tint);
+  border-radius: var(--radius-md);
+  color: var(--aims-navy);
+}
+.directDividerIcon {
+  flex: none;
+}
+.directDividerText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.directDividerLabel {
+  font: var(--text-subhead);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--aims-navy);
+}
+.directDividerNote {
+  font: var(--text-caption);
+  color: var(--text-muted);
 }
