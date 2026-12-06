@@ -5,13 +5,13 @@ import type { Page } from "@playwright/test";
 // on the goal's row, and landing there opens whatever is
 // collapsed above that row before scrolling to it.
 //
-// The interesting case is the collapsed one, so this test makes it:
-// it creates a focus area and a goal, clicks Collapse all (which
-// persists "closed" for that focus area in localStorage), and only
-// then follows the anchored link. The goal being VISIBLE is the
-// assertion that matters — a goal inside a closed focus area is not
-// rendered to the reader at all, so visibility proves the ancestor
-// was opened rather than merely scrolled past.
+// The page opens with everything expanded now (2026-12-06: Expand
+// all and Collapse all are gone, and nothing is folded on arrival), so
+// the anchor's job is to bring the row into view. The goal being
+// VISIBLE and IN THE VIEWPORT is the assertion that matters.
+//
+// The same goal then shows on the Overview, the plan as one tree,
+// reached by the Details | Overview switch and kept in the address.
 //
 // Creates its own rows and archives them again, per docs/e2e.md.
 
@@ -55,7 +55,7 @@ async function sweepLeftovers(page: Page) {
   throw new Error("Could not clear E2E anchor leftovers from /plan.");
 }
 
-test("a link to a goal's row lands on /plan with the goal revealed", async ({ page }) => {
+test("a link to a goal's row lands on /plan with the goal in view, and the Overview shows it", async ({ page }) => {
   test.setTimeout(180_000);
   const stamp = Date.now();
   const sfaTitle = `E2E anchor SFA ${stamp}`;
@@ -87,16 +87,19 @@ test("a link to a goal's row lands on /plan with the goal revealed", async ({ pa
   const goalId = await goal.getAttribute("data-goal-id");
   expect(goalId).toBeTruthy();
 
-  // Collapse everything, which persists "closed" for this focus area.
-  await page.getByRole("button", { name: "Collapse all" }).click();
-  await expect(goal).toBeHidden();
-
-  // A link straight to the goal's row: the cascade opens its way down
-  // to it, even though the focus area was left closed.
+  // A link straight to the goal's row lands on it.
   await page.goto(`/plan#goal-${goalId}`);
   const goalLink = page.getByRole("link", { name: goalTitle, exact: true });
   await expect(goalLink).toBeVisible({ timeout: 30_000 });
   await expect(goalLink).toBeInViewport();
+
+  // Overview: the same goal, on the tree, and the choice is in the URL.
+  await page.getByTestId("plan-view-overview").click();
+  await expect(page).toHaveURL(/[?&]view=overview/, { timeout: 30_000 });
+  await expect(page.getByTestId("plan-view-overview")).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: goalTitle, exact: true })).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId("plan-view-details").click();
+  await expect(page).not.toHaveURL(/view=overview/, { timeout: 30_000 });
 
   // Clean up after ourselves.
   await sweepLeftovers(page);

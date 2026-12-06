@@ -158,7 +158,13 @@ export default async function MeetingPage({ searchParams }: PageProps) {
       ) : null}
       {step === "strategy" ? (
         <>
-          <PlanView session={session} companyId={companyId} q={pick(sp.q)} open={pick(sp.open)} />
+          <PlanView
+            session={session}
+            companyId={companyId}
+            q={pick(sp.q)}
+            open={pick(sp.open)}
+            view={pick(sp.view) === "overview" ? "overview" : "details"}
+          />
           <StepNav footer={footer} />
         </>
       ) : null}
