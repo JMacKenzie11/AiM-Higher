@@ -46,11 +46,13 @@ import {
   type NewPlanItem,
   type PlanDrawerData,
   type PlanItemRef,
+  type PriorityOption,
   type WorkDrawerApi,
   planItemHref,
 } from "./context";
 import { findPlanItem, planItemLabel, PlanItemPanel, NewPlanItemPanel, planChips } from "./PlanPanels";
 import styles from "./work-drawer.module.css";
+import { priorityGroups } from "@/lib/commitments/linkable-priorities";
 import { commitmentChips, issueChips, ownerLabel } from "@/lib/work/drawer-chips";
 
 // THE WORK DRAWER. See context.ts for how rows feed it.
@@ -1089,15 +1091,7 @@ function NewCommitmentPanel({
             disabled={pending}
           >
             <option value="none">Nothing (operational)</option>
-            {ctx.priorityOptions.length > 0 ? (
-              <optgroup label="Priorities">
-                {ctx.priorityOptions.map((p) => (
-                  <option key={p.id} value={`priority:${p.id}`}>
-                    {p.title}
-                  </option>
-                ))}
-              </optgroup>
-            ) : null}
+            <PriorityOptgroups options={ctx.priorityOptions} label="Priorities" />
             {ctx.functionalAreaOptions.length > 0 ? (
               <optgroup label="Functional areas">
                 {ctx.functionalAreaOptions.map((f) => (
@@ -1380,15 +1374,7 @@ function CommitmentPanel({
                 >
                   {c.issue ? <option value="issue">Issue: {c.issue.title}</option> : null}
                   <option value="none">Nothing (operational)</option>
-                  {ctx.priorityOptions.length > 0 ? (
-                    <optgroup label="Priorities (open quarter)">
-                      {ctx.priorityOptions.map((p) => (
-                        <option key={p.id} value={`priority:${p.id}`}>
-                          {p.title}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ) : null}
+                  <PriorityOptgroups options={ctx.priorityOptions} label="Priorities (open quarter)" />
                   {/* A priority from an earlier quarter stays listed
                       while it is the one linked, so the select can
                       show it. */}
@@ -1499,5 +1485,27 @@ function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; 
       )}
       {children}
     </div>
+  );
+}
+
+// The priorities in a Linked to select, one <optgroup> per thing they
+// sit under ("Focus area › Goal"), in the order the list arrives:
+// the plan's order, A to Z inside each (linkable-priorities.ts). A
+// list with no groups at all is one group under `label`.
+function PriorityOptgroups({ options, label }: { options: PriorityOption[]; label: string }) {
+  if (options.length === 0) return null;
+  const grouped = options.some((o) => o.group);
+  return (
+    <>
+      {priorityGroups(options).map(({ group, options: inGroup }) => (
+        <optgroup key={group ?? "none"} label={grouped ? (group ?? "Not under a goal or focus area") : label}>
+          {inGroup.map((p) => (
+            <option key={p.id} value={`priority:${p.id}`}>
+              {p.title}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </>
   );
 }

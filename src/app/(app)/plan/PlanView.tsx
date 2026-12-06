@@ -10,6 +10,7 @@ import { PlusIcon } from "../../../components/ui/PlusIcon";
 import type { requireProfile } from "@/lib/auth/current-user";
 import { getCascade, type CascadePriority } from "@/lib/plan/service";
 import { getPlanCommitments } from "@/lib/commitments/service";
+import { loadLinkablePriorities } from "@/lib/commitments/linkable-priorities";
 import { getQuartersForCompany } from "@/lib/quarters/service";
 import { StatusChip } from "@/components/plan/StatusChip";
 import { ProgressBar } from "@/components/plan/ProgressBar";
@@ -104,38 +105,13 @@ export async function PlanView({
   // portfolio admin a system admin switched on as its admin.
   const isAdmin = isAdminForCompany(session.profile, companyId);
 
-  // Every priority in the selected quarter, labelled by what it sits
-  // under, for the Add Commitment picker. Two priorities can share a
-  // title under different parents, and "Sign the lease" twice in a
-  // row is not a choice anybody can make.
-  const priorityChoices = [
-    ...cascade.sfas.flatMap((sfa) => [
-      ...sfa.goals.flatMap((goal) =>
-        goal.priorities.map((p) => ({
-          id: p.id,
-          title: p.title,
-          parentLabel: `${sfa.title} › ${goal.title}`,
-        }))
-      ),
-      ...sfa.priorities.map((p) => ({
-        id: p.id,
-        title: p.title,
-        parentLabel: sfa.title,
-      })),
-    ]),
-    ...cascade.orphanGoals.flatMap((goal) =>
-      goal.priorities.map((p) => ({
-        id: p.id,
-        title: p.title,
-        parentLabel: goal.title,
-      }))
-    ),
-    ...cascade.orphanPriorities.map((p) => ({
-      id: p.id,
-      title: p.title,
-      parentLabel: "Standalone",
-    })),
-  ];
+  // What a commitment can be linked to: the OPEN quarter's open
+  // priorities, grouped by what each sits under and A to Z inside a
+  // group (linkable-priorities.ts), whichever quarter is on screen. A
+  // closed quarter refuses new links, and a finished priority is not
+  // somewhere new work goes, so neither offers an Add either.
+  const linkable = openQuarter ? await loadLinkablePriorities(supabase, companyId, openQuarter.id) : [];
+  const linkableIds = new Set(linkable.map((p) => p.id));
 
   const sfaOptions = cascade.sfas.map((sfa) => ({ id: sfa.id, title: sfa.title }));
   const goalOptions = [
@@ -163,12 +139,13 @@ export async function PlanView({
     isAdmin,
     currentUserId: session.profile.id,
     canAddCommitment,
+    linkablePriorityIds: [...linkableIds],
     todayIso: planCommitments.todayIso,
     thisFriday: planCommitments.thisFriday,
   };
   const newCommitment = (priorityId: string | null): NewCommitmentContext => ({
     roster: planCommitments.roster,
-    priorityOptions: priorityId ? [] : priorityChoices.map((p) => ({ id: p.id, title: p.title })),
+    priorityOptions: priorityId ? [] : linkable,
     functionalAreaOptions: [],
     thisFriday: planCommitments.thisFriday,
     currentUserId: session.profile.id,
@@ -185,7 +162,7 @@ export async function PlanView({
   const actionPlanFor = (priorityId: string): ActionPlanProps => ({
     commitments: planCommitments.byPriority[priorityId] ?? [],
     rows: rowsCtx,
-    addCtx: canAddCommitment ? newCommitment(priorityId) : null,
+    addCtx: canAddCommitment && linkableIds.has(priorityId) ? newCommitment(priorityId) : null,
   });
 
   return (
@@ -227,7 +204,7 @@ export async function PlanView({
             <PlanAddDrawers
               canAddPriority={selectedQuarter !== null}
               commitmentCtx={
-                canAddCommitment && priorityChoices.length > 0 ? newCommitment(null) : null
+                canAddCommitment && linkable.length > 0 ? newCommitment(null) : null
               }
             />
           </MobileAddMenu>

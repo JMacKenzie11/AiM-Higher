@@ -306,7 +306,7 @@ function ActionPlan({
         <h3 id="plan-action-plan" className={styles.sectionTitle}>
           Action plan
         </h3>
-        {plan.canAddCommitment ? (
+        {plan.canAddCommitment && plan.linkablePriorityIds.includes(priority.id) ? (
           <button
             type="button"
             className={planStyles.addButton}
