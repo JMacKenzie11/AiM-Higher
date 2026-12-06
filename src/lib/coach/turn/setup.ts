@@ -41,13 +41,16 @@ export async function prepareTurn(args: {
   session: { profile: SessionProfile };
   supabase: Db;
   access: string | null;
-  practice: Awaited<ReturnType<typeof resolveAgent>>;
-  agentConfig: AgentRuntimeConfig | null;
-  history: Array<Pick<CoachingMessage, "role" | "content">>;
+  // Promises, so the route can start this before the person's message
+  // is saved (2026-12-05): the agent resolves first, the reads below
+  // overlap the save, and only the messages wait for the history.
+  agent: Promise<{ practice: Awaited<ReturnType<typeof resolveAgent>>; agentConfig: AgentRuntimeConfig | null }>;
+  history: Promise<Array<Pick<CoachingMessage, "role" | "content">>>;
   isGenerateOpener: boolean;
   pageContext: unknown;
 }) {
-  const { convo, session, supabase, access, practice, agentConfig, history, isGenerateOpener } = args;
+  const { convo, session, supabase, access, isGenerateOpener } = args;
+  const { practice, agentConfig } = await args.agent;
   // Build context. In general mode (Ask Aimee) there is no subject,
   // so person / strengths context are absent and the system prompt
   // gets an Aimee preamble. In about mode the standard leadership
@@ -164,6 +167,8 @@ export async function prepareTurn(args: {
   // accepted, on every turn, so the session never asks them to repeat
   // it (0262).
   const handoffText = convo.handoff_summary ? `${handoffBlock(convo.handoff_summary)}\n\n` : "";
+  // The one thing here that waits for the person's message to be saved.
+  const history = await args.history;
   const userTurnPrefix = `${context.companyContext}\n\n${personBlock}${partnerBlock}${strengthsBlock}${memoryBlock}${context.coachingContext}\n\n${handoffText}${pageBlock ? `${pageBlock}\n\n` : ""}`;
   const messages = buildMessages(history, userTurnPrefix);
 
