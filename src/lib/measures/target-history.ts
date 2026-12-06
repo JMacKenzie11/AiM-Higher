@@ -1,4 +1,4 @@
-import type { MetricValueType, TargetDirection } from "@/lib/types";
+import type { MetricValueType } from "@/lib/types";
 
 // Which target applied to a given week.
 //
@@ -29,10 +29,12 @@ import type { MetricValueType, TargetDirection } from "@/lib/types";
 // ---- VALUE TYPE TRAVELS WITH THE TARGET -----------------------
 //
 // A target moving from '30%' to '0.30' changes its type as well as
-// its text, so value_type and target_direction are carried on the
-// history row and returned from here. Judging August against
-// September's interpretation would be the same bug as judging it
-// against September's number.
+// its text, so value_type is carried on the history row and returned
+// from here. Judging August against September's interpretation would
+// be the same bug as judging it against September's number.
+//
+// DIRECTION IS NOT (2026-12-06). It belongs to the measure, and every
+// week is judged by the measure's current direction (judge.ts).
 //
 // For DISPLAY, keep using the measure's current value_type. How a
 // number is drawn today is a presentation choice; how a week was
@@ -42,14 +44,12 @@ export type TargetHistoryRow = {
   measure_id: string;
   target: string | null;
   value_type: MetricValueType;
-  target_direction: TargetDirection;
   effective_from: string;
 };
 
 export type TargetInForce = {
   target: string;
   valueType: MetricValueType;
-  targetDirection: TargetDirection;
 };
 
 // Rows for ONE measure, in any order. Returns null when that week is
@@ -72,7 +72,6 @@ export function targetInForce(
   return {
     target: best.target,
     valueType: best.value_type,
-    targetDirection: best.target_direction,
   };
 }
 

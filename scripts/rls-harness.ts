@@ -9815,6 +9815,76 @@ async function targetHistoryScaleChecks(
   }];
 }
 
+// 0341: a measure's direction is the measure's, not history. Every
+// week is judged by the measure's current direction (judge.ts), so a
+// change of direction alone must leave the history exactly as it was.
+// The control is in the same transaction: a change of target on the
+// same measure must still write. Without it, a trigger that wrote
+// nothing at all would pass.
+async function targetHistoryDirectionChecks(
+  run: Runner,
+  pending: string
+): Promise<BatchCheck[]> {
+  const [fx] = await run<Record<string, string | null>>(`
+    select m.id as measure, m.target_direction as dir
+      from public.success_measures m
+      join public.functions f on f.id = m.function_id
+     where m.archived = false
+       and m.target_direction in ('higher_is_better', 'lower_is_better')
+     order by m.id limit 1;`);
+  if (!fx?.measure) {
+    return [{
+      name: "target history · direction",
+      before: "not run",
+      after: "not run",
+      ok: false,
+      detail: "NOT PROVEN: no measure with a direction on this clone",
+    }];
+  }
+  const flipped =
+    fx.dir === "higher_is_better" ? "lower_is_better" : "higher_is_better";
+  // The history's whole shape, as one string: a row added, removed or
+  // rewritten (a same-day change replaces rather than stacks) all
+  // change it.
+  const shape = `select coalesce(string_agg(
+      effective_from || ':' || coalesce(target, '-') || ':' ||
+      coalesce(target_direction, '-'), ',' order by effective_from), '')
+      as s from public.success_measure_targets
+     where measure_id = '${fx.measure}'::uuid`;
+  const rows = await run<{ before: string; after: string; control: number }>(
+    ["begin;", pending,
+     `create temp table _dir_probe on commit drop as ${shape};`,
+     `update public.success_measures set target_direction = '${flipped}'
+       where id = '${fx.measure}'::uuid;`,
+     `create temp table _dir_after on commit drop as ${shape};`,
+     `update public.success_measures set target = '9182.5'
+       where id = '${fx.measure}'::uuid;`,
+     `select (select s from _dir_probe) as before,
+             (select s from _dir_after) as after,
+             (select count(*)::int from public.success_measure_targets
+               where measure_id = '${fx.measure}'::uuid
+                 and target = '9182.5') as control;`,
+     "rollback;"].join("\n")
+  );
+  const r = rows[0];
+  const unchanged = !!r && r.before === r.after;
+  const control = r?.control === 1;
+  const ok = unchanged && control;
+  return [{
+    name: "target history · direction",
+    before: "0220's trigger wrote a row for a direction change, dating the correction",
+    after:
+      `direction flipped: history ${unchanged ? "unchanged" : "CHANGED"} | ` +
+      `control, target changed: ${r?.control ?? 0} row (want 1)`,
+    ok,
+    detail: ok
+      ? "a direction correction leaves the history alone, so every week is re-judged by it"
+      : !control
+        ? "NOT PROVEN: a target change wrote no row, so an unchanged history means nothing"
+        : "A DIRECTION CHANGE WROTE HISTORY: earlier weeks keep the old direction's date",
+  }];
+}
+
 async function rollQuarterChecks(
   run: Runner,
   pending: string
@@ -17661,6 +17731,7 @@ async function main(): Promise<void> {
   const pathResults = await externalMeasurePathsChecks(run, pendingSql);
   const rollResults = await rollQuarterChecks(run, pendingSql);
   const scaleResults = await targetHistoryScaleChecks(run, pendingSql);
+  const directionResults = await targetHistoryDirectionChecks(run, pendingSql);
   const sourceRoleResults = await externalSourceRoleChecks(run, pendingSql);
   const attributionResults = await planAttributionChecks(run, pendingSql);
   console.log(
@@ -17673,6 +17744,7 @@ async function main(): Promise<void> {
         ...pathResults,
         ...rollResults,
         ...scaleResults,
+        ...directionResults,
         ...sourceRoleResults,
         ...attributionResults,
       ],

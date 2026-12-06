@@ -22,6 +22,7 @@ import {
 } from "@/lib/measures/spine";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
+import { judgeValue, type ValueStatus } from "@/lib/measures/judge";
 import type {
   MetricValueType,
   TargetDirection,
@@ -63,7 +64,7 @@ import type {
 // the cells from that week forward and leaves the rest alone. Where
 // the target moved inside the window, the row says so.
 
-export type GridCellStatus = "good" | "off" | "unlogged" | "no_target";
+export type GridCellStatus = ValueStatus;
 
 export type GridCell = {
   weekEnding: string;
@@ -211,43 +212,15 @@ export function groupWeeksByMonth(
 // too. Two copies of "how a number reads" is how a cell and the box
 // you type it into come to disagree.
 
-function parseTargetNumber(target: string): number | null {
-  const cleaned = target.replace(/[^0-9.\-]/g, "");
-  if (!cleaned) return null;
-  const n = Number(cleaned);
-  return Number.isFinite(n) ? n : null;
-}
-
-// Judged against the target that applied to THIS week.
+// Judged against the target that applied to THIS week, the measure's
+// direction (judge.ts).
 export function cellStatus(
   value: { number: number | null; text: string | null } | null,
   target: string | null,
   valueType: MetricValueType,
   direction: TargetDirection
 ): GridCellStatus {
-  const hasValue =
-    value !== null &&
-    (valueType === "text"
-      ? (value.text ?? "").trim() !== ""
-      : value.number != null && Number.isFinite(value.number));
-  if (!hasValue) return "unlogged";
-  if (!target || target.trim() === "") return "no_target";
-  if (valueType === "text") {
-    return (value!.text ?? "").trim().toLowerCase() ===
-      target.trim().toLowerCase()
-      ? "good"
-      : "off";
-  }
-  const targetNumber = parseTargetNumber(target);
-  if (targetNumber === null) return "no_target";
-  const actual = value!.number as number;
-  return direction === "higher_is_better"
-    ? actual >= targetNumber
-      ? "good"
-      : "off"
-    : actual <= targetNumber
-      ? "good"
-      : "off";
+  return judgeValue({ target, valueType, direction }, value);
 }
 
 export function buildGridData(
@@ -322,7 +295,7 @@ export function buildGridData(
               value,
               target,
               inForce?.valueType ?? csf.value_type,
-              inForce?.targetDirection ?? csf.target_direction
+              csf.target_direction
             )
           : "no_target",
         value,

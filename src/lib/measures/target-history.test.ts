@@ -15,7 +15,6 @@ function row(over: Partial<TargetHistoryRow>): TargetHistoryRow {
     measure_id: "m1",
     target: "60",
     value_type: "number",
-    target_direction: "higher_is_better",
     effective_from: "2026-01-02",
     ...over,
   };
@@ -78,7 +77,7 @@ describe("targetInForce", () => {
     expect(targetInForce(history, "2026-09-18")).toBeNull();
   });
 
-  it("carries the value type and direction of that week's target", () => {
+  it("carries the value type of that week's target (direction is the measure's: judge.ts)", () => {
     // A target moving from '30%' to '0.30' changes its type as well as
     // its text. Judging August against September's interpretation is
     // the same bug as judging it against September's number.
@@ -86,25 +85,21 @@ describe("targetInForce", () => {
       row({
         target: "30%",
         value_type: "percent",
-        target_direction: "higher_is_better",
         effective_from: "2026-04-24",
       }),
       row({
         target: "2",
         value_type: "number",
-        target_direction: "lower_is_better",
         effective_from: "2026-09-18",
       }),
     ];
     expect(targetInForce(history, "2026-08-28")).toEqual({
       target: "30%",
       valueType: "percent",
-      targetDirection: "higher_is_better",
     });
     expect(targetInForce(history, "2026-09-18")).toEqual({
       target: "2",
       valueType: "number",
-      targetDirection: "lower_is_better",
     });
   });
 
