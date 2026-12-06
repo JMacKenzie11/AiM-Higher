@@ -127,6 +127,7 @@ async function buildTruth() {
     db.from("success_measure_entries").select("measure_id, week_ending, value_number, value_text").in("measure_id", measures.map((m) => m.id)).order("week_ending", { ascending: false }), "entries");
 
   const meetings = await rows<{ id: string; created_at: string }>(db.from("meetings").select("id, created_at").eq("company_id", C).eq("kind", "team").eq("status", "complete").order("created_at"), "meetings");
+  // meetings-kind: filtered by meeting_id, from the team meetings read just above.
   const analyses = await rows<{ meeting_id: string; analysis_markdown: string | null }>(db.from("meeting_analyses").select("meeting_id, analysis_markdown").in("meeting_id", meetings.map((m) => m.id)), "analyses");
   const mentions = (topic: string) => meetings.filter((m) => new RegExp(topic, "i").test(analyses.find((a) => a.meeting_id === m.id)?.analysis_markdown ?? "")).map((m) => m.created_at.slice(0, 10));
 
