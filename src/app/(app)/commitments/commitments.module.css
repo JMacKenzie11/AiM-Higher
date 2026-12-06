@@ -1517,12 +1517,11 @@ a.fromMeetingChip:hover {
     order: 2;
     flex: 1 1 calc(100% - 40px - var(--space-2));
   }
-  /* The second line: owner, date, status, then delete and the clarity
-     dot. Those two go LAST because quiet-rows hides them until hover,
-     still holding their width, and a phone never hovers: in front they
-     pushed the date onto a line of its own. The line starts under the
-     tick, not indented under the text: inside a card on /plan the
-     indent alone was enough to wrap the date. */
+  /* The second line: owner, date, status, then the clarity dot and
+     delete, pushed to its right end. Those two go LAST so that when the
+     line is full it is they that wrap, never the date. The line
+     starts under the tick, not indented under the text: inside a card
+     on /plan the indent alone was enough to wrap the date. */
   .rowCompact > :nth-child(5) {
     order: 3;
   }
@@ -1534,6 +1533,7 @@ a.fromMeetingChip:hover {
   }
   .rowCompact > :nth-child(3) {
     order: 6;
+    margin-left: auto;
   }
   .rowCompact > :nth-child(2) {
     order: 7;
