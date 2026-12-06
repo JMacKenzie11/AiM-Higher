@@ -46,7 +46,6 @@ vi.mock("@/lib/auth/permissions", () => ({
 }));
 vi.mock("./clarity", () => ({ scoreCommitmentClarity: async () => null }));
 vi.mock("@/lib/people/assignable", () => ({ getAssignablePeople: mocks.roster }));
-vi.mock("@/lib/analytics/track", () => ({ trackAfter: () => {} }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("@/lib/dates", () => ({
   todayInTimezone: () => ({ iso: "2026-10-02" }),

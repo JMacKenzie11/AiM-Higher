@@ -47,8 +47,8 @@ vi.mock("@/lib/auth/current-user", () => ({
   getCurrentSession: auth.getCurrentSession,
 }));
 vi.mock("@/lib/instances/current", () => ({ getCurrentInstanceConfig: () => ({}) }));
-vi.mock("@/lib/analytics/track", () => ({ trackAfter: vi.fn(), track: vi.fn() }));
 vi.mock("@/lib/coach/usage", () => ({ logCoachTokenUsage: vi.fn() }));
+vi.mock("@/lib/coach/turn-shape", () => ({ logTurnShape: vi.fn() }));
 vi.mock("@/lib/observability/report", () => ({ reportError: vi.fn() }));
 vi.mock("@/lib/subscriptions/service", async (orig) => ({
   ...(await orig<typeof import("@/lib/subscriptions/service")>()),
@@ -308,9 +308,9 @@ describe("setup", () => {
   });
 
   it("reports how long setup took, the wait for first text, and whether the reply was sent back", async () => {
-    const { trackAfter } = await import("@/lib/analytics/track");
+    const { logTurnShape } = await import("@/lib/coach/turn-shape");
     await post();
-    const shape = vi.mocked(trackAfter).mock.calls.find((c) => c[1] === "coach.turn_shape")![2] as Row;
+    const shape = vi.mocked(logTurnShape).mock.calls[0][0] as Row;
     expect(shape.pre_stream_ms).toEqual(expect.any(Number));
     expect(shape.first_text_ms).toEqual(expect.any(Number));
     expect(shape.total_ms).toEqual(expect.any(Number));

@@ -17,7 +17,6 @@ vi.mock("@/lib/auth/current-user", () => ({
   requireProfile: async () => ({ profile: { id: "u1", role: h.role, company_id: "c1", full_name: "A" } }),
 }));
 vi.mock("@/lib/instances/current", () => ({ getCurrentInstanceConfig: () => ({}) }));
-vi.mock("@/lib/analytics/track", () => ({ trackAfter: vi.fn(), track: vi.fn() }));
 vi.mock("@/lib/coach/usage", () => ({ logCoachTokenUsage: vi.fn() }));
 vi.mock("@/lib/subscriptions/service", async (orig) => ({
   ...(await orig<typeof import("@/lib/subscriptions/service")>()),

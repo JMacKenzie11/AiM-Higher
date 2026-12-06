@@ -143,7 +143,6 @@ const mocks = vi.hoisted(() => {
   const isAdminForCompany = vi.fn();
   const getEffectiveCompanyId = vi.fn();
   const revalidatePath = vi.fn();
-  const trackAfter = vi.fn();
 
   return {
     commitmentsSelectReturns,
@@ -165,7 +164,6 @@ const mocks = vi.hoisted(() => {
     isAdminForCompany,
     getEffectiveCompanyId,
     revalidatePath,
-    trackAfter,
   };
 });
 
@@ -191,10 +189,6 @@ vi.mock("@/lib/admin/scope", () => ({
 
 vi.mock("next/cache", () => ({
   revalidatePath: mocks.revalidatePath,
-}));
-
-vi.mock("@/lib/analytics/track", () => ({
-  trackAfter: mocks.trackAfter,
 }));
 
 import {

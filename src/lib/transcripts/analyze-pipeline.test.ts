@@ -13,7 +13,6 @@ vi.mock("server-only", () => ({}));
 const h = vi.hoisted(() => ({
   create: vi.fn(),
   facilitation: vi.fn(),
-  track: vi.fn(),
   weeklyEmail: vi.fn(async () => ({ sent: 0, failed: 0 })),
   writes: [] as Array<{ table: string; op: string; payload?: unknown }>,
   features: [] as string[],
@@ -32,7 +31,6 @@ vi.mock("@anthropic-ai/sdk", () => ({
 vi.mock("@/lib/ui/simplify", () => ({ simplifyOn: (name: string) => h.simplify.includes(name) }));
 vi.mock("@/lib/instances/current", () => ({ getCurrentInstanceConfig: () => ({}) }));
 vi.mock("@/lib/coach/usage", () => ({ logCoachTokenUsage: vi.fn(), usageLogger: () => () => {} }));
-vi.mock("@/lib/analytics/track", () => ({ track: h.track }));
 vi.mock("@/lib/meeting-email/send", () => ({ sendWeeklyMeetingEmail: h.weeklyEmail }));
 vi.mock("@/lib/leadership/facilitation/analyze", () => ({ analyzeMeetingFacilitation: h.facilitation }));
 vi.mock("@/lib/leadership/questions", () => ({
@@ -177,7 +175,6 @@ describe("one failing call fails the meeting cleanly", () => {
       expect(meetingUpdates.at(-1)?.payload).toMatchObject({ status: "failed", error: `${failing} overloaded` });
       expect(h.writes.filter((w) => w.table === "meeting_analyses")).toEqual([]);
       expect(h.writes.filter((w) => w.table === "commitments")).toEqual([]);
-      expect(h.track).not.toHaveBeenCalled();
     });
   }
 
@@ -419,13 +416,12 @@ describe("a coaching call writes nothing outside its own analysis", () => {
     return analyzeMeeting("m1");
   };
 
-  it("control: a team meeting creates commitments, fills a headline and counts, and invites nobody to a debrief", async () => {
+  it("control: a team meeting creates commitments, fills a headline, and invites nobody to a debrief", async () => {
     const result = await run("team");
     expect(h.writes.some((w) => w.table === "commitments" && w.op === "insert")).toBe(true);
     expect(h.writes.some((w) => w.table === "meeting_headlines")).toBe(true);
     // The weekly debrief invitation is off (0329; Jason, 2026-11-23).
     expect(h.writes.filter((w) => w.table === "notifications" || w.table === "guide_nudges")).toEqual([]);
-    expect(h.track).toHaveBeenCalledTimes(1);
     expect(h.weeklyEmail).toHaveBeenCalledTimes(1);
     expect(h.weeklyEmail.mock.calls[0]).toEqual([
       expect.anything(),
@@ -467,7 +463,6 @@ describe("a coaching call writes nothing outside its own analysis", () => {
     expect(h.writes.filter((w) => w.table === "meeting_headlines")).toEqual([]);
     expect(h.weeklyEmail).not.toHaveBeenCalled();
     expect(h.writes.filter((w) => w.table === "notifications" || w.table === "guide_nudges")).toEqual([]);
-    expect(h.track).not.toHaveBeenCalled();
     expect(h.create.mock.calls.map(([req]) => kindOf(req))).not.toContain("headlines");
     expect(result.createdCommitmentCount).toBe(0);
     // No facilitation score of any kind: not computed, not stored.

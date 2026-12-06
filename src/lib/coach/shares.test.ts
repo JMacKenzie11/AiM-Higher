@@ -185,10 +185,6 @@ vi.mock("@/lib/subscriptions/service", () => ({
   companyHasFeature: vi.fn(async () => true),
 }));
 
-vi.mock("@/lib/analytics/track", () => ({
-  trackAfter: vi.fn(),
-}));
-
 // Notification insert is fire-and-forget from shareConversationAction.
 // Stub it so tests don't try to spin up the admin Supabase client
 // (which requires real env). We also spy on it so the share tests

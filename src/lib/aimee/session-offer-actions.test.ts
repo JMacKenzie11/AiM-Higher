@@ -49,7 +49,6 @@ vi.mock("@/lib/practices/gate", () => ({
   practiceGate: async () => (mocks.state.gateOk ? { ok: true } : { ok: false, message: "no" }),
 }));
 vi.mock("@/lib/practices/create", () => ({ createPracticeConversation: mocks.create }));
-vi.mock("@/lib/analytics/track", () => ({ trackAfter: () => {} }));
 
 import { getSessionOfferAction, startOfferedSessionAction } from "./session-offer-actions";
 

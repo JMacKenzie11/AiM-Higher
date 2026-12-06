@@ -4,7 +4,7 @@ import type { MeetingKind } from "@/lib/types";
 //
 // A team meeting's analysis reaches into the rest of the company: it
 // creates commitments when automatic tracking is on, fills the week's
-// Headlines boxes, and counts in analytics. A coaching call does none of it. Its summary,
+// Headlines boxes. A coaching call does neither. Its summary,
 // coaching notes and extracted lists are stored on the analysis row
 // like any meeting's, and read only on the call's own page by its
 // coaches, its admins and the people they have added (0329).
@@ -15,7 +15,6 @@ import type { MeetingKind } from "@/lib/types";
 export type AnalysisRunPlan = {
   createCommitments: boolean;
   fillHeadlines: boolean;
-  trackEvent: boolean;
   // The facilitation score: the five parts, the overall and the
   // Facilitation signal. Built for the weekly leadership meeting, so a
   // coaching call has none (Jason, 2026-11-16): its review keeps the
@@ -28,7 +27,6 @@ export function coachingRunPlan(kind: MeetingKind | null | undefined): AnalysisR
   return {
     createCommitments: team,
     fillHeadlines: team,
-    trackEvent: team,
     scoreReview: team,
   };
 }

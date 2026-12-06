@@ -10,7 +10,6 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Quarter } from "@/lib/types";
 import { fridayOf, todayInTimezone } from "@/lib/dates";
 import { logCoachTokenUsage, usageLogger } from "@/lib/coach/usage";
-import { track } from "@/lib/analytics/track";
 import { analyzeMeetingFacilitation } from "@/lib/leadership/facilitation/analyze";
 import {
   mapSpeakers,
@@ -111,8 +110,7 @@ export type AnalyzeOptions = {
   // beyond the commitment rows: the page matches "already added"
   // issues and commitments by exact text, so a regenerated list with
   // new wording would offer Add again on work already added, and one
-  // click would duplicate it. No commitment rows are written and no
-  // analytics event fires.
+  // click would duplicate it. No commitment rows are written.
   // scripts/resummarize-once.ts is the one caller.
   carryOver?: {
     commitments_json: ExtractedCommitment[];
@@ -146,7 +144,7 @@ export async function analyzeMeeting(
 
   // A COACHING CALL (0326) is summarised exactly as a meeting is, and
   // writes nothing anywhere else: no commitments (whatever automatic
-  // tracking says), no Headlines boxes, no analytics event. The extracted commitments and issues are stored on the
+  // tracking says), no Headlines boxes. The extracted commitments and issues are stored on the
   // analysis row and listed read-only on the call's page. See
   // coachingRunPlan in ./coaching.ts.
   const plan = coachingRunPlan(meetingRow.kind);
@@ -765,9 +763,7 @@ export async function analyzeMeeting(
         return 0;
       }
     }
-    const headlinesFilled = rawHeadlines && rawHeadlines.length > 0
-      ? await fillHeadlinesFromMeeting(rawHeadlines)
-      : 0;
+    if (rawHeadlines && rawHeadlines.length > 0) await fillHeadlinesFromMeeting(rawHeadlines);
 
     // meetings-kind: a write, to the row loaded above.
     await admin
@@ -825,21 +821,6 @@ export async function analyzeMeeting(
         `[analyze] spelling on meeting ${meetingId}: ${describeChanges(spellingChanges)}`
       );
     }
-
-    // Cron-driven event; no request context, so await inline rather
-    // than using next/server after(). The extra ~200ms is fine here.
-    // Nor the analytics event: one meeting, analysed once, counts once.
-    if (!options.carryOver && plan.trackEvent) await track(
-      "system:transcript-cron",
-      "meeting.analyzed",
-      {
-        commitments_extracted: stored.commitments_json.length,
-        commitments_created: created,
-        auto_track: autoTrackOn,
-        headlines_filled: headlinesFilled,
-      },
-      { company: meetingRow.company_id }
-    );
 
     return {
       analysisMarkdown: stored.analysis_markdown,

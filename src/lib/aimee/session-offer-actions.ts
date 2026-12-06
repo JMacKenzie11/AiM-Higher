@@ -8,7 +8,6 @@ import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { resolveAgent } from "@/lib/practices/resolve";
 import { practiceGate } from "@/lib/practices/gate";
 import { createPracticeConversation } from "@/lib/practices/create";
-import { trackAfter } from "@/lib/analytics/track";
 import { findSessionOffer } from "./session-offer-block";
 
 // THE OFFER CARD'S TWO ACTIONS (Jason, 2026-10-05).
@@ -147,12 +146,6 @@ export async function startOfferedSessionAction(messageId: string): Promise<Star
     return created;
   }
 
-  trackAfter(
-    loaded.profileId,
-    "aimee.session_offer_started",
-    { agent: loaded.session },
-    { company: loaded.companyId }
-  );
   revalidatePath("/ask-aimee");
   return { ok: true, conversationId: created.item.id };
 }

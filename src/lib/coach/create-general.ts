@@ -4,7 +4,6 @@ import { requireProfile } from "@/lib/auth/current-user";
 import { getEffectiveCompanyId } from "@/lib/admin/scope";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
-import { trackAfter } from "@/lib/analytics/track";
 import { defaultTitleForToday } from "./title";
 import type { CoachingConversation } from "./service";
 import { mayUseCompany } from "@/lib/auth/permissions";
@@ -28,9 +27,6 @@ import { mayUseCompany } from "@/lib/auth/permissions";
 // So the work lives here, with no cache calls in it, and the action
 // is a thin wrapper that adds the revalidation a form submission
 // needs. A page renders it; a button calls the action.
-//
-// Analytics stays HERE rather than in the wrapper, because a
-// conversation opened from the URL is a conversation opened.
 
 export type CreateGeneralResult =
   | { ok: true; item: CoachingConversation }
@@ -88,11 +84,5 @@ export async function createGeneralConversation(
     return { ok: false, message: `Couldn't start that conversation.${detail}` };
   }
 
-  trackAfter(
-    session.profile.id,
-    "coach.thread_opened",
-    { mode: "general", context_kind: "execution", origin: opts.origin ?? "page" },
-    { company: companyId }
-  );
   return { ok: true, item: data };
 }

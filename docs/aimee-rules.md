@@ -62,7 +62,8 @@ names this file.
     counts and analytics run after the reply and never fail it. The
     memory sweep is a request (`/api/coach/memory/sweep`), not a server
     action, because server actions queue behind each other.
-11. **Measure, then optimise.** `coach.turn_shape` carries
+11. **Measure, then optimise.** `coach.turn_shape`, one JSON line per
+    turn in the server log (search Vercel's logs for it), carries
     `pre_stream_ms`, `first_text_ms`, `total_ms` and `retried`. Quote
     those before and after a speed change.
 

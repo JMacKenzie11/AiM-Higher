@@ -160,10 +160,6 @@ vi.mock("@/lib/subscriptions/service", () => ({
   companyHasFeature: vi.fn(async () => true),
 }));
 
-vi.mock("@/lib/analytics/track", () => ({
-  trackAfter: vi.fn(),
-}));
-
 vi.mock("@/lib/notifications/service", () => ({
   insertNotification: vi.fn(async () => ({ ok: true, id: "n_1" })),
 }));

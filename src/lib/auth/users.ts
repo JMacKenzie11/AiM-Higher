@@ -15,7 +15,6 @@ import {
   createPendingUser,
   generateAcceptLink,
 } from "@/lib/auth/provision-user";
-import { trackAfter } from "@/lib/analytics/track";
 import type { Profile, Role } from "@/lib/types";
 import { isCompanyRole } from "@/lib/types";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
@@ -180,7 +179,7 @@ export async function createUserAction(
   // vanished on 2026-08-06.
   let warning: string | undefined;
   if (sendInviteNow) {
-    const dispatch = await dispatchInvite(userId, email, session.profile.id);
+    const dispatch = await dispatchInvite(userId, email);
     if (!dispatch.ok) {
       warning = `User added, but the invite email didn't send: ${dispatch.message}`;
     }
@@ -253,7 +252,7 @@ async function createPlatformUser(
   role: "system_admin" | "portfolio_admin",
   formData: FormData
 ): Promise<UserActionResult> {
-  const session = await requireRole(["system_admin"]);
+  await requireRole(["system_admin"]);
 
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const fullName = String(formData.get("full_name") ?? "").trim();
@@ -287,11 +286,7 @@ async function createPlatformUser(
     return { ok: true, profileId: created.profileId };
   }
 
-  const invite = await dispatchInvite(
-    created.profileId,
-    email,
-    session.profile.id
-  );
+  const invite = await dispatchInvite(created.profileId, email);
   if (!invite.ok) {
     // The account exists and is usable; only the email failed. Say so
     // rather than reporting a failure that would send someone looking
@@ -550,7 +545,7 @@ export async function sendInviteAction(profileId: string): Promise<UserActionRes
     return { ok: false, message: "Couldn't find that user's email." };
   }
 
-  const result = await dispatchInvite(profileId, userRow.user.email, session.profile.id);
+  const result = await dispatchInvite(profileId, userRow.user.email);
   if (!result.ok) return result;
 
   if (profile.company_id) revalidatePath(`/admin/companies/${profile.company_id}`);
@@ -640,8 +635,7 @@ export async function getInviteLinkAction(
 // send shows up in the Resend dashboard.
 export async function dispatchInvite(
   profileId: string,
-  email: string,
-  senderProfileId?: string
+  email: string
 ): Promise<UserActionResult> {
   const admin = await createSupabaseAdminClient(getCurrentInstanceConfig());
   // Ask Supabase to generate a magic-link OTP for this user. We
@@ -692,11 +686,6 @@ export async function dispatchInvite(
   }
 
   await markInvited(admin, profileId);
-  if (senderProfileId) {
-    trackAfter(senderProfileId, "invite.sent", {
-      invitee_profile_id: profileId,
-    });
-  }
   return { ok: true, profileId };
 }
 

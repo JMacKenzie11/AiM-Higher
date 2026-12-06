@@ -13,7 +13,6 @@ import { EditableFoundationItem, EditableSnippet } from "./InlineEdit";
 import { SectionEditToggle } from "./SectionEditToggle";
 import { CardAccent } from "@/components/ui/CardAccent";
 import { PageShell } from "@/components/ui/PageShell";
-import { TrackOnMount } from "@/lib/analytics/TrackOnMount";
 import type { StrategicFocusArea } from "@/lib/types";
 import styles from "./foundation.module.css";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
@@ -76,7 +75,6 @@ export default async function OnePagePlanPage() {
         </>
       }
     >
-      <TrackOnMount event="plan.viewed" />
       {/* Chip nav is sticky inside .content so it stays pinned as
           you scroll through the sections below. Hero above it
           scrolls normally so it doesn't eat viewport once you've

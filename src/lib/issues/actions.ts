@@ -6,7 +6,6 @@ import { isAdminForCompany } from "@/lib/auth/permissions";
 import { getEffectiveCompanyId } from "@/lib/admin/scope";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { trackAfter } from "@/lib/analytics/track";
 import type { Commitment, Issue } from "@/lib/types";
 import { todayInTimezone } from "@/lib/dates";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
@@ -61,12 +60,6 @@ export async function createIssueAction(
   if (!result.ok) return result;
 
   revalidatePath("/issues");
-  trackAfter(
-    session.profile.id,
-    "issue.created",
-    { from_meeting: Boolean(result.issue.source_meeting_id) },
-    { company: result.issue.company_id }
-  );
   return result;
 }
 
@@ -213,12 +206,6 @@ export async function createIssueFromDrawerAction(
     if (data) issue = data;
   }
   revalidatePath("/issues");
-  trackAfter(
-    session.profile.id,
-    "issue.created",
-    { from_meeting: false },
-    { company: issue.company_id }
-  );
   return { ok: true, issue };
 }
 
@@ -257,12 +244,6 @@ export async function resolveIssueAction(id: string): Promise<IssueResult> {
     revalidatePath("/commitments");
     revalidatePath("/dashboard");
   }
-  trackAfter(
-    session.profile.id,
-    "issue.resolved",
-    {},
-    { company: data.company_id }
-  );
   return { ok: true, issue: data };
 }
 
@@ -393,12 +374,6 @@ export async function deleteIssueAction(
   }
 
   revalidatePath("/issues");
-  trackAfter(
-    session.profile.id,
-    "issue.deleted",
-    {},
-    { company: issue.company_id }
-  );
   return { ok: true };
 }
 

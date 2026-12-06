@@ -11,9 +11,7 @@ import type { PublicInstanceConfig } from "./current";
 // flow and its start button) both sit several levels below the
 // authenticated layout, and threading two strings through their
 // parent pages would put instance plumbing into components that have
-// nothing else to do with it. The (app) layout already mounts
-// PostHogProvider this way, so this is the pattern the codebase
-// already has rather than a new one.
+// nothing else to do with it.
 //
 // Only the anon key travels here. It is public by design (it is in
 // the client bundle today as NEXT_PUBLIC_SUPABASE_ANON_KEY, and RLS

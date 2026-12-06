@@ -9,7 +9,6 @@ import {
   transcriptSourcesAllowed,
 } from "@/lib/auth/permissions";
 import type { SessionProfileLike } from "@/lib/auth/permissions";
-import { trackAfter } from "@/lib/analytics/track";
 import { ingestSource, processPendingMeetings } from "./ingest";
 import { getProvider } from "./provider";
 // Imported from the dependency-free module, NOT from
@@ -311,12 +310,6 @@ export async function connectGoogleFolderAction(
   });
 
   revalidatePath("/admin/companies", "layout");
-  trackAfter(
-    g.profileId,
-    "meeting_source.connected",
-    { provider: "google_drive", scope },
-    { company: companyId }
-    );
   return { ok: true, item: data };
 }
 
@@ -403,7 +396,6 @@ export async function connectTeamsMeetingAction(
     payload: { provider: "teams", scope: "company", folder_id: meetingId, folder_name: meetingName },
   });
   revalidatePath("/admin/companies", "layout");
-  trackAfter(g.profileId, "meeting_source.connected", { provider: "teams", scope: "company" }, { company: companyId });
   return { ok: true, item: data };
 }
 

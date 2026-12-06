@@ -59,8 +59,6 @@ for (const f of [".env.local"]) {
     }
   } catch {}
 }
-// Demo meetings are not product use.
-delete process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
 const COMPANY_NAME = "Meridian Construction Group";
 const MEETING_COUNT = 6;
