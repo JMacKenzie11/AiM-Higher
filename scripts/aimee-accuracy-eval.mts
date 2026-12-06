@@ -214,8 +214,19 @@ async function signedInCookie(): Promise<{ cookie: string; userId: string; compa
 
 type Turn = { user: string; reply: string; tools: string[]; first_shown_ms: number | null; total_ms: number; error?: string };
 
+// A dropped connection or a broken stream is one failed turn, recorded
+// as such, not the end of the run: the results file is written at the
+// end, and an exception here would discard every turn before it.
 async function ask(cookie: string, conversationId: string, userMessage: string): Promise<Turn> {
   const started = performance.now();
+  try {
+    return await askOnce(cookie, conversationId, userMessage, started);
+  } catch (err) {
+    return { user: userMessage, reply: "", tools: [], first_shown_ms: null, total_ms: Math.round(performance.now() - started), error: `request failed: ${err instanceof Error ? err.message : String(err)}` };
+  }
+}
+
+async function askOnce(cookie: string, conversationId: string, userMessage: string, started: number): Promise<Turn> {
   const res = await fetch(`${BASE}/api/coach`, { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify({ conversationId, userMessage }) });
   if (!res.ok || !res.body) return { user: userMessage, reply: "", tools: [], first_shown_ms: null, total_ms: 0, error: `${res.status} ${await res.text()}` };
   const reader = res.body.getReader();

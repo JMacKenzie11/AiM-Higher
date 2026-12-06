@@ -604,6 +604,8 @@ export async function POST(req: NextRequest): Promise<Response> {
           assistantText = dropActuallyFromQuestions(assistantText);
           const checkStartedAt = performance.now();
           const first = await check(assistantText);
+          // Both checks, when a retry needs a second: what the person
+          // waited on checking, whichever attempt is shown.
           checkMs = Math.round(performance.now() - checkStartedAt);
           let kept = first;
           if (first.faults.length > 0) {
@@ -645,7 +647,10 @@ export async function POST(req: NextRequest): Promise<Response> {
               // the first in place: a blank turn is worse than one
               // with a fault in it. "Better" is fewer faults, so a
               // retry that fixes two and keeps one still wins.
+              // Counted into check_ms: the person waits for this one too.
+              const secondStartedAt = performance.now();
               const second = await check(retried);
+              checkMs += Math.round(performance.now() - secondStartedAt);
               if (retried.length > 0 && second.faults.length < first.faults.length) {
                 assistantText = retried;
                 kept = second;
