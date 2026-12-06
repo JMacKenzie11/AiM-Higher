@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { defaultFeatures } from "./create-company";
+import { alwaysOnFeatures, defaultFeatures } from "./create-company";
 import { COMPANY_FEATURES } from "./features";
 
 // Which features a new company is created with.
@@ -52,5 +52,23 @@ describe("defaultFeatures", () => {
   it("names a feature that exists", () => {
     const known = new Set(COMPANY_FEATURES.map((f) => f.value));
     for (const value of defaultFeatures()) expect(known.has(value)).toBe(true);
+  });
+});
+
+// Hidden 2026-12-06 (Jason): Execution Platform because every company
+// has it, Strengths because it is off everywhere (0340).
+describe("hidden switches", () => {
+  const hidden = (value: string) =>
+    COMPANY_FEATURES.find((f) => f.value === value)?.hidden === true;
+
+  it("offers neither Execution Platform nor Strengths", () => {
+    expect(hidden("execution")).toBe(true);
+    expect(hidden("strengths")).toBe(true);
+  });
+
+  it("still gives every new company the execution platform", () => {
+    // The create form has no checkbox for it now, so nothing it sends
+    // can carry it; createCompany() adds the always-on set itself.
+    expect(alwaysOnFeatures()).toEqual(["execution"]);
   });
 });

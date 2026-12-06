@@ -43,7 +43,7 @@ Each row shows the company's timezone under its name, how many people it has, it
 ::: role system_admin,portfolio_admin
 ## Creating a company
 
-Give it a name, a timezone and at least one feature. Industry is optional and can be changed later. The new company starts with Visionary and Integrator functions on its chart and the current quarter open. You can turn features on or off later on its settings page.
+Give it a name, a timezone and its features. Every company gets the Execution Platform. Industry is optional and can be changed later. The new company starts with Visionary and Integrator functions on its chart and the current quarter open. You can turn features on or off later on its settings page.
 :::
 
 ::: role system_admin

@@ -38,6 +38,15 @@ export function defaultFeatures(): string[] {
   return COMPANY_FEATURES.filter((f) => f.defaultOnCreate).map((f) => f.value);
 }
 
+// Defaults nobody can untick: hidden from the create form, so its
+// checkboxes never send them, and still every company's (Execution
+// Platform). Added to whatever set a caller supplies.
+export function alwaysOnFeatures(): string[] {
+  return COMPANY_FEATURES.filter((f) => f.defaultOnCreate && f.hidden).map(
+    (f) => f.value
+  );
+}
+
 export const DEFAULT_TIMEZONE = "America/Anchorage";
 
 export type CreateCompanyInput = {
@@ -72,12 +81,18 @@ export async function createCompany(
 
   // Validated here, before anything is written, so a company row can
   // never exist alongside a feature set that was silently emptied.
+  // The always-on defaults are added to a chosen set, since the form
+  // has no checkbox for them; with them in, an empty choice still
+  // makes a company with the platform.
   const features =
     input.features === undefined
       ? defaultFeatures()
-      : [...new Set(input.features.map((f) => f.trim()))].filter((f) =>
-          VALID_COMPANY_FEATURES.has(f)
-        );
+      : [
+          ...new Set([
+            ...alwaysOnFeatures(),
+            ...input.features.map((f) => f.trim()),
+          ]),
+        ].filter((f) => VALID_COMPANY_FEATURES.has(f));
   if (features.length === 0) {
     return { ok: false, message: "Pick at least one feature." };
   }

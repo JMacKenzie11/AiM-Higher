@@ -91,7 +91,7 @@ export function CreateCompanyForm() {
           ))}
         </ul>
         <p className={styles.fieldHint}>
-          Pick at least one. Controls which modules appear in the nav.
+          Controls which modules appear in the nav. Every company has the Execution Platform.
         </p>
       </div>
 
