@@ -1539,6 +1539,13 @@ a.fromMeetingChip:hover {
 .rowCompact > :nth-child(2) {
   order: 7;
 }
+/* The tick's menu opens under the tick, not under the whole row: in
+   the stacked row that bottom edge is below the owner and date line
+   (2026-12-05). Row padding, the 28px tick, then a 4px gap. */
+.rowCompact > .resolveMenu {
+  top: calc(var(--space-3) + 28px + 4px);
+  left: var(--space-2);
+}
 /* What opens under a row (the resolve strips, the clarity panel)
    stays under it, on a line of its own. */
 .rowCompact > :nth-child(n + 9) {
