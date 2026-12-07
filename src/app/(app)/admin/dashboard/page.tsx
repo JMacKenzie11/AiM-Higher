@@ -386,7 +386,7 @@ export default async function AdminDashboardPage() {
             <div>
               <span className={`${styles.costTotalLabel} ${styles.tipLabel}`}>
                 Per Aimee conversation
-                <InfoTip text="Average estimated cost of one plain Aimee conversation over the last 30 days, from the token log: every turn, title and memory note it cost. Started in the panel, and on the Aimee page. Agent conversations are not included." />
+                <InfoTip text="Average estimated cost of one plain Aimee conversation over the last 30 days, from the token log: every turn and title it cost. Started in the panel, and on the Aimee page. Agent conversations are not included." />
               </span>
               <span className={styles.costTotalValue}>
                 {formatConversationCost(costs.perConversation.panel)} panel

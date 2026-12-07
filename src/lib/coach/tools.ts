@@ -8,8 +8,6 @@ import { buildHistoryTools } from "./history-tools";
 import { makeCorrectSummaryTool } from "./correction-tool";
 import { buildLiveTools } from "./live-tools";
 import { makeAboutAimsTool } from "./aims-context";
-import { makeMemoryLookupTool } from "./memory-tool";
-import { makeRememberTool } from "./remember-tool";
 import { makeLoadSkillTool } from "./skills";
 
 // Coach tools — factory pattern. Every tool is a closure over the
@@ -74,31 +72,8 @@ export async function buildCoachTools(args: {
   // general ("Ask Aimee") conversations; the person scope inside
   // commitment_history is offered only when there is a subject, and
   // the tool's own schema drops the enum value when there is not.
-  // Recall, in both modes as of 2026-09-14. The tool reads the
-  // CALLER's own memory and has no identifier vocabulary at all (see
-  // memory-tool.ts), so it cannot be pointed at the subject in either
-  // mode. That is what makes registering it here safe.
-  //
-  // It was general-only while memory came only from general-mode
-  // conversations. Now that an about-mode conversation is summarized
-  // in the participant frame, the leader's own commitments from the
-  // last time they thought about this person are the most useful
-  // thing the coach could reach for, and the write half would be
-  // pointless without a read half that can see it.
-  tools.push(makeMemoryLookupTool());
-
-  // The write half, in both modes for the same reason as the read
-  // half: it saves to the CALLER and has no vocabulary for anyone
-  // else, so an about-mode conversation cannot aim it at the subject.
-  //
-  // In Aimee's panel too, since 2026-10-03 (Jason). The panel was left
-  // without it (0240) so that nothing said there reached memory, and
-  // its one bridge, "Continue on the Aimee page", was removed on
-  // 2026-10-01, which left a person who asked her to remember something
-  // with nowhere to say it. An explicit ask is the one write a person
-  // makes on purpose, so it is kept; the sweep still never distils a
-  // panel conversation (memory-actions.ts).
-  tools.push(makeRememberTool({ subjectProfileId: args.subjectProfileId }));
+  // No memory tools. Coach memory was removed on 2026-12-07 (Jason);
+  // nothing here reads or writes coach_memories.
 
   tools.push(
     ...buildHistoryTools({
@@ -111,8 +86,8 @@ export async function buildCoachTools(args: {
   tools.push(...buildLiveTools({ companyId: args.companyId }));
 
   // Correcting a meeting's summary when the person says it is wrong
-  // (correction-tool.ts, 0338). The one write here besides memory and
-  // the commitment draft; the database decides who may.
+  // (correction-tool.ts, 0338). The one write here besides the commitment
+  // draft; the database decides who may.
   tools.push(makeCorrectSummaryTool({ companyId: args.companyId }));
 
   // AiMS in its own words, for questions about AiMS itself

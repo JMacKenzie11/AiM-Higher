@@ -2,12 +2,10 @@
 
 exports[`what each kind of conversation is sent > about a person 1`] = `
 {
-  "system": "29f45bdbbd1688c9",
-  "systemChars": 32775,
+  "system": "f62567b2e0a7a0bb",
+  "systemChars": 30692,
   "tools": [
     "get_strengths_profile",
-    "memory_lookup",
-    "remember_this",
     "commitment_history",
     "scorecard_trajectory",
     "issue_casefiles",
@@ -29,8 +27,6 @@ exports[`what each kind of conversation is sent > an agent 1`] = `
   "system": "19278be79e0dbbed",
   "systemChars": 30176,
   "tools": [
-    "memory_lookup",
-    "remember_this",
     "commitment_history",
     "scorecard_trajectory",
     "issue_casefiles",
@@ -49,13 +45,11 @@ exports[`what each kind of conversation is sent > an agent 1`] = `
 
 exports[`what each kind of conversation is sent > plain Aimee in the panel 1`] = `
 {
-  "system": "5da70456722be7ad",
-  "systemChars": 43854,
+  "system": "ad8bb3b3e6222c85",
+  "systemChars": 41438,
   "tools": [
     "search_help",
     "person_record",
-    "memory_lookup",
-    "remember_this",
     "commitment_history",
     "scorecard_trajectory",
     "issue_casefiles",
@@ -74,13 +68,11 @@ exports[`what each kind of conversation is sent > plain Aimee in the panel 1`] =
 
 exports[`what each kind of conversation is sent > plain Aimee on the page 1`] = `
 {
-  "system": "6b4462651865029f",
-  "systemChars": 43476,
+  "system": "d0994a5159bf2c3b",
+  "systemChars": 41257,
   "tools": [
     "search_help",
     "person_record",
-    "memory_lookup",
-    "remember_this",
     "commitment_history",
     "scorecard_trajectory",
     "issue_casefiles",

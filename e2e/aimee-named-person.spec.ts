@@ -60,19 +60,6 @@ async function sendIn(page: Page, text: string) {
 test.describe("Aimee looks at a named person", () => {
   test.describe.configure({ timeout: 480_000 });
 
-  test.afterEach(async ({ page }) => {
-    const outcome = await page
-      .evaluate(async () => {
-        const res = await fetch("/api/coach/memory", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ all: true }),
-        });
-        return { status: res.status, body: await res.text() };
-      })
-      .catch((err) => ({ status: 0, body: String(err) }));
-    if (outcome.status !== 200) throw new Error(`coach_memories cleanup FAILED: ${outcome.body}`);
-  });
 
   test("a team member asks about a colleague by name, and about nobody", async ({ page }) => {
     const words = await leadOpenWords();

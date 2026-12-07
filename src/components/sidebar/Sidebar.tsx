@@ -153,14 +153,6 @@ const APP_ITEMS: readonly NavItem[] = [
     feature: null,
     items: [
       // No Ask Aimee here since 2026-11-29 (Jason): Aimee is in her panel.
-      // NO MEMORY ITEM HERE, and that is deliberate as of 2026-09-15.
-      // It briefly lived in this list, on the reasoning that a person
-      // should not have to already know the trust surface exists to
-      // find it. True, but the nav was the wrong answer: it put "what
-      // does this know about me" among the features, when it belongs
-      // among the other things that ARE the person. It is a card on
-      // /profile now, beside their photo and their strengths, with
-      // the full list still at /ask-aimee/memory behind it.
       {
         kind: "link",
         label: "Classroom",

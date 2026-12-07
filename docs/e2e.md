@@ -305,10 +305,9 @@ the default.
 
 Two rules for specs, from the same investigation:
 
-- **Wait on what the product writes, never on the clock.** Coach
-  memory is written by a background model call that takes about six
-  seconds, longer under load. `coach-memory.spec.ts` reloads the
-  Memory page until the expected lines appear, with a time limit,
+- **Wait on what the product writes, never on the clock.** Work done
+  by a background model call takes seconds, longer under load. Reload
+  or poll until the expected result appears, with a time limit,
   instead of pausing and reading once.
 - **Write only into E2E Fixture Co.** A spec that fails before its
   clean-up step leaves its rows behind, and in a copy of a client's
@@ -325,7 +324,6 @@ twice, and the fix is a written procedure rather than a note in a PR.
 | Spec | Needs | Writes |
 |---|---|---|
 | `coach-history.spec.ts` | `ANTHROPIC_API_KEY` | nothing |
-| `coach-memory.spec.ts` | `ANTHROPIC_API_KEY` | **real `coach_memories` rows** |
 | `external-measures.spec.ts` | a real Google Sheet, a connected Google account, the flag | `success_measure_entries` + `external_pull_log` on the fixture company |
 | `external-measures.spec.ts` (cron case) | the above, plus `CRON_SECRET` | the same, written by the scheduler rather than a person |
 
@@ -388,10 +386,14 @@ Then, with the app running against the **dev clone** (never production):
 
 ```bash
 npm run dev                            # terminal one
-npx playwright test e2e/coach-memory.spec.ts   # terminal two
+npx playwright test e2e/coach-history.spec.ts  # terminal two
 ```
 
 ### The rules for specs that write to `coach_memories`
+
+No spec writes to it since coach memory was switched off on 2026-12-07,
+and `coach-memory.spec.ts` was removed with it. The rules stand for any
+spec that writes to a private table, and for memory if it comes back.
 
 `coach_memories` is the most sensitive table on the platform. The first
 spec that wrote to it set the pattern every later one copies, so the

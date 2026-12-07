@@ -93,7 +93,7 @@ export default async function globalSetup(config: FullConfig) {
       const url = pattern.replace(/\[([^\]]+)\]/g, (_: string, k: string) => sample[k] ?? "warm-up");
       await page.request.get(url, { timeout: 180_000, maxRedirects: 0 }).catch(() => {});
     }
-    for (const api of ["/api/coach", "/api/coach/memory"]) {
+    for (const api of ["/api/coach"]) {
       await page.request
         .post(api, { data: "{", headers: { "content-type": "application/json" }, timeout: 180_000 })
         .catch(() => {});

@@ -62,7 +62,6 @@ const PAGES = [
   "/profile",
   "/classroom",
   "/ask-aimee",
-  "/ask-aimee/memory",
   "/strengths/results",
   "/strengths/teams",
   "/strengths/welcome",

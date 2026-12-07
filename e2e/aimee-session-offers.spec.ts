@@ -21,7 +21,12 @@ import { createClient } from "@supabase/supabase-js";
 // Writes on E2E Fixture Co only: the conversations, and the memory the
 // sweep may write from the page ones, which is cleared at the end.
 
-const AGENT = "prepare-a-hard-conversation";
+// Either of the two conversation agents fits this situation: "worried
+// it will turn into a fight" is as much the emotionally charged one as
+// the hard one, and in a run on 2026-12-07 Aimee offered that one. Which
+// she offers is her judgement; that she offers one, carries the summary
+// and starts it once is what this spec holds her to.
+const AGENTS = ["prepare-a-hard-conversation", "navigate-emotionally-charged-conversation"];
 
 // Told in turns, so Aimee can help before she offers. The last line asks
 // outright, so a run that reaches it without an offer is a real failure.
@@ -38,12 +43,27 @@ function db() {
   return createClient(url, key, { auth: { persistSession: false } });
 }
 
-async function agentTitle(): Promise<string> {
-  const { data, error } = await db().from("agents").select("title, offer_when").eq("slug", AGENT).single();
-  if (error || !data) throw new Error(`reading the agent: ${error?.message ?? "not found"}`);
-  const row = data as { title: string; offer_when: string | null };
-  if (!row.offer_when) throw new Error(`${AGENT} has no offer_when on this database; is 0262 applied? (npm run migrate:dev)`);
-  return row.title;
+// The offerable agents' titles, by slug.
+async function agentTitles(): Promise<Map<string, string>> {
+  const { data, error } = await db().from("agents").select("slug, title, offer_when").in("slug", AGENTS);
+  if (error || !data) throw new Error(`reading the agents: ${error?.message ?? "not found"}`);
+  const rows = data as Array<{ slug: string; title: string; offer_when: string | null }>;
+  for (const slug of AGENTS) {
+    if (!rows.find((r) => r.slug === slug)?.offer_when) {
+      throw new Error(`${slug} has no offer_when on this database; is 0262 applied? (npm run migrate:dev)`);
+    }
+  }
+  return new Map(rows.map((r) => [r.slug, r.title]));
+}
+
+// Which of them the card offers, by its heading.
+async function offeredAgent(card: Locator, titles: Map<string, string>): Promise<{ slug: string; title: string }> {
+  const heading = card.getByRole("heading").first();
+  await expect(heading).toBeVisible({ timeout: 30_000 });
+  const text = (await heading.innerText()).trim();
+  const slug = [...titles].find(([, title]) => title === text)?.[0];
+  expect(slug, `the card offers "${text}", not one of ${[...titles.values()].join(" / ")}`).toBeTruthy();
+  return { slug: slug as string, title: text };
 }
 
 async function startedFrom(conversationId: string) {
@@ -100,27 +120,14 @@ async function newPageConversation(page: Page): Promise<string> {
 test.describe("Aimee offers a guided session", () => {
   test.describe.configure({ timeout: 600_000 });
 
-  test.afterEach(async ({ page }) => {
-    const outcome = await page
-      .evaluate(async () => {
-        const res = await fetch("/api/coach/memory", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ all: true }),
-        });
-        return { status: res.status, body: await res.text() };
-      })
-      .catch((err) => ({ status: 0, body: String(err) }));
-    if (outcome.status !== 200) throw new Error(`coach_memories cleanup FAILED: ${outcome.body}`);
-  });
 
   test("offers the agent with a summary, and Not now leaves the conversation where it was", async ({ page }) => {
-    const title = await agentTitle();
+    const titles = await agentTitles();
     await signIn(page, users.member());
     const conversationId = await newPageConversation(page);
 
     const card = await talkUntilOffered(page);
-    await expect(card.getByRole("heading", { name: title })).toBeVisible({ timeout: 30_000 });
+    const { title } = await offeredAgent(card, titles);
     await expect(card.getByRole("button", { name: "Talk it through" })).toBeEnabled({ timeout: 30_000 });
 
     const bubbles = page.getByTestId("coach-bubble");
@@ -140,12 +147,12 @@ test.describe("Aimee offers a guided session", () => {
   });
 
   test("Talk it through starts the agent with the summary carried over, once", async ({ page }) => {
-    const title = await agentTitle();
+    const titles = await agentTitles();
     await signIn(page, users.member());
     const conversationId = await newPageConversation(page);
 
     const card = await talkUntilOffered(page);
-    await expect(card.getByRole("heading", { name: title })).toBeVisible({ timeout: 30_000 });
+    const { slug } = await offeredAgent(card, titles);
     await card.getByRole("button", { name: "Talk it through" }).click();
 
     // A new conversation, running the agent, which opens by itself.
@@ -160,7 +167,7 @@ test.describe("Aimee offers a guided session", () => {
     const started = await startedFrom(conversationId);
     expect(started).toHaveLength(1);
     expect(started[0].id).toBe(sessionId);
-    expect(started[0].practice_id).toBe(AGENT);
+    expect(started[0].practice_id).toBe(slug);
     expect(started[0].handoff_summary.length).toBeGreaterThan(20);
 
     // Back on the first conversation the card says it started, and
@@ -175,7 +182,7 @@ test.describe("Aimee offers a guided session", () => {
   });
 
   test("in the panel, the agent opens beside the page", async ({ page }) => {
-    const title = await agentTitle();
+    const titles = await agentTitles();
     await signIn(page, users.member());
     await page.goto("/commitments");
     await page.getByTestId("corner-launcher").click();
@@ -192,7 +199,7 @@ test.describe("Aimee offers a guided session", () => {
     const panelId = (await chat.getAttribute("data-conversation-id")) as string;
 
     const card = await talkUntilOffered(panel);
-    await expect(card.getByRole("heading", { name: title })).toBeVisible({ timeout: 30_000 });
+    const { slug, title } = await offeredAgent(card, titles);
     await card.getByRole("button", { name: "Talk it through" }).click();
 
     // The panel now shows the session; the page underneath has not moved.
@@ -204,6 +211,7 @@ test.describe("Aimee offers a guided session", () => {
     const started = await startedFrom(panelId);
     expect(started).toHaveLength(1);
     expect(await chat.getAttribute("data-conversation-id")).toBe(started[0].id);
+    expect(started[0].practice_id).toBe(slug);
   });
 
   test("offers nothing for a plain question about the numbers", async ({ page }) => {

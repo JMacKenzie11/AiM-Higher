@@ -30,10 +30,7 @@ import { recordPanelEvent } from "./panel";
 // The panel reopens the person's last conversation STARTED IN THE
 // PANEL: plain Aimee (no agent), their own, in the company they are
 // working in, not archived. Started in the panel rather than any plain
-// conversation, so the memory rule a person meets in the panel is
-// always the same one: a page conversation continued here would keep
-// remember_this and be swept, and one opened here would not. The page
-// conversations are all still on the Aimee page.
+// conversation; the page conversations are all still on the Aimee page.
 //
 // Everything is read under the person's own session, so the rows are
 // the ones RLS gives them and nothing else.

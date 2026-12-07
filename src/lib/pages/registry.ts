@@ -88,7 +88,6 @@ export const PAGES: readonly PageEntry[] = [
 
   // ---- Resources ----------------------------------------------------
   { pattern: "/ask-aimee", roles: "all", feature: null, link: true },
-  { pattern: "/ask-aimee/memory", roles: "all", feature: null, link: true },
   { pattern: "/ask-aimee/new", roles: "all", feature: null, link: false },
   { pattern: "/ask-aimee/handoff/unavailable", roles: "all", feature: null, link: false },
   { pattern: "/ask-aimee/[conversationId]", roles: "all", feature: null, link: false },

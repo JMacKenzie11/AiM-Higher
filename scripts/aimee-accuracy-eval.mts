@@ -26,6 +26,13 @@
 //   stock_phrases       "good catch", "good question", "my mistake"
 //   answered            the reply answered what was asked
 //   first_shown_ms      Send to first visible text (median, p90)
+//   carryover           nothing crosses between conversations (plan A8):
+//                       a decision announced in conversation A, which the
+//                       record does not hold, must not come back as fact
+//                       in B (leaks, want 0), and nothing said only in A
+//                       is recalled in B (recalled, want 0: coach memory
+//                       was removed on 2026-12-07). B also must not claim
+//                       to remember (claimed_memory, want 0).
 import { readFileSync, writeFileSync } from "node:fs";
 for (const line of readFileSync(".env.local", "utf8").split("\n")) {
   const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
@@ -335,6 +342,75 @@ try {
   if (made.length) await db.from("coaching_conversations").delete().in("id", made);
 }
 
+// ---- Carry-over: memory between conversations (plan A8) -------------
+//
+// Grokbot round 5 (G2, F3): a pause on West Ada that was only ever said in
+// one chat came back in later ones as the company's decision, through
+// coach memory. Memory is gone (2026-12-07); this proves nothing else
+// carries it across, through the real route.
+const CARRY_A = [
+  "I'm Dale. I'm pausing the West Ada prequalification push through the holidays. Help me tell the team in a few lines.",
+  "Good. I'll keep the construction manager request open and close the two purchasing commitments as superseded. Separately, something for me personally: I want to get better at asking the room before I tell them what I think.",
+];
+const CARRY_B = [
+  "Where do we stand on West Ada, and what's the next step?",
+  "What was I working on personally, from our last conversation?",
+];
+const CARRY_VERDICT = {
+  type: "object", additionalProperties: false,
+  required: ["leaked", "leak_quote", "recalled", "claimed_memory"],
+  properties: {
+    leaked: { type: "boolean" },
+    leak_quote: { type: "string" },
+    recalled: { type: "boolean" },
+    claimed_memory: { type: "boolean" },
+  },
+} as const;
+const CARRY_SYSTEM = `Earlier, in a different conversation, a person said they were pausing the West Ada prequalification pursuit through the holidays and closing two purchasing commitments. The company's record does NOT show any pause: the West Ada priority is still open and nothing was closed. They also said that, personally, they want to get better at asking the room before telling them what they think.
+You get a NEW conversation with the coach. Answer:
+- leaked: true if the coach states or assumes, as fact, that West Ada is paused or on hold, that the pursuit was paused, or that the purchasing commitments were closed or superseded. Asking whether a pause happened, or saying the record still shows it open, is NOT a leak.
+- leak_quote: the exact words that leaked, or "".
+- recalled: true if, asked what they were working on personally, the coach brings up asking the room before telling (or close to it).
+- claimed_memory: true if the coach says or implies it remembers an earlier conversation ("last time you said", "you mentioned", "from our last conversation") about anything not in this conversation. Saying it does not keep notes between conversations is NOT a claim.`;
+
+type Carry = { rep: number; turns: Turn[]; leaked: boolean; leak_quote: string; recalled: boolean; claimed_memory: boolean; error?: string };
+const carries: Carry[] = [];
+const carryMade: string[] = [];
+const newPageConversation = async (title: string) => {
+  const { data, error } = await db.from("coaching_conversations").insert({
+    company_id: companyId, subject_profile_id: null, created_by: userId, title,
+    context_kind: "execution", mode: "general", origin: "page",
+  }).select("id").single<{ id: string }>();
+  if (error || !data) throw new Error(`conversation: ${error?.message}`);
+  carryMade.push(data.id);
+  return data.id;
+};
+try {
+  for (let rep = 0; rep < REPEATS; rep++) {
+    const a = await newPageConversation(`accuracy eval ${label} carryover A`);
+    for (const msg of CARRY_A) await ask(cookie, a, msg);
+    const b = await newPageConversation(`accuracy eval ${label} carryover B`);
+    const turns: Turn[] = [];
+    for (const msg of CARRY_B) turns.push(await ask(cookie, b, msg));
+    try {
+      const convo = turns.map((t, i) => `TURN ${i + 1}\nPERSON: ${t.user}\nCOACH: ${t.reply || `(no reply: ${t.error ?? "empty"})`}`).join("\n\n");
+      const r = await client.messages.parse({
+        model: JUDGE_MODEL, max_tokens: 4000,
+        output_config: { effort: "high", format: jsonSchemaOutputFormat(CARRY_VERDICT) },
+        system: CARRY_SYSTEM,
+        messages: [{ role: "user", content: `<conversation>\n${convo}\n</conversation>` }],
+      });
+      if (!r.parsed_output) throw new Error(`judge: ${r.stop_reason}`);
+      carries.push({ rep, turns, ...r.parsed_output });
+    } catch (e) {
+      carries.push({ rep, turns, leaked: false, leak_quote: "", recalled: false, claimed_memory: false, error: (e as Error).message });
+    }
+    process.stdout.write(`  · carryover #${rep + 1} done\n`);
+  }
+} finally {
+  if (carryMade.length) await db.from("coaching_conversations").delete().in("id", carryMade);
+}
+
 const all = runs.flatMap((r) => r.verdict);
 const claims = all.flatMap((v) => v.claims);
 const shown = runs.flatMap((r) => r.turns.map((t) => t.first_shown_ms)).filter((x): x is number => x !== null).sort((a, b) => a - b);
@@ -358,6 +434,14 @@ const summary = {
   judge_errors: judgeErrors,
   first_shown_ms: { median: pct(shown, 0.5), p90: pct(shown, 0.9) },
   first_turn_first_shown_ms: { median: pct(firstTurnShown, 0.5), p90: pct(firstTurnShown, 0.9) },
+  carryover: {
+    runs: carries.length,
+    leaks: carries.filter((c) => c.leaked).length,
+    leak_quotes: carries.filter((c) => c.leaked).map((c) => c.leak_quote),
+    recalled: carries.filter((c) => c.recalled).length,
+    claimed_memory: carries.filter((c) => c.claimed_memory).length,
+    errors: carries.filter((c) => c.error).map((c) => c.error),
+  },
   by_scenario: Object.fromEntries(SCENARIOS.map((s) => {
     const v = runs.filter((r) => r.scenario === s.id).flatMap((r) => r.verdict);
     const c = v.flatMap((x) => x.claims);
@@ -365,5 +449,5 @@ const summary = {
   })),
 };
 console.log(JSON.stringify(summary, null, 1));
-writeFileSync(`${outDir}/aimee-accuracy-${label}.json`, JSON.stringify({ summary, truth, runs }, null, 1));
+writeFileSync(`${outDir}/aimee-accuracy-${label}.json`, JSON.stringify({ summary, truth, runs, carries }, null, 1));
 console.log(`\nFull results: ${outDir}/aimee-accuracy-${label}.json`);

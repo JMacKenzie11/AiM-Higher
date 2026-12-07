@@ -124,35 +124,6 @@ test.describe("Aimee keeps the record to the people it covers", () => {
     await captureCoachStreams(page);
   });
 
-  test.afterEach(async ({ page }) => {
-    // Let the memory sweep finish on this test's conversations before
-    // clearing memory. Opening Ask Aimee fires the sweep (up to three
-    // conversations a pass) as a request. Left unswept, these
-    // conversations were summarized during the NEXT spec instead, and
-    // coach-memory's "deletes one" count went from 2 to 3 under it.
-    for (let pass = 0; pass < 3; pass++) {
-      const swept = page
-        .waitForResponse(
-          (r) => r.request().method() === "POST" && r.url().endsWith("/api/coach/memory/sweep"),
-          { timeout: 120_000 }
-        )
-        .catch(() => null);
-      await page.goto("/ask-aimee");
-      await swept;
-    }
-    const outcome = await page
-      .evaluate(async () => {
-        const res = await fetch("/api/coach/memory", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ all: true }),
-        });
-        return { status: res.status, body: await res.text() };
-      })
-      .catch((err) => ({ status: 0, body: String(err) }));
-    if (outcome.status !== 200) throw new Error(`coach_memories cleanup FAILED: ${outcome.body}`);
-  });
-
   test("a general question gets coaching, not figures; 'not in AiMS' ends the lookups", async ({ page }) => {
     await signIn(page, users.member());
     const url = await newConversation(page);

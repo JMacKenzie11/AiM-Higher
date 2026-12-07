@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs";
 import { dataBlocks } from "./guidance-blocks";
 
 // NOTHING LOST, NOTHING LEAKED (Jason, 2026-11-26: "How do we make sure
-// we don't screw anything up?"). The strengths and memory guidance moved
-// out of leadership-coach.md to ride with their blocks. Every rule that
+// we don't screw anything up?"). The strengths guidance moved out of
+// leadership-coach.md to ride with its block. (Memory had guidance of
+// its own until coach memory was removed on 2026-12-07.) Every rule that
 // moved must still reach Aimee whenever its block is there, a
 // conversation without the block gets none of it, and the rules that
 // must hold with no block at all stay in the base.
@@ -12,7 +13,6 @@ import { dataBlocks } from "./guidance-blocks";
 const base = readFileSync("prompts/leadership-coach.md", "utf8");
 const guidance = {
   strengths: readFileSync("prompts/guidance/strengths.md", "utf8").trim(),
-  memory: readFileSync("prompts/guidance/memory.md", "utf8").trim(),
 };
 
 // One line from each rule that moved, as it read in the base before.
@@ -24,29 +24,13 @@ const MOVED_STRENGTHS = [
   "Never treat strengths as a box the person must stay inside",
   "If strengths data is marked incomplete or unavailable, say so when it becomes relevant",
 ];
-const MOVED_MEMORY = [
-  "**Frame memory as recall, always.**",
-  "**`said` may be recalled plainly.**",
-  "**`inferred` is offered tentatively, or not at all.**",
-  "**Let them overwrite it.**",
-  "**`directed` is theirs, and it outranks your judgement about it.**",
-  "**They open with: \"I still haven't done the thing with Marcus.\"**",
-  "**Memory holds `[inferred] Avoids conflict with people he manages directly`.**",
-  "**They say: \"I never said I was worried about Priya.\"**",
-];
 // Rules that must hold even when there is no block: never moved.
 const STAYS_IN_BASE = [
-  "**A memory is a claim, not a fact.**",
-  "**A person in your notes is not who this conversation is about until they say so.**",
-  "**When memory is thin, say so.**",
-  "**Never claim to remember what you were not given.**",
-  "**When they ask you to remember something.**",
-  "If the tool returns `declined`",
+  "You do not see earlier conversations, and nothing from one is kept for the next.",
   "never invent, infer or guess their strengths",
 ];
 
 const STRENGTHS = "<strengths_context>\n- Top strengths: Focus\n</strengths_context>";
-const MEMORY = "<coach_memory>\n- [said] wants to delegate dispatch (3 days ago)\n</coach_memory>";
 
 describe("guidance that comes with its data", () => {
   it("keeps the no-block rules in the base", () => {
@@ -58,29 +42,19 @@ describe("guidance that comes with its data", () => {
       expect(guidance.strengths).toContain(line);
       expect(base).not.toContain(line);
     }
-    for (const line of MOVED_MEMORY) {
-      expect(guidance.memory).toContain(line);
-      expect(base).not.toContain(line);
-    }
   });
 
   it("sends every moved rule when its block is there, right after the block", () => {
-    const { strengthsBlock, memoryBlock } = dataBlocks({ strengthsContext: STRENGTHS, memoryContext: MEMORY, voiceOnly: false, guidance });
+    const { strengthsBlock } = dataBlocks({ strengthsContext: STRENGTHS, guidance });
     for (const line of MOVED_STRENGTHS) expect(strengthsBlock).toContain(line);
-    for (const line of MOVED_MEMORY) expect(memoryBlock).toContain(line);
     expect(strengthsBlock.startsWith(STRENGTHS)).toBe(true);
-    expect(memoryBlock.startsWith(MEMORY)).toBe(true);
   });
 
   it("sends none of it without the block", () => {
-    expect(dataBlocks({ strengthsContext: null, memoryContext: null, voiceOnly: false, guidance })).toEqual({
-      strengthsBlock: "",
-      memoryBlock: "",
-    });
+    expect(dataBlocks({ strengthsContext: null, guidance })).toEqual({ strengthsBlock: "" });
   });
 
-  it("leaves a voice-only agent's memory block as it was", () => {
-    const { memoryBlock } = dataBlocks({ strengthsContext: null, memoryContext: MEMORY, voiceOnly: true, guidance });
-    expect(memoryBlock).toBe(`${MEMORY}\n\n`);
+  it("leaves no memory tool or block in Aimee's instructions", () => {
+    for (const gone of ["memory_lookup", "remember_this", "<coach_memory>"]) expect(base).not.toContain(gone);
   });
 });

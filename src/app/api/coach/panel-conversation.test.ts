@@ -1,9 +1,8 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 
 // A CONVERSATION STARTED IN AIMEE'S PANEL (0240, origin = 'panel').
-// The sweep never distils it; remember_this saves an explicit ask
-// (2026-10-03), and it reads memory. Aimee is told she is in the
-// panel. A page conversation is unchanged. And a help search is
+// No memory tools (coach memory was switched off on 2026-12-07).
+// Aimee is told she is in the panel. A page conversation is unchanged. And a help search is
 // counted, with whether it found anything and never the query.
 
 vi.mock("server-only", () => ({}));
@@ -173,26 +172,25 @@ describe("guided session offers", () => {
 });
 
 describe("a conversation started in Aimee's panel", () => {
-  // Jason, 2026-10-03: an explicit "remember that" is saved in the
-  // panel too. The sweep still never distils a panel conversation
-  // (panel-memory.test.ts), so this is the only write.
-  it("saves what it is asked to remember, reads memory, and has no link to offer", async () => {
+  // Coach memory was removed on 2026-12-07 (Jason): no memory tool,
+  // in the panel or on the page.
+  it("has help, no memory tools, and no link to offer", async () => {
     h.origin = "panel";
     const { tools, system } = await send();
-    expect(tools).toContain("remember_this");
-    expect(tools).toContain("memory_lookup");
+    expect(tools).not.toContain("remember_this");
+    expect(tools).not.toContain("memory_lookup");
     expect(tools).toContain("search_help");
     expect(system).toContain("<panel>");
-    expect(system).toContain("remember_this");
+    expect(system).not.toContain("remember_this");
     // Jason, 2026-10-01: the "Continue on the Aimee page" link is not
     // offered in a panel chat any more.
     expect(system).not.toContain("Continue on the Aimee page");
     expect(system).not.toContain("/ask-aimee/new");
   });
 
-  it("leaves a page conversation as it was: remember_this, and no panel instructions", async () => {
+  it("leaves a page conversation without panel instructions, and without memory tools", async () => {
     const { tools, system } = await send();
-    expect(tools).toContain("remember_this");
+    expect(tools).not.toContain("remember_this");
     expect(system).not.toContain("<panel>");
   });
 

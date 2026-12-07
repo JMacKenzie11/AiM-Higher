@@ -6,23 +6,16 @@ import type { Role } from "@/lib/types";
 // AIMEE'S PANEL, the server half (docs/investigations/aimee-panel.md).
 //
 // A conversation started in the panel is an ordinary plain Aimee
-// conversation with origin = 'panel' (0240). Two things follow from
-// that column, both read from the ROW, never from where the person
-// happens to be looking at it:
-//
-//   - the memory sweep never distils it (memory-actions.ts). Since
-//     2026-10-03 (Jason) she can still save what the person explicitly
-//     asks her to remember, with remember_this, as on the Aimee page:
-//     that is the one write a person makes on purpose. Reading memory
-//     is allowed, so Aimee still knows them.
-//   - Aimee is told she is in the panel (below): short answers, and
-//     how memory works here.
+// conversation with origin = 'panel' (0240), read from the ROW, never
+// from where the person happens to be looking at it. Aimee is told she
+// is in the panel (below), so she keeps her answers short. (The column
+// once also kept panel conversations out of coach memory; memory was
+// removed on 2026-12-07.)
 
 export const PANEL_PROMPT_BLOCK = [
   "<panel>",
   "This conversation is in your side panel, open beside the page the person is working on.",
   "Keep replies short: a few sentences, or a short list when there are steps.",
-  "Your notes about the person are not drawn from this conversation. When they ask you to remember something, save it with remember_this, as you would on the Aimee page, and tell them what you saved.",
   "</panel>",
 ].join("\n");
 

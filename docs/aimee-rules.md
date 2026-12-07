@@ -4,7 +4,7 @@ Standing rules for any change to Aimee: the coach route
 (`src/app/api/coach/route.ts`, `src/lib/coach/turn/`), her instructions
 (`prompts/leadership-coach.md`, `prompts/guidance/*.md`, `prompts/aims-voice.md`,
 `src/lib/coach/general-preamble.ts`, `src/lib/coach/voice-rules.ts`,
-`src/lib/voice/core.ts`, the agents' prompts), her tools and her memory.
+`src/lib/voice/core.ts`, the agents' prompts) and her tools.
 Jason, 2026-11-14: "whenever we make any changes to Aimee ... she stays
 as optimized as possible", always with an excellent experience for the
 person using her.
@@ -55,13 +55,13 @@ names this file.
    `route-characterisation.test.ts`.*
 9. **Thinking has room.** The coach models think by default, out of the
    same `max_tokens`. A cap must leave room for thinking plus the
-   answer: the turn is 8000, the memory summary 4096, short calls ask
+   answer: the turn is 8000, short calls ask
    for no thinking (`callSettings(model, "off")`). A reply cut off at
    the cap is reported, never saved as if whole.
 10. **The person never waits on bookkeeping.** Titles, usage rows, rule
-    counts and analytics run after the reply and never fail it. The
-    memory sweep is a request (`/api/coach/memory/sweep`), not a server
-    action, because server actions queue behind each other.
+    counts and analytics run after the reply and never fail it. Work a
+    page starts in the background is a request, not a server action,
+    because server actions queue behind each other.
 11. **Measure, then optimise.** `coach.turn_shape`, one JSON line per
     turn in the server log (search Vercel's logs for it), carries
     `pre_stream_ms`, `first_text_ms` (when the model wrote text),
@@ -88,20 +88,19 @@ names this file.
     and time to first visible text. *`scripts/aimee-accuracy-eval.mts`.*
 14. **Run Aimee's real-model tests** before merging a change to her: 
     `aimee-panel`, `aimee-named-person`, `aimee-record-for-its-people`,
-    `aimee-session-offers`, `aimee-live-state`, `coach-history`,
-    `coach-memory`, `aimee-panel-memory` (`npm run e2e:build`, then
-    `E2E_PROD=1 npx playwright test <specs> --workers=1`). A failure
-    gets a cause, never a rerun (memory tests must wait for the sweep
-    request; wording checks accept every honest phrasing).
+    `aimee-session-offers`, `aimee-live-state`, `coach-history`
+    (`npm run e2e:build`, then `E2E_PROD=1 npx playwright test <specs>
+    --workers=1`). A failure gets a cause, never a rerun (wording
+    checks accept every honest phrasing).
 
 ## Guidance that comes with its data
 
 15. **A rule about a data block rides with the block.** How to use a
-    strengths profile, and how to voice each kind of memory note, sit
-    in `prompts/guidance/` and arrive right after their block, only
-    when it is there (`lib/coach/guidance-blocks.ts`). A rule that must
-    hold without the block (never invent strengths, never claim a
-    memory you were not given) stays in the base. *Enforced by
+    strengths profile sits in `prompts/guidance/` and arrives right
+    after its block, only when it is there
+    (`lib/coach/guidance-blocks.ts`). A rule that must hold without the
+    block (never invent strengths, never claim to remember an earlier
+    conversation) stays in the base. *Enforced by
     `guidance-blocks.test.ts`: every moved rule arrives with its
     block, none without it, none twice.*
 16. **A job's instructions can be a skill.** A file in `prompts/skills/`
