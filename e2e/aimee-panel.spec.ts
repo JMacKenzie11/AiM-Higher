@@ -96,6 +96,59 @@ test.describe("Aimee's panel, phone", () => {
 test.describe("the conversation in the panel", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
+  // Fresh start (Jason, 2026-12-07): a new visit opens a new
+  // conversation, a reload carries on with the one the tab was in, and
+  // earlier conversations are a link away on the Aimee page. Sends one
+  // message to the model.
+  test("a new visit starts afresh, a reload carries on, and earlier conversations are linked", async ({ browser }) => {
+    test.setTimeout(300_000);
+    const visit = () =>
+      browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: 1440, height: 900 } });
+    const openPanel = async (page: import("@playwright/test").Page) => {
+      await page.goto("/plan");
+      await page.getByTestId("corner-launcher").click();
+      const panel = page.locator('[data-testid="aimee-panel"]');
+      await expect(panel.getByPlaceholder("Ask Aimee…")).toBeVisible({ timeout: 30_000 });
+      return panel;
+    };
+
+    // First visit: say something, so this conversation has been used.
+    const first = await visit();
+    const page = await first.newPage();
+    await signIn(page, users.member());
+    let panel = await openPanel(page);
+    const chat = panel.locator("[data-conversation-id]");
+    const used = await chat.getAttribute("data-conversation-id");
+    expect(used).toBeTruthy();
+    const bubbles = panel.getByTestId("coach-bubble");
+    const before = await bubbles.count();
+    const composer = panel.getByPlaceholder("Ask Aimee…");
+    await composer.fill("Say hello in five words or fewer.");
+    await composer.press("Enter");
+    await expect(bubbles).toHaveCount(before + 2, { timeout: 180_000 });
+    await expect(composer).toBeEnabled({ timeout: 180_000 });
+
+    // Same tab, reloaded: the same conversation.
+    await page.reload();
+    panel = await openPanel(page);
+    await expect(panel.locator("[data-conversation-id]")).toHaveAttribute("data-conversation-id", used!, { timeout: 30_000 });
+    await first.close();
+
+    // A new visit: a different conversation, empty, with the link to
+    // the earlier ones.
+    const second = await visit();
+    const again = await second.newPage();
+    await signIn(again, users.member());
+    const fresh = await openPanel(again);
+    await expect(fresh.locator("[data-conversation-id]")).not.toHaveAttribute("data-conversation-id", used!, { timeout: 30_000 });
+    await expect(fresh.getByRole("button", { name: "New conversation" })).toHaveCount(0);
+    const earlier = fresh.getByRole("link", { name: "Earlier conversations with Aimee" });
+    await expect(earlier).toHaveAttribute("href", "/ask-aimee");
+    await earlier.click();
+    await expect(again).toHaveURL(/\/ask-aimee$/);
+    await second.close();
+  });
+
   // Needs 0240 on the database the dev server reads (origin, and the
   // panel's counting table). Sends nothing to the model.
   test("a team member gets Aimee, with this page's help and a conversation", async ({ page }) => {
@@ -108,16 +161,9 @@ test.describe("the conversation in the panel", () => {
     await launcher.click();
     const panel = page.locator('[data-testid="aimee-panel"]');
 
-    // The panel reopens this person's last panel conversation, and an
-    // earlier spec (aimee-panel-memory) leaves one with turns in it.
-    // Start fresh when that happens, so this checks a new one.
+    // A new visit (each test is a new browser context) opens a new
+    // conversation, or an empty one already waiting: nothing said in it.
     await expect(panel.getByPlaceholder("Ask Aimee…")).toBeVisible({ timeout: 30_000 });
-    const fresh = panel.getByRole("button", { name: "New conversation" });
-    if (await fresh.isVisible()) {
-      const before = await panel.locator("[data-conversation-id]").getAttribute("data-conversation-id");
-      await fresh.click();
-      await expect(panel.locator("[data-conversation-id]")).not.toHaveAttribute("data-conversation-id", before ?? "", { timeout: 30_000 });
-    }
 
     // Aimee's greeting, and no "About this page".
     await expect(panel.getByText(/Ask me about anything on this page, or anything on your mind\./)).toBeVisible({ timeout: 30_000 });
