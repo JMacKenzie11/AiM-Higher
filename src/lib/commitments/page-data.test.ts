@@ -53,6 +53,7 @@ vi.mock("@/lib/supabase/server", () => ({
         lte: pass,
         not: note("not"),
         order: note("order"),
+        range: pass,
         maybeSingle: async () => ({
           data: (mocks.rows.get(signature(table, ops)) ?? [])[0] ?? null,
         }),
@@ -72,7 +73,7 @@ vi.mock("@/lib/supabase/server", () => ({
 function signature(table: string, ops: string[]): string {
   const has = (o: string) => ops.some((x) => x.startsWith(o));
   if (table === "commitments") {
-    if (has("select:status")) return "commitments:keepRate";
+    if (has("select:status") || has("select:id, status")) return "commitments:keepRate";
     if (has("not:parked_at")) return "commitments:parked";
     if (has("lt:week_ending")) return "commitments:stranded";
     return "commitments:main";

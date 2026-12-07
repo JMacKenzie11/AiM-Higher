@@ -48,7 +48,7 @@ export const TERMS: Record<TermKey, Term> = {
   followThroughRate: {
     label: "Follow-Through Rate",
     definition:
-      "The share of a person's or team's resolved commitments that closed on time this quarter. A leading indicator of how reliably a team keeps the promises it makes to itself.",
+      "Of a person's or team's commitments this quarter that are kept, kept late, missed or still open past their due date, the share kept on time. Commitments not yet due are left out. A leading indicator of how reliably a team keeps the promises it makes to itself.",
   },
   priority: {
     label: "Priority",

@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => {
     const calls: Array<[string, unknown[]]> = [];
     if (table === "commitments") commitmentReads.push(calls);
     const c: Record<string, unknown> = {};
-    for (const m of ["select", "eq", "neq", "is", "gte", "lte", "in", "order"]) {
+    for (const m of ["select", "eq", "neq", "is", "gte", "lte", "in", "order", "range"]) {
       c[m] = (...args: unknown[]) => {
         calls.push([m, args]);
         return c;

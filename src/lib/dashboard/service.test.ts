@@ -64,6 +64,43 @@ vi.mock("@/lib/quarters/service", () => ({
   getCurrentQuarter: mocks.getCurrentQuarter,
 }));
 
+// The facts layer's loader reads two windows (the 12-week trend and
+// the quarter), which a fake that ignores filters cannot tell apart.
+// So the loader is stood in for here, fed from the same fixtures the
+// loader's old queries read, and followThrough / followThroughBy stay
+// real: the derivation is what these tests pin. The loader itself is
+// tested in lib/facts/commitments.test.ts.
+vi.mock("@/lib/facts/commitments", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/facts/commitments")>();
+  return {
+    ...actual,
+    loadCommitmentFacts: async (
+      _db: unknown,
+      scope: { window: { from: string } }
+    ) => {
+      if (scope.window.from === OLDEST_TREND_WEEK) {
+        return (
+          (mocks.rows.get("commitments::week_ending, status") ?? []) as Array<{
+            week_ending: string;
+            status: string;
+          }>
+        ).map((r) => ({ ...r, due_date: null, owner_id: null, occurrence: false }));
+      }
+      return (
+        (mocks.rows.get(
+          "commitments::status, owner_id, due_date, clarity_timeline, clarity_success"
+        ) ?? []) as Array<{ status: string; owner_id: string | null; due_date: string | null }>
+      ).map((r) => ({
+        status: r.status,
+        owner_id: r.owner_id,
+        due_date: r.due_date,
+        week_ending: r.due_date ?? "",
+        occurrence: false,
+      }));
+    },
+  };
+});
+
 vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: async () => makeFakeClient(),
 }));

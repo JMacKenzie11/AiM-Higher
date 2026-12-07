@@ -23,7 +23,7 @@ const mocks = vi.hoisted(() => {
   const from = (table: string) => {
     const builder: Record<string, unknown> = {};
     const chain = () => builder;
-    for (const m of ["select", "eq", "is", "order", "in", "gte", "lte"]) {
+    for (const m of ["select", "eq", "is", "order", "in", "gte", "lte", "range"]) {
       builder[m] = vi.fn(chain);
     }
     builder.then = (onFulfilled: (v: unknown) => unknown) => {

@@ -67,24 +67,42 @@ describe("quarterOf", () => {
 });
 
 describe("summarizeQuarter", () => {
-  it("rates kept-either-way over all resolved", () => {
-    const q = summarizeQuarter("Q1", [
+  it("uses the product's rule: on time over kept, late, missed and past due", () => {
+    // It was kept either way over resolved, so 134 on time and 12 late
+    // read 100% here while the dashboard read 91% (eval, 2026-12-07).
+    const rows = [
       row({ status: "kept_on_time", completed_at: "2026-03-11T00:00:00Z" }),
       row({ status: "kept_late", completed_at: "2026-03-16T00:00:00Z" }),
       row({ status: "missed", completed_at: null }),
       row({ status: "open", completed_at: null }),
-    ]);
+    ];
+    const q = summarizeQuarter("Q1", rows, "2026-03-20");
     expect(q.kept_on_time).toBe(1);
     expect(q.kept_late).toBe(1);
     expect(q.missed).toBe(1);
-    // Open rows are not resolved and are not in the denominator.
-    expect(q.follow_through_pct).toBe(67);
+    expect(q.open_past_due).toBe(1);
+    expect(q.follow_through_pct).toBe(25);
+    // Not yet due: left out entirely.
+    expect(summarizeQuarter("Q1", rows, "2026-03-05").follow_through_pct).toBe(33);
+  });
+
+  it("counts a quarter of only late keeps as 0%, not 100%", () => {
+    const q = summarizeQuarter("Q1", [row({ status: "kept_late", completed_at: "2026-03-16T00:00:00Z" })], "2026-03-20");
+    expect(q.follow_through_pct).toBe(0);
+  });
+
+  it("rates the facts it is given, recurring weeks included", () => {
+    const q = summarizeQuarter("Q1", [], "2026-03-20", [
+      { status: "kept_on_time", due_date: null },
+      { status: "missed", due_date: null },
+    ]);
+    expect(q.follow_through_pct).toBe(50);
   });
 
   it("returns null, not zero, for a quarter that resolved nothing", () => {
     // Zero reads as "failed everything". Null reads as "nothing to
     // judge", which is what an empty quarter is.
-    const q = summarizeQuarter("Q1", [row({ status: "open", completed_at: null })]);
+    const q = summarizeQuarter("Q1", [row({ status: "open", completed_at: null })], "2026-03-01");
     expect(q.follow_through_pct).toBeNull();
   });
 
@@ -92,7 +110,7 @@ describe("summarizeQuarter", () => {
     const q = summarizeQuarter("Q1", [
       row({ status: "kept_on_time", completed_at: "2026-03-09T00:00:00Z" }),
       row({ status: "missed", completed_at: null }),
-    ]);
+    ], "2026-03-20");
     expect(q.timing.early).toBe(1);
     expect(q.timing.unknown).toBe(0);
   });
@@ -100,7 +118,7 @@ describe("summarizeQuarter", () => {
 
 describe("compareToOwnBaseline", () => {
   const q = (label: string, pct: number | null) =>
-    ({ ...summarizeQuarter(label, []), follow_through_pct: pct });
+    ({ ...summarizeQuarter(label, [], "2026-03-20"), follow_through_pct: pct });
 
   it("compares the current quarter to the person's own prior average", () => {
     const cmp = compareToOwnBaseline(q("Q2", 60), [q("Q1", 80), q("Q4", 90)]);

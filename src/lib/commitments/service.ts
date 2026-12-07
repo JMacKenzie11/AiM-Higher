@@ -8,10 +8,7 @@ import {
   thisFriday,
   todayInTimezone,
 } from "@/lib/dates";
-import {
-  computeFollowThroughRate,
-  summarizeKeepRate,
-} from "@/lib/utils";
+import { followThrough, loadCommitmentFacts } from "@/lib/facts/commitments";
 import { isNeedsAttention } from "./needs-attention";
 import { loadLinkablePriorities, type LinkablePriority } from "./linkable-priorities";
 import type {
@@ -109,26 +106,23 @@ export async function getPlanCommitments(
 }
 
 // --------------------------------------------------------------
-// Quarter keep rate — derived purely from week_ending falling inside
-// the quarter window. Operational (unlinked) commitments count here
-// too; the priority link only matters for plan progress.
+// Quarter follow-through, from the facts layer (lib/facts), so this
+// header and the dashboard read the same population and the same
+// rule. It used to leave overdue open commitments and recurring weeks
+// out, and read 94% where the dashboard read 88% for Meridian.
 // --------------------------------------------------------------
 
 export async function computeQuarterKeepRate(
   companyId: string,
-  quarter: Pick<Quarter, "start_date" | "end_date">
+  quarter: Pick<Quarter, "start_date" | "end_date">,
+  todayIso: string
 ): Promise<number | null> {
   const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
-  const { data } = await supabase
-    .from("commitments")
-    .select("status")
-    .eq("company_id", companyId)
-    .is("deleted_at", null)
-    .is("parked_at", null)
-    .gte("week_ending", quarter.start_date)
-    .lte("week_ending", quarter.end_date);
-  const statuses = ((data ?? []) as Array<{ status: string }>).map((r) => r.status);
-  return computeFollowThroughRate(statuses);
+  const rows = await loadCommitmentFacts(supabase, {
+    companyId,
+    window: { from: quarter.start_date, to: quarter.end_date },
+  });
+  return followThrough(rows, todayIso).rate;
 }
 
 // --------------------------------------------------------------
@@ -372,7 +366,7 @@ export async function getCommitmentsPageData(
       // rows above span a display window, so deriving one from the
       // other would quietly change what the rate measures.
       openQuarter
-        ? computeQuarterKeepRate(companyId, openQuarter)
+        ? computeQuarterKeepRate(companyId, openQuarter, todayIso)
         : Promise.resolve(null as number | null),
     ]);
 
@@ -524,14 +518,17 @@ export async function getCommitmentsPageData(
   const priorWeeks: CommitmentPriorWeek[] = Array.from(byWeek.entries())
     .sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0))
     .map(([weekEnding, commitments]) => {
-      const summary = summarizeKeepRate(commitments.map((c) => c.status));
+      // Only resolved rows are listed here, so the rule gives the same
+      // number the legacy one did; it goes through the rule anyway so
+      // nothing on this page computes the rate itself.
+      const summary = followThrough(commitments, todayIso);
       return {
         weekEnding,
         weekRange: formatWeekRange(weekEnding),
         keptOnTimeCount: summary.keptOnTime,
         keptLateCount: summary.keptLate,
         missedCount: summary.missed,
-        keepRate: summary.keepRate,
+        keepRate: summary.rate,
         commitments,
       };
     });

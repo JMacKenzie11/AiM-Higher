@@ -6,6 +6,8 @@ title: Team
 
 Everyone at your company, with their position, role, status, open commitments and Follow-Through Rate. Click a name to open that person's scorecard: their commitments, Follow-Through Rate this quarter and the last 12 weeks.
 
+The rate on the list and on the scorecard is the same number: every commitment the person owns this quarter, whether or not it is tied to a priority. Kept on time counts for it; kept late, missed and **Overdue** (still open past its due date) count against it. The scorecard shows each of those counts.
+
 ::: role team_member
 ## What you can do here
 

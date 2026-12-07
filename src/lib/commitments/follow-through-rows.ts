@@ -2,6 +2,8 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { loadCommitmentFacts } from "@/lib/facts/commitments";
+
 import type { FollowThroughRow } from "./follow-through";
 
 // Where Follow-Through's rows come from, in one place.
@@ -51,45 +53,13 @@ export function mergeFollowThroughRows(
 }
 
 // Every commitment and every resolved week in the window, for one
-// company.
-//
-// The two halves are filtered on the SAME field name for the same
-// reason: `week_ending` is which week the thing belongs to, on both
-// tables. A commitment's rolls forward while it is ongoing, so an
-// active recurring commitment sits in the current week and its past
-// weeks sit where they happened.
+// company. Kept for the callers that only need the rule's two fields;
+// the population itself lives in lib/facts/commitments.ts.
 export async function loadFollowThroughRows(
   supabase: SupabaseClient,
   companyId: string,
   window: { from: string; to: string }
 ): Promise<FollowThroughRow[]> {
-  const [commitmentsRes, occurrencesRes] = await Promise.all([
-    supabase
-      .from("commitments")
-      .select("status, due_date")
-      .eq("company_id", companyId)
-      .gte("week_ending", window.from)
-      .lte("week_ending", window.to)
-      .is("deleted_at", null)
-      .is("parked_at", null),
-    // Scoped to the company through the parent, since occurrences
-    // carry no company_id of their own — deliberately, so a delete on
-    // the parent takes them with it. The parent's deleted/parked
-    // filters are applied through the same embed, so a parked
-    // commitment's history stops counting exactly as the commitment
-    // itself does.
-    supabase
-      .from("commitment_occurrences")
-      .select("status, week_ending, commitments!inner(company_id, deleted_at, parked_at)")
-      .eq("commitments.company_id", companyId)
-      .is("commitments.deleted_at", null)
-      .is("commitments.parked_at", null)
-      .gte("week_ending", window.from)
-      .lte("week_ending", window.to),
-  ]);
-
-  return mergeFollowThroughRows(
-    (commitmentsRes.data ?? []) as FollowThroughRow[],
-    (occurrencesRes.data ?? []) as OccurrenceRow[]
-  );
+  const rows = await loadCommitmentFacts(supabase, { companyId, window });
+  return rows.map((r) => ({ status: r.status, due_date: r.due_date }));
 }

@@ -3,7 +3,11 @@ import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentQuarter } from "@/lib/quarters/service";
 import { addDays, thisFriday, todayInTimezone } from "@/lib/dates";
-import { bucketKeepRates, computeRateFromCounts } from "@/lib/utils";
+import {
+  followThrough,
+  followThroughBy,
+  loadCommitmentFacts,
+} from "@/lib/facts/commitments";
 import type {
   Commitment,
   Priority,
@@ -76,7 +80,9 @@ export async function getPeopleRoster(
       .from("commitments")
       .select("owner_id")
       .eq("company_id", companyId)
-      .eq("status", "open"),
+      .eq("status", "open")
+      .is("deleted_at", null)
+      .is("parked_at", null),
     keepRatesForOpenQuarter(supabase, companyId),
   ]);
 
@@ -128,31 +134,33 @@ export async function getPeopleRoster(
   return { people };
 }
 
-// Keep rate for the open quarter (kept / (kept+missed)) per person.
-// Unassigned commitments are excluded from any individual's keep rate.
+// Follow-through for the open quarter, per person, from the facts
+// layer: the same population as the person's own page. This used to
+// count only commitments under an open-quarter priority, deleted and
+// parked ones included, so the list and the page disagreed (Ray read
+// 92% here and 86% there), and someone whose work was all operational
+// showed "—".
 async function keepRatesForOpenQuarter(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
   companyId: string
 ): Promise<Map<string, number | null>> {
   const keepRateByOwner = new Map<string, number | null>();
-  const openQuarter = await getCurrentQuarter(companyId);
+  const [openQuarter, { data: company }] = await Promise.all([
+    getCurrentQuarter(companyId),
+    supabase
+      .from("companies")
+      .select("timezone")
+      .eq("id", companyId)
+      .maybeSingle<{ timezone: string | null }>(),
+  ]);
   if (!openQuarter) return keepRateByOwner;
-  const { data: priorityRows } = await supabase
-    .from("priorities")
-    .select("id")
-    .eq("company_id", companyId)
-    .eq("quarter_id", openQuarter.id);
-  const priorityIds = (priorityRows ?? []).map((row) => row.id);
-  if (priorityIds.length === 0) return keepRateByOwner;
-  const { data: cRows } = await supabase
-    .from("commitments")
-    .select("owner_id, status")
-    .in("priority_id", priorityIds);
-  const rows = ((cRows ?? []) as Pick<Commitment, "owner_id" | "status">[])
-    .filter((row) => row.owner_id !== null);
-  const buckets = bucketKeepRates(rows, (row) => row.owner_id as string);
-  for (const [ownerId, bucket] of buckets) {
-    keepRateByOwner.set(ownerId, bucket.keepRate);
+  const todayIso = todayInTimezone(company?.timezone ?? "America/Anchorage").iso;
+  const rows = await loadCommitmentFacts(supabase, {
+    companyId,
+    window: { from: openQuarter.start_date, to: openQuarter.end_date },
+  });
+  for (const [ownerId, summary] of followThroughBy(rows, (r) => r.owner_id, todayIso)) {
+    keepRateByOwner.set(ownerId, summary.rate);
   }
   return keepRateByOwner;
 }
@@ -176,6 +184,8 @@ export type PersonScorecard = {
     keptOnTimeCount: number;
     keptLateCount: number;
     missedCount: number;
+    // Open and past due, counting against the rate.
+    overdueCount: number;
   };
   keepRateTrend: KeepRateBar[];
   openCommitments: PersonCommitmentRow[];
@@ -207,60 +217,41 @@ export async function getPersonScorecard(
   const today = todayInTimezone(timezone).iso;
   const thisFri = thisFriday(timezone);
 
-  // Quarter stats — kept/missed counts for this person, derived from
-  // week_ending falling inside the quarter window so operational
-  // commitments count identically to strategic ones. Filter out
-  // soft-deleted + parked rows — those don't feed any metric.
-  let keptOnTimeCount = 0;
-  let keptLateCount = 0;
-  let missedCount = 0;
-  if (openQuarter) {
-    const { data: cRows } = await supabase
-      .from("commitments")
-      .select("status")
-      .eq("owner_id", personId)
-      .eq("company_id", profile.company_id)
-      .is("deleted_at", null)
-      .is("parked_at", null)
-      .gte("week_ending", openQuarter.start_date)
-      .lte("week_ending", openQuarter.end_date);
-    for (const row of (cRows ?? []) as Pick<Commitment, "status">[]) {
-      if (row.status === "kept_on_time") keptOnTimeCount += 1;
-      else if (row.status === "kept_late") keptLateCount += 1;
-      else if (row.status === "missed") missedCount += 1;
-    }
-  }
-  const keepRate = computeRateFromCounts(
-    keptOnTimeCount,
-    keptLateCount,
-    missedCount
-  );
-
-  // 12-week trend for this person. Deleted and parked commitments stay
-  // out of this read and the two below, as they do on every other page:
-  // without it, Casey's page (production, 2026-10-02) listed five
-  // deleted commitments as open, three marked "Past due", that the
-  // Commitments page did not show.
+  // Quarter stats and the 12-week trend, from the facts layer: the
+  // same population and rule as the People list, the dashboard and
+  // Aimee. Recurring weeks count; deleted and parked rows do not
+  // (without that, Casey's page in production on 2026-10-02 listed
+  // five deleted commitments the Commitments page did not show).
   const trendWeeks: string[] = [];
   for (let i = 11; i >= 0; i -= 1) {
     trendWeeks.push(addDays(thisFri, -7 * i));
   }
   const oldestWeek = trendWeeks[0];
-  const { data: trendRows } = await supabase
-    .from("commitments")
-    .select("week_ending, status")
-    .eq("owner_id", personId)
-    .is("deleted_at", null)
-    .is("parked_at", null)
-    .gte("week_ending", oldestWeek)
-    .lte("week_ending", thisFri);
-  const trendByWeek = bucketKeepRates(
-    (trendRows ?? []) as Pick<Commitment, "week_ending" | "status">[],
-    (row) => row.week_ending
-  );
+  const [quarterRows, trendRows] = await Promise.all([
+    openQuarter
+      ? loadCommitmentFacts(supabase, {
+          companyId: profile.company_id,
+          window: { from: openQuarter.start_date, to: openQuarter.end_date },
+          ownerIds: [personId],
+        })
+      : Promise.resolve([]),
+    loadCommitmentFacts(supabase, {
+      companyId: profile.company_id,
+      window: { from: oldestWeek, to: thisFri },
+      ownerIds: [personId],
+    }),
+  ]);
+  const quarter = followThrough(quarterRows, today);
+  const keepRate = quarter.rate;
+  const keptOnTimeCount = quarter.keptOnTime;
+  const keptLateCount = quarter.keptLate;
+  const missedCount = quarter.missed;
+  const overdueCount = quarter.overdueOpen;
+
+  const trendByWeek = followThroughBy(trendRows, (row) => row.week_ending, today);
   const keepRateTrend: KeepRateBar[] = trendWeeks.map((week) => ({
     weekEnding: week,
-    keepRate: trendByWeek.get(week)?.keepRate ?? null,
+    keepRate: trendByWeek.get(week)?.rate ?? null,
     isCurrentWeek: week === thisFri,
   }));
 
@@ -339,6 +330,7 @@ export async function getPersonScorecard(
       keptOnTimeCount,
       keptLateCount,
       missedCount,
+      overdueCount,
     },
     keepRateTrend,
     openCommitments: enrichedOpen,

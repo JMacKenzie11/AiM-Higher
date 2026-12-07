@@ -221,7 +221,9 @@ async function buildWeeklySnapshot(
       .select("owner_id, status, description, missed_reason, week_ending, due_date, priority_id")
       .eq("company_id", companyId)
       .gte("week_ending", weekStart)
-      .lte("week_ending", today),
+      .lte("week_ending", today)
+      .is("deleted_at", null)
+      .is("parked_at", null),
     supabase
       .from("priorities")
       .select("title, status, owner_id, archived")
@@ -277,10 +279,12 @@ async function buildWeeklySnapshot(
     ])
   );
 
-  const kept = rows.filter(
-    (r) => r.status === "kept_on_time" || r.status === "kept_late"
-  ).length;
-  const closedLate = rows.filter((r) => r.status === "missed").length;
+  const keptOnTime = rows.filter((r) => r.status === "kept_on_time").length;
+  const keptLate = rows.filter((r) => r.status === "kept_late").length;
+  // Missed, not "closed late": this line called missed commitments
+  // "closed late", so the model writing the brief read misses as late
+  // keeps.
+  const missed = rows.filter((r) => r.status === "missed").length;
   const stillOpen = rows.filter((r) => r.status === "open").length;
 
   const missedThisWeek = rows.filter((r) => r.status === "missed");
@@ -313,7 +317,7 @@ async function buildWeeklySnapshot(
   }
   lines.push("");
   lines.push(
-    `Last 7 days — kept ${kept}, closed late ${closedLate}, still open ${stillOpen}.`
+    `Last 7 days — kept on time ${keptOnTime}, kept late ${keptLate}, missed ${missed}, still open ${stillOpen}.`
   );
 
   if (missedThisWeek.length > 0) {

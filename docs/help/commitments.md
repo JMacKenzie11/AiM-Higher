@@ -90,7 +90,9 @@ Tick **Repeats every week** (or **Ongoing (weekly)** on the add row) when you ad
 
 ## Common questions
 
-**Why don't late ones count toward my Follow-Through Rate?** Follow-Through Rate counts commitments kept on time. Everywhere else, a late one still shows the work got done.
+**Why don't late ones count toward my Follow-Through Rate?** Follow-Through Rate counts commitments kept on time. A late one counts against it, the same as a missed one. Everywhere else, a late one still shows the work got done.
+
+**Why is the rate at the top lower than it used to be?** Since December 2026 it counts the same commitments as the Dashboard, the People list and each person's scorecard: open commitments past their due date count against it, and each week of a repeating commitment counts. It used to leave both out, so it read higher than the Dashboard for the same quarter.
 
 **Where's *Mark missed*?** There isn't one. When a commitment didn't happen, reschedule it to a new date or park it. Until you do, an open commitment past its due date counts against Follow-Through Rate the same way a missed one does. *Missed* shows on commitments recorded that way earlier, and the *Status* filter still finds them.
 
