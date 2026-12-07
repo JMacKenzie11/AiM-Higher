@@ -105,6 +105,8 @@ Close the panel with **Cancel**, the **✕**, the Escape key, or by clicking out
 
 **Changing a target doesn't rewrite the past.** Each week is judged against the target in force when it closed, so its green or red stays as it was. A change applies from the week you're in. Hover the week a target moved to see the old and new target.
 
+**Changing the direction does rewrite the past.** Direction says whether higher or lower is better, and if it was set the wrong way round every week was coloured the wrong way round. Correct it and every week is judged again, so the colours change all the way back.
+
 ## Value types and units
 
 Each measure has a **Value type**:

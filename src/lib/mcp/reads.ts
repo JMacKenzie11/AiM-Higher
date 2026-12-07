@@ -3,8 +3,8 @@ import { notesForReader } from "@/lib/notes/clean";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { addDays, fridayOf, thisFriday, mondayOf, todayInTimezone } from "@/lib/dates";
-import { isOffTarget } from "@/lib/measures/off-target";
-import { targetInForce, type TargetHistoryRow } from "@/lib/measures/target-history";
+import type { TargetHistoryRow } from "@/lib/measures/target-history";
+import { judgeWeek } from "@/lib/measures/judge";
 import { summarizeFollowThrough } from "@/lib/commitments/follow-through";
 import { summarizePriorityHealth } from "@/lib/plan/priority-health";
 import type { MetricValueType, TargetDirection } from "@/lib/types";
@@ -237,15 +237,8 @@ export function weekHit(
   history: readonly TargetHistoryRow[],
   e: Pick<EntryRow, "week_ending" | "value_number" | "value_text">
 ): { target: string | null; hit: boolean | null } {
-  const inForce = history.length > 0 ? targetInForce(history, e.week_ending) : m.target ? { target: m.target, valueType: m.value_type, targetDirection: m.target_direction } : null;
-  if (!inForce) return { target: null, hit: null };
-  const empty = inForce.valueType === "text" ? !(e.value_text ?? "").trim() : e.value_number == null;
-  if (empty) return { target: inForce.target, hit: null };
-  const off = isOffTarget(
-    { id: "", description: "", target: inForce.target, value_type: inForce.valueType, target_direction: inForce.targetDirection },
-    { number: e.value_number, text: e.value_text }
-  );
-  return { target: inForce.target, hit: !off };
+  const { status, target } = judgeWeek(m, history, e.week_ending, { number: e.value_number, text: e.value_text });
+  return { target, hit: status === "good" ? true : status === "off" ? false : null };
 }
 
 // Weeks in a row, newest back, that met target. A week with no value or
@@ -291,7 +284,7 @@ async function loadMeasures(db: Db, companyId: string, weeks: string[]) {
           .then((res) => must(res) as EntryRow[]),
         db
           .from("success_measure_targets")
-          .select("measure_id, target, value_type, target_direction, effective_from")
+          .select("measure_id, target, value_type, effective_from")
           .in("measure_id", ids)
           .then((res) => must(res) as TargetHistoryRow[]),
       ])

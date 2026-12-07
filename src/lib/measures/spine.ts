@@ -131,7 +131,7 @@ const CSF_COLS =
   "id, description, detail, target, value_type, value_scale, target_direction, update_frequency, target_hint, function_id, sort_order, created_at, show_on_dashboard";
 const ENTRY_COLS = "measure_id, week_ending, value_number, value_text";
 const TARGET_COLS =
-  "measure_id, target, value_type, value_scale, target_direction, effective_from";
+  "measure_id, target, value_type, value_scale, effective_from";
 
 // `count` Fridays ending at weekEnding, oldest first.
 export function weeksBack(weekEnding: string, count: number): string[] {

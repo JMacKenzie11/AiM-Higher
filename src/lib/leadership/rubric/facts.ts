@@ -4,10 +4,10 @@ import type { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { addDays, fridayOf } from "@/lib/dates";
 import { meetingDateIn } from "@/lib/transcripts/due-phrase";
 import { loadHeadlineFunctions } from "@/lib/transcripts/headlines";
-import { computeStatus } from "@/lib/measures/board";
 import { isDueForWeek } from "@/lib/measures/frequency";
-import { targetInForce, type TargetHistoryRow } from "@/lib/measures/target-history";
-import type { UpdateFrequency } from "@/lib/types";
+import type { TargetHistoryRow } from "@/lib/measures/target-history";
+import { judgeWeek } from "@/lib/measures/judge";
+import type { MetricValueType, TargetDirection, UpdateFrequency } from "@/lib/types";
 import { DATE_RULE } from "./rubric";
 import type { RubricFacts } from "./types";
 
@@ -180,12 +180,15 @@ async function loadMeasures(admin: Admin, companyId: string, meetingDate: string
   if (fnIds.length === 0) return null;
   const { data: ms } = await admin
     .from("success_measures")
-    .select("id, description, update_frequency, created_at")
+    .select("id, description, target, value_type, target_direction, update_frequency, created_at")
     .in("function_id", fnIds)
     .eq("archived", false);
   const measures = (ms ?? []) as Array<{
     id: string;
     description: string;
+    target: string | null;
+    value_type: MetricValueType;
+    target_direction: TargetDirection;
     update_frequency: UpdateFrequency | null;
     created_at: string;
   }>;
@@ -194,7 +197,7 @@ async function loadMeasures(admin: Admin, companyId: string, meetingDate: string
   const [{ data: targets }, { data: entries }] = await Promise.all([
     admin
       .from("success_measure_targets")
-      .select("measure_id, target, value_type, target_direction, effective_from")
+      .select("measure_id, target, value_type, effective_from")
       .in("measure_id", ids),
     admin
       .from("success_measure_entries")
@@ -217,15 +220,12 @@ async function loadMeasures(admin: Admin, companyId: string, meetingDate: string
       anchorFriday: fridayOf(m.created_at.slice(0, 10)),
     });
     if (!due && !entry) continue;
-    const t = targetInForce(
+    const status = judgeWeek(
+      m,
       targetRows.filter((r) => r.measure_id === m.id),
-      week
-    );
-    const status = t
-      ? computeStatus({ target: t.target, valueType: t.valueType, direction: t.targetDirection }, entry)
-      : entry
-        ? "no_target"
-        : "unlogged";
+      week,
+      entry
+    ).status;
     out.push({ id: m.id, name: m.description, updated: entry !== null, offTrack: status === "off" });
   }
   return out;

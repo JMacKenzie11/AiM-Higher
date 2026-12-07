@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { addDays, thisFriday } from "@/lib/dates";
 import type { MetricValueType, TargetDirection } from "@/lib/types";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
+import { parseTypedNumber } from "@/lib/measures/value-format";
 
 // Generative operational-performance signals for the dashboard.
 // Four appreciative-inquiry lenses:
@@ -143,7 +144,7 @@ export async function getMeasureInsights(
 
     const latest = numeric[numeric.length - 1];
     const previous = numeric.length > 1 ? numeric[numeric.length - 2] : null;
-    const targetValue = parseTargetNumber(m.target);
+    const targetValue = targetNumber(m.target);
     const better = (a: number, b: number) =>
       m.target_direction === "higher_is_better" ? a > b : a < b;
     const meetsTarget = (v: number) =>
@@ -234,14 +235,12 @@ export async function getMeasureInsights(
   };
 }
 
-function parseTargetNumber(target: string | null): number | null {
-  if (!target) return null;
-  const cleaned = target.replace(/[^0-9.\-]/g, "");
-  if (!cleaned) return null;
-  const n = Number(cleaned);
-  return Number.isFinite(n) ? n : null;
-}
 
 function round(n: number): number {
   return Math.round(n * 100) / 100;
+}
+
+// The one parser (value-format.ts), null-safe for an absent target.
+function targetNumber(target: string | null): number | null {
+  return target ? parseTypedNumber(target) : null;
 }

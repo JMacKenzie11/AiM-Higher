@@ -2,6 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { MetricValueType, TargetDirection } from "@/lib/types";
+import { judgeValue } from "@/lib/measures/judge";
 
 // What happens when a measure comes in under target.
 //
@@ -39,30 +40,14 @@ export type MeasureValue = {
   text: string | null;
 };
 
-// Is this value under target? Mirrors computeStatus in board.ts, which
-// decides the same question for a cell colour. A measure with no
-// target, or an unparseable one, is never off target — that is a
-// normal state now that targets are optional on CSFs.
+// Is this value under target? judge.ts decides, as it does for every
+// cell colour. A measure with no target, or an unparseable one, is
+// never off target, and nothing logged is missing, not off.
 export function isOffTarget(
   measure: MeasureForOffTarget,
   value: MeasureValue
 ): boolean {
-  if (!measure.target) return false;
-
-  if (measure.value_type === "text") {
-    const got = (value.text ?? "").trim().toLowerCase();
-    const want = measure.target.trim().toLowerCase();
-    if (!got) return false; // nothing logged is missing, not off
-    return got !== want;
-  }
-
-  if (value.number == null || !Number.isFinite(value.number)) return false;
-  const target = parseTarget(measure.target);
-  if (target == null) return false;
-
-  return measure.target_direction === "lower_is_better"
-    ? value.number > target
-    : value.number < target;
+  return judgeValue({ target: measure.target, valueType: measure.value_type, direction: measure.target_direction }, value) === "off";
 }
 
 export function offTargetIssueTitle(
@@ -161,12 +146,6 @@ export async function raiseOffTargetIssue(
   return { raised: true };
 }
 
-function parseTarget(target: string): number | null {
-  const cleaned = target.replace(/[^0-9.\-]/g, "");
-  if (!cleaned) return null;
-  const n = Number(cleaned);
-  return Number.isFinite(n) ? n : null;
-}
 
 function formatValue(valueType: MetricValueType, value: MeasureValue): string {
   if (valueType === "text") return value.text ?? "—";

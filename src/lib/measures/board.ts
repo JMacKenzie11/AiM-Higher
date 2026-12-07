@@ -6,7 +6,8 @@ import {
   type MeasuresSpine,
 } from "@/lib/measures/spine";
 import type { MetricValueType, TargetDirection } from "@/lib/types";
-import { formatMeasureValue, parseScale } from "./value-format";
+import { formatMeasureValue, parseScale, parseTypedNumber } from "./value-format";
+import { judgeValue, type ValueStatus } from "./judge";
 
 // Read model for the operational Success Tracking board — 13
 // weeks of metric performance across every function in the company.
@@ -17,7 +18,7 @@ import { formatMeasureValue, parseScale } from "./value-format";
 // Manager tree, because four of the five reads were identical and the
 // page renders both on the same paint.
 
-export type BoardStatus = "good" | "off" | "unlogged" | "no_target";
+export type BoardStatus = ValueStatus;
 
 export type BoardCell = {
   weekEnding: string;
@@ -181,7 +182,7 @@ export function buildBoardData(spine: MeasuresSpine): BoardData {
             ? m.target
               ? 1
               : null
-            : parseNum(m.target);
+            : m.target ? parseTypedNumber(m.target) : null;
         return {
           id: m.id,
           description: m.description,
@@ -275,10 +276,10 @@ function extractNumericValue(
     : null;
 }
 
-// Compare an entry to its metric's target and return a bucketed
-// status. Kept beside the fetch so the client component receives
-// pre-shaped data and doesn't need to re-run the same comparison
-// in JS on every render.
+// The board's status for one cell: its measure's current target. A
+// measure with no target reads no_target even on an empty week (the
+// board's own order; the grid puts unlogged first). The judging is
+// judge.ts's, shared with every other reader.
 export function computeStatus(
   measure: {
     target: string | null;
@@ -289,32 +290,15 @@ export function computeStatus(
   },
   entry: { number: number | null; text: string | null } | null
 ): BoardStatus {
-  const valueType = measure.valueType ?? measure.value_type!;
-  const direction = measure.direction ?? measure.target_direction!;
   if (!measure.target) return "no_target";
-  if (!entry) return "unlogged";
-  if (valueType === "text") {
-    const l = (entry.text ?? "").trim().toLowerCase();
-    const t = (measure.target ?? "").trim().toLowerCase();
-    if (!l) return "unlogged";
-    return l === t ? "good" : "off";
-  }
-  if (entry.number == null || !Number.isFinite(entry.number)) return "unlogged";
-  const target = parseNum(measure.target);
-  if (target == null) return "no_target";
-  const hit =
-    direction === "lower_is_better"
-      ? entry.number <= target
-      : entry.number >= target;
-  return hit ? "good" : "off";
-}
-
-function parseNum(target: string | null): number | null {
-  if (!target) return null;
-  const cleaned = target.replace(/[^0-9.\-]/g, "");
-  if (!cleaned) return null;
-  const n = Number(cleaned);
-  return Number.isFinite(n) ? n : null;
+  return judgeValue(
+    {
+      target: measure.target,
+      valueType: measure.valueType ?? measure.value_type!,
+      direction: measure.direction ?? measure.target_direction!,
+    },
+    entry
+  );
 }
 
 // Formatting lives in value-format.ts. The board and the grid

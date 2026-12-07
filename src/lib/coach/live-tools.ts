@@ -6,9 +6,9 @@ import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { todayInTimezone } from "@/lib/dates";
 import { getCascade, type CascadeGoal, type CascadePriority } from "@/lib/plan/service";
 import { loadMeasuresSpine } from "@/lib/measures/spine";
-import { computeStatus } from "@/lib/measures/board";
 import { formatMeasureValue, parseScale, parseTypedNumber } from "@/lib/measures/value-format";
-import { groupTargetHistory, targetInForce } from "@/lib/measures/target-history";
+import { groupTargetHistory } from "@/lib/measures/target-history";
+import { judgeWeek } from "@/lib/measures/judge";
 import type { CoachTool } from "./tools";
 
 // WHAT THE COMPANY IS WORKING ON NOW (Jason, 2026-10-03).
@@ -235,15 +235,10 @@ function makeMeasuresNowTool(args: { companyId: string }): CoachTool {
               higher_is_better: m.target_direction !== "lower_is_better",
               weeks: weeks.map((w) => {
                 const value = entry.get(`${m.id}|${w}`) ?? null;
-                const inForce = targetInForce(history, w);
                 return {
                   week_ending: w,
                   value: formatMeasureValue(m.value_type, scale, value) || null,
-                  status: inForce
-                    ? computeStatus({ target: inForce.target, valueType: inForce.valueType, direction: inForce.targetDirection }, value)
-                    : value
-                      ? "no_target"
-                      : "unlogged",
+                  status: judgeWeek(m, history, w, value).status,
                 };
               }),
             };
