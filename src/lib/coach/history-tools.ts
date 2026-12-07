@@ -2,6 +2,8 @@ import "server-only";
 import { notesForReader } from "@/lib/notes/clean";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { FOLLOW_THROUGH, loadCommitmentFacts } from "@/lib/facts/commitments";
+import { todayInTimezone } from "@/lib/dates";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { loadCompanyScorecard } from "@/lib/maturity/service";
 import { compareOverall } from "@/lib/maturity/compute";
@@ -265,7 +267,7 @@ function makeCommitmentHistoryTool(args: {
     definition: {
       name: "commitment_history",
       description:
-        "Completed and missed commitments by quarter, for the coaching subject or for the whole company. Returns per-quarter counts, follow-through rate, verbatim miss reasons (up to " +
+        "Completed and missed commitments by quarter, for the coaching subject or for the whole company. Returns per-quarter counts, the follow-through rate (the same figure the dashboard shows: kept on time ÷ kept on time, kept late, missed and open past due), verbatim miss reasons (up to " +
         `${MAX_REASONS_PER_QUARTER} per quarter), and completion timing (early / on_time / late_in_week / late). Covers at most ${MAX_QUARTERS} quarters and ${MAX_COMMITMENT_ROWS} commitments; older or larger histories are truncated and the response says so. ` +
         (canScopePerson
           ? "scope='person' is this conversation's subject; scope='company' is everyone. "
@@ -311,7 +313,22 @@ function makeCommitmentHistoryTool(args: {
         .limit(MAX_COMMITMENT_ROWS + 1);
       if (scope === "person") q = q.eq("owner_id", args.subjectProfileId!);
 
-      const { data } = await q;
+      // The rate comes from the facts layer (recurring weeks in), the
+      // detail rows above only carry timing and miss reasons.
+      const [{ data }, facts, { data: company }] = await Promise.all([
+        q,
+        loadCommitmentFacts(db, {
+          companyId: args.companyId,
+          window: { from: oldest, to: newest },
+          ownerIds: scope === "person" ? [args.subjectProfileId!] : undefined,
+        }),
+        db
+          .from("companies")
+          .select("timezone")
+          .eq("id", args.companyId)
+          .maybeSingle<{ timezone: string | null }>(),
+      ]);
+      const todayIso = todayInTimezone(company?.timezone ?? "America/Anchorage").iso;
       const all = (data ?? []) as Array<
         TimedCommitment & { description: string; missed_reason: string | null }
       >;
@@ -331,7 +348,12 @@ function makeCommitmentHistoryTool(args: {
       for (const qtr of quarters) {
         const bucket = byQuarter.get(qtr.label) ?? [];
         summaries.push({
-          ...summarizeQuarter(qtr.label, bucket),
+          ...summarizeQuarter(
+            qtr.label,
+            bucket,
+            todayIso,
+            facts.filter((f) => quarterOf(f, [qtr]) !== null)
+          ),
           // Verbatim, and capped. The person's own words are the most
           // coaching-useful thing in this payload; a hundred of them
           // is a context bill nobody reads.
@@ -345,6 +367,7 @@ function makeCommitmentHistoryTool(args: {
       return {
         status: "ok" as const,
         scope,
+        follow_through_definition: FOLLOW_THROUGH.definition,
         quarters: summaries,
         truncated,
         note: truncated

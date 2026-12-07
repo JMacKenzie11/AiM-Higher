@@ -173,6 +173,10 @@ export default async function PersonScorecardPage({ params }: PageProps) {
               term="missed"
               value={String(data.stats.missedCount)}
             />
+            <PersonStat
+              label="Overdue"
+              value={String(data.stats.overdueCount)}
+            />
           </div>
 
           <div className={styles.trendWrap}>

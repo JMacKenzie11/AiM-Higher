@@ -3,8 +3,12 @@ import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentQuarter } from "@/lib/quarters/service";
 import { addDays, thisFriday, todayInTimezone } from "@/lib/dates";
-import { bucketKeepRates } from "@/lib/utils";
-import { computeFollowThrough } from "@/lib/commitments/follow-through";
+import {
+  followThrough,
+  followThroughBy,
+  loadCommitmentFacts,
+  type CommitmentFactRow,
+} from "@/lib/facts/commitments";
 import type {
   Company,
   Commitment,
@@ -137,7 +141,9 @@ export async function getDashboardData(
       .from("commitments")
       .select("owner_id")
       .eq("company_id", companyId)
-      .eq("status", "open"),
+      .eq("status", "open")
+      .is("deleted_at", null)
+      .is("parked_at", null),
   ]);
 
   // Bail before wave 2 rather than inside it — a missing company row
@@ -174,7 +180,8 @@ export async function getDashboardData(
     { data: priorityStatusRows },
     { data: quarterCommitmentRows },
     { data: thisWeekRows },
-    { data: trendRows },
+    trendRows,
+    quarterFacts,
     recentSuccesses,
   ] = await Promise.all([
     sponsorIds.length
@@ -223,14 +230,22 @@ export async function getDashboardData(
       .select("id")
       .eq("company_id", companyId)
       .eq("status", "open")
-      .eq("week_ending", thisFri),
-    // Keep-rate trend: last 12 weeks ending this Friday.
-    supabase
-      .from("commitments")
-      .select("week_ending, status")
-      .eq("company_id", companyId)
-      .gte("week_ending", oldestWeek)
-      .lte("week_ending", thisFri),
+      .eq("week_ending", thisFri)
+      .is("deleted_at", null)
+      .is("parked_at", null),
+    // Follow-through trend, last 12 weeks ending this Friday, and the
+    // quarter's figure and per-person split: the facts layer's
+    // population (recurring weeks in, deleted and parked out).
+    loadCommitmentFacts(supabase, {
+      companyId,
+      window: { from: oldestWeek, to: thisFri },
+    }),
+    openQuarter
+      ? loadCommitmentFacts(supabase, {
+          companyId,
+          window: { from: openQuarter.start_date, to: openQuarter.end_date },
+        })
+      : Promise.resolve([] as CommitmentFactRow[]),
     loadRecentSuccesses(supabase, companyId, openQuarter),
   ]);
 
@@ -286,16 +301,10 @@ export async function getDashboardData(
     >
   >;
 
-  // One shared rule, so this number matches the companies list and
-  // the generated brief. Includes overdue-open commitments, which
-  // previously were invisible to the rate.
-  const keepRatePercent = computeFollowThrough(
-    quarterCommitments.map((c) => ({
-      status: c.status,
-      due_date: c.due_date,
-    })),
-    todayInTimezone(company.timezone ?? "America/Anchorage").iso
-  );
+  // The facts layer, so this number matches the Commitments page, the
+  // companies list and the generated brief, recurring weeks included.
+  const todayIso = todayInTimezone(tz).iso;
+  const keepRatePercent = followThrough(quarterFacts, todayIso).rate;
 
   // Clarity: percentage of assessed commitments where both
   // criteria pass. Un-assessed rows (either still null) are
@@ -318,13 +327,14 @@ export async function getDashboardData(
 
   const thisWeekOpen = thisWeekRows?.length ?? 0;
 
-  const trendByWeek = bucketKeepRates(
-    (trendRows ?? []) as Pick<Commitment, "week_ending" | "status">[],
-    (row) => row.week_ending
+  const trendByWeek = followThroughBy(
+    trendRows,
+    (row) => row.week_ending,
+    todayIso
   );
   const keepRateTrend: WeeklyKeepRatePoint[] = trendWeeks.map((week) => ({
     weekEnding: week,
-    keepRate: trendByWeek.get(week)?.keepRate ?? null,
+    keepRate: trendByWeek.get(week)?.rate ?? null,
     isCurrentWeek: week === thisFri,
   }));
 
@@ -338,10 +348,7 @@ export async function getDashboardData(
     openByOwner.set(row.owner_id, (openByOwner.get(row.owner_id) ?? 0) + 1);
   }
 
-  const perOwner = bucketKeepRates(
-    quarterCommitments.filter((c) => c.owner_id !== null),
-    (c) => c.owner_id as string
-  );
+  const perOwner = followThroughBy(quarterFacts, (r) => r.owner_id, todayIso);
 
   const dashboardPeople: DashboardPerson[] = roster.map((person) => {
     const bucket = perOwner.get(person.id);
@@ -354,7 +361,7 @@ export async function getDashboardData(
       keptOnTimeCount: bucket?.keptOnTime ?? 0,
       keptLateCount: bucket?.keptLate ?? 0,
       missedCount: bucket?.missed ?? 0,
-      keepRate: bucket?.keepRate ?? null,
+      keepRate: bucket?.rate ?? null,
     };
   });
 

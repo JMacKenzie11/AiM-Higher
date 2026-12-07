@@ -346,7 +346,7 @@ export async function CompanyDashboard({
                   <th className={styles.numHead}>Kept</th>
                   <th
                     className={styles.numHead}
-                    title="Completed after the due date — same 'did the work' signal, but not counted in Follow-Through Rate"
+                    title="Completed after the due date. The work was done, but it counts against Follow-Through Rate, as a missed one does"
                   >
                     Late
                   </th>

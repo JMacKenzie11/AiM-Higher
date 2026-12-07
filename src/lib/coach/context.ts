@@ -5,7 +5,12 @@ import { notesForReader } from "@/lib/notes/clean";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentQuarter } from "@/lib/quarters/service";
 import { todayInTimezone, withWeekday } from "@/lib/dates";
-import { computeFollowThroughRate } from "@/lib/utils";
+import type { FollowThroughSummary } from "@/lib/commitments/follow-through";
+import {
+  FOLLOW_THROUGH,
+  followThrough,
+  loadCommitmentFacts,
+} from "@/lib/facts/commitments";
 import { companyHasFeature } from "@/lib/subscriptions/service";
 import { SUB_STRENGTH_LABELS } from "@/lib/strengths/types";
 import type { ResultsProfile } from "@/lib/strengths/types";
@@ -264,14 +269,21 @@ type SubjectBundle = Awaited<ReturnType<typeof loadSubjectBundle>>;
 
 function personContextFromBundle(bundle: SubjectBundle, todayIso: string): string {
   const { subject, openQuarter, keepRatesByQuarter, commitmentStats, baseline, openIssues, plan } = bundle;
+  const openSummary = openQuarter
+    ? keepRatesByQuarter.find((r) => r.quarter.id === openQuarter.id)?.summary
+    : undefined;
   return formatPersonContext({
     subject,
     todayIso,
     keepRatesByQuarter,
     openQuarter,
-    keptOnTimeCount: commitmentStats.keptOnTimeCount,
-    keptLateCount: commitmentStats.keptLateCount,
-    missedCount: commitmentStats.missedCount,
+    // The open quarter's counts come from the same facts summary as its
+    // rate, recurring weeks and overdue open ones included, so the
+    // counts Aimee reads add up to the rate she quotes.
+    keptOnTimeCount: openSummary?.keptOnTime ?? commitmentStats.keptOnTimeCount,
+    keptLateCount: openSummary?.keptLate ?? commitmentStats.keptLateCount,
+    missedCount: openSummary?.missed ?? commitmentStats.missedCount,
+    overdueOpenCount: openSummary?.overdueOpen ?? 0,
     parkedCount: commitmentStats.parkedCount,
     adminResolvedWithoutReasonCount: commitmentStats.adminResolvedWithoutReasonCount,
     missed: commitmentStats.missed,
@@ -364,6 +376,7 @@ async function loadSubjectBundle(
     priorQuarters,
     plan,
     strengthsContext,
+    { data: company },
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -379,7 +392,13 @@ async function loadSubjectBundle(
     loadPriorQuarters(supabase, companyId, PERSON_BLOCK_QUARTERS),
     loadOwnedPlanItems(supabase, subjectProfileId),
     buildStrengthsContext({ supabase, subjectProfileId, companyId }),
+    supabase
+      .from("companies")
+      .select("timezone")
+      .eq("id", companyId)
+      .maybeSingle<{ timezone: string | null }>(),
   ]);
+  const todayIso = todayInTimezone(company?.timezone ?? "America/Anchorage").iso;
 
   const hired = subject?.hire_date ?? null;
   const quartersForRate = [openQuarter, ...priorQuarters]
@@ -389,17 +408,18 @@ async function loadSubjectBundle(
 
   const [keepRatesByQuarter, commitmentStats] = await Promise.all([
     Promise.all(
-      quartersForRate.map(async (q) => ({
-        quarter: q,
-        keepRate: await computeQuarterKeepRateForSubject(
+      quartersForRate.map(async (q) => {
+        const summary = await quarterFollowThroughForSubject(
           supabase,
           companyId,
           subjectProfileId,
-          q
-        ),
-      }))
+          q,
+          todayIso
+        );
+        return { quarter: q, keepRate: summary.rate, summary };
+      })
     ),
-    loadSubjectCommitments(supabase, subjectProfileId, openQuarter),
+    loadSubjectCommitments(supabase, companyId, subjectProfileId, openQuarter),
   ]);
 
   // Their own baseline, not the company's and not a fixed bar. Null
@@ -595,25 +615,30 @@ async function loadPriorQuarters(
   return (data ?? []) as Quarter[];
 }
 
-async function computeQuarterKeepRateForSubject(
+// The facts layer, so Aimee quotes the figure the person's page shows.
+// It used to leave out overdue open commitments and recurring weeks,
+// and counted deleted and parked ones.
+async function quarterFollowThroughForSubject(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
   companyId: string,
   subjectId: string,
-  quarter: Pick<Quarter, "start_date" | "end_date">
-): Promise<number | null> {
-  const { data } = await supabase
-    .from("commitments")
-    .select("status")
-    .eq("company_id", companyId)
-    .eq("owner_id", subjectId)
-    .gte("week_ending", quarter.start_date)
-    .lte("week_ending", quarter.end_date);
-  const rows = (data ?? []) as Array<{ status: string }>;
-  return computeFollowThroughRate(rows.map((r) => r.status));
+  quarter: Pick<Quarter, "start_date" | "end_date">,
+  todayIso: string
+): Promise<FollowThroughSummary> {
+  const rows = await loadCommitmentFacts(supabase, {
+    companyId,
+    window: { from: quarter.start_date, to: quarter.end_date },
+    ownerIds: [subjectId],
+  });
+  return followThrough(rows, todayIso);
 }
 
 async function loadSubjectCommitments(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  // The counts beside these lists are this company's (facts layer),
+  // so the lists are too: someone on two companies' rosters must not
+  // have the other company's misses listed here.
+  companyId: string,
   subjectId: string,
   openQuarter: Quarter | null
 ): Promise<{
@@ -657,16 +682,50 @@ async function loadSubjectCommitments(
         "description, status, missed_reason, week_ending, due_date, resolved_by_role"
       )
       .eq("owner_id", subjectId)
+      .eq("company_id", companyId)
       .is("deleted_at", null)
       .is("parked_at", null)
       .gte("week_ending", openQuarter.start_date)
       .lte("week_ending", openQuarter.end_date);
-    const rows = (data ?? []) as Array<
-      Pick<
-        Commitment,
-        "description" | "status" | "missed_reason" | "week_ending" | "due_date"
-      > & { resolved_by_role: string | null }
-    >;
+    // The resolved weeks of their recurring commitments too, so the
+    // lists below name every miss and late keep the counts include
+    // (the counts come from the facts layer, which counts each week).
+    // A week has no due date of its own; its week_ending stands in.
+    const { data: weeks } = await supabase
+      .from("commitment_occurrences")
+      .select(
+        "status, missed_reason, week_ending, resolved_by_role, commitments!inner(description, owner_id, company_id, deleted_at, parked_at)"
+      )
+      .eq("commitments.owner_id", subjectId)
+      .eq("commitments.company_id", companyId)
+      .is("commitments.deleted_at", null)
+      .is("commitments.parked_at", null)
+      .gte("week_ending", openQuarter.start_date)
+      .lte("week_ending", openQuarter.end_date);
+    const rows = [
+      ...((data ?? []) as Array<
+        Pick<
+          Commitment,
+          "description" | "status" | "missed_reason" | "week_ending" | "due_date"
+        > & { resolved_by_role: string | null }
+      >),
+      ...(
+        (weeks ?? []) as unknown as Array<{
+          status: string;
+          missed_reason: string | null;
+          week_ending: string;
+          resolved_by_role: string | null;
+          commitments: { description: string } | null;
+        }>
+      ).map((w) => ({
+        description: `${w.commitments?.description ?? ""} (weekly, week of ${w.week_ending})`,
+        status: w.status as Commitment["status"],
+        missed_reason: w.missed_reason,
+        week_ending: w.week_ending,
+        due_date: w.week_ending,
+        resolved_by_role: w.resolved_by_role,
+      })),
+    ];
     for (const row of rows) {
       if (row.status === "kept_on_time") {
         keptOnTimeCount += 1;
@@ -844,6 +903,7 @@ export function formatPersonContext({
   keptOnTimeCount,
   keptLateCount,
   missedCount,
+  overdueOpenCount = 0,
   parkedCount,
   adminResolvedWithoutReasonCount,
   missed,
@@ -861,6 +921,8 @@ export function formatPersonContext({
   keptOnTimeCount: number;
   keptLateCount: number;
   missedCount: number;
+  // Open and past due this quarter: counts against the rate.
+  overdueOpenCount?: number;
   parkedCount: number;
   adminResolvedWithoutReasonCount: number;
   missed: Array<
@@ -888,7 +950,7 @@ export function formatPersonContext({
 
   lines.push("");
   lines.push(
-    "Follow-through rate by quarter (kept on time ÷ all resolved; most recent first):"
+    `Follow-through rate by quarter (${FOLLOW_THROUGH.definition}; most recent first):`
   );
   if (keepRatesByQuarter.length === 0) {
     lines.push("- (no quarters on record)");
@@ -918,7 +980,7 @@ export function formatPersonContext({
   lines.push("");
   if (openQuarter) {
     lines.push(
-      `This quarter (${openQuarter.label}) — kept on time: ${keptOnTimeCount}, kept late: ${keptLateCount}, missed: ${missedCount}.`
+      `This quarter (${openQuarter.label}) — kept on time: ${keptOnTimeCount}, kept late: ${keptLateCount}, missed: ${missedCount}, still open past due: ${overdueOpenCount}.`
     );
     if (parkedCount > 0) {
       lines.push(`Currently parked (set aside): ${parkedCount}.`);

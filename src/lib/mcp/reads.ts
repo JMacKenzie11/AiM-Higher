@@ -6,6 +6,7 @@ import { addDays, fridayOf, thisFriday, mondayOf, todayInTimezone } from "@/lib/
 import type { TargetHistoryRow } from "@/lib/measures/target-history";
 import { judgeWeek } from "@/lib/measures/judge";
 import { summarizeFollowThrough } from "@/lib/commitments/follow-through";
+import { FOLLOW_THROUGH, loadCommitmentFacts } from "@/lib/facts/commitments";
 import { summarizePriorityHealth } from "@/lib/plan/priority-health";
 import type { MetricValueType, TargetDirection } from "@/lib/types";
 import { orderFunctionsByHierarchy, weeksBack } from "@/lib/measures/spine";
@@ -362,15 +363,12 @@ export async function dashboardSnapshot({ db, company }: Ctx) {
           .eq("quarter_id", quarter.id)
           .eq("archived", false)
           .then((res) => must(res) as Array<{ id: string; status: string; archived: boolean }>),
-        db
-          .from("commitments")
-          .select("status, due_date")
-          .eq("company_id", company.id)
-          .gte("week_ending", quarter.start_date)
-          .lte("week_ending", quarter.end_date)
-          .is("deleted_at", null)
-          .is("parked_at", null)
-          .then((res) => must(res) as Array<{ status: string; due_date: string | null }>),
+        // The facts layer, recurring weeks included, so this matches
+        // the dashboard and the brief.
+        loadCommitmentFacts(db, {
+          companyId: company.id,
+          window: { from: quarter.start_date, to: quarter.end_date },
+        }),
       ])
     : [[], []];
 
@@ -405,7 +403,7 @@ export async function dashboardSnapshot({ db, company }: Ctx) {
       kept_late: ft.keptLate,
       missed: ft.missed,
       open_and_overdue: ft.overdueOpen,
-      rule: "Kept on time, out of every commitment kept, kept late, missed or overdue this quarter. Not-yet-due ones don't count.",
+      rule: `${FOLLOW_THROUGH.definition}. This quarter; recurring commitments count once per week.`,
     },
     measure_streaks: streaks,
   };

@@ -36,6 +36,7 @@ vi.mock("@/lib/supabase/server", () => ({
         lte: note("lte"),
         order: note("order"),
         limit: note("limit"),
+        range: () => chain,
         ilike: note("ilike"),
         maybeSingle: () =>
           Promise.resolve({ data: (mocks.tables[table] ?? [])[0] ?? null, error: null }),

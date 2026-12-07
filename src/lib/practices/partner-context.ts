@@ -2,7 +2,8 @@ import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentQuarter } from "@/lib/quarters/service";
-import { computeFollowThroughRate } from "@/lib/utils";
+import { followThrough, loadCommitmentFacts } from "@/lib/facts/commitments";
+import { todayInTimezone } from "@/lib/dates";
 import type { Commitment, Profile } from "@/lib/types";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 
@@ -78,29 +79,38 @@ export async function buildPartnerContext(
   // Two lightweight queries in parallel — one for open commitments
   // (title + due date, no reason) and one for this-quarter status
   // counts (to compute the follow-through rate).
-  const [{ data: openRows }, statusRows] = await Promise.all([
+  // The follow-through figure comes from the facts layer, so it is
+  // the one on the partner's own page.
+  const [{ data: openRows }, quarterRows, { data: company }] = await Promise.all([
     supabase
       .from("commitments")
       .select("description, due_date")
       .eq("owner_id", partner.id)
       .eq("status", "open")
+      .is("deleted_at", null)
+      .is("parked_at", null)
       .order("due_date", { ascending: true }),
     openQuarter
-      ? supabase
-          .from("commitments")
-          .select("status")
-          .eq("owner_id", partner.id)
-          .gte("week_ending", openQuarter.start_date)
-          .lte("week_ending", openQuarter.end_date)
-      : Promise.resolve({ data: [] as Array<{ status: string }> }),
+      ? loadCommitmentFacts(supabase, {
+          companyId: input.companyId,
+          window: { from: openQuarter.start_date, to: openQuarter.end_date },
+          ownerIds: [partner.id],
+        })
+      : Promise.resolve([]),
+    supabase
+      .from("companies")
+      .select("timezone")
+      .eq("id", input.companyId)
+      .maybeSingle<{ timezone: string | null }>(),
   ]);
 
   const openCommitments = (openRows ?? []) as Array<
     Pick<Commitment, "description" | "due_date">
   >;
-  const followThroughRate = computeFollowThroughRate(
-    ((statusRows.data ?? []) as Array<{ status: string }>).map((r) => r.status)
-  );
+  const followThroughRate = followThrough(
+    quarterRows,
+    todayInTimezone(company?.timezone ?? "America/Anchorage").iso
+  ).rate;
 
   return formatPartnerContext({
     fullName: partner.full_name,

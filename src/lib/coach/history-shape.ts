@@ -1,3 +1,8 @@
+import {
+  summarizeFollowThrough,
+  type FollowThroughRow,
+} from "@/lib/commitments/follow-through";
+
 // Pure derivations behind the coach's history tools.
 //
 // Separated from the tools themselves for the same reason
@@ -85,17 +90,29 @@ export type QuarterHistory = {
   kept_on_time: number;
   kept_late: number;
   missed: number;
-  // kept (either kind) ÷ all resolved. Null when the quarter resolved
-  // nothing — NOT zero, which would read as "failed everything".
+  // Open and past due: counts against the rate.
+  open_past_due: number;
+  // The product's one rule (lib/commitments/follow-through.ts): kept on
+  // time ÷ (kept on time + kept late + missed + open past due), the
+  // figure the dashboard and the person's page show. It was kept
+  // either way ÷ resolved, so a quarter with 134 on time and 12 late
+  // read 100% here and 91% on the dashboard, and Aimee told a CEO
+  // asking about the 91% that the record said 100%.
+  // Null when there is nothing to judge, NOT zero.
   follow_through_pct: number | null;
   timing: QuarterTimingCounts;
 };
 
 const KEPT = new Set(["kept_on_time", "kept_late"]);
 
+// `rows` carry the timing; `facts` are what the rate counts, which adds
+// each resolved week of a recurring commitment (lib/facts). They are
+// the same rows when there is nothing recurring.
 export function summarizeQuarter(
   label: string,
-  rows: readonly TimedCommitment[]
+  rows: readonly TimedCommitment[],
+  todayIso: string,
+  facts: readonly FollowThroughRow[] = rows
 ): QuarterHistory {
   const timing: QuarterTimingCounts = {
     early: 0,
@@ -104,27 +121,17 @@ export function summarizeQuarter(
     late: 0,
     unknown: 0,
   };
-  let keptOnTime = 0;
-  let keptLate = 0;
-  let missed = 0;
-
   for (const row of rows) {
-    if (row.status === "kept_on_time") keptOnTime++;
-    else if (row.status === "kept_late") keptLate++;
-    else if (row.status === "missed") missed++;
     if (KEPT.has(row.status)) timing[completionTiming(row)]++;
   }
-
-  const resolved = keptOnTime + keptLate + missed;
+  const ft = summarizeFollowThrough(facts, todayIso);
   return {
     quarter_label: label,
-    kept_on_time: keptOnTime,
-    kept_late: keptLate,
-    missed,
-    follow_through_pct:
-      resolved === 0
-        ? null
-        : Math.round(((keptOnTime + keptLate) / resolved) * 100),
+    kept_on_time: ft.keptOnTime,
+    kept_late: ft.keptLate,
+    missed: ft.missed,
+    open_past_due: ft.overdueOpen,
+    follow_through_pct: ft.rate,
     timing,
   };
 }
