@@ -6,9 +6,11 @@
 // Takes what record.mts wrote (outDir/<task_key>/recording.webm and
 // meta.json), uploads the recording to the main instance's private
 // bucket how-to-recordings and adds a how_to_recordings row (0343).
-// The Grok Bot then finds it with get_how_to_recording. When
-// HOW_TO_WEBHOOK_URL is set (with HOW_TO_WEBHOOK_KEY, sent as a bearer
-// token), it is also told, with event how_to.recording_ready.
+// The Grok Bot then finds it with get_how_to_recording. It is also told,
+// on the webhook the meeting videos use (lib/meeting-webhook): the same
+// URL and header, event how_to.recording_ready. Those three values live
+// in Vercel; copy them into .env.provisioning (MEETING_READY_WEBHOOK_URL,
+// _HEADER, _KEY) for the script to read. Unset, nobody is told.
 //
 // A WRITE TO PRODUCTION: one file and one row, nothing else. A dry run
 // by default; --apply sends it. The service key is read from the
@@ -55,7 +57,13 @@ console.log(`${apply ? "SENDING" : "DRY RUN"} to the main instance (${ref}):`);
 console.log(`  ${meta.title} (${key}), ${meta.duration_seconds}s, ${(video.length / 1e6).toFixed(1)} MB, from ${meta.recorded_from}`);
 console.log(`  file  how-to-recordings/${storagePath}`);
 console.log(`  row   how_to_recordings, ${meta.cues.length} narration lines`);
-console.log(`  tell  ${process.env.HOW_TO_WEBHOOK_URL ? "the Grok Bot's webhook" : "nobody (HOW_TO_WEBHOOK_URL is not set): ask the Grok Bot to run get_how_to_recording"}`);
+// The meeting videos' webhook (lib/meeting-webhook/payload.ts,
+// webhookConfig): a header name and its key, both or neither.
+const hookUrl = process.env.MEETING_READY_WEBHOOK_URL?.trim();
+const hookName = process.env.MEETING_READY_WEBHOOK_HEADER?.trim();
+const hookKey = process.env.MEETING_READY_WEBHOOK_KEY?.trim();
+const hookHeader = hookName && hookKey ? { [hookName]: hookKey } : {};
+console.log(`  tell  ${hookUrl ? `the Grok Bot's webhook (${new URL(hookUrl).host}${hookName && hookKey ? `, header ${hookName}` : ", NO HEADER"})` : "nobody (MEETING_READY_WEBHOOK_URL is not in .env.provisioning): ask the Grok Bot to run get_how_to_recording"}`);
 if (!apply) {
   console.log("\nNothing sent. Add --apply to send it.");
   process.exit(0);
@@ -94,21 +102,31 @@ if (rowError) {
 }
 console.log(`\nSent. Recording ${row.id}.`);
 
-if (process.env.HOW_TO_WEBHOOK_URL) {
-  const res = await fetch(process.env.HOW_TO_WEBHOOK_URL, {
+const { data: existing } = await db
+  .from("how_to_videos")
+  .select("video_url")
+  .eq("task_key", meta.task_key)
+  .maybeSingle<{ video_url: string }>();
+const currentVideoUrl = existing?.video_url ?? null;
+
+if (hookUrl) {
+  const res = await fetch(hookUrl, {
     method: "POST",
-    headers: {
-      "content-type": "application/json",
-      ...(process.env.HOW_TO_WEBHOOK_KEY ? { authorization: `Bearer ${process.env.HOW_TO_WEBHOOK_KEY}` } : {}),
-    },
+    headers: { "content-type": "application/json", ...hookHeader },
     body: JSON.stringify({
       event: "how_to.recording_ready",
       task_key: meta.task_key,
       title: meta.title,
       page: meta.route,
       duration_seconds: meta.duration_seconds,
-      next: "Call get_how_to_recording with this task_key, voice it in Aimee's voice, post it to Vimeo (Replace video if current_video_url is set) and call save_how_to_video.",
+      // Set when the task already has a video: replace it on Vimeo, so
+      // its link stays the same.
+      current_video_url: currentVideoUrl,
+      get_recording_with: "get_how_to_recording",
+      set_video_with: "save_how_to_video",
     }),
+    signal: AbortSignal.timeout(10_000),
   });
-  console.log(`Told the Grok Bot: ${res.status} ${res.ok ? "ok" : await res.text()}`);
+  console.log(`Told the Grok Bot: ${res.status} ${res.ok ? "ok" : (await res.text()).slice(0, 200)}`);
 }
+

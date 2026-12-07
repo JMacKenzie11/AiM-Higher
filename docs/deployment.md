@@ -974,11 +974,14 @@ npm run how-to:stale                      # which videos are behind the app
   navigation.
 - **Publishing writes to production**: one file in the private
   `how-to-recordings` bucket and one `how_to_recordings` row. Say so,
-  dry-run it, then `--apply`. With `HOW_TO_WEBHOOK_URL` and
-  `HOW_TO_WEBHOOK_KEY` set it also tells the Grok Bot
-  (`how_to.recording_ready`). Without them the Grok Bot finds it with
-  `get_how_to_recording`, and saves the Vimeo link with
-  `save_how_to_video`.
+  dry-run it, then `--apply`. It then tells the Grok Bot on the
+  webhook the meeting videos use, same URL and header, with event
+  `how_to.recording_ready` (task, title, page, length, and the current
+  video's link when it is a re-record). The script reads
+  `MEETING_READY_WEBHOOK_URL`, `_HEADER` and `_KEY` from
+  `.env.provisioning`, copied from Vercel; without them nobody is told,
+  and the Grok Bot finds it with `get_how_to_recording`. Either way it
+  saves the Vimeo link with `save_how_to_video`.
 - **After a merge that changes a page with a video**, `how-to:stale`
   lists it as behind. Record it again and publish it; the Grok Bot
   replaces the video on Vimeo, so its link and its catalog row stay.
