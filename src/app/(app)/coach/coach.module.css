@@ -222,6 +222,20 @@
   color: var(--aims-chartreuse);
 }
 
+/* Code keeps the glass, not the light tint the white page uses,
+   which would put white text on near-white. */
+.chatWrapPanel .bubbleAssistant code,
+.chatWrapPanel .bubbleAssistant pre {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--aims-white);
+}
+.chatWrapPanel .bubbleAssistant pre code {
+  background: none;
+}
+.chatWrapPanel .bubbleAssistant strong {
+  color: var(--aims-white);
+}
+
 .chatWrapPanel .panelChip {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.16);
@@ -298,6 +312,20 @@
 
 .chatWrapPanel .cardIsland a {
   color: var(--primary);
+}
+
+/* The glass code and white bold above are for the navy reply, not
+   for a white card inside it. */
+.chatWrapPanel .cardIsland code,
+.chatWrapPanel .cardIsland pre {
+  background: var(--aims-navy-tint);
+  color: inherit;
+}
+.chatWrapPanel .cardIsland pre code {
+  background: none;
+}
+.chatWrapPanel .cardIsland strong {
+  color: var(--text-heading);
 }
 
 .srOnly {

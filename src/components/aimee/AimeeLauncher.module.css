@@ -256,6 +256,9 @@
 .forYouOpen:hover:not(:disabled) {
   background: #2a4478;
   border-color: #2a4478;
+  /* btnSecondary's hover turns the label --primary, which is navy
+     inside the card: keep it white on the navy fill. */
+  color: var(--aims-white);
 }
 
 .forYouNotNow {
