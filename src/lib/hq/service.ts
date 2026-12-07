@@ -1,6 +1,8 @@
 import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { loadCommitmentFacts } from "@/lib/facts/commitments";
+import { addDays, thisFriday, todayInTimezone } from "@/lib/dates";
 import {
   loadCompanyScorecardScores,
   loadOverallSnapshotsAsOf,
@@ -11,11 +13,11 @@ import {
   changeBetween,
   COMPARE_DAYS,
   DAY_MS,
-  FTR_WINDOW_DAYS,
+  FTR_WEEKS,
+  ftrEarliestWeek,
   ftrNowAndThen,
   priorityCounts,
   type Change,
-  type FtrRow,
   type PriorityLite,
 } from "./derive";
 import type {
@@ -215,21 +217,17 @@ export async function loadCompanyRollups(
   const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
 
   const now = Date.now();
-  const ftrStart = new Date(
-    now - (COMPARE_DAYS + FTR_WINDOW_DAYS) * DAY_MS
-  ).toISOString();
   const todayIso = new Date(now).toISOString().slice(0, 10);
   const compareIso = new Date(now - COMPARE_DAYS * DAY_MS).toISOString();
 
   const [
     { data: companies },
     { data: quarters },
-    { data: commitmentRows },
     { data: meetings },
     { data: calls },
     priorSnapshots,
   ] = await Promise.all([
-    supabase.from("companies").select("id, name").in("id", companyIds),
+    supabase.from("companies").select("id, name, timezone").in("id", companyIds),
     supabase
       .from("quarters")
       // end_date so a LAPSED quarter can be told apart from a live
@@ -238,11 +236,6 @@ export async function loadCompanyRollups(
       .select("id, company_id, label, end_date")
       .in("company_id", companyIds)
       .eq("status", "open"),
-    supabase
-      .from("commitments")
-      .select("company_id, status, completed_at, deleted_at, parked_at")
-      .in("company_id", companyIds)
-      .gte("completed_at", ftrStart),
     supabase
       .from("meetings")
       .select("id, company_id, created_at")
@@ -267,6 +260,11 @@ export async function loadCompanyRollups(
   const nameById = new Map(
     ((companies ?? []) as Array<{ id: string; name: string }>).map(
       (c) => [c.id, c.name] as const
+    )
+  );
+  const tzById = new Map(
+    ((companies ?? []) as Array<{ id: string; timezone: string | null }>).map(
+      (c) => [c.id, c.timezone ?? "America/Anchorage"] as const
     )
   );
   const openQuarterByCompany = new Map<
@@ -300,12 +298,21 @@ export async function loadCompanyRollups(
     prioritiesByCompany.set(p.company_id, list);
   }
 
-  const ftrRowsByCompany = new Map<string, FtrRow[]>();
-  for (const c of (commitmentRows ?? []) as Array<FtrRow & { company_id: string }>) {
-    const list = ftrRowsByCompany.get(c.company_id) ?? [];
-    list.push(c);
-    ftrRowsByCompany.set(c.company_id, list);
-  }
+  // Follow-through from the facts layer, eight weeks per company: the
+  // four ending this Friday and the four before.
+  const ftrByCompany = new Map(
+    await Promise.all(
+      companyIds.map(async (cid) => {
+        const tz = tzById.get(cid) ?? "America/Anchorage";
+        const fri = thisFriday(tz);
+        const rows = await loadCommitmentFacts(supabase, {
+          companyId: cid,
+          window: { from: ftrEarliestWeek(addDays(fri, -7 * FTR_WEEKS)), to: fri },
+        });
+        return [cid, ftrNowAndThen(rows, fri, todayInTimezone(tz).iso)] as const;
+      })
+    )
+  );
 
   const lastMeetingByCompany = new Map<string, { id: string; at: string }>();
   for (const m of (meetings ?? []) as Array<{
@@ -342,7 +349,7 @@ export async function loadCompanyRollups(
       } catch {
         scorecardOverall = null;
       }
-      const ftr = ftrNowAndThen(ftrRowsByCompany.get(cid) ?? [], now);
+      const ftr = ftrByCompany.get(cid) ?? { now: null, then: null };
       const quarter = openQuarterByCompany.get(cid);
       const lastMeeting = lastMeetingByCompany.get(cid);
       return {

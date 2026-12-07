@@ -11,19 +11,12 @@ import path from "node:path";
 // kept_on_time by a total of its own, fails here and is pointed at
 // lib/facts/commitments.ts.
 //
-// MIGRATING is the list still to move (phase 2b in
-// docs/aimee-accuracy-plan.md). It may only shrink: a file leaves it
-// when it moves onto the facts layer, and nothing is added to it.
+// Phase 2b (2026-12-07) emptied the list of files still to move: Coach
+// HQ and the platform dashboard now read the facts layer, and the two
+// files below that measure something else on purpose are ALLOWED with
+// their reason.
 
 const SRC = path.resolve(__dirname, "../..");
-
-const MIGRATING = new Set([
-  "lib/hq/derive.ts",
-  "lib/hq/attention.ts",
-  "lib/admin/dashboard-service.ts",
-  "lib/maturity/scorers/execution.ts",
-  "lib/process/load.ts",
-]);
 
 const ALLOWED = new Set([
   "lib/utils.ts",
@@ -33,6 +26,13 @@ const ALLOWED = new Set([
   // A different measure on purpose, not follow-through: who landed
   // every commitment due last week, on time or late (the honor roll).
   "lib/welcome/honor-roll.ts",
+  // Different measures on purpose (Jason, 2026-12-07: keep them, label
+  // them so they are not read as Follow-Through Rate): the scorecard's
+  // execution score counts work done, on time or late, over the last
+  // 30 days; the process map counts commitments kept, on time or late,
+  // of those due in the last eight weeks.
+  "lib/maturity/scorers/execution.ts",
+  "lib/process/load.ts",
 ]);
 
 function files(dir: string): string[] {
@@ -67,7 +67,7 @@ function offenders(): string[] {
   const found: string[] = [];
   for (const file of files(SRC)) {
     const rel = path.relative(SRC, file).split(path.sep).join("/");
-    if (ALLOWED.has(rel) || MIGRATING.has(rel)) continue;
+    if (ALLOWED.has(rel)) continue;
     // Comments and copy may talk about the rule; only code is checked.
     const text = codeOnly(readFileSync(file, "utf8"));
     if (LEGACY_IMPORT.test(text) || OWN_DIVISION.test(text)) found.push(rel);
@@ -95,14 +95,4 @@ describe("facts guard", () => {
     expect(codeOnly("<p>kept / missed</p>")).not.toMatch(OWN_DIVISION);
   });
 
-  it("every file still on the migrating list really still needs to be", () => {
-    // When a file moves to the facts layer, take it off the list.
-    for (const rel of MIGRATING) {
-      const text = codeOnly(readFileSync(path.join(SRC, rel), "utf8"));
-      expect(
-        LEGACY_IMPORT.test(text) || OWN_DIVISION.test(text),
-        `${rel} no longer computes follow-through: remove it from MIGRATING`
-      ).toBe(true);
-    }
-  });
 });

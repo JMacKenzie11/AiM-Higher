@@ -413,7 +413,7 @@ export default async function AdminDashboardPage() {
         <header className={styles.cardHeader}>
           <h2 className={`${styles.cardTitle} ${styles.tipLabel}`}>
             Company activity
-            <InfoTip text="One row per company. Users = distinct people who sent a coach message in the window. Conv. = coaching threads started. Practices = practice conversations started (30d). Keep rate = kept ÷ (kept + missed) commitments (30d). Model cost is not shown per company because Anthropic doesn't segment API spend by our companies — see the platform total in the Token spend card above." />
+            <InfoTip text="One row per company. Users = distinct people who sent a coach message in the window. Conv. = coaching threads started. Practices = practice conversations started (30d). Follow-through = kept on time ÷ (kept on time + kept late + missed + open past due), over the four weeks ending this Friday, the same figure as Coach HQ and the company Dashboard. Model cost is not shown per company because Anthropic doesn't segment API spend by our companies — see the platform total in the Token spend card above." />
           </h2>
           <span className={styles.cardMeta}>
             Click a header to sort. Click a company to open it.

@@ -52,7 +52,7 @@ function muscle(f: ProcessFacts): Raw {
       ? `${plural(f.meetingsLast8Weeks, "weekly meeting", "weekly meetings")} in the last 8 weeks.`
       : "No weekly meetings summarized in the last 8 weeks."
   );
-  if (f.keptPct !== null) parts.push(`${Math.round(f.keptPct)}% of commitments kept.`);
+  if (f.keptPct !== null) parts.push(`${Math.round(f.keptPct)}% of commitments kept, on time or late.`);
   return { done, started: f.meetingsLast8Weeks > 0 || f.keptPct !== null, detail: parts.join(" ") };
 }
 

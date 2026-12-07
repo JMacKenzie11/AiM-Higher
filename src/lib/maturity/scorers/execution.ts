@@ -124,8 +124,11 @@ export async function scoreExecution(
   const resolved = (resolvedRes.data ?? []) as Array<{ status: string }>;
   const open = (openRes.data ?? []) as Array<{ due_date: string | null }>;
 
-  // Follow-through here is "did the work", on-time or late — the
-  // on-time-only rate is a separate measure (computeFollowThroughRate).
+  // "Did the work", on time or late: a different measure from
+  // Follow-Through Rate (lib/facts) on purpose, and labelled as such on
+  // the scorecard (Jason, 2026-12-07: keep the measure, change the
+  // words). The breakdown key stays followThroughPct because stored
+  // snapshots carry it.
   const kept = resolved.filter(
     (r) => r.status === "kept_on_time" || r.status === "kept_late"
   ).length;

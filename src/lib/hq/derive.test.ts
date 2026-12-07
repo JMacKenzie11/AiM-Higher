@@ -8,7 +8,7 @@ import {
   dueThisWeekCount,
   durationMinutes,
   followThroughLine,
-  ftrInWindow,
+  ftrWeeks,
   ftrNowAndThen,
   leftOffLines,
   needsYouLine,
@@ -22,41 +22,49 @@ import {
   sectionBody,
   shortDay,
   sinceDate,
-  type FtrRow,
+  type FtrFact,
 } from "./derive";
 
 const NOW = Date.parse("2026-11-16T12:00:00Z");
 const daysAgo = (n: number) => new Date(NOW - n * DAY_MS).toISOString();
-const kept = (n: number, status = "kept_on_time"): FtrRow => ({
+// Monday 2026-11-16; this Friday is 2026-11-20.
+const TODAY = "2026-11-16";
+const FRI = "2026-11-20";
+const f = (week_ending: string, status = "kept_on_time", due_date: string | null = week_ending): FtrFact => ({
   status,
-  completed_at: daysAgo(n),
-  deleted_at: null,
-  parked_at: null,
+  due_date,
+  week_ending,
 });
 
 describe("Follow-Through Rate now and four weeks ago", () => {
-  it("counts on-time over everything resolved in the window", () => {
-    const rows = [kept(1), kept(2), kept(3, "kept_late"), kept(4, "missed")];
-    expect(ftrInWindow(rows, NOW - 30 * DAY_MS, NOW + 1)).toBe(50);
-  });
-
-  it("leaves out open, deleted and parked rows, and null when nothing resolved", () => {
-    const rows: FtrRow[] = [
-      { ...kept(1), deleted_at: daysAgo(0) },
-      { ...kept(1), parked_at: daysAgo(0) },
-      { status: "open", completed_at: null, deleted_at: null, parked_at: null },
+  it("uses the product's rule over the four weeks ending this Friday", () => {
+    // On time 2; late, missed and overdue-open count against; not yet due left out.
+    const rows = [
+      f("2026-11-20"),
+      f("2026-11-13"),
+      f("2026-11-06", "kept_late"),
+      f("2026-10-30", "missed"),
+      f("2026-11-13", "open", "2026-11-12"),
+      f("2026-11-20", "open", "2026-11-20"),
     ];
-    expect(ftrInWindow(rows, NOW - 30 * DAY_MS, NOW + 1)).toBeNull();
+    expect(ftrWeeks(rows, FRI, TODAY)).toBe(40);
   });
 
-  it("splits now (last 30 days) from then (the 30 days ending 28 days ago)", () => {
-    // Now: 2 of 2 on time. Then (days 28 to 58 ago): 1 of 2.
-    const rows = [kept(1), kept(10), kept(30), kept(40, "missed")];
-    expect(ftrNowAndThen(rows, NOW)).toEqual({ now: 100, then: 50 });
+  it("counts an overdue open commitment, which the old completion-time rule could not see", () => {
+    expect(ftrWeeks([f("2026-11-13", "open", "2026-11-12")], FRI, TODAY)).toBe(0);
   });
 
-  it("gives then as null when there is no four-week-old data", () => {
-    expect(ftrNowAndThen([kept(1)], NOW)).toEqual({ now: 100, then: null });
+  it("is null when there is nothing to judge", () => {
+    expect(ftrWeeks([f("2026-11-20", "open", "2026-11-20")], FRI, TODAY)).toBeNull();
+  });
+
+  it("splits now (four weeks to this Friday) from then (the four before), without overlap", () => {
+    const rows = [f("2026-11-13"), f("2026-10-30"), f("2026-10-23"), f("2026-10-09", "missed")];
+    expect(ftrNowAndThen(rows, FRI, TODAY)).toEqual({ now: 100, then: 50 });
+  });
+
+  it("gives then as null when there is no data from four weeks back", () => {
+    expect(ftrNowAndThen([f("2026-11-13")], FRI, TODAY)).toEqual({ now: 100, then: null });
   });
 });
 
