@@ -419,7 +419,7 @@ async function loadSubjectBundle(
         return { quarter: q, keepRate: summary.rate, summary };
       })
     ),
-    loadSubjectCommitments(supabase, subjectProfileId, openQuarter),
+    loadSubjectCommitments(supabase, companyId, subjectProfileId, openQuarter),
   ]);
 
   // Their own baseline, not the company's and not a fixed bar. Null
@@ -635,6 +635,10 @@ async function quarterFollowThroughForSubject(
 
 async function loadSubjectCommitments(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  // The counts beside these lists are this company's (facts layer),
+  // so the lists are too: someone on two companies' rosters must not
+  // have the other company's misses listed here.
+  companyId: string,
   subjectId: string,
   openQuarter: Quarter | null
 ): Promise<{
@@ -678,6 +682,7 @@ async function loadSubjectCommitments(
         "description, status, missed_reason, week_ending, due_date, resolved_by_role"
       )
       .eq("owner_id", subjectId)
+      .eq("company_id", companyId)
       .is("deleted_at", null)
       .is("parked_at", null)
       .gte("week_ending", openQuarter.start_date)
@@ -689,9 +694,10 @@ async function loadSubjectCommitments(
     const { data: weeks } = await supabase
       .from("commitment_occurrences")
       .select(
-        "status, missed_reason, week_ending, resolved_by_role, commitments!inner(description, owner_id, deleted_at, parked_at)"
+        "status, missed_reason, week_ending, resolved_by_role, commitments!inner(description, owner_id, company_id, deleted_at, parked_at)"
       )
       .eq("commitments.owner_id", subjectId)
+      .eq("commitments.company_id", companyId)
       .is("commitments.deleted_at", null)
       .is("commitments.parked_at", null)
       .gte("week_ending", openQuarter.start_date)

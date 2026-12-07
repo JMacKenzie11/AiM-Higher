@@ -36,12 +36,19 @@ const TABLES: Record<string, unknown[]> = {
   ],
 };
 
+const reads: Array<{ table: string; calls: string[] }> = [];
+
 function fake() {
   return {
     from(table: string) {
+      const calls: string[] = [];
+      reads.push({ table, calls });
       const c: Record<string, unknown> = {};
       for (const m of ["select", "eq", "neq", "is", "not", "gte", "lte", "lt", "in", "order", "limit", "range", "or", "ilike"]) {
-        c[m] = () => c;
+        c[m] = (...a: unknown[]) => {
+          calls.push(`${m}:${String(a[0])}=${String(a[1])}`);
+          return c;
+        };
       }
       const data = TABLES[table] ?? [];
       c.maybeSingle = async () => ({ data: data[0] ?? null, error: null });
@@ -62,5 +69,18 @@ describe("person block with a recurring commitment", () => {
     expect(text).toMatch(/missed: 1/);
     expect(text).toMatch(/Run the Monday safety huddle \(weekly, week of 2026-11-13\)/);
     expect(text).toMatch(/reason: crew pulled to Franklin Road/);
+  });
+
+  it("lists only this company's misses, as the counts beside them are", async () => {
+    reads.length = 0;
+    await loadPersonRecord(fake(), "co", "p1", "2026-12-07");
+    const lists = reads.filter((r) => r.calls.some((c) => c.includes("missed_reason")));
+    expect(lists.length).toBe(2);
+    for (const r of lists) {
+      expect(
+        r.calls.some((c) => c === "eq:company_id=co" || c === "eq:commitments.company_id=co"),
+        `${r.table}: ${r.calls.join(" ")}`
+      ).toBe(true);
+    }
   });
 });
