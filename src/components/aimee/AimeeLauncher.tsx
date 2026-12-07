@@ -118,6 +118,10 @@ export function AimeeLauncher({
   // The message box, where focus goes on a computer. Not on a phone:
   // focusing it there throws the keyboard up the moment the panel opens.
   const composer = useRef<HTMLTextAreaElement>(null);
+  // The pill, so asking from the example can hand focus to it first:
+  // the example goes away when the panel opens, and the panel returns
+  // focus on close to whatever had it on open.
+  const launcherRef = useRef<HTMLButtonElement>(null);
   // A question a page put to Aimee (lib/aimee/ask.ts), with a number so
   // the same question asked twice is still a new ask.
   const [ask, setAsk] = useState<(AimeeAsk & { n: number }) | null>(null);
@@ -177,13 +181,17 @@ export function AimeeLauncher({
           className={styles.example}
           data-testid="aimee-example"
           onPointerEnter={() => void loadPanelChat()}
-          onClick={() => askAimee({ text: example, send: true })}
+          onClick={() => {
+            launcherRef.current?.focus();
+            askAimee({ text: example, send: true });
+          }}
         >
           &ldquo;{example}&rdquo;
         </button>
       ) : null}
       <button
         type="button"
+        ref={launcherRef}
         className={launcherClass}
         data-testid="corner-launcher"
         aria-label={
