@@ -1,21 +1,85 @@
-/* The corner button: the same spot, size and shadow as the "?" it
-   replaced (the old HelpWidget), so nothing that was laid out
-   around that corner moves. */
+/* The pill (Jason, 2026-12-07): board A of
+   https://claude.ai/artifact/EQoTuuEmzmaYAxCemVyCCL, matched exactly.
+   56px tall on the brand gradient; her mark on cobalt with a
+   chartreuse ring; "Ask Aimee" in Inter 700 15px white, "anything" in
+   chartreuse. In the corner the "?" used. */
 .launcher {
   position: fixed;
   right: 20px;
   bottom: 20px;
   z-index: 100;
-  width: 44px;
-  height: 44px;
-  padding: 0;
+  height: 56px;
+  padding: 0 22px 0 8px;
   border: none;
-  border-radius: 50%;
-  background: transparent;
-  box-shadow: 0 4px 14px rgba(20, 38, 71, 0.2);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #1f3352 0%, #2a4478 55%, #3551a4 100%);
+  box-shadow: 0 8px 24px rgba(31, 51, 82, 0.32);
   cursor: pointer;
   display: inline-flex;
-  transition: box-shadow var(--duration-fast, 120ms) var(--ease-out, ease-out);
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  transition: box-shadow var(--duration-fast, 150ms) var(--ease-out, ease-out);
+}
+
+.mark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--aims-cobalt);
+  box-shadow: 0 0 0 2px var(--aims-chartreuse);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.label {
+  font: 700 15px/1.1 var(--font-sans);
+  color: var(--aims-white);
+  white-space: nowrap;
+}
+
+.labelAccent {
+  color: var(--aims-chartreuse);
+}
+
+/* Open, it is the panel's toggle at the panel's edge: the mark alone,
+   so it covers less of the page. */
+.launcherOpen {
+  padding: 0 8px;
+}
+.launcherOpen .label {
+  display: none;
+}
+
+/* One example question above the pill (board A's bubble). A button:
+   clicking it asks Aimee that question. */
+.example {
+  position: fixed;
+  right: 20px;
+  bottom: 92px;
+  z-index: 100;
+  max-width: 230px;
+  padding: 8px 12px;
+  background: var(--aims-white);
+  border: 1px solid var(--border-control);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(17, 21, 26, 0.08);
+  font: 600 13px/1.3 var(--font-sans);
+  color: var(--aims-navy);
+  text-align: left;
+  cursor: pointer;
+}
+.example:hover {
+  border-color: var(--border-interactive);
+}
+.example:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring), 0 4px 12px rgba(17, 21, 26, 0.08);
+}
+:global(html:has([aria-modal="true"]:not([hidden]):not([data-drawer-name="aimee-panel"]))) .example {
+  visibility: hidden;
 }
 
 /* While the panel is open the button would sit on its composer. On
@@ -41,12 +105,12 @@
 }
 
 .launcher:hover {
-  box-shadow: 0 6px 18px rgba(20, 38, 71, 0.28);
+  box-shadow: 0 10px 28px rgba(31, 51, 82, 0.4);
 }
 
 .launcher:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring), 0 4px 14px rgba(20, 38, 71, 0.2);
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring), 0 8px 24px rgba(31, 51, 82, 0.32);
 }
 
 /* The panel's body: the conversation, which scrolls inside itself

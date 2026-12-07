@@ -5,14 +5,22 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Drawer } from "@/components/ui/Drawer";
 import { recordPanelEventAction } from "@/lib/aimee/panel-actions";
-import { AIMEE_ASK_EVENT, readAimeeAsk, type AimeeAsk } from "@/lib/aimee/ask";
-import { AimeeIcon } from "./AimeeIcons";
+import { AIMEE_ASK_EVENT, askAimee, readAimeeAsk, type AimeeAsk } from "@/lib/aimee/ask";
+import { exampleQuestion } from "@/lib/aimee/example-questions";
 import type { NotificationItem } from "@/lib/notifications/service";
 import { useArriving } from "@/lib/notifications/use-arriving";
 import styles from "./AimeeLauncher.module.css";
 
-// AIMEE'S ICON AND PANEL, replacing the "?" help button in the same
-// corner (docs/investigations/aimee-panel.md).
+// AIMEE'S PILL AND PANEL, in the corner the "?" help button used
+// (docs/investigations/aimee-panel.md).
+//
+// THE PILL (Jason, 2026-12-07; board A of
+// https://claude.ai/artifact/EQoTuuEmzmaYAxCemVyCCL, built to match it):
+// "Ask Aimee anything" on the brand gradient, with her mark, in place of
+// a 44px circle that was easy to miss and said nothing. Above it, one
+// example question in a bubble, a different one as the person moves
+// between pages, to show how wide "anything" is; clicking it asks it.
+// The bubble is hidden on a phone and while the panel is open.
 //
 // A conversation with Aimee (AimeePanelChat): her last one started in
 // the panel, or a new one, opening with a greeting and a few questions
@@ -92,6 +100,14 @@ export function AimeeLauncher({
   const notifications = useArriving(notificationsSource, NO_NOTIFICATIONS);
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
+  // One example per page visit, moving on as the person moves between
+  // pages. Starts at a random place after the first render, so the
+  // server and browser agree on the first paint.
+  const [exampleAt, setExampleAt] = useState<number | null>(null);
+  useEffect(() => {
+    setExampleAt((n) => (n === null ? Math.floor(Math.random() * 1000) : n + 1));
+  }, [pathname]);
+  const example = exampleAt === null ? null : exampleQuestion(exampleAt);
   // True from the first open on. The conversation is not drawn before
   // that; after it, it stays mounted with the panel (keepMounted).
   const [everOpened, setEverOpened] = useState(false);
@@ -149,18 +165,33 @@ export function AimeeLauncher({
     return () => document.removeEventListener("keydown", onKey);
   }, [open, pathname]);
 
+  const launcherClass = [styles.launcher, open ? styles.launcherOpen : "", open && phone ? styles.launcherHidden : ""]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <>
+      {example && !open && !phone ? (
+        <button
+          type="button"
+          className={styles.example}
+          data-testid="aimee-example"
+          onPointerEnter={() => void loadPanelChat()}
+          onClick={() => askAimee({ text: example, send: true })}
+        >
+          &ldquo;{example}&rdquo;
+        </button>
+      ) : null}
       <button
         type="button"
-        className={open && phone ? `${styles.launcher} ${styles.launcherHidden}` : styles.launcher}
+        className={launcherClass}
         data-testid="corner-launcher"
         aria-label={
           open
             ? "Close Aimee"
             : notifications.length > 0
-              ? `Aimee, ${notifications.length} waiting for you`
-              : "Aimee"
+              ? `Ask Aimee anything, ${notifications.length} waiting for you`
+              : "Ask Aimee anything"
         }
         aria-expanded={open}
         aria-controls="aimee-panel"
@@ -169,7 +200,13 @@ export function AimeeLauncher({
         onFocus={() => void loadPanelChat()}
         onClick={() => setOpen((prev) => !prev)}
       >
-        <AimeeIcon />
+        <span className={styles.mark} aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/aimee/aimee-icon-white-128.png" alt="" width={24} height={24} />
+        </span>
+        <span className={styles.label} aria-hidden="true">
+          Ask Aimee <span className={styles.labelAccent}>anything</span>
+        </span>
         {notifications.length > 0 ? (
           <span className={styles.badge} aria-hidden="true" data-testid="aimee-badge">
             {notifications.length}
