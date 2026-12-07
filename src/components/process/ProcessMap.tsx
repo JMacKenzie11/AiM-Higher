@@ -61,7 +61,7 @@ const ICONS: Record<"team" | "muscle" | "plan", ReactNode> = {
   ),
 };
 
-type Helper = { label: string; mark: "A" | "S"; href: string | null; title: string };
+type Helper = { label: string; mark: "A"; href: string | null; title: string };
 
 function HelperChip({ helper }: { helper: Helper }) {
   const inner = (
@@ -234,7 +234,7 @@ export function ProcessMap({
   // Under step 3: Design the workshop, or Continue your design (SOAR-In,
   // 0332), for the people who can design one.
   planAction?: ReactNode;
-  // Where With SOAR-In goes, for the same people; a label for everyone else.
+  // Where With Aimee goes, for the same people; a label for everyone else.
   soarHref?: string | null;
   // The Functional Chart Builder is for the company's admins and coaches;
   // everyone else's step 1 opens plain Aimee.
@@ -264,7 +264,7 @@ export function ProcessMap({
       // A label, not a link, when the buttons under the step are there:
       // two ways to the same design read as two different things
       // (Jason, 2026-11-29).
-      helper: { label: "With SOAR-In", mark: "S", href: planAction ? null : soarHref ?? null, title: "Opens your workshop design" },
+      helper: { label: "With Aimee", mark: "A", href: planAction ? null : soarHref ?? null, title: "Opens your workshop design" },
       action: planAction,
     },
   ];
