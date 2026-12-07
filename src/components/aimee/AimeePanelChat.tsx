@@ -180,7 +180,12 @@ export function AimeePanelChat({
 
   const chat = state.kind === "ready" ? state.chat : null;
   const isPanelConversation = chat?.conversation.origin === "panel";
-  const panelConversationId = isPanelConversation ? chat?.conversation.id : undefined;
+  // Only the person's own: a chat someone shared from their panel is
+  // origin "panel" too, and must not become the one this tab carries on.
+  const panelConversationId =
+    isPanelConversation && chat?.access === "owner" && chat.conversation.created_by === chat.currentUserId
+      ? chat.conversation.id
+      : undefined;
   useEffect(() => {
     if (panelConversationId) storePanelConversation(panelConversationId);
   }, [panelConversationId]);
