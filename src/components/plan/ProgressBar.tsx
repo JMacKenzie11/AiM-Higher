@@ -1,4 +1,14 @@
 import styles from "./plan-visuals.module.css";
+import { COMMITMENTS_KEPT, commitmentsKeptLabel } from "@/lib/facts/plan-progress";
+
+// Which plan level a bar shows. Every plan percent is commitments
+// kept, not work done (lib/facts/plan-progress.ts): given a level, the
+// bar names it for screen readers and says what it counts on hover.
+export type KeptLevel = "priority" | "goal" | "focusArea";
+
+export function keptTooltip(level: KeptLevel): string {
+  return `${COMMITMENTS_KEPT.name}: ${COMMITMENTS_KEPT[level]}`;
+}
 
 // Cobalt progress bar on a navy-tint track. Rounded ends. Percent
 // labeled at the right in tabular-nums. Fill animates once on load
@@ -8,9 +18,11 @@ import styles from "./plan-visuals.module.css";
 export function ProgressBar({
   percent,
   label,
+  kept,
 }: {
   percent: number | null;
   label?: string;
+  kept?: KeptLevel;
 }) {
   if (percent === null) {
     // "No data yet" state: render the empty track + a "—" label so it
@@ -36,7 +48,11 @@ export function ProgressBar({
   }
   const clamped = Math.max(0, Math.min(100, percent));
   return (
-    <span className={styles.progressWrap}>
+    <span
+      className={styles.progressWrap}
+      title={kept ? keptTooltip(kept) : undefined}
+      aria-label={kept ? commitmentsKeptLabel(clamped) : undefined}
+    >
       <span
         className={styles.progressTrack}
         role="progressbar"

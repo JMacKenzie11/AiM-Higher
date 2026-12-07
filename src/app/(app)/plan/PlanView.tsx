@@ -14,6 +14,8 @@ import { loadLinkablePriorities } from "@/lib/commitments/linkable-priorities";
 import { getQuartersForCompany } from "@/lib/quarters/service";
 import { StatusChip } from "@/components/plan/StatusChip";
 import { ProgressRing } from "@/components/plan/ProgressRing";
+import { keptTooltip } from "@/components/plan/ProgressBar";
+import { commitmentsKeptLabel } from "@/lib/facts/plan-progress";
 import { OwnerAvatar } from "@/components/plan/OwnerAvatar";
 import tiles from "@/components/plan/plan-tiles.module.css";
 import { QuarterSwitcher } from "./QuarterSwitcher";
@@ -268,7 +270,11 @@ export async function PlanView({
                     <StatusChip status={sfa.status} />
                     {/* The band's number, big and chartreuse, as on
                         the Scoreboard's navy panels. */}
-                    <span className={sfa.percent === null ? styles.bandPercentNone : styles.bandPercent}>
+                    <span
+                      className={sfa.percent === null ? styles.bandPercentNone : styles.bandPercent}
+                      title={sfa.percent === null ? undefined : keptTooltip("focusArea")}
+                      aria-label={sfa.percent === null ? undefined : commitmentsKeptLabel(sfa.percent)}
+                    >
                       {sfa.percent === null ? "No progress yet" : `${Math.round(sfa.percent)}%`}
                     </span>
                     {isAdmin ? (

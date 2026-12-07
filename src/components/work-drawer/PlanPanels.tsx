@@ -1,5 +1,6 @@
 "use client";
 
+import { commitmentsKeptLabel } from "@/lib/facts/plan-progress";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -118,7 +119,7 @@ export function planChips(found: FoundPlanItem, plan: PlanDrawerData): Chip[] {
   const { item } = found;
   const tone = item.status === "behind" ? "late" : item.status === "on_track" || item.status === "complete" ? "good" : "plain";
   chips.push({ label: STATUS_LABELS[item.status], tone });
-  if (item.percent !== null) chips.push({ label: `${Math.round(item.percent)}% done`, tone: "plain" });
+  if (item.percent !== null) chips.push({ label: commitmentsKeptLabel(item.percent), tone: "plain" });
   if (found.kind === "sfa") {
     chips.push({ label: found.item.sponsor ? `Sponsor: ${found.item.sponsor.full_name}` : "No sponsor yet", tone: "plain" });
   } else {
@@ -230,7 +231,7 @@ function PriorityPanel({
             <Fact label="Due">{p.due_date ?? "No date"}</Fact>
           </dl>
           {p.description ? <p className={styles.readText}>{p.description}</p> : null}
-          <ProgressBar percent={p.percent} label="No commitments yet" />
+          <ProgressBar percent={p.percent} label="No commitments yet" kept="priority" />
           {isOwner && !plan.isAdmin ? <StatusPicker level="priority" id={p.id} current={p.status} /> : null}
           {plan.isAdmin ? (
             <AdminActions
@@ -433,7 +434,7 @@ function GoalPanel({
             <Fact label="Target">{g.target_date ?? "No date"}</Fact>
           </dl>
           {g.description ? <p className={styles.readText}>{g.description}</p> : null}
-          <ProgressBar percent={g.percent} label="No priorities yet" />
+          <ProgressBar percent={g.percent} label="No priorities yet" kept="goal" />
           {isOwner && !plan.isAdmin ? <StatusPicker level="goal" id={g.id} current={g.status} /> : null}
           {plan.isAdmin ? (
             <AdminActions
@@ -513,7 +514,7 @@ function SfaPanel({
             <Fact label="Sponsor">{s.sponsor?.full_name ?? "No sponsor yet"}</Fact>
           </dl>
           {s.description ? <p className={styles.readText}>{s.description}</p> : null}
-          <ProgressBar percent={s.percent} label="No progress yet" />
+          <ProgressBar percent={s.percent} label="No progress yet" kept="focusArea" />
           {isSponsor && !plan.isAdmin ? <StatusPicker level="sfa" id={s.id} current={s.status} /> : null}
           {plan.isAdmin ? (
             <AdminActions
@@ -590,7 +591,7 @@ function ChildList({
           </button>
           <span className={planStyles.childEnd}>
             <StatusChip status={r.status} />
-            <ProgressBar percent={r.percent} label="No progress yet" />
+            <ProgressBar percent={r.percent} label="No progress yet" kept={r.ref.kind === "sfa" ? "focusArea" : r.ref.kind} />
           </span>
         </li>
       ))}

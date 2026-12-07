@@ -1,6 +1,8 @@
 import { StatusChip } from "@/components/plan/StatusChip";
 import { OwnerAvatar } from "@/components/plan/OwnerAvatar";
 import tiles from "@/components/plan/plan-tiles.module.css";
+import { keptTooltip } from "@/components/plan/ProgressBar";
+import { COMMITMENTS_KEPT } from "@/lib/facts/plan-progress";
 import type { CascadePriority } from "@/lib/plan/service";
 import type { CommitmentWithMeta } from "@/lib/commitments/service";
 import { orphanReason, orphanReasonLabel } from "@/lib/plan/orphan-reason";
@@ -85,11 +87,11 @@ export function CascadePriorityRow({
     <li className={tiles.tile} data-testid="plan-priority-row">
       {/* The navy panel: how far along it is, in chartreuse, and its
           status. The Scoreboard's split tile, small. */}
-      <div className={tiles.side}>
+      <div className={tiles.side} title={priority.percent === null ? undefined : keptTooltip("priority")}>
         <span className={`${tiles.percent} ${priority.percent === null ? tiles.percentNone : ""}`}>
           {priority.percent === null ? "—" : `${Math.round(priority.percent)}%`}
         </span>
-        <span className={tiles.done}>{priority.percent === null ? "No commitments yet" : "done"}</span>
+        <span className={tiles.done}>{priority.percent === null ? "No commitments yet" : COMMITMENTS_KEPT.label}</span>
         <StatusChip status={priority.status} />
       </div>
 

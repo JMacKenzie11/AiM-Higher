@@ -1,4 +1,6 @@
 import styles from "./plan-tiles.module.css";
+import { commitmentsKeptLabel } from "@/lib/facts/plan-progress";
+import { keptTooltip } from "./ProgressBar";
 
 // A goal's progress as a ring, sky deepening to navy as on the score
 // card gauges (the navy tiles, Jason 2026-12-05). `id` keeps each
@@ -17,8 +19,9 @@ export function ProgressRing({ id, percent, label }: { id: string; percent: numb
       height="52"
       viewBox="0 0 52 52"
       role="img"
-      aria-label={percent === null ? label : `${p}% done`}
+      aria-label={percent === null ? label : commitmentsKeptLabel(p)}
     >
+      {percent === null ? null : <title>{keptTooltip("goal")}</title>}
       <defs>
         <linearGradient id={grad} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="var(--aims-sky)" />

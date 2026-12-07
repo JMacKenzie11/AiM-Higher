@@ -280,6 +280,7 @@ export async function CompanyDashboard({
                       <ProgressBar
                         percent={sfa.percent}
                         label="No progress yet"
+                        kept="focusArea"
                       />
                     </div>
                   </Link>
