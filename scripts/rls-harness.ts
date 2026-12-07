@@ -11840,7 +11840,9 @@ export const ASSISTANT_MENU = {
   // assistant_company_people since 0327.
   // assistant_set_recap_video since 0328, which checks for an admin itself.
   // assistant_set_meeting_score_video since 0331, likewise.
-  rpc: ["assistant_meeting_summaries", "assistant_meetings", "assistant_meeting_full", "assistant_company_people", "assistant_record_bot_run", "assistant_bots", "assistant_set_recap_video", "assistant_set_meeting_score_video"],
+  // assistant_how_to_recordings and assistant_save_how_to_video since
+  // 0343, which check for a system admin themselves.
+  rpc: ["assistant_meeting_summaries", "assistant_meetings", "assistant_meeting_full", "assistant_company_people", "assistant_record_bot_run", "assistant_bots", "assistant_set_recap_video", "assistant_set_meeting_score_video", "assistant_how_to_recordings", "assistant_save_how_to_video"],
 } as const;
 
 // The restrictive rules a table must carry, by where it sits on the menu.
@@ -12866,6 +12868,116 @@ select jsonb_object_agg(k, v)::text as r from _r;`, "rollback;"].join("\n"));
     detail: ok
       ? "only a system admin, the company's admin or its coach sets a meeting's score video, only a Vimeo link for one of its team meetings, and only through the function"
       : "THE WRONG PERSON CAN SET A MEETING SCORE VIDEO, A BAD LINK OR MEETING GETS IN, OR THE TABLE IS OPEN (is 0331 applied?)",
+  }];
+}
+
+// ---- How-to videos (0343) -----------------------------------------------
+//
+// Jason, 2026-12-07. A Grok Bot fetches a how-to recording through
+// assistant_how_to_recordings() and hands the finished Vimeo video back
+// through assistant_save_how_to_video(). Both are a system admin's only:
+// not a company admin, a coach or a team member. The link must be
+// Vimeo; the task must have a recording. Neither table takes a direct
+// write; the catalog is read by everyone signed in, recordings by a
+// system admin only; both are closed to an AI app.
+// Red before 0343: the functions and tables do not exist.
+async function howToVideoProbes(run: Runner, ids: Identities, pending: string): Promise<GrantProbe[]> {
+  const name = "how-to videos · a system admin saves one, nobody else can";
+  const CO = ids.memberCompany, M = ids.member;
+  const uid = (tag: string) => `aaaa0343-0000-4000-8000-0000000000${tag}`;
+  const ADMIN = uid("01"), COACH = uid("03"), SA = uid("05");
+  const person = (id: string, company: string | null, full: string, role: string) => `
+insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
+values ('${id}', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '${id}@example.invalid', '', now(), now(), now());
+insert into public.profiles (id, company_id, full_name, role, status) values ('${id}', ${company ? `'${company}'` : "null"}, '${full}', '${role}', 'active');`;
+  const callers: Array<[string, string]> = [["system_admin", SA], ["company_admin", ADMIN], ["coach", COACH], ["member", M]];
+  let row: { r: string } | undefined;
+  try {
+    [row] = await run<{ r: string }>(["begin;", pending, `
+${person(ADMIN, CO, "Harness 0343 Admin", "company_admin")}
+${person(COACH, null, "Harness 0343 Coach", "aims_guide")}
+${person(SA, null, "Harness 0343 SA", "system_admin")}
+insert into public.guide_assignments (guide_id, company_id) values ('${COACH}', '${CO}') on conflict do nothing;
+insert into public.how_to_recordings (task_key, title, route, narration, duration_seconds, storage_path)
+values ('harness.task', 'Harness task', '/commitments', 'Harness narration for a task.', 42, 'harness/task.webm');
+create temp table _r (k text, v text) on commit drop;
+grant all on _r to authenticated;
+set local role authenticated;
+do $$
+declare who text; sub uuid; outcome text; n int; j jsonb;
+begin
+  foreach who in array array[${callers.map(([k]) => `'${k}'`).join(", ")}] loop
+    sub := case who ${callers.map(([k, id]) => `when '${k}' then '${id}'::uuid`).join(" ")} end;
+    perform set_config('request.jwt.claims', format('{"sub":"%s","role":"authenticated","client_id":"harness-0343"}', sub), true);
+    begin
+      perform public.assistant_save_how_to_video('harness.task', 'https://vimeo.com/1248248696');
+      outcome := 'saved';
+    exception when others then outcome := 'refused ' || sqlstate; end;
+    insert into _r values ('save_' || who, outcome);
+    begin
+      j := public.assistant_how_to_recordings('harness.task');
+      outcome := 'read ' || jsonb_array_length(j);
+    exception when others then outcome := 'refused ' || sqlstate; end;
+    insert into _r values ('fetch_' || who, outcome);
+  end loop;
+
+  perform set_config('request.jwt.claims', '{"sub":"${SA}","role":"authenticated","client_id":"harness-0343"}', true);
+  begin
+    perform public.assistant_save_how_to_video('harness.task', 'https://www.youtube.com/watch?v=abc');
+    outcome := 'saved';
+  exception when others then outcome := 'refused ' || sqlstate; end;
+  insert into _r values ('not_vimeo', outcome);
+  begin
+    perform public.assistant_save_how_to_video('harness.none', 'https://vimeo.com/1248248696');
+    outcome := 'saved';
+  exception when others then outcome := 'refused ' || sqlstate; end;
+  insert into _r values ('no_recording', outcome);
+  j := public.assistant_save_how_to_video('harness.task', 'https://player.vimeo.com/video/1248248696?h=abcdef12&title=0');
+  insert into _r values ('unlisted', coalesce(j ->> 'vimeo_id', '') || '/' || coalesce(j ->> 'vimeo_hash', 'none'));
+  j := public.assistant_how_to_recordings(null);
+  insert into _r values ('pending_after_save', jsonb_array_length(j)::text);
+  select count(*) into n from public.how_to_videos where task_key = 'harness.task';
+  insert into _r values ('assistant_reads', n::text);
+
+  perform set_config('request.jwt.claims', '{"sub":"${M}","role":"authenticated"}', true);
+  select count(*) into n from public.how_to_videos where task_key = 'harness.task';
+  insert into _r values ('member_reads_catalog', n::text);
+  select count(*) into n from public.how_to_recordings where task_key = 'harness.task';
+  insert into _r values ('member_reads_recordings', n::text);
+  perform set_config('request.jwt.claims', '{"sub":"${SA}","role":"authenticated"}', true);
+  select count(*) into n from public.how_to_recordings where task_key = 'harness.task';
+  insert into _r values ('sa_reads_recordings', n::text);
+  begin
+    insert into public.how_to_videos (task_key, title, route, duration_seconds, video_url, vimeo_id)
+    values ('harness.direct', 'Direct', '/x', 10, 'https://vimeo.com/1248248696', '1248248696');
+    outcome := 'inserted';
+  exception when others then outcome := 'refused ' || sqlstate; end;
+  insert into _r values ('direct_insert', outcome);
+end $$;
+reset role;
+select jsonb_object_agg(k, v)::text as r from _r;`, "rollback;"].join("\n"));
+  } catch (err) {
+    return [{ name, granted: "not measured", withheld: "not measured", ok: false,
+      detail: `ERROR: ${unwrapDbError(err instanceof Error ? err.message : String(err)).slice(0, 160)}` }];
+  }
+  const r = JSON.parse(row?.r ?? "{}") as Record<string, string>;
+  const grantedOk = r.save_system_admin === "saved" && r.fetch_system_admin === "read 1";
+  const withheldOk =
+    r.save_company_admin === "refused 42501" && r.save_coach === "refused 42501" && r.save_member === "refused 42501" &&
+    r.fetch_company_admin === "refused 42501" && r.fetch_coach === "refused 42501" && r.fetch_member === "refused 42501" &&
+    r.not_vimeo === "refused 22023" && r.no_recording === "refused 22023" && r.direct_insert === "refused 42501" &&
+    r.assistant_reads === "0" && r.member_reads_recordings === "0";
+  const readOk = r.unlisted === "1248248696/abcdef12" && r.pending_after_save === "0" &&
+    r.member_reads_catalog === "1" && r.sa_reads_recordings === "1";
+  const ok = grantedOk && withheldOk && readOk;
+  return [{
+    name,
+    granted: `system admin saves ${r.save_system_admin}, fetches ${r.fetch_system_admin} | unlisted link stored as ${r.unlisted} (want 1248248696/abcdef12) | waiting after save ${r.pending_after_save} (want 0) | a member reads the catalog ${r.member_reads_catalog} (want 1), a system admin the recordings ${r.sa_reads_recordings} (want 1)`,
+    withheld: `save: company admin ${r.save_company_admin}, coach ${r.save_coach}, member ${r.save_member}; fetch: ${r.fetch_company_admin}, ${r.fetch_coach}, ${r.fetch_member} (want refused 42501) | a YouTube link ${r.not_vimeo}, no recording ${r.no_recording} (want refused 22023) | direct insert ${r.direct_insert} (want refused 42501) | an AI app reads the catalog ${r.assistant_reads}, a member the recordings ${r.member_reads_recordings} (want 0, 0)`,
+    ok,
+    detail: ok
+      ? "only a system admin fetches a recording or saves a how-to video, only a Vimeo link, only for a recorded task, and only through the functions"
+      : "SOMEONE BUT A SYSTEM ADMIN CAN FETCH OR SAVE, A BAD LINK GETS IN, OR A TABLE IS OPEN (is 0343 applied?)",
   }];
 }
 
@@ -17809,6 +17921,7 @@ async function main(): Promise<void> {
     ...(await assistantMeetingProbes(run, ids, pendingSql)),
     ...(await recapVideoProbes(run, ids, pendingSql)),
     ...(await meetingScoreVideoProbes(run, ids, pendingSql)),
+    ...(await howToVideoProbes(run, ids, pendingSql)),
     ...(await workshopDesignProbes(run, ids, pendingSql)),
     ...(await workshopDeleteProbes(run, ids, pendingSql)),
     ...(await assistantAddProbes(run, ids, pendingSql)),

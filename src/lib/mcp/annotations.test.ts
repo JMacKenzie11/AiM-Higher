@@ -26,8 +26,8 @@ describe("tool annotations", () => {
     expect(route).toMatch(/const ADDS = \{ readOnlyHint: false, destructiveHint: false/);
   });
 
-  it("marks every other tool read only, except the Aimee handoff, a bot's run and the two videos, which write a record", () => {
-    const writers = ["work_with_aimee", "record_bot_run", "set_recap_video", "set_meeting_score_video"];
+  it("marks every other tool read only, except the Aimee handoff, a bot's run and the three videos, which write a record", () => {
+    const writers = ["work_with_aimee", "record_bot_run", "set_recap_video", "set_meeting_score_video", "save_how_to_video"];
     for (const t of tools.filter((x) => !x.name.startsWith("add_") && !writers.includes(x.name))) expect(t.annotations).toBe("READ_ONLY");
     expect(tools.find((t) => t.name === "work_with_aimee")?.annotations).toBe("HANDOFF");
     expect(route).toMatch(/const HANDOFF = \{ readOnlyHint: false, destructiveHint: false/);
@@ -35,6 +35,8 @@ describe("tool annotations", () => {
     expect(route).toMatch(/const RECORD = \{ readOnlyHint: false, destructiveHint: false/);
     expect(tools.find((t) => t.name === "set_recap_video")?.annotations).toBe("SETS");
     expect(tools.find((t) => t.name === "set_meeting_score_video")?.annotations).toBe("SETS");
+    expect(tools.find((t) => t.name === "save_how_to_video")?.annotations).toBe("SETS");
+    expect(tools.find((t) => t.name === "get_how_to_recording")?.annotations).toBe("READ_ONLY");
     expect(route).toMatch(/const SETS = \{ readOnlyHint: false, destructiveHint: false/);
   });
 
