@@ -25,6 +25,13 @@ for (const line of readFileSync(".env.local", "utf8").split("\n")) {
   const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
   if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
 }
+// PROD_SUPABASE_URL's real home, as for publish.mts and stale.mts. It
+// does not override what .env.local set.
+try {
+  process.loadEnvFile(".env.provisioning");
+} catch {
+  // Missing: the production check below then refuses.
+}
 
 const { createClient } = await import("@supabase/supabase-js");
 const { chromium } = await import("playwright");
