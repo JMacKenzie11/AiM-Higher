@@ -3,10 +3,11 @@ import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { loadCommitmentFacts } from "@/lib/facts/commitments";
-import { fridayOf, thisFriday, todayInTimezone } from "@/lib/dates";
+import { thisFriday, todayInTimezone } from "@/lib/dates";
 import { attendeesFromSummary } from "@/lib/transcripts/attendees";
 import {
   ftrEarliestWeek,
+  fridayOfInstant,
   followThroughLine,
   ftrWeeks,
   leftOffLines,
@@ -158,7 +159,10 @@ export async function loadSessionCard(company: { id: string; name: string }): Pr
     .maybeSingle<{ timezone: string | null }>();
   const tz = tzRow?.timezone ?? "America/Anchorage";
   const fri = thisFriday(tz);
-  const thenFri = fridayOf(new Date(Math.min(sinceMs, nowMs)).toISOString().slice(0, 10));
+  // The call's date in the company's timezone, not UTC: a call on a
+  // Friday evening west of UTC is still that Friday's week there
+  // (review on #722).
+  const thenFri = fridayOfInstant(new Date(Math.min(sinceMs, nowMs)).toISOString(), tz);
 
   const [ftrFacts, { data: quarter }, { data: meetings }, { count: issueCount }] = await Promise.all([
     loadCommitmentFacts(db, {

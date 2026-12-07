@@ -9,6 +9,7 @@ import {
   durationMinutes,
   followThroughLine,
   ftrWeeks,
+  fridayOfInstant,
   ftrNowAndThen,
   leftOffLines,
   needsYouLine,
@@ -61,6 +62,12 @@ describe("Follow-Through Rate now and four weeks ago", () => {
   it("splits now (four weeks to this Friday) from then (the four before), without overlap", () => {
     const rows = [f("2026-11-13"), f("2026-10-30"), f("2026-10-23"), f("2026-10-09", "missed")];
     expect(ftrNowAndThen(rows, FRI, TODAY)).toEqual({ now: 100, then: 50 });
+  });
+
+  it("puts a Friday-evening call in that Friday's week, in the company's timezone", () => {
+    // 19:00 Friday 20 Nov in Los Angeles is 03:00 Saturday in UTC.
+    expect(fridayOfInstant("2026-11-21T03:00:00Z", "America/Los_Angeles")).toBe("2026-11-20");
+    expect(fridayOfInstant("2026-11-21T03:00:00Z", "UTC")).toBe("2026-11-27");
   });
 
   it("gives then as null when there is no data from four weeks back", () => {

@@ -1,4 +1,4 @@
-import { addDays } from "@/lib/dates";
+import { addDays, fridayOf } from "@/lib/dates";
 import { summarizeFollowThrough } from "@/lib/commitments/follow-through";
 import type { AttentionTrigger } from "./attention";
 
@@ -50,6 +50,20 @@ export function ftrNowAndThen(
     now: ftrWeeks(rows, thisFri, todayIso),
     then: ftrWeeks(rows, addDays(thisFri, -7 * FTR_WEEKS), todayIso),
   };
+}
+
+// The Friday of the week an instant fell in, in the company's own
+// timezone. A coaching call on a Friday evening west of UTC is already
+// Saturday in UTC, and would be compared against the wrong week
+// (review on #722).
+export function fridayOfInstant(instantIso: string, timeZone: string): string {
+  const local = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(instantIso));
+  return fridayOf(local);
 }
 
 // The first week_ending any of the above reads, for a loader's window.
