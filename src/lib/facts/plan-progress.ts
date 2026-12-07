@@ -20,9 +20,9 @@ export const COMMITMENTS_KEPT = {
   priority:
     "commitments kept (on time or late) ÷ every commitment made under this priority, open ones included; 100 once the priority is marked complete",
   goal:
-    "the average of its priorities' commitments kept, across every quarter, not only the one on screen; 100 once the goal is marked complete",
+    "the average of its priorities' commitments kept (on time or late), across every quarter, not only the one on screen; 100 once the goal is marked complete",
   focusArea:
-    "the average of the commitments kept on its goals and on the priorities directly under it; 100 once the focus area is marked complete",
+    "the average of the commitments kept (on time or late) on its goals and on the priorities directly under it; 100 once the focus area is marked complete",
   // The dashboard's Strategic Progress: the focus areas' figures,
   // averaged one each.
   company:
