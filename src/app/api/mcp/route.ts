@@ -16,6 +16,7 @@ import { companyPeople, getMeeting, listMeetings } from "@/lib/mcp/meetings";
 import { aimsBranding } from "@/lib/mcp/branding";
 import { setRecapVideo } from "@/lib/mcp/recap";
 import { setMeetingScoreVideo } from "@/lib/mcp/meeting-video";
+import { getHowToRecording, saveHowToVideo } from "@/lib/mcp/how-to";
 import {
   ReadFailed,
   annualGoals,
@@ -603,6 +604,45 @@ const handler = createMcpHandler(
           setMeetingScoreVideo({ db: c.db, company: c.company! }, { meeting_id: a.meeting_id, video_url: a.video_url }, origin)
         );
       }
+    );
+
+    // How-to videos (0343): a recording to voice, and the finished
+    // video handed back. A system admin only, which the database
+    // functions check. No company: one library for every company.
+    server.registerTool(
+      "get_how_to_recording",
+      {
+        title: "Get a how-to recording to voice",
+        description:
+          "For the Grok Bot that makes AiMS HQ's how-to videos. Without task_key: every task whose newest screen recording has no finished video yet. With task_key: that task's newest recording. Each comes with a download link to the silent screen recording (WebM, 1280x720, valid for an hour), the narration script, cues (the second each narration line starts) and the length (a minute at most). Voice the narration in Aimee's voice, timed to the cues, post the video to Vimeo and hand the link back with save_how_to_video. When current_video_url is set, use Vimeo's Replace video on that video so its link stays the same. Only a system admin's sign-in may call this. Read only.",
+        inputSchema: z.object({
+          task_key: z
+            .string()
+            .min(3)
+            .max(80)
+            .regex(/^[a-z0-9][a-z0-9_.-]+$/)
+            .optional()
+            .describe("The task, such as commitments.add. Leave it out to list every task waiting for a video."),
+        }),
+        annotations: READ_ONLY,
+      },
+      async (args, ctx) => runTool("get_how_to_recording", false, ctx, args, (c, a) => getHowToRecording(c.db, { task_key: a.task_key }))
+    );
+
+    server.registerTool(
+      "save_how_to_video",
+      {
+        title: "Save a how-to video",
+        description:
+          "For the Grok Bot that makes AiMS HQ's how-to videos: saves the finished Vimeo video for a task, from get_how_to_recording, after which Aimee can show it to people who ask how to do that task. The title, page and who it is for come from the task's newest recording. The link must be a Vimeo video, such as https://vimeo.com/123456789 (an unlisted one with its hash, https://vimeo.com/123456789/abcdef1234). Saving again for the same task replaces the link. Only a system admin's sign-in may call this.",
+        inputSchema: z.object({
+          task_key: z.string().min(3).max(80).regex(/^[a-z0-9][a-z0-9_.-]+$/).describe("The task, from get_how_to_recording."),
+          video_url: z.string().min(1).max(500).describe("The video's Vimeo link."),
+        }),
+        annotations: SETS,
+      },
+      async (args, ctx) =>
+        runTool("save_how_to_video", false, ctx, args, (c, a) => saveHowToVideo(c.db, { task_key: a.task_key, video_url: a.video_url }))
     );
 
     server.registerTool(
