@@ -951,6 +951,7 @@ Aimee's voice, puts it on Vimeo and saves the link back.
 ```sh
 npm run how-to:build                      # every UI switch on, as in production
 npm run how-to:serve                      # port 3200, against the dev clone
+npm run how-to:dev                        # the same on next dev, for a save that needs the page to refresh
 npm run how-to:record -- commitments.add  # .how-to-out/<key>/recording.webm + meta.json
 npm run how-to:publish -- commitments.add            # dry run
 npm run how-to:publish -- commitments.add --apply    # one file and one row, main instance
@@ -962,6 +963,12 @@ npm run how-to:stale                      # which videos are behind the app
   (`NEXT_PUBLIC_UI_SIMPLIFY`) are fixed at build time, and production
   has all of them on. A video recorded on the e2e build shows a page
   nobody uses.
+- **A save that needs the page to refresh is recorded on `how-to:dev`.**
+  On a local production build the page sometimes does not refresh
+  after a server action (docs/e2e.md, "Against a production build"),
+  so Reschedule sits on "Saving…". The recorder hides Next's dev badge.
+  Load the page once before recording, so the compile wait is not in
+  the video.
 - **Record on dev, never production.** `record.mts` refuses when
   `LOCAL_INSTANCE` is production. It signs in as an active Meridian
   person with the task's role, setting a fresh random password on the

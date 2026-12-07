@@ -158,9 +158,9 @@ export const TASKS: Task[] = [
     match: ["reschedule a commitment", "move a commitment", "change the due date", "hand off a commitment", "reassign a commitment", "give a commitment to someone else", "park a commitment"],
     help: "commitments",
     watch: COMMITMENT_CODE,
-    // NOT RECORDED YET (2026-12-07): on the dev clone the Reschedule
-    // save's response is aborted and the row stays on "Saving…" until a
-    // reload. Recorded once that is understood, not around it.
+    // Recorded on next dev (npm run how-to:dev): on a local production
+    // build the page does not refresh after this save (docs/e2e.md,
+    // "Against a production build"), so the row would sit on "Saving…".
     // Due Wednesday and moved to Friday, so it stays in this week's list
     // on camera (the page shows this week and prior weeks only).
     setup: async (c) => ({
@@ -191,6 +191,126 @@ export const TASKS: Task[] = [
       });
     },
     cleanup: async (c, made) => removeCommitments(c, [made.id]),
+  },
+  {
+    key: "commitments.edit",
+    title: "Change a commitment's wording, date or notes",
+    route: "/commitments",
+    roles: [],
+    as: "team_member",
+    match: [
+      "change a commitment", "edit a commitment", "reword a commitment", "rename a commitment",
+      "change the wording", "add notes to a commitment", "commitment notes", "change a commitment's date",
+    ],
+    help: "commitments",
+    watch: COMMITMENT_CODE,
+    setup: async (c) => ({ id: await openCommitment(c, "Order the rebar for the Kuna footings", c.friday) }),
+    play: async ({ page, say, click, type }) => {
+      const r = row(page, "Order the rebar for the Kuna footings");
+      await say("To change a commitment, click its words. It opens on the right.", async () => {
+        await r.scrollIntoViewIfNeeded();
+        await click(r.getByRole("button", { name: "Order the rebar for the Kuna footings" }));
+      });
+      await say("Change the wording so anyone can tell when it's done.", async () => {
+        const what = page.locator("#work-commitment-what");
+        await click(what);
+        await what.press("ControlOrMeta+a");
+        await what.pressSequentially("Order the rebar and anchor bolts for the Kuna footings", { delay: 30 });
+      });
+      await say("Use Notes for anything that doesn't fit: background, links, what was agreed.", async () => {
+        await type(page.getByLabel("Commitment notes"), "Supplier quote is in the shared drive.");
+      });
+      await say("Moving the date asks for a short reason, so the pattern is visible over time.", async () => {
+        await click(page.locator("#work-commitment-due"));
+        await page.locator("#work-commitment-due").fill(new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10));
+        await type(page.locator("#work-commitment-reason"), "Waiting on the engineer's sign-off");
+      });
+      await say("Press Save, and everyone sees the change.", async () => {
+        await click(page.getByRole("button", { name: "Save", exact: true }));
+        // The panel's heading takes the new wording once the page has it.
+        await page.getByRole("heading", { name: /anchor bolts/ }).first().waitFor();
+      });
+    },
+    cleanup: async (c, made) => removeCommitments(c, [made.id]),
+  },
+  {
+    key: "commitments.repeat",
+    title: "Set up a repeating commitment",
+    route: "/commitments",
+    roles: [],
+    as: "team_member",
+    match: [
+      "repeating commitment", "recurring commitment", "weekly commitment", "commitment every week",
+      "commitment that repeats", "ongoing commitment", "stop a commitment repeating",
+    ],
+    help: "commitments",
+    watch: COMMITMENT_CODE,
+    play: async ({ page, say, click, type }) => {
+      await say("Something you do every week? Make it one commitment that repeats. Press Add a commitment.", async () => {
+        await click(page.getByRole("button", { name: "Add a commitment" }).first());
+      });
+      await say("Say what you'll do each week.", async () => {
+        await type(page.getByRole("textbox", { name: "New commitment", exact: true }), "Walk every active job site with the superintendent");
+      });
+      await say("Tick Repeats every week, then press Add commitment.", async () => {
+        await click(page.getByRole("checkbox", { name: "Repeats every week" }));
+        await click(page.getByTestId("commitment-add-submit"));
+        await page.getByText("Added. Add another, or close.").waitFor();
+      });
+      await say("Each week counts on its own toward your follow-through. When you close it out, it records that week and moves on seven days.", async () => {
+        await page.keyboard.press("Escape");
+        await row(page, "Walk every active job site").scrollIntoViewIfNeeded();
+      });
+      await say("To stop it repeating, click its Ongoing tag.", async () => {
+        const tag = row(page, "Walk every active job site").getByText(/Ongoing/).first();
+        const box = await tag.boundingBox();
+        if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 24 });
+      });
+    },
+    cleanup: async (c, _made, startedAt) => {
+      await c.db
+        .from("commitments")
+        .delete()
+        .eq("company_id", c.me.company_id)
+        .eq("description", "Walk every active job site with the superintendent")
+        .gte("created_at", startedAt);
+    },
+  },
+  {
+    key: "issues.add",
+    title: "Add an issue",
+    route: "/issues",
+    roles: [],
+    as: "team_member",
+    match: ["add an issue", "new issue", "raise an issue", "create an issue", "log an issue", "add a problem"],
+    help: "issues",
+    watch: ["src/components/work-drawer", "src/lib/issues", "src/lib/ui/simplify.ts"],
+    play: async ({ page, say, click, type }) => {
+      await say("Something stuck that the team should solve together? Add it as an issue. Press Add an issue.", async () => {
+        await click(page.getByRole("button", { name: "Add an issue" }).first());
+      });
+      await say("Describe the problem in a sentence.", async () => {
+        await type(page.locator("#work-issue-title"), "Concrete deliveries keep arriving late on the Kuna job");
+      });
+      await say("Under What do we want, say the outcome you're after.", async () => {
+        await type(page.locator("#work-issue-want"), "Every pour starts on time");
+      });
+      await say("Press Add issue. The panel stays open, so you can add the first commitment to fix it.", async () => {
+        await click(page.getByRole("button", { name: "Add issue", exact: true }));
+        await page.getByRole("heading", { name: /Commitments/ }).first().waitFor();
+      });
+      await say("It's on the team's list for the weekly meeting.", async () => {
+        await page.keyboard.press("Escape");
+      });
+    },
+    cleanup: async (c, _made, startedAt) => {
+      await c.db
+        .from("issues")
+        .delete()
+        .eq("company_id", c.me.company_id)
+        .eq("title", "Concrete deliveries keep arriving late on the Kuna job")
+        .gte("created_at", startedAt);
+    },
   },
 ];
 
