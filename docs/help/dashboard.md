@@ -20,7 +20,7 @@ Where your company opens. The page has two tabs under the welcome: **This week**
 Follow-Through Rate sits at the top, with three more numbers under it and the operating panels below.
 
 - **Follow-Through Rate:** of this quarter's commitments that are kept, kept late, missed or still open past their due date, the share kept on time. Ones not yet due are left out. A weekly repeating commitment counts once for each week it ran. The Commitments page, the People list and each scorecard show the same rate.
-- **Strategic Progress:** average progress across your Focus Areas this quarter. Only commitments tied to a priority count here.
+- **Strategic Progress:** how many of the commitments made on your plan were kept, averaged across your Focus Areas. It is not how much of the work is finished, and it covers every quarter, not just this one. Only commitments tied to a priority count here.
 - **On Track:** how many of the open quarter's priorities are on track or complete, out of the total.
 - **Open This Week:** commitments due by Friday that are still open.
 

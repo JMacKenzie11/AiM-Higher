@@ -10,6 +10,7 @@ import { formatMeasureValue, parseScale, parseTypedNumber } from "@/lib/measures
 import { groupTargetHistory } from "@/lib/measures/target-history";
 import { judgeWeek } from "@/lib/measures/judge";
 import type { CoachTool } from "./tools";
+import { COMMITMENTS_KEPT } from "@/lib/facts/plan-progress";
 
 // WHAT THE COMPANY IS WORKING ON NOW (Jason, 2026-10-03).
 //
@@ -56,7 +57,7 @@ const priorityLine = (p: CascadePriority) => ({
   owner: p.owner?.full_name ?? null,
   status: p.status,
   due: p.due_date,
-  progress_pct: p.percent,
+  commitments_kept_pct: p.percent,
   commitments: { kept: p.kept_count, open: p.open_count, missed: p.missed_count, carried: p.carried_count },
 });
 const goalLine = (g: CascadeGoal) => ({
@@ -64,7 +65,7 @@ const goalLine = (g: CascadeGoal) => ({
   owner: g.owner?.full_name ?? null,
   status: g.status,
   target_date: g.target_date,
-  progress_pct: g.percent,
+  commitments_kept_pct: g.percent,
   priorities: g.priorities.map(priorityLine),
 });
 
@@ -73,7 +74,8 @@ function makeCurrentPlanTool(args: { companyId: string }): CoachTool {
     definition: {
       name: "current_plan",
       description:
-        "The company's plan as it stands now, as the Goals & Priorities page shows it: each strategic focus area with its sponsor, its annual goals and the open quarter's priorities, with owner, status, due date and progress, plus goals and priorities that sit under no focus area. " +
+        "The company's plan as it stands now, as the Goals & Priorities page shows it: each strategic focus area with its sponsor, its annual goals and the open quarter's priorities, with owner, status, due date and commitments kept, plus goals and priorities that sit under no focus area. " +
+        "commitments_kept_pct is how many commitments made under an item were kept, not how much of its work is finished; `definitions` in the result says what it counts at each level. A goal's figure covers every quarter, not only the priorities listed. " +
         "Use it for 'what are our goals', 'what are we working on this quarter', 'what does Sam own'. The quarter is flagged lapsed when its end date has passed and nobody has rolled it. Returns status='no_open_quarter' (with the focus areas and goals, and no priorities) when no quarter is open, and status='empty' when nothing has been planned.",
       input_schema: { type: "object", properties: {}, required: [] },
     },
@@ -92,11 +94,19 @@ function makeCurrentPlanTool(args: { companyId: string }): CoachTool {
       ]);
       const cascade = await getCascade(args.companyId, quarter?.id ?? null);
       const plan = {
+        // The same sentences as the page's tooltips (decision 2a).
+        definitions: {
+          commitments_kept_pct: {
+            priority: COMMITMENTS_KEPT.priority,
+            goal: COMMITMENTS_KEPT.goal,
+            focus_area: COMMITMENTS_KEPT.focusArea,
+          },
+        },
         focus_areas: cascade.sfas.map((s) => ({
           title: s.title,
           sponsor: s.sponsor?.full_name ?? null,
           status: s.status,
-          progress_pct: s.percent,
+          commitments_kept_pct: s.percent,
           goals: s.goals.map(goalLine),
           priorities: s.priorities.map(priorityLine),
         })),

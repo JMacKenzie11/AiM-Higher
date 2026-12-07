@@ -8,7 +8,9 @@ Your company's plan for the quarter: Focus Areas at the top, Goals under them, a
 
 ## Reading the plan
 
-Each Priority is a small tile. The big number on its navy panel is how much is already done, with its status underneath. Beside it, the Priority says how many commitments are still **open** on it, which is what's left to do. That's why a Priority can say "1 open commitment" and 50% at the same time. A Goal shows the same thing as a ring, and a Focus Area as the number in its header.
+Each Priority is a small tile. The big number on its navy panel is **commitments kept**: of the commitments made under that Priority, how many were kept, on time or late. Each week of a recurring commitment counts on its own, and parked commitments and ones closed with an issue are left out. It is not how much of the Priority's work is finished. A Priority marked complete shows 100%. Its status sits underneath. Beside it, the Priority says how many commitments are still **open** on it, which is what's left to do. That's why a Priority can say "1 open commitment" and 50% at the same time.
+
+A Goal's ring averages its Priorities' commitments kept, and a Focus Area's number in its header averages its Goals and Priorities. A Goal counts every quarter's Priorities, not only the ones on screen, so a Goal can read lower than the Priorities listed under it. Hover over any of these numbers to see what it counts.
 
 Click **"3 open commitments"** under a Priority to see its **Action Plan** right there: the commitments still open on it, sorted under *Late*, *This week* and *Later*, with *Add a commitment* at the foot. Tick, reschedule or open one the same way as on Commitments. When a Priority has something open, its Action Plan is already showing when you arrive.
 

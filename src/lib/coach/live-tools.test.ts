@@ -50,6 +50,7 @@ type PlanOut = {
   status: string;
   quarter: { label: string; lapsed: boolean };
   focus_areas: Array<Line & { goals: Array<Line & { priorities: Line[] }>; priorities: Line[] }>;
+  definitions: { commitments_kept_pct: { priority: string; goal: string; focus_area: string } };
   priorities_without_goal: Line[];
 };
 type IssuesOut = { status: string; issues: Array<Record<string, unknown>> };
@@ -97,7 +98,12 @@ describe("current_plan", () => {
     expect(out.status).toBe("ok");
     expect(mocks.cascade).toHaveBeenCalledWith("co_1", "q3");
     expect(out.quarter).toMatchObject({ label: "Q3 2026", lapsed: true });
-    expect(out.focus_areas[0].goals[0].priorities[0]).toMatchObject({ title: "New line", owner: "Casey Moore", progress_pct: 50 });
+    expect(out.focus_areas[0].goals[0].priorities[0]).toMatchObject({ title: "New line", owner: "Casey Moore", commitments_kept_pct: 50 });
+    // Every figure says what it counts: kept commitments, not work
+    // done, and a goal's across every quarter (decision 2a).
+    expect(out.focus_areas[0].goals[0]).not.toHaveProperty("progress_pct");
+    expect(out.definitions.commitments_kept_pct.goal).toMatch(/every quarter/);
+    expect(out.definitions.commitments_kept_pct.priority).toMatch(/kept/);
     // A priority straight on a focus area is there too (0209).
     expect(out.focus_areas[0].priorities[0].title).toBe("Hire a supervisor");
     expect(out.priorities_without_goal[0].title).toBe("Fix the walk-in");
