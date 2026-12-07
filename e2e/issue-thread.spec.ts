@@ -127,11 +127,9 @@ test.describe("issue commitment thread", () => {
       .getByRole("article")
       .filter({ hasText: title });
     await expect(resolved).toHaveCount(1, { timeout: 30_000 });
-    await resolved.getByRole("button", { name: title }).click();
-    const line = page
-      .getByTestId("drawer-panel")
-      .getByTestId("commitment-row")
-      .filter({ hasText: "Left open at resolve" });
+    // A resolved issue's commitments open in place, under its line.
+    await resolved.getByRole("button", { name: /show 1 commitment/i }).click();
+    const line = resolved.getByTestId("commitment-row").filter({ hasText: "Left open at resolve" });
     await expect(line.getByRole("button", { name: "Closed with the issue" })).toBeVisible({ timeout: 30_000 });
     await expect(line.getByRole("button", { name: "Closed with the issue" })).toBeDisabled();
   });
