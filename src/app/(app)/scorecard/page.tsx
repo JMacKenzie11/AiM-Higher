@@ -398,7 +398,10 @@ function evidenceLines(
       ];
     case "execution":
       return [
-        `${n("followThroughPct")}% follow-through (kept ÷ resolved) over the last ${n("windowDays")} days`,
+        // Not Follow-Through Rate: work done on time or late, over kept
+        // and missed. The breakdown key keeps its old name because
+        // stored snapshots carry it.
+        `${n("followThroughPct")}% of commitments done, on time or late (kept ÷ kept and missed), over the last ${n("windowDays")} days`,
         `${n("openCount")} commitments open`,
         `${n("agingCount")} open more than 14 days past due`,
       ];

@@ -8,6 +8,9 @@ import {
 } from "@/lib/maturity/service";
 import type { FacilitationReview } from "@/lib/leadership/facilitation/types";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
+import { loadCommitmentFacts } from "@/lib/facts/commitments";
+import { addDays, thisFriday, todayInTimezone } from "@/lib/dates";
+import { FTR_WEEKS, ftrEarliestWeek, ftrNowAndThen } from "./derive";
 
 // Guide HQ attention queue. Computes, for a caseload of companies,
 // which ones deserve the guide's focus this week and why. Each
@@ -23,7 +26,6 @@ import { getCurrentInstanceConfig } from "@/lib/instances/current";
 export const FTR_THRESHOLD = 60;
 export const FACILITATION_LOW_THRESHOLD = 5;
 export const PRIORITY_OVERDUE_DAYS = 14;
-export const FTR_WINDOW_DAYS = 30;
 
 export type AttentionTrigger =
   | {
@@ -85,14 +87,6 @@ export function reasonPhrase(trigger: AttentionTrigger): string {
   }
 }
 
-type CommitmentRow = {
-  company_id: string;
-  status: string;
-  completed_at: string | null;
-  deleted_at: string | null;
-  parked_at: string | null;
-};
-
 type PriorityRow = {
   company_id: string;
   due_date: string | null;
@@ -125,27 +119,18 @@ export async function computeAttentionForCompanies(
 
   const now = Date.now();
   const DAY = 24 * 60 * 60 * 1000;
-  const ftrPriorWindowStart = new Date(
-    now - 2 * FTR_WINDOW_DAYS * DAY
-  ).toISOString();
   const priorityCutoff = new Date(now - PRIORITY_OVERDUE_DAYS * DAY)
     .toISOString()
     .slice(0, 10);
 
   const [
     { data: companies },
-    { data: commitmentRows },
     { data: openQuarters },
     { data: meetings },
     { data: aliases },
     { data: unrouted },
   ] = await Promise.all([
-    supabase.from("companies").select("id, name").in("id", companyIds),
-    supabase
-      .from("commitments")
-      .select("company_id, status, completed_at, deleted_at, parked_at")
-      .in("company_id", companyIds)
-      .gte("completed_at", ftrPriorWindowStart),
+    supabase.from("companies").select("id, name, timezone").in("id", companyIds),
     supabase
       .from("quarters")
       .select("id, company_id")
@@ -179,40 +164,29 @@ export async function computeAttentionForCompanies(
   );
 
   // ---- FTR now vs prior window ----
-  const ftrNow = new Map<
-    string,
-    { kept_on_time: number; kept_late: number; missed: number }
-  >();
-  const ftrPrior = new Map<
-    string,
-    { kept_on_time: number; kept_late: number; missed: number }
-  >();
-  for (const c of (commitmentRows ?? []) as CommitmentRow[]) {
-    if (c.deleted_at || c.parked_at) continue;
-    if (!c.completed_at) continue;
-    if (c.status === "open") continue;
-    const compTs = new Date(c.completed_at).getTime();
-    const bucket = compTs >= now - FTR_WINDOW_DAYS * DAY ? ftrNow : ftrPrior;
-    const stats = bucket.get(c.company_id) ?? {
-      kept_on_time: 0,
-      kept_late: 0,
-      missed: 0,
-    };
-    if (c.status === "kept_on_time") stats.kept_on_time += 1;
-    else if (c.status === "kept_late") stats.kept_late += 1;
-    else if (c.status === "missed") stats.missed += 1;
-    bucket.set(c.company_id, stats);
-  }
-  const ftrPct = (
-    s:
-      | { kept_on_time: number; kept_late: number; missed: number }
-      | undefined
-  ): number | null => {
-    if (!s) return null;
-    const denom = s.kept_on_time + s.kept_late + s.missed;
-    if (denom === 0) return null;
-    return Math.round((s.kept_on_time / denom) * 100);
-  };
+  // The product's figure (lib/facts), as on the companies table: the
+  // four weeks ending this Friday against the four before. It was on
+  // time ÷ resolved by completion time, so overdue open commitments
+  // never counted and a company behind on everything could stay
+  // above the threshold.
+  const tzById = new Map(
+    ((companies ?? []) as Array<{ id: string; timezone: string | null }>).map(
+      (c) => [c.id, c.timezone ?? "America/Anchorage"] as const
+    )
+  );
+  const ftrByCompany = new Map(
+    await Promise.all(
+      companyIds.map(async (cid) => {
+        const tz = tzById.get(cid) ?? "America/Anchorage";
+        const fri = thisFriday(tz);
+        const rows = await loadCommitmentFacts(supabase, {
+          companyId: cid,
+          window: { from: ftrEarliestWeek(addDays(fri, -7 * FTR_WEEKS)), to: fri },
+        });
+        return [cid, ftrNowAndThen(rows, fri, todayInTimezone(tz).iso)] as const;
+      })
+    )
+  );
 
   // ---- Priorities more than N days past due, in open quarter ----
   const openQuarterIds = ((openQuarters ?? []) as Array<{ id: string }>).map(
@@ -352,8 +326,8 @@ export async function computeAttentionForCompanies(
       });
     }
 
-    const ftrNowPct = ftrPct(ftrNow.get(cid));
-    const ftrPriorPct = ftrPct(ftrPrior.get(cid));
+    const ftrNowPct = ftrByCompany.get(cid)?.now ?? null;
+    const ftrPriorPct = ftrByCompany.get(cid)?.then ?? null;
     if (ftrNowPct !== null && ftrNowPct < FTR_THRESHOLD) {
       triggers.push({
         kind: "ftr_low",

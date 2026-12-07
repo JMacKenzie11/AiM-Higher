@@ -1,3 +1,4 @@
+import { addDays, thisFriday } from "@/lib/dates";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 // Attention-queue trigger tests. One test per condition per the DoD:
@@ -123,10 +124,20 @@ vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: async () => mocks.supabase,
 }));
 
+// The follow-through rows come from the facts layer (lib/facts); its
+// loader is tested there. The rule and the windows stay real here.
+vi.mock("@/lib/facts/commitments", () => ({
+  loadCommitmentFacts: async () => (await mocks.commitmentsResult()).data,
+}));
+
 vi.mock("@/lib/maturity/service", () => ({
   loadCompanyScorecardScores: mocks.loadCompanyScorecardScores,
   loadLatestOverallSnapshots: mocks.loadLatestOverallSnapshots,
 }));
+
+function fact(week_ending: string, status: string, due_date: string | null = week_ending) {
+  return { status, due_date, week_ending, owner_id: null, occurrence: false };
+}
 
 // A discipline score for the fixtures below. The trigger reads these
 // rows, not the rolled-up overall.
@@ -251,26 +262,11 @@ describe("computeAttentionForCompanies — per-trigger", () => {
     expect(await computeAttentionForCompanies(["co_1"])).toEqual([]);
   });
 
-  it("ftr_low fires when 30d follow-through < threshold", async () => {
-    // Recent-window rows: 1 kept-on-time, 3 missed → 25% < 60%.
-    const now = new Date().toISOString();
+  it("ftr_low fires when follow-through over the last four weeks < threshold", async () => {
+    // This week: 1 kept on time, 3 missed → 25% < 60%.
+    const fri = thisFriday("America/Anchorage");
     mocks.commitmentsResult.mockResolvedValueOnce({
-      data: [
-        {
-          company_id: "co_1",
-          status: "kept_on_time",
-          completed_at: now,
-          deleted_at: null,
-          parked_at: null,
-        },
-        ...Array.from({ length: 3 }, () => ({
-          company_id: "co_1",
-          status: "missed",
-          completed_at: now,
-          deleted_at: null,
-          parked_at: null,
-        })),
-      ],
+      data: [fact(fri, "kept_on_time"), ...Array.from({ length: 3 }, () => fact(fri, "missed"))],
     });
     const { computeAttentionForCompanies, FTR_THRESHOLD } = await import(
       "./attention"
@@ -283,44 +279,36 @@ describe("computeAttentionForCompanies — per-trigger", () => {
     });
   });
 
-  it("ftr_declining fires when newer window is below older window (but neither below threshold)", async () => {
-    // Older window: 8 kept-on-time, 2 missed → 80%
-    // Newer window: 7 kept-on-time, 3 missed → 70%
-    // Both above the 60% floor, but the trend is down.
-    const now = Date.now();
-    const nowIso = new Date(now - 5 * 24 * 60 * 60 * 1000).toISOString();
-    const oldIso = new Date(now - 45 * 24 * 60 * 60 * 1000).toISOString();
-    const rows = [
-      ...Array.from({ length: 7 }, () => ({
-        company_id: "co_1",
-        status: "kept_on_time",
-        completed_at: nowIso,
-        deleted_at: null,
-        parked_at: null,
-      })),
-      ...Array.from({ length: 3 }, () => ({
-        company_id: "co_1",
-        status: "missed",
-        completed_at: nowIso,
-        deleted_at: null,
-        parked_at: null,
-      })),
-      ...Array.from({ length: 8 }, () => ({
-        company_id: "co_1",
-        status: "kept_on_time",
-        completed_at: oldIso,
-        deleted_at: null,
-        parked_at: null,
-      })),
-      ...Array.from({ length: 2 }, () => ({
-        company_id: "co_1",
-        status: "missed",
-        completed_at: oldIso,
-        deleted_at: null,
-        parked_at: null,
-      })),
-    ];
-    mocks.commitmentsResult.mockResolvedValueOnce({ data: rows });
+  it("ftr_low fires on overdue open commitments, which the old rule could not see", async () => {
+    // 1 kept on time and 3 still open past their due date: 25%. By
+    // completion time this read 100% and raised nothing.
+    const fri = thisFriday("America/Anchorage");
+    const lastWeek = addDays(fri, -7);
+    mocks.commitmentsResult.mockResolvedValueOnce({
+      data: [
+        fact(lastWeek, "kept_on_time"),
+        ...Array.from({ length: 3 }, () => fact(lastWeek, "open", addDays(lastWeek, -2))),
+      ],
+    });
+    const { computeAttentionForCompanies } = await import("./attention");
+    const rows = await computeAttentionForCompanies(["co_1"]);
+    expect(rows[0].triggers[0]).toMatchObject({ kind: "ftr_low", rate: 25 });
+  });
+
+  it("ftr_declining fires when the last four weeks are below the four before (but neither below threshold)", async () => {
+    // Four weeks before: 8 kept on time, 2 missed → 80%
+    // Last four weeks: 7 kept on time, 3 missed → 70%
+    const fri = thisFriday("America/Anchorage");
+    const recent = addDays(fri, -7);
+    const older = addDays(fri, -35);
+    mocks.commitmentsResult.mockResolvedValueOnce({
+      data: [
+        ...Array.from({ length: 7 }, () => fact(recent, "kept_on_time")),
+        ...Array.from({ length: 3 }, () => fact(recent, "missed")),
+        ...Array.from({ length: 8 }, () => fact(older, "kept_on_time")),
+        ...Array.from({ length: 2 }, () => fact(older, "missed")),
+      ],
+    });
     const { computeAttentionForCompanies } = await import("./attention");
     const result = await computeAttentionForCompanies(["co_1"]);
     expect(result[0].triggers[0]).toEqual({

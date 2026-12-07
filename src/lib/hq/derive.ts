@@ -1,3 +1,5 @@
+import { addDays, fridayOf } from "@/lib/dates";
+import { summarizeFollowThrough } from "@/lib/commitments/follow-through";
 import type { AttentionTrigger } from "./attention";
 
 // COACH HQ'S DERIVATIONS, PURE. Every number and sentence on the two
@@ -7,51 +9,66 @@ import type { AttentionTrigger } from "./attention";
 export const DAY_MS = 24 * 60 * 60 * 1000;
 // "Compared with four weeks ago" on the companies table.
 export const COMPARE_DAYS = 28;
-// The same 30-day window the attention queue and the rollup use.
-export const FTR_WINDOW_DAYS = 30;
 // A coaching call older than this reads amber on the companies table.
 export const CALL_STALE_DAYS = 14;
 
-// ---- Follow-Through Rate over a window ------------------------------
+// ---- Follow-Through Rate over recent weeks ---------------------------
 
-export type FtrRow = {
-  status: string;
-  completed_at: string | null;
-  deleted_at: string | null;
-  parked_at: string | null;
-};
+// Coach HQ's follow-through is the product's figure (the rule in
+// lib/commitments/follow-through.ts, the rows from lib/facts), over the
+// four whole weeks ending on a Friday. It was its own: on time ÷
+// resolved, by completion time over 30 days, so overdue open
+// commitments and recurring weeks never counted, and a company falling
+// behind on everything could read well here and never trip the
+// "follow-through low" alert. Whole weeks by week_ending, because that
+// is the field both commitments and recurring weeks carry, and so "now"
+// and "four weeks ago" never overlap.
+export const FTR_WEEKS = 4;
 
-// Coach HQ's Follow-Through Rate: of the commitments resolved inside
-// the window, the share kept on time. The same rule the rollup and the
-// attention queue have always used, so the table, the queue and the
-// "four weeks ago" figure agree with each other. Null when nothing was
-// resolved in the window.
-export function ftrInWindow(rows: readonly FtrRow[], startMs: number, endMs: number): number | null {
-  let onTime = 0;
-  let total = 0;
-  for (const r of rows) {
-    if (r.deleted_at || r.parked_at || !r.completed_at || r.status === "open") continue;
-    const at = Date.parse(r.completed_at);
-    if (!(at >= startMs && at < endMs)) continue;
-    if (r.status === "kept_on_time") onTime += 1;
-    else if (r.status !== "kept_late" && r.status !== "missed") continue;
-    total += 1;
-  }
-  return total === 0 ? null : Math.round((onTime / total) * 100);
+export type FtrFact = { status: string; due_date: string | null; week_ending: string };
+
+export function ftrWeeks(
+  rows: readonly FtrFact[],
+  endFriday: string,
+  todayIso: string,
+  weeks = FTR_WEEKS
+): number | null {
+  const from = addDays(endFriday, -7 * (weeks - 1));
+  return summarizeFollowThrough(
+    rows.filter((r) => r.week_ending >= from && r.week_ending <= endFriday),
+    todayIso
+  ).rate;
 }
 
-// The rate now, and the rate as it stood `daysBack` days ago, each over
-// a 30-day window.
+// The four weeks ending this Friday, and the four weeks before those.
 export function ftrNowAndThen(
-  rows: readonly FtrRow[],
-  nowMs: number,
-  daysBack = COMPARE_DAYS
+  rows: readonly FtrFact[],
+  thisFri: string,
+  todayIso: string
 ): { now: number | null; then: number | null } {
-  const thenEnd = nowMs - daysBack * DAY_MS;
   return {
-    now: ftrInWindow(rows, nowMs - FTR_WINDOW_DAYS * DAY_MS, nowMs + 1),
-    then: ftrInWindow(rows, thenEnd - FTR_WINDOW_DAYS * DAY_MS, thenEnd),
+    now: ftrWeeks(rows, thisFri, todayIso),
+    then: ftrWeeks(rows, addDays(thisFri, -7 * FTR_WEEKS), todayIso),
   };
+}
+
+// The Friday of the week an instant fell in, in the company's own
+// timezone. A coaching call on a Friday evening west of UTC is already
+// Saturday in UTC, and would be compared against the wrong week
+// (review on #722).
+export function fridayOfInstant(instantIso: string, timeZone: string): string {
+  const local = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(instantIso));
+  return fridayOf(local);
+}
+
+// The first week_ending any of the above reads, for a loader's window.
+export function ftrEarliestWeek(endFriday: string): string {
+  return addDays(endFriday, -7 * (FTR_WEEKS - 1));
 }
 
 // ---- Change since then ----------------------------------------------

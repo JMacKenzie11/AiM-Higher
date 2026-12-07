@@ -43,7 +43,7 @@ Eight disciplines, each out of 10:
 - **Foundation:** a purpose statement, a vision, at least three core values and at least three differentiators on the One-Page Plan. 2.5 points each. It only checks they're filled in, so there's no trend arrow.
 - **Functional Chart:** every function has a Lead and at least one critical success factor. No trend arrow either.
 - **Strategic plan:** an open quarter with focus areas and quarterly priorities in it, plus how well goals and priorities close by their due dates. Goals are optional, so a plan without them isn't marked down. A new plan with nothing past due gets full credit for closing on time.
-- **Execution:** your follow-through on commitments over the last 30 days, less a penalty for commitments still open more than 14 days past due. Deleted and parked commitments don't count.
+- **Execution:** the share of commitments done over the last 30 days, on time or late, out of those done or missed, less a penalty for commitments still open more than 14 days past due. Deleted and parked commitments don't count. This is not your Follow-Through Rate, which counts only commitments kept on time.
 - **Success tracking:** every measure has a target and has a value logged in the last 7 days.
 - **Weekly leadership meeting:** a meeting happens most weeks (out of the last 8), and the facilitation reviews are good.
 - **Solution seeking:** how well the team works issues through the AiMS 4Ws (What, Want, Way, Who by when) over the last 8 weeks. It isn't scored until issues come up.

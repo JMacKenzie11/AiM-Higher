@@ -2,18 +2,19 @@ import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
+import { loadCommitmentFacts } from "@/lib/facts/commitments";
+import { thisFriday, todayInTimezone } from "@/lib/dates";
 import { attendeesFromSummary } from "@/lib/transcripts/attendees";
 import {
-  DAY_MS,
-  FTR_WINDOW_DAYS,
+  ftrEarliestWeek,
+  fridayOfInstant,
   followThroughLine,
-  ftrInWindow,
+  ftrWeeks,
   leftOffLines,
   oneSentenceSummary,
   overdueSince,
   sectionBody,
   sinceDate,
-  type FtrRow,
   type PriorityLite,
 } from "./derive";
 import { loadFacilitationScores } from "./service";
@@ -149,14 +150,25 @@ export async function loadSessionCard(company: { id: string; name: string }): Pr
 
   const since = sinceDate(call?.created_at ?? null, nowMs);
   const sinceMs = Date.parse(since.iso);
-  const ftrFrom = new Date(Math.min(sinceMs, nowMs) - FTR_WINDOW_DAYS * DAY_MS).toISOString();
+  // Follow-through from the facts layer: the four weeks up to the
+  // call's week, and the four weeks ending this Friday.
+  const { data: tzRow } = await db
+    .from("companies")
+    .select("timezone")
+    .eq("id", company.id)
+    .maybeSingle<{ timezone: string | null }>();
+  const tz = tzRow?.timezone ?? "America/Anchorage";
+  const fri = thisFriday(tz);
+  // The call's date in the company's timezone, not UTC: a call on a
+  // Friday evening west of UTC is still that Friday's week there
+  // (review on #722).
+  const thenFri = fridayOfInstant(new Date(Math.min(sinceMs, nowMs)).toISOString(), tz);
 
-  const [{ data: commitments }, { data: quarter }, { data: meetings }, { count: issueCount }] = await Promise.all([
-    db
-      .from("commitments")
-      .select("status, completed_at, deleted_at, parked_at")
-      .eq("company_id", company.id)
-      .gte("completed_at", ftrFrom),
+  const [ftrFacts, { data: quarter }, { data: meetings }, { count: issueCount }] = await Promise.all([
+    loadCommitmentFacts(db, {
+      companyId: company.id,
+      window: { from: ftrEarliestWeek(thenFri < fri ? thenFri : fri), to: fri },
+    }),
     db
       .from("quarters")
       .select("id")
@@ -182,9 +194,9 @@ export async function loadSessionCard(company: { id: string; name: string }): Pr
       .gte("created_at", since.iso),
   ]);
 
-  const ftrRows = (commitments ?? []) as FtrRow[];
-  const ftrThen = ftrInWindow(ftrRows, sinceMs - FTR_WINDOW_DAYS * DAY_MS, sinceMs);
-  const ftrNow = ftrInWindow(ftrRows, nowMs - FTR_WINDOW_DAYS * DAY_MS, nowMs + 1);
+  const ftrToday = todayInTimezone(tz).iso;
+  const ftrThen = ftrWeeks(ftrFacts, thenFri, ftrToday);
+  const ftrNow = ftrWeeks(ftrFacts, fri, ftrToday);
 
   let overdue: SessionCard["overdue"] = [];
   if (quarter) {

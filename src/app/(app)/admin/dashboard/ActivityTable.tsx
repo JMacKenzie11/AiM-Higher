@@ -17,7 +17,7 @@ type SortKey =
   | "conversations7d"
   | "conversations30d"
   | "practicesStarted30d"
-  | "keepRate30d";
+  | "followThrough4w";
 
 type SortDir = "asc" | "desc";
 
@@ -50,8 +50,8 @@ const HEADERS: Array<{
     align: "right",
   },
   {
-    key: "keepRate30d",
-    label: "Keep rate",
+    key: "followThrough4w",
+    label: "Follow-through",
     numeric: true,
     align: "right",
   },
@@ -154,9 +154,9 @@ export function ActivityTable({ rows }: { rows: CompanyActivityRow[] }) {
                 <td className={styles.tdRight}>{r.conversations30d}</td>
                 <td className={styles.tdRight}>{r.practicesStarted30d}</td>
                 <td className={styles.tdRight}>
-                  {r.keepRate30d === null
+                  {r.followThrough4w === null
                     ? "—"
-                    : `${Math.round(r.keepRate30d)}%`}
+                    : `${r.followThrough4w}%`}
                 </td>
               </tr>
             ))

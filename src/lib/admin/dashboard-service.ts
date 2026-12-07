@@ -17,6 +17,9 @@
 
 import "server-only";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { loadCommitmentFacts } from "@/lib/facts/commitments";
+import { thisFriday, todayInTimezone } from "@/lib/dates";
+import { ftrEarliestWeek, ftrWeeks } from "@/lib/hq/derive";
 import { listAgentsIncludingArchived } from "@/lib/practices/resolve";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 
@@ -127,7 +130,11 @@ export type CompanyActivityRow = {
   conversations30d: number;
   practicesStarted30d: number;
   costUsdCents30d: number;
-  keepRate30d: number | null;
+  // Follow-through over the four weeks ending this Friday: the product's
+  // figure (lib/facts), as on Coach HQ. It was "keep rate", kept on
+  // time or late ÷ resolved, deleted and parked rows included, under
+  // the at-risk label "Follow-Through Rate".
+  followThrough4w: number | null;
 };
 
 export async function getCompanyActivity(): Promise<CompanyActivityRow[]> {
@@ -139,8 +146,8 @@ export async function getCompanyActivity(): Promise<CompanyActivityRow[]> {
   // low-traffic and we want to see raw rows for the distinct-user
   // counts. Parallelising keeps the wall time to whichever query is
   // slowest.
-  const [companiesRes, msgs30, convos30, costs30, commits30] = await Promise.all([
-    admin.from("companies").select("id, name").is("deleted_at", null),
+  const [companiesRes, msgs30, convos30, costs30] = await Promise.all([
+    admin.from("companies").select("id, name, timezone").is("deleted_at", null),
     admin
       .from("coaching_messages")
       .select("created_by, created_at, coaching_conversations!inner(company_id)")
@@ -161,14 +168,6 @@ export async function getCompanyActivity(): Promise<CompanyActivityRow[]> {
       .from("coach_token_usage")
       .select("company_id, cost_usd_cents")
       .gte("created_at", since30),
-    admin
-      .from("commitments")
-      .select("company_id, status")
-      .gte("week_ending", new Date(Date.now() - 30 * DAY_MS).toISOString().slice(0, 10))
-      // Both kept statuses; "kept" alone has matched nothing since
-      // migration 0139, which pinned every company's keep-rate on the
-      // platform admin dashboard to 0.
-      .in("status", ["kept_on_time", "kept_late", "missed"]),
   ]);
 
   type MsgRow = {
@@ -188,13 +187,25 @@ export async function getCompanyActivity(): Promise<CompanyActivityRow[]> {
   const convoRows = (convos30.data ?? []) as ConvoRow[];
   type CostRow = { company_id: string | null; cost_usd_cents: number };
   const costRows = (costs30.data ?? []) as CostRow[];
-  type CommitRow = { company_id: string; status: string };
-  const commitRows = (commits30.data ?? []) as CommitRow[];
-
   const companies = (companiesRes.data ?? []) as Array<{
     id: string;
     name: string;
+    timezone: string | null;
   }>;
+
+  const followThrough = new Map(
+    await Promise.all(
+      companies.map(async (c) => {
+        const tz = c.timezone ?? "America/Anchorage";
+        const fri = thisFriday(tz);
+        const rows = await loadCommitmentFacts(admin, {
+          companyId: c.id,
+          window: { from: ftrEarliestWeek(fri), to: fri },
+        });
+        return [c.id, ftrWeeks(rows, fri, todayInTimezone(tz).iso)] as const;
+      })
+    )
+  );
 
   // Bucket everything by company id.
   const users7 = new Map<string, Set<string>>();
@@ -239,22 +250,8 @@ export async function getCompanyActivity(): Promise<CompanyActivityRow[]> {
     cost30.set(c.company_id, (cost30.get(c.company_id) ?? 0) + c.cost_usd_cents);
   }
 
-  const commitTotals = new Map<string, { kept: number; missed: number }>();
-  for (const c of commitRows) {
-    if (!commitTotals.has(c.company_id)) {
-      commitTotals.set(c.company_id, { kept: 0, missed: 0 });
-    }
-    const rec = commitTotals.get(c.company_id)!;
-    if (c.status === "kept_on_time" || c.status === "kept_late") {
-      rec.kept += 1;
-    }
-    else if (c.status === "missed") rec.missed += 1;
-  }
-
   return companies
     .map<CompanyActivityRow>((c) => {
-      const totals = commitTotals.get(c.id);
-      const denom = totals ? totals.kept + totals.missed : 0;
       return {
         companyId: c.id,
         companyName: c.name,
@@ -265,7 +262,7 @@ export async function getCompanyActivity(): Promise<CompanyActivityRow[]> {
         conversations30d: convos30Count.get(c.id) ?? 0,
         practicesStarted30d: practicesStarted.get(c.id) ?? 0,
         costUsdCents30d: cost30.get(c.id) ?? 0,
-        keepRate30d: denom > 0 ? (totals!.kept / denom) * 100 : null,
+        followThrough4w: followThrough.get(c.id) ?? null,
       };
     })
     .sort((a, b) => (b.conversations30d - a.conversations30d));
@@ -289,7 +286,7 @@ export type AtRiskCompany = {
 //   - No coach conversations in 14+ days
 //   - Zero coach conversations this week AND ≥4 in the last 30
 //     (steep drop)
-//   - Follow-Through Rate below 40% over the last 30 days
+//   - Follow-Through Rate below 40% over the last four weeks
 export function computeAtRisk(
   rows: CompanyActivityRow[]
 ): AtRiskCompany[] {
@@ -309,9 +306,9 @@ export function computeAtRisk(
     if (r.conversations7d === 0 && r.conversations30d >= 4) {
       reasons.push("Coach conversations dropped to zero this week");
     }
-    if (r.keepRate30d !== null && r.keepRate30d < 40) {
+    if (r.followThrough4w !== null && r.followThrough4w < 40) {
       reasons.push(
-        `Follow-Through Rate ${Math.round(r.keepRate30d)}% (below 40%)`
+        `Follow-Through Rate ${r.followThrough4w}% over the last four weeks (below 40%)`
       );
     }
     if (reasons.length > 0) {
