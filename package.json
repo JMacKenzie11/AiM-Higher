@@ -40,6 +40,7 @@
     "eval:aimee": "tsx --tsconfig scripts/tsconfig.json scripts/aimee-first-reply-eval.mts",
     "how-to:build": "NEXT_PUBLIC_UI_SIMPLIFY=all NEXT_DIST_DIR=.next-howto NODE_OPTIONS='--max-old-space-size=6144' next build",
     "how-to:serve": "NEXT_PUBLIC_UI_SIMPLIFY=all NEXT_DIST_DIR=.next-howto next start -p 3200",
+    "how-to:dev": "NEXT_PUBLIC_UI_SIMPLIFY=all next dev -p 3200",
     "how-to:record": "tsx --tsconfig scripts/tsconfig.json scripts/how-to/record.mts",
     "how-to:publish": "tsx --tsconfig scripts/tsconfig.json scripts/how-to/publish.mts",
     "how-to:stale": "tsx --tsconfig scripts/tsconfig.json scripts/how-to/stale.mts",

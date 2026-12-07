@@ -1,6 +1,8 @@
 // RECORD A HOW-TO VIDEO, SILENT (Jason, 2026-12-07).
 //
 //   npm run how-to:build && npm run how-to:serve   (the dev clone, every UI switch on as in production)
+//   npm run how-to:dev                             (the same on next dev, for a task whose save
+//                                                   needs the page to refresh: docs/e2e.md)
 //   npm run how-to:record -- <task_key> [outDir]
 //
 // Plays one script from tasks.ts on the dev copy of Meridian
@@ -103,6 +105,10 @@ const CURSOR = `
       "background:rgba(206,220,0,.85);border:2px solid #1f3352;box-shadow:0 2px 8px rgba(31,51,82,.35);" +
       "pointer-events:none;z-index:2147483647;transition:transform .12s ease;";
     document.documentElement.appendChild(c);
+    // Next's dev badge, when recording on next dev (how-to:dev).
+    const hide = document.createElement("style");
+    hide.textContent = "nextjs-portal{display:none!important}";
+    document.documentElement.appendChild(hide);
     addEventListener("mousemove", (e) => { c.style.left = e.clientX + "px"; c.style.top = e.clientY + "px"; }, true);
     addEventListener("mousedown", () => { c.style.transform = "scale(.7)"; }, true);
     addEventListener("mouseup", () => { c.style.transform = "scale(1)"; }, true);
