@@ -58,6 +58,12 @@
      `right: 0` was pushed off the screen by it. */
   --page-gutter: var(--space-6);
   padding: var(--space-6) var(--page-gutter);
+  /* Room under the last thing on the page for Aimee's pill (2026-12-07)
+     and the example above it: the pill is fixed 20px from the bottom
+     and 56px tall, the example sits 92px up and can wrap to two lines
+     (up to about 142px). Scrolled to the end, nothing is left under
+     either. On a phone there is no example, so less room (below). */
+  padding-bottom: 160px;
 }
 
 @media (max-width: 768px) {
@@ -71,6 +77,7 @@
   .main {
     --page-gutter: var(--space-4);
     padding: var(--space-5) var(--page-gutter);
+    padding-bottom: 112px;
   }
 }
 
