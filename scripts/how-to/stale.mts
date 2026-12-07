@@ -32,7 +32,7 @@ for (const t of TASKS) {
   if (!l) state = "never recorded";
   else if (!l.recorded_from) state = "recorded (commit unknown)";
   else {
-    const changed = execSync(`git diff --name-only ${l.recorded_from} HEAD -- "docs/help/${t.help}.md" "${appDir}" scripts/how-to/tasks.ts`)
+    const changed = execSync(`git diff --name-only ${l.recorded_from} HEAD -- "docs/help/${t.help}.md" "${appDir}" ${t.watch.map((w) => `"${w}"`).join(" ")} scripts/how-to/tasks.ts`)
       .toString()
       .trim();
     state = changed ? `BEHIND: changed since ${l.recorded_from}: ${changed.split("\n").join(", ")}` : "current";

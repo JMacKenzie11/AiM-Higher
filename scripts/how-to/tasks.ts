@@ -44,6 +44,9 @@ export type Task = {
   as: "team_member" | "company_admin"; // whose screen it's recorded on
   match: string[]; // what a person might ask
   help: string; // the help page it follows
+  // Code shared with other pages that the video shows (stale.mts): a
+  // change there puts the video behind as surely as one in the page.
+  watch: string[];
   setup?: (c: Omit<Ctx, "say" | "click" | "type" | "pause" | "page">) => Promise<Record<string, string>>;
   play: (c: Ctx, made: Record<string, string>) => Promise<void>;
   cleanup: (c: Omit<Ctx, "say" | "click" | "type" | "pause" | "page">, made: Record<string, string>, startedAt: string) => Promise<void>;
@@ -75,6 +78,10 @@ async function removeCommitments(c: Omit<Ctx, "say" | "click" | "type" | "pause"
   if (live.length) await c.db.from("commitments").delete().in("id", live);
 }
 
+// What every Commitments video shows besides its page: the work drawer
+// that adds one, and the actions that save the changes.
+const COMMITMENT_CODE = ["src/components/work-drawer", "src/lib/commitments", "src/lib/ui/simplify.ts"];
+
 export const TASKS: Task[] = [
   {
     key: "commitments.add",
@@ -84,6 +91,7 @@ export const TASKS: Task[] = [
     as: "team_member",
     match: ["add a commitment", "new commitment", "create a commitment", "make a commitment", "log a commitment"],
     help: "commitments",
+    watch: COMMITMENT_CODE,
     play: async ({ page, say, click, type, friday }) => {
       await say("Here's how to add a commitment. On the Commitments page, press Add a commitment, at the top right.", async () => {
         await click(page.getByRole("button", { name: "Add a commitment" }).first());
@@ -124,6 +132,7 @@ export const TASKS: Task[] = [
     as: "team_member",
     match: ["close out a commitment", "mark a commitment kept", "mark kept", "complete a commitment", "mark a commitment done", "finish a commitment"],
     help: "commitments",
+    watch: COMMITMENT_CODE,
     setup: async (c) => ({ id: await openCommitment(c, "Confirm the crane booking for the Kuna pour", c.friday) }),
     play: async ({ page, say, click }) => {
       const r = row(page, "Confirm the crane booking");
@@ -148,6 +157,7 @@ export const TASKS: Task[] = [
     as: "team_member",
     match: ["reschedule a commitment", "move a commitment", "change the due date", "hand off a commitment", "reassign a commitment", "give a commitment to someone else", "park a commitment"],
     help: "commitments",
+    watch: COMMITMENT_CODE,
     // NOT RECORDED YET (2026-12-07): on the dev clone the Reschedule
     // save's response is aborted and the row stays on "Saving…" until a
     // reload. Recorded once that is understood, not around it.

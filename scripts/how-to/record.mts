@@ -43,7 +43,12 @@ const SIZE = { width: 1280, height: 720 };
 const url = process.env.LOCAL_INSTANCE_SUPABASE_URL!;
 const serviceKey = process.env.LOCAL_INSTANCE_SUPABASE_SERVICE_KEY!;
 if (!url || !serviceKey) throw new Error("LOCAL_INSTANCE_SUPABASE_URL and _SERVICE_KEY are needed.");
-if (process.env.PROD_SUPABASE_URL && url === process.env.PROD_SUPABASE_URL) throw new Error("Refusing: LOCAL_INSTANCE points at production.");
+// Refuse production, compared by host so a trailing slash or a path
+// cannot slip past, and refuse when production's URL is not known at
+// all: this sets a real person's password.
+const prodUrl = process.env.PROD_SUPABASE_URL;
+if (!prodUrl) throw new Error("Refusing: PROD_SUPABASE_URL is not set, so production cannot be ruled out.");
+if (new URL(url).host === new URL(prodUrl).host) throw new Error("Refusing: LOCAL_INSTANCE points at production.");
 const db = createClient(url, serviceKey, { auth: { persistSession: false } });
 
 // ---- Who records it -----------------------------------------------------
