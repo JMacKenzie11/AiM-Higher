@@ -20,6 +20,24 @@ import { panelGreeting, suggestionsFor } from "@/lib/aimee/suggestions";
 import type { AimeeAsk } from "@/lib/aimee/ask";
 import styles from "./AimeeLauncher.module.css";
 
+// The panel conversation this tab is in. Session storage, so it lasts
+// as long as the tab: a reload carries on, a new visit starts fresh.
+const PANEL_CONVERSATION_KEY = "aimee:panel:conversation";
+function storedPanelConversation(): string | null {
+  try {
+    return window.sessionStorage.getItem(PANEL_CONVERSATION_KEY);
+  } catch {
+    return null;
+  }
+}
+function storePanelConversation(id: string) {
+  try {
+    window.sessionStorage.setItem(PANEL_CONVERSATION_KEY, id);
+  } catch {
+    // Storage off: the next visit, or a reload, starts fresh.
+  }
+}
+
 // THE CONVERSATION IN AIMEE'S PANEL (Steps 3 and 5).
 //
 // Loaded the first time the panel opens, not with the page: the page
@@ -28,8 +46,11 @@ import styles from "./AimeeLauncher.module.css";
 // closing and reopening, or moving to another page, keeps the thread
 // and any reply still arriving.
 //
-// It reopens the person's last conversation started in the panel
-// (lib/aimee/panel-actions.ts), and "New conversation" starts another.
+// A new visit opens a new conversation; within a visit (this browser
+// tab: a reload, or the panel closed and opened again) it carries on
+// with the one the person was in (lib/aimee/panel-open.ts). "New
+// conversation" starts another. When there are earlier conversations,
+// a link at the top goes to the Aimee page, where they are kept.
 // A conversation started here never writes coach memory.
 //
 // "For you" (Step 5): Aimee's invitations to debrief a meeting, and
@@ -109,7 +130,7 @@ export function AimeePanelChat({
     if (!active || loaded.current) return;
     loaded.current = true;
     setState({ kind: "loading" });
-    openPanelChatAction()
+    openPanelChatAction(storedPanelConversation())
       .then(show)
       .catch(() => {
         loaded.current = false;
@@ -123,7 +144,8 @@ export function AimeePanelChat({
   }, [ready, active, focusOnLoad, composerRef]);
 
   const startNew = () => run(newPanelChatAction, "A new conversation could not be started. Try again.");
-  const backToPanel = () => run(openPanelChatAction, "Your conversation could not be opened. Try again.");
+  const backToPanel = () =>
+    run(() => openPanelChatAction(storedPanelConversation()), "Your conversation could not be opened. Try again.");
   // A guided session started from Aimee's offer opens here, beside the
   // page, with "Your conversation" to come back.
   const openSession = (id: string) =>
@@ -158,6 +180,16 @@ export function AimeePanelChat({
 
   const chat = state.kind === "ready" ? state.chat : null;
   const isPanelConversation = chat?.conversation.origin === "panel";
+  // Only the person's own: a chat someone shared from their panel is
+  // origin "panel" too, and must not become the one this tab carries on.
+  const panelConversationId =
+    isPanelConversation && chat?.access === "owner" && chat.conversation.created_by === chat.currentUserId
+      ? chat.conversation.id
+      : undefined;
+  useEffect(() => {
+    if (panelConversationId) storePanelConversation(panelConversationId);
+  }, [panelConversationId]);
+  const showEarlier = Boolean(isPanelConversation && chat?.earlierConversations);
 
   // The page's question, handed to the conversation once it is one it
   // can go into. `delivered` is what ChatView acts on.
@@ -228,8 +260,9 @@ export function AimeePanelChat({
       {/* The bar: a debrief's or shared chat's label and the way back,
           and "New conversation" once something has been said. While the
           panel's own conversation is empty it is already a new one, so
-          there is nothing to show (Jason, 2026-09-29). */}
-      {(chat && !isPanelConversation) || hasTurns ? (
+          there is nothing to show (Jason, 2026-09-29), except the link
+          to earlier conversations when there are any (2026-12-07). */}
+      {(chat && !isPanelConversation) || hasTurns || showEarlier ? (
       <div className={styles.chatBar}>
         {chat && !isPanelConversation ? (
           <span className={styles.chatBarLabel}>
@@ -237,9 +270,14 @@ export function AimeePanelChat({
             {" · "}
             <Link href={`/ask-aimee/${chat.conversation.id}`}>Open on the Aimee page</Link>
           </span>
+        ) : showEarlier ? (
+          <span className={styles.chatBarLabel}>
+            <Link href="/ask-aimee">Earlier conversations with Aimee</Link>
+          </span>
         ) : (
           <span />
         )}
+        {hasTurns || (chat && !isPanelConversation) ? (
         <span className={styles.chatBarActions}>
           {chat && !isPanelConversation ? (
             <button type="button" className={styles.newButton} onClick={backToPanel} disabled={busy}>
@@ -250,6 +288,7 @@ export function AimeePanelChat({
             New conversation
           </button>
         </span>
+        ) : null}
       </div>
       ) : null}
 

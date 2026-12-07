@@ -23,14 +23,16 @@ import { openNudge } from "@/lib/guide/open-nudge";
 import { isAimeeNotification } from "@/lib/notifications/kinds";
 import type { NotificationKind } from "@/lib/notifications/service";
 import { recordPanelEvent } from "./panel";
+import { choosePanelConversation, isOwnPanelConversation } from "./panel-open";
 
 // THE PANEL'S CONVERSATION, loaded on demand by the panel (the page
 // underneath is somebody else's, so none of this rides on its render).
 //
-// The panel reopens the person's last conversation STARTED IN THE
-// PANEL: plain Aimee (no agent), their own, in the company they are
-// working in, not archived. Started in the panel rather than any plain
-// conversation; the page conversations are all still on the Aimee page.
+// A new visit opens a new conversation; the same tab carries on with
+// the one it was in (panel-open.ts). The panel's conversations are
+// plain Aimee (no agent), the person's own, in the company they are
+// working in. Earlier ones are on the Aimee page, which the panel
+// links to.
 //
 // Everything is read under the person's own session, so the rows are
 // the ones RLS gives them and nothing else.
@@ -58,6 +60,9 @@ export type PanelChat = {
   role: Parameters<typeof openablePatternsFor>[0];
   // The pages this person can open, for the link check in replies.
   openablePatterns: string[];
+  // The panel's own conversations only: whether the person has other
+  // Aimee conversations to go back to, for the link to the Aimee page.
+  earlierConversations?: boolean;
 };
 
 export type PanelChatResult = { ok: true; chat: PanelChat } | { ok: false; message: string };
@@ -113,34 +118,127 @@ async function bundle(
   };
 }
 
-export async function openPanelChatAction(): Promise<PanelChatResult> {
+// Whether the person has an earlier Aimee conversation worth going
+// back to: their own, in this company, not archived, not an Agent Hub
+// preview, other than the one on screen, in which they have said
+// something. The panel shows a link to the Aimee page when they do.
+async function hasEarlierConversations(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  profileId: string,
+  companyId: string,
+  currentId: string
+): Promise<boolean> {
+  const { data: convos } = await supabase
+    .from("coaching_conversations")
+    .select("id")
+    .eq("created_by", profileId)
+    .eq("company_id", companyId)
+    .eq("archived", false)
+    .eq("is_preview", false)
+    .neq("id", currentId)
+    .order("updated_at", { ascending: false })
+    .limit(100);
+  const ids = ((convos ?? []) as Array<{ id: string }>).map((c) => c.id);
+  if (ids.length === 0) return false;
+  const { data: said } = await supabase
+    .from("coaching_messages")
+    .select("id")
+    .in("conversation_id", ids)
+    .eq("role", "user")
+    .limit(1);
+  return (said ?? []).length > 0;
+}
+
+// Which conversation the panel opens: see panel-open.ts. `continueId`
+// is the conversation this browser tab last showed in the panel
+// (session storage), so a reload or a reopened panel carries on where
+// the person was; a new visit has none and starts fresh.
+export async function openPanelChatAction(continueId?: string | null): Promise<PanelChatResult> {
   const session = await requireProfile();
   const companyId = await getEffectiveCompanyId(session);
   if (!companyId) {
     return { ok: false, message: "Choose a company first. Aimee works in the company you are looking at." };
   }
+  const profileId = session.profile.id;
   const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
-  const { data: last } = await supabase
-    .from("coaching_conversations")
-    .select("*")
-    .eq("created_by", session.profile.id)
-    .eq("company_id", companyId)
-    .eq("mode", "general")
-    .eq("origin", "panel")
-    .eq("archived", false)
-    .is("practice_id", null)
-    .order("updated_at", { ascending: false })
-    .limit(1)
-    .maybeSingle<CoachingConversation>();
-  if (last) return { ok: true, chat: await bundle(last, session.profile.id, session.profile.role, "owner", session.profile.full_name) };
-  return newPanelChatAction();
+
+  let continued: CoachingConversation | null = null;
+  if (continueId) {
+    const { data } = await supabase
+      .from("coaching_conversations")
+      .select("*")
+      .eq("id", continueId)
+      .maybeSingle<CoachingConversation>();
+    if (
+      data &&
+      isOwnPanelConversation(
+        {
+          id: data.id,
+          createdBy: data.created_by,
+          companyId: data.company_id,
+          origin: data.origin ?? null,
+          mode: data.mode,
+          archived: data.archived,
+          practiceId: data.practice_id,
+        },
+        profileId,
+        companyId
+      )
+    ) {
+      continued = data;
+    }
+  }
+
+  let latest: CoachingConversation | null = null;
+  let latestHasTurns = false;
+  if (!continued) {
+    const { data } = await supabase
+      .from("coaching_conversations")
+      .select("*")
+      .eq("created_by", profileId)
+      .eq("company_id", companyId)
+      .eq("mode", "general")
+      .eq("origin", "panel")
+      .eq("archived", false)
+      .is("practice_id", null)
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle<CoachingConversation>();
+    latest = data ?? null;
+    if (latest) {
+      const { data: said } = await supabase
+        .from("coaching_messages")
+        .select("id")
+        .eq("conversation_id", latest.id)
+        .eq("role", "user")
+        .limit(1);
+      latestHasTurns = (said ?? []).length > 0;
+    }
+  }
+
+  const choice = choosePanelConversation({ continued, latest, latestHasTurns });
+  if (choice.kind === "new") return newPanelChatAction();
+  const conversation = (choice.kind === "continue" ? continued : latest) as CoachingConversation;
+  const chat = await bundle(conversation, profileId, session.profile.role, "owner", session.profile.full_name);
+  chat.earlierConversations = await hasEarlierConversations(supabase, profileId, companyId, conversation.id);
+  return { ok: true, chat };
 }
 
 export async function newPanelChatAction(): Promise<PanelChatResult> {
   const session = await requireProfile();
   const created = await createGeneralConversation({ origin: "panel" });
   if (!created.ok) return created;
-  return { ok: true, chat: await bundle(created.item, session.profile.id, session.profile.role, "owner", session.profile.full_name) };
+  const chat = await bundle(created.item, session.profile.id, session.profile.role, "owner", session.profile.full_name);
+  if (created.item.company_id) {
+    const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
+    chat.earlierConversations = await hasEarlierConversations(
+      supabase,
+      session.profile.id,
+      created.item.company_id,
+      created.item.id
+    );
+  }
+  return { ok: true, chat };
 }
 
 // Counted from the browser: the panel opening. Help searches are
