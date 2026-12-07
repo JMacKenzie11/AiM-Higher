@@ -27,7 +27,9 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next-e2e-unresolved/types/**/*.ts",
-    ".next-e2e/types/**/*.ts"
+    ".next-e2e/types/**/*.ts",
+    // The how-to recording build (npm run how-to:build).
+    ".next-howto/types/**/*.ts"
   ],
   // scripts/ is checked by scripts/tsconfig.json instead, which is the
   // only place allowImportingTsExtensions is turned on. Excluded here

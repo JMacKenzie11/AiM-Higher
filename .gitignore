@@ -46,6 +46,7 @@ next-env.d.ts
 /playwright/.cache/
 .next-e2e-unresolved/
 .next-e2e/
+.next-howto/
 # The retired panel-off e2e server's output, if one is left on disk.
 .next-e2e-panel-off/
 
@@ -57,3 +58,6 @@ next-env.d.ts
 # A worktree's node_modules may be a symlink (a file, not a directory),
 # which a trailing-slash pattern does not match.
 /node_modules
+
+# How-to video recordings (scripts/how-to/record.mts)
+.how-to-out/

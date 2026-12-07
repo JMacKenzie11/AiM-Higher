@@ -941,6 +941,48 @@ needs undoing. The vault copies can stay. Two things to know:
   after the fix or the revert, while the sheet still shows that week's
   figure.
 
+## How-to videos: recording and handing to the Grok Bot (0343)
+
+Aimee shows a short video when someone asks how to do something. Each
+one is a script in `scripts/how-to/tasks.ts`, played on the dev copy of
+Meridian Construction and recorded silent; the Grok Bot voices it in
+Aimee's voice, puts it on Vimeo and saves the link back.
+
+```sh
+npm run how-to:build                      # every UI switch on, as in production
+npm run how-to:serve                      # port 3200, against the dev clone
+npm run how-to:record -- commitments.add  # .how-to-out/<key>/recording.webm + meta.json
+npm run how-to:publish -- commitments.add            # dry run
+npm run how-to:publish -- commitments.add --apply    # one file and one row, main instance
+npm run how-to:stale                      # which videos are behind the app
+```
+
+- **Build with `how-to:build`, not `e2e:build`.** The UI switches
+  (`NEXT_PUBLIC_UI_SIMPLIFY`) are fixed at build time, and production
+  has all of them on. A video recorded on the e2e build shows a page
+  nobody uses.
+- **Record on dev, never production.** `record.mts` refuses when
+  `LOCAL_INSTANCE` is production. It signs in as an active Meridian
+  person with the task's role, setting a fresh random password on the
+  dev clone, and deletes what the script added, whether the take
+  succeeds or not.
+- **A video is a minute or less.** `record.mts` exits 1 over 60
+  seconds. Narration runs at Aimee's pace, about 2.6 words a second.
+- **When a step fails** the page is saved as `failed.png` (the full
+  page) and its commitment rows as `failed-rows.json`, beside where the
+  recording would be. `HOW_TO_TRACE=1` logs every request and
+  navigation.
+- **Publishing writes to production**: one file in the private
+  `how-to-recordings` bucket and one `how_to_recordings` row. Say so,
+  dry-run it, then `--apply`. With `HOW_TO_WEBHOOK_URL` and
+  `HOW_TO_WEBHOOK_KEY` set it also tells the Grok Bot
+  (`how_to.recording_ready`). Without them the Grok Bot finds it with
+  `get_how_to_recording`, and saves the Vimeo link with
+  `save_how_to_video`.
+- **After a merge that changes a page with a video**, `how-to:stale`
+  lists it as behind. Record it again and publish it; the Grok Bot
+  replaces the video on Vimeo, so its link and its catalog row stay.
+
 ## Order of operations for a deploy
 
 **Dev is the rehearsal, not the cleanup.** The clone is a disposable
