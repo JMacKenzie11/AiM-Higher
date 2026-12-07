@@ -111,6 +111,12 @@ test.describe("coach history tools", () => {
         reply.replace(/thinking|…|\./gi, "").trim().length
       ).toBeGreaterThan(40);
     }).toPass({ timeout: 180_000 });
+    // And wait for the turn to END. Since phase 1c the first reply
+    // streams instead of arriving whole, so 40 characters is half a
+    // sentence: the answer "The record only has one quarter on file
+    // ... 0 kept on time, 0 missed" was read as its first clause and
+    // failed. The composer is disabled while a turn runs.
+    await expect(composer).toBeEnabled({ timeout: 180_000 });
 
     const text = (await bubbles.last().innerText()).toLowerCase();
 

@@ -2,8 +2,8 @@
 
 exports[`what each kind of conversation is sent > about a person 1`] = `
 {
-  "system": "f62567b2e0a7a0bb",
-  "systemChars": 30692,
+  "system": "8f8f5168a2904e3c",
+  "systemChars": 30842,
   "tools": [
     "get_strengths_profile",
     "commitment_history",
@@ -45,8 +45,8 @@ exports[`what each kind of conversation is sent > an agent 1`] = `
 
 exports[`what each kind of conversation is sent > plain Aimee in the panel 1`] = `
 {
-  "system": "ad8bb3b3e6222c85",
-  "systemChars": 41438,
+  "system": "d96996d129bb1126",
+  "systemChars": 41587,
   "tools": [
     "search_help",
     "person_record",
@@ -68,8 +68,8 @@ exports[`what each kind of conversation is sent > plain Aimee in the panel 1`] =
 
 exports[`what each kind of conversation is sent > plain Aimee on the page 1`] = `
 {
-  "system": "d0994a5159bf2c3b",
-  "systemChars": 41257,
+  "system": "5ed7fbbfb249327f",
+  "systemChars": 41406,
   "tools": [
     "search_help",
     "person_record",

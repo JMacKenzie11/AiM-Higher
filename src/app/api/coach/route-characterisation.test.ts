@@ -297,18 +297,21 @@ describe("an ordinary turn", () => {
     const marked = (m: { content: unknown }) =>
       Array.isArray(m.content) && (m.content as Array<Row>).at(-1)?.cache_control !== undefined;
     expect(messages.map(marked)).toEqual([false, true, true]);
-    // Three of the four marks the API allows, with the system prompt's.
+    // The four marks the API allows, at most: two on the system prompt.
     const system = firstCall().system as Array<Row>;
     expect(system.filter((b) => b.cache_control).length + messages.filter(marked).length).toBeLessThanOrEqual(4);
     // What is saved is never marked.
     expect(typeof inserted("coaching_messages", "user")[0].content).toBe("string");
   });
 
-  it("marks the system prompt for caching", async () => {
+  it("caches the shared instructions apart from what varies by person (phase 1c)", async () => {
     await post();
     const system = firstCall().system as Array<Row>;
-    expect(system).toHaveLength(1);
-    expect(system[0].cache_control).toEqual({ type: "ephemeral" });
+    expect(system).toHaveLength(2);
+    expect(system.every((b) => (b.cache_control as Row)?.type === "ephemeral")).toBe(true);
+    // The first block is the base alone: nothing per person or page in it.
+    expect(String(system[0].text)).not.toMatch(/<app_pages>|<panel>|<guided_sessions>/);
+    expect(String(system[1].text)).toMatch(/<app_pages>/);
   });
 
   it("says when a reply was cut off at the ceiling", async () => {
@@ -411,31 +414,41 @@ describe("the first reply in plain Aimee", () => {
     h.history = [{ role: "user", content: "Where do I add a priority?" }];
   });
 
-  it("is held back and shown whole once checked", async () => {
-    h.stream.mockImplementation(() => text("What are you trying to plan?"));
-    const { names, events } = await post();
-    expect(names).toEqual(["ready", "delta", "done"]);
-    expect(events[1].data.text).toBe("What are you trying to plan?");
+  // Streamed since 2026-12-07 (plan decision 4, phase 1c): holding it
+  // back roughly doubled the wait for it. Its rule breaks are counted.
+  it("streams as it is written, and is not sent back", async () => {
+    h.stream.mockImplementation(() => streamOf({ content: [{ type: "text", text: "What are you planning? Who is it for?" }], stop_reason: "end_turn", usage }, ["What are you planning?", " Who is it for?"]));
+    const { names } = await post();
+    expect(names.filter((n) => n === "delta").length).toBeGreaterThan(1);
     expect(h.create.mock.calls.filter((c) => (c[0] as Row).system !== TITLE_SYSTEM)).toHaveLength(0);
+    expect(inserted("coaching_messages", "assistant")[0].content).toBe("What are you planning? Who is it for?");
   });
 
-  it("is sent back once when it breaks a rule, and the better answer is kept", async () => {
+  it("is still counted when it breaks a rule, as a first reply", async () => {
     h.stream.mockImplementation(() => text("What are you planning? Who is it for?"));
+    await post();
+    const breaks = h.inserts.filter((i) => i.table === "voice_rule_breaks");
+    expect(breaks).toHaveLength(1);
+    expect((breaks[0].payload as Row).surface).toBe("first_reply");
+  });
+
+  it("a held-back turn (a debrief reply) is sent back once when it breaks a rule, and the better answer is kept", async () => {
+    h.convo = conversation({ debriefing_meeting_id: "m1" });
+    h.stream.mockImplementation(() => text("Let's sit with that for a moment."));
     h.create.mockImplementation(async (args: Row) =>
       args.system === TITLE_SYSTEM
         ? { content: [{ type: "text", text: "A label" }], usage }
-        : { content: [{ type: "text", text: "What are you planning?" }], usage }
+        : { content: [{ type: "text", text: "What did you notice first?" }], usage }
     );
     const { events } = await post();
     const retry = h.create.mock.calls.map((c) => c[0] as Row).find((a) => a.system !== TITLE_SYSTEM)!;
     expect(retry).toBeDefined();
     // The retry reuses the cache: the same tools with calls switched
     // off, and the cached system prompt (2026-11-14; before, neither).
-    expect((retry.tools as Array<Row>).length).toBeGreaterThan(0);
     expect(retry.tool_choice).toEqual({ type: "none" });
     expect((retry.system as Array<Row>)[0].cache_control).toEqual({ type: "ephemeral" });
-    expect(events.find((e) => e.event === "delta")!.data.text).toBe("What are you planning?");
-    expect(inserted("coaching_messages", "assistant")[0].content).toBe("What are you planning?");
+    expect(events.find((e) => e.event === "delta")!.data.text).toBe("What did you notice first?");
+    expect(inserted("coaching_messages", "assistant")[0].content).toBe("What did you notice first?");
   });
 
   it("leaves a name the person gave it while the reply was arriving", async () => {

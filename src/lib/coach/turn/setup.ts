@@ -6,7 +6,7 @@ import { type SessionProfile } from "@/lib/auth/current-user";
 import { dataBlocks, loadGuidance } from "@/lib/coach/guidance";
 import { loadSystemPrompt } from "@/lib/coach/turn/prompt";
 import { resolvePracticeTools } from "@/lib/coach/turn/practice-tools";
-import { buildMessages } from "@/lib/coach/turn/messages";
+import { buildMessages, systemBlocks } from "@/lib/coach/turn/messages";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
 import { buildCoachContext } from "@/lib/coach/context";
 import { vividVisionKeepBlock, writesVividVision } from "@/lib/foundation/vivid-vision-keep";
@@ -237,11 +237,13 @@ export async function prepareTurn(args: {
   // cost is the typing effect: the reader sees "Thinking…" until the
   // checked turn arrives whole. Everything else streams.
   //
-  // And the FIRST reply of a plain Aimee conversation (2026-09-30): her
-  // name, a stock "That's X, especially..." acknowledgement and two asks
-  // in one question got through the instructions about half the time.
-  // Later replies stream. What each is sent back for is SENT_BACK in
-  // aimee/voice-check.ts.
+  // The FIRST reply of a plain Aimee conversation was held back too
+  // (2026-09-30 to 2026-12-07): her name, a stock "That's X" opening and
+  // two asks in one question got through about half the time. It STREAMS
+  // now (plan decision 4, phase 1c): holding it back roughly doubled the
+  // wait for the reply people judge her by. Its rule breaks are still
+  // counted, as first_reply. What the held-back turns are sent back for
+  // is SENT_BACK in aimee/voice-check.ts.
   const isFirstPlainReply =
     convo.mode === "general" &&
     !practice &&
@@ -251,9 +253,8 @@ export async function prepareTurn(args: {
     ? "opener"
     : convo.debriefing_meeting_id
       ? "debrief reply"
-      : isFirstPlainReply
-        ? "first reply"
-        : null;
+      : null;
 
-  return { model, systemPromptText, messages, tools, toolDefs, checkedTurn };
+  const system = systemBlocks(basePrompt, systemPromptText.slice(basePrompt.length));
+  return { model, systemPromptText, system, messages, tools, toolDefs, checkedTurn, isFirstPlainReply };
 }
