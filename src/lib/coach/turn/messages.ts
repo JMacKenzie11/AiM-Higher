@@ -1,5 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { CoachingMessage } from "@/lib/coach/service";
+import { splitHowToVideos } from "@/lib/how-to/videos";
 
 export function buildMessages(
   history: ReadonlyArray<Pick<CoachingMessage, "role" | "content">>,
@@ -23,6 +24,10 @@ export function buildMessages(
         role: "user",
         content: `${contextPrefix}${m.content}`,
       });
+    } else if (m.role === "assistant") {
+      // The how-to video card is the app's, not hers: she never sees
+      // its block, so she never writes one (lib/how-to/videos.ts).
+      messages.push({ role: m.role, content: splitHowToVideos(m.content).text || m.content });
     } else {
       messages.push({ role: m.role, content: m.content });
     }

@@ -33,6 +33,7 @@ const h = vi.hoisted(() => ({
   inserts: [] as Array<{ table: string; payload: unknown }>,
   updates: [] as Array<{ table: string; payload: unknown }>,
   replySaveFails: 0,
+  videos: [] as Row[],
 }));
 
 vi.mock("@anthropic-ai/sdk", () => {
@@ -98,7 +99,7 @@ vi.mock("@/lib/supabase/server", () => ({
         return { data: row(), error: null };
       };
       // The route reads history newest first and reverses it.
-      const list = table === "coaching_messages" ? [...h.history].reverse() : [];
+      const list = table === "coaching_messages" ? [...h.history].reverse() : table === "how_to_videos" ? h.videos : [];
       b.then = (res: (v: unknown) => unknown) => Promise.resolve({ data: list, error: null }).then(res);
       return b;
     },
@@ -163,6 +164,7 @@ beforeEach(() => {
   h.inserts = [];
   h.updates = [];
   h.replySaveFails = 0;
+  h.videos = [];
   h.stream.mockImplementation(() => text("Fine."));
   h.create.mockResolvedValue({ content: [{ type: "text", text: "A label" }], usage });
 });
@@ -381,6 +383,45 @@ describe("the tool loop", () => {
       Array.isArray(m.content) ? (m.content as Row[]).filter((b) => b.type === "text" && b.text === DISPLAY_BLOCKS_NOTE) : []
     );
     expect(notes).toHaveLength(1);
+  });
+
+  it("puts a how-to video the help search matched above the reply, sent before her text", async () => {
+    h.videos = [{ task_key: "commitments.add", title: "Add a commitment", roles: [], match_phrases: ["add a commitment"] }];
+    h.stream
+      .mockImplementationOnce(() => toolUse("search_help", { query: "how do I add a commitment" }))
+      .mockImplementation(() => text("Press Add a commitment."));
+    const { events } = await post();
+    const deltas = events.filter((e) => e.event === "delta").map((e) => (e.data as { text: string }).text);
+    expect(deltas[0]).toBe("```how_to_video\ncommitments.add\n```\n\n");
+    expect(String(inserted("coaching_messages", "assistant")[0].content)).toBe(
+      "```how_to_video\ncommitments.add\n```\n\nPress Add a commitment."
+    );
+    // She is told it is there, and not to mention it.
+    const second = h.stream.mock.calls[1][0].messages as Array<{ role: string; content: unknown }>;
+    const result = JSON.parse(String((second[second.length - 1].content as Row[])[0].content));
+    expect(result.video_above_reply).toBe("Add a commitment");
+  });
+
+  it("says nothing about video when the help search matched none", async () => {
+    h.videos = [{ task_key: "commitments.add", title: "Add a commitment", roles: [], match_phrases: ["add a commitment"] }];
+    h.stream
+      .mockImplementationOnce(() => toolUse("search_help", { query: "priorities" }))
+      .mockImplementation(() => text("It is on Goals & Priorities."));
+    await post();
+    const saved = String(inserted("coaching_messages", "assistant")[0].content);
+    expect(saved).not.toContain("how_to_video");
+    const second = h.stream.mock.calls[1][0].messages as Array<{ role: string; content: unknown }>;
+    expect(String((second[second.length - 1].content as Row[])[0].content)).not.toContain("video");
+  });
+
+  it("never shows her a video block from an earlier reply", async () => {
+    h.history = [
+      { role: "user", content: "How do I add a commitment?" },
+      { role: "assistant", content: "```how_to_video\ncommitments.add\n```\n\nPress Add a commitment." },
+      { role: "user", content: "Thanks. And a priority?" },
+    ];
+    await post();
+    expect(JSON.stringify(firstCall().messages)).not.toContain("how_to_video");
   });
 
   it("answers an unknown tool with an error payload, never a crash", async () => {

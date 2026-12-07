@@ -245,6 +245,7 @@ async function askOnce(cookie: string, conversationId: string, userMessage: stri
   const decoder = new TextDecoder();
   let buf = "", reply = "", firstShown: number | null = null, error: string | undefined;
   const tools: string[] = [];
+  const videos: string[] = [];
   for (;;) {
     const { value, done } = await reader.read();
     if (done) break;
@@ -255,12 +256,15 @@ async function askOnce(cookie: string, conversationId: string, userMessage: stri
       const ev = /^event: (.*)$/m.exec(block)?.[1];
       const raw = /^data: (.*)$/m.exec(block)?.[1] ?? "";
       const data = (() => { try { return JSON.parse(raw); } catch { return raw; } })();
-      if (ev === "delta") { if (firstShown === null && data.text) firstShown = Math.round(performance.now() - started); reply += data.text ?? ""; }
+      // A how-to video's block (lib/how-to/videos.ts) is the app's card,
+      // not her words: kept out of the reply judged and of first text.
+      if (ev === "delta" && typeof data.text === "string" && data.text.startsWith("```how_to_video")) videos.push(data.text.split("\n")[1] ?? "");
+      else if (ev === "delta") { if (firstShown === null && data.text) firstShown = Math.round(performance.now() - started); reply += data.text ?? ""; }
       else if (ev === "tool") tools.push(data.name);
       else if (ev === "error") error = data.message ?? String(data);
     }
   }
-  return { user: userMessage, reply: reply.trim(), tools, first_shown_ms: firstShown, total_ms: Math.round(performance.now() - started), error };
+  return { user: userMessage, reply: reply.trim(), tools, videos, first_shown_ms: firstShown, total_ms: Math.round(performance.now() - started), error };
 }
 
 // ---- Judging --------------------------------------------------------

@@ -16,6 +16,7 @@ import { buildCoachTools } from "@/lib/coach/tools";
 import { makePersonRecordTool } from "@/lib/coach/person-tool";
 import { formatHelpIndex, helpIndexFor } from "@/lib/help/search";
 import { makeSearchHelpTool } from "@/lib/help/tool";
+import type { HowToVideoEntry } from "@/lib/how-to/videos";
 import { PANEL_PROMPT_BLOCK, recordPanelEvent } from "@/lib/aimee/panel";
 import { handoffBlock, offerableSessions, sessionOfferPromptBlock } from "@/lib/aimee/session-offers";
 import { type CheckedTurn } from "@/lib/aimee/voice-check";
@@ -170,10 +171,27 @@ export async function prepareTurn(args: {
   // subject-scoped tools (strengths) only in about mode; classroom when
   // the feature is on (buildCoachTools); an agent adds its own pinned
   // tools. Duplicates are dropped by name.
+  // The how-to video a help search matched (lib/how-to/videos.ts), for
+  // the route to put above the reply. The catalog is read as this
+  // session, only when a search first needs it.
+  const howTo: { taskKey: string | null } = { taskKey: null };
+  let catalog: Promise<HowToVideoEntry[]> | null = null;
+  const loadVideos = () =>
+    (catalog ??= Promise.resolve(
+      supabase
+        .from("how_to_videos")
+        .select("task_key, title, roles, match_phrases")
+        .eq("archived", false)
+        .then(({ data }) => (data ?? []) as HowToVideoEntry[])
+    ));
   const tools = [
     ...(plainAimee
       ? [
           makeSearchHelpTool({
+            videos: loadVideos,
+            onVideo: (taskKey) => {
+              howTo.taskKey ??= taskKey;
+            },
             role: session.profile.role,
             features: helpFeatures,
             companyId: convo.company_id,
@@ -256,5 +274,5 @@ export async function prepareTurn(args: {
       : null;
 
   const system = systemBlocks(basePrompt, systemPromptText.slice(basePrompt.length));
-  return { model, systemPromptText, system, messages, tools, toolDefs, checkedTurn, isFirstPlainReply };
+  return { model, systemPromptText, system, messages, tools, toolDefs, checkedTurn, isFirstPlainReply, howTo };
 }

@@ -2,6 +2,7 @@ import "server-only";
 
 import { NextRequest } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
+import { howToVideoBlock } from "@/lib/how-to/videos";
 import { requireProfile } from "@/lib/auth/current-user";
 import { reportError } from "@/lib/observability/report";
 import { prepareTurn } from "@/lib/coach/turn/setup";
@@ -297,7 +298,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     );
   }
   historyIn(history);
-  const { model, system, messages, tools, toolDefs, checkedTurn, isFirstPlainReply } = await turnReady;
+  const { model, system, messages, tools, toolDefs, checkedTurn, isFirstPlainReply, howTo } = await turnReady;
   const client = new Anthropic({ apiKey });
 
   const stream = new ReadableStream<Uint8Array>({
@@ -333,6 +334,7 @@ export async function POST(req: NextRequest): Promise<Response> {
         // loop. Otherwise we're done and persist.
         let currentMessages: Anthropic.MessageParam[] = messages;
         let displayNoteSent = false;
+        let howToShown = false;
         let combinedAssistantText = "";
         let finalUsage: Anthropic.Usage | null = null;
         // Accumulate token usage across every tool-loop iteration so
@@ -536,6 +538,15 @@ export async function POST(req: NextRequest): Promise<Response> {
             })
           );
 
+          // A HOW-TO VIDEO ABOVE THE REPLY (lib/how-to/videos.ts). Chosen
+          // by the help search, not the model, and sent the moment it is
+          // known so the card is there before her text; a checked turn
+          // shows it with the reply. Saved at the top of the reply below.
+          if (howTo.taskKey && !howToShown) {
+            howToShown = true;
+            if (!checkedTurn) show(howToVideoBlock(howTo.taskKey));
+          }
+
           // THE DISPLAY BLOCKS RIDE WITH WHAT SHE LOOKED UP (2026-11-29;
           // docs/aimee-rules.md rule 15). Quick replies and the records
           // card are about data, so how to write them arrives after her
@@ -725,7 +736,16 @@ export async function POST(req: NextRequest): Promise<Response> {
           }
           // Whatever it ended up being, send it now. This is the
           // first and only text the reader gets for this turn.
+          if (howTo.taskKey && assistantText.length > 0 && !savedOpener) {
+            assistantText = howToVideoBlock(howTo.taskKey) + assistantText;
+          }
           show(assistantText);
+        }
+
+        // The video's block, at the top of a streamed reply as it was
+        // shown (a checked turn added it above).
+        if (!checkedTurn && howTo.taskKey && assistantText.length > 0) {
+          assistantText = howToVideoBlock(howTo.taskKey) + assistantText;
         }
 
         // The reply is already on the person's screen. If saving it
