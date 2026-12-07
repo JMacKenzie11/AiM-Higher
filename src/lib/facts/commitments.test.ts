@@ -118,3 +118,22 @@ describe("followThroughBy", () => {
     expect(followThrough(rows, "2026-09-02").rate).toBe(50);
   });
 });
+
+// Decision 9 (0342): a commitment closed with its issue is neither kept
+// nor missed, and the rule leaves it out of both sides.
+describe("followThrough and closed with the issue", () => {
+  it("leaves a commitment closed with its issue out of the rate", () => {
+    const today = "2026-12-07";
+    const base = [
+      { status: "kept_on_time", due_date: "2026-12-01" },
+      { status: "missed", due_date: "2026-12-01" },
+    ];
+    const without = followThrough(base, today);
+    const withClosed = followThrough(
+      [...base, { status: "closed_with_issue", due_date: "2026-11-01" }, { status: "closed_with_issue", due_date: "2026-12-31" }],
+      today
+    );
+    expect(withClosed).toEqual(without);
+    expect(withClosed.rate).toBe(without.rate);
+  });
+});

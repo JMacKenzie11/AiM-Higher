@@ -7,7 +7,6 @@ import { getEffectiveCompanyId } from "@/lib/admin/scope";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Commitment, Issue } from "@/lib/types";
-import { todayInTimezone } from "@/lib/dates";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { insertIssue, type IssueResult } from "./create";
 import { cleanNotes, notesText, NOTES_MAX_CHARS, type NotesDoc } from "@/lib/notes/clean";
@@ -210,11 +209,8 @@ export async function createIssueFromDrawerAction(
 }
 
 // ---- Resolve --------------------------------------------------
-// Sets status='resolved' + resolved_at. Deliberately does NOT
-// touch the issue's open commitments — those stay live and
-// resolvable via the normal commitment flows on personal surfaces
-// (Guide HQ my commitments, coaching context) even after the
-// parent issue closes.
+// Sets status='resolved' + resolved_at, then closes the issue's open
+// commitments with it (closeOpenCommitments, below).
 export async function resolveIssueAction(id: string): Promise<IssueResult> {
   const session = await requireProfile();
   const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
@@ -249,13 +245,11 @@ export async function resolveIssueAction(id: string): Promise<IssueResult> {
 
 // Resolving an issue closes the commitments on it.
 //
-// The issue is resolved because the work landed, so the commitments
-// that carried it resolve as KEPT — on time or late against their own
-// due date, the same rule `markKeptAction` applies when an owner
-// ticks one by hand. This writes real performance data into
-// Follow-Through and the weekly scorecard, which is why the confirm
-// dialog now says plainly that it will happen: the person clicking is
-// the one asserting the work is done.
+// As CLOSED WITH THE ISSUE (0342; decision 9, Jason 2026-12-07), not
+// as kept. They used to resolve as kept, on time or late by due date,
+// which raised follow-through for work nobody said was done. Now they
+// are out of follow-through and every kept count: the number counts
+// only work somebody marked done. The confirm dialog says so.
 //
 // Runs on the CALLER'S client, so RLS is the boundary. A non-admin
 // issue owner resolving an issue that carries somebody else's
@@ -278,23 +272,14 @@ async function closeOpenCommitments(
 ): Promise<number> {
   const { data: open } = await supabase
     .from("commitments")
-    .select("id, due_date")
+    .select("id")
     .eq("issue_id", issue.id)
     .eq("status", "open")
     .is("parked_at", null)
     .eq("is_ongoing", false)
     .is("deleted_at", null)
-    .returns<Array<Pick<Commitment, "id" | "due_date">>>();
+    .returns<Array<Pick<Commitment, "id">>>();
   if (!open || open.length === 0) return 0;
-
-  const { data: company } = await supabase
-    .from("companies")
-    .select("timezone")
-    .eq("id", issue.company_id)
-    .maybeSingle<{ timezone: string }>();
-  const { iso: todayIso } = todayInTimezone(
-    company?.timezone ?? "America/Anchorage"
-  );
 
   const role = isAdminForCompany(profile, issue.company_id)
     ? profile.role === "aims_guide"
@@ -303,29 +288,18 @@ async function closeOpenCommitments(
     : "owner";
   const now = new Date().toISOString();
 
-  // Two writes rather than one per row: on-time and late are the only
-  // two outcomes, and they are decided by each row's own due date.
-  const buckets: Array<[string, string[]]> = [
-    ["kept_on_time", open.filter((c) => c.due_date >= todayIso).map((c) => c.id)],
-    ["kept_late", open.filter((c) => c.due_date < todayIso).map((c) => c.id)],
-  ];
-
-  let closed = 0;
-  for (const [status, ids] of buckets) {
-    if (ids.length === 0) continue;
-    const { data: updated } = await supabase
-      .from("commitments")
-      .update({
-        status,
-        completed_at: now,
-        resolved_by_role: role,
-        resolved_by_profile_id: profile.id,
-      })
-      .in("id", ids)
-      .select("id");
-    closed += updated?.length ?? 0;
-  }
-  return closed;
+  const { data: updated } = await supabase
+    .from("commitments")
+    .update({
+      status: "closed_with_issue",
+      completed_at: now,
+      resolved_by_role: role,
+      resolved_by_profile_id: profile.id,
+    })
+    .in("id", open.map((c) => c.id))
+    .eq("status", "open")
+    .select("id");
+  return updated?.length ?? 0;
 }
 
 // ---- Delete ---------------------------------------------------

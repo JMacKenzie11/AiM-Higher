@@ -195,7 +195,7 @@ function ResolveIssueButton({
                   : openCount === 2
                     ? "both commitments"
                     : `all ${openCount} commitments`
-              } still open on it will be marked kept.`
+              } still open on it will close with it, without counting as kept.`
             : "It moves off the open list."
         }
         confirmLabel="Resolve"

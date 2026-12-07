@@ -68,7 +68,7 @@ To change it afterwards, click its text to open it, make the change and press *S
 
 ## Resolving an issue
 
-Tick the round check at the left of the issue's line and confirm. The issue moves off the open list, and the commitments still open on it are marked kept, which counts toward follow-through. The confirm box tells you how many will close. Parked and repeating weekly commitments are left alone.
+Tick the round check at the left of the issue's line and confirm. The issue moves off the open list, and the commitments still open on it close with it. They show as *Closed with the issue*, and they don't count as kept or missed, so they don't change follow-through. To count one as kept, mark it kept before you resolve the issue. The confirm box tells you how many will close. Parked and repeating weekly commitments are left alone.
 
 So only resolve when the work has actually landed. Nothing is resolved for you: when the last commitment is done, decide whether the issue is solved. If it isn't, add another commitment and carry on.
 

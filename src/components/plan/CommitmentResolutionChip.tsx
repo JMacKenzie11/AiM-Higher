@@ -7,12 +7,15 @@ import visuals from "./plan-visuals.module.css";
 // styled as a failure state (no X, no danger colour) per the AiMS
 // resolution model. Missed is the only failure state.
 
-type Variant = "kept_on_time" | "kept_late" | "missed" | "open";
+type Variant = "kept_on_time" | "kept_late" | "missed" | "closed_with_issue" | "open";
 
 const LABELS: Record<Variant, string> = {
   kept_on_time: "Kept",
   kept_late: "Kept, late",
   missed: "Missed",
+  // Still open when its issue was resolved (0342): neither kept nor
+  // missed, so neither colour.
+  closed_with_issue: "Closed with the issue",
   open: "Open",
 };
 
@@ -22,6 +25,7 @@ const CLASSES: Record<Variant, string> = {
   // stylesheet gains a dedicated `chipSuccessMuted`, swap it in.
   kept_late: visuals.chipSuccess,
   missed: visuals.chipDanger,
+  closed_with_issue: visuals.chipNeutral,
   open: visuals.chipInfo,
 };
 
@@ -29,6 +33,7 @@ export function variantForCommitment(commitment: Commitment): Variant {
   if (commitment.status === "kept_on_time") return "kept_on_time";
   if (commitment.status === "kept_late") return "kept_late";
   if (commitment.status === "missed") return "missed";
+  if (commitment.status === "closed_with_issue") return "closed_with_issue";
   return "open";
 }
 
