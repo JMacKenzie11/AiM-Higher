@@ -12,7 +12,7 @@ The first card, *The AiMS Process*, shows the four steps of AiMS: build a team, 
 ::: role aims_guide,system_admin
 ## What you can do here
 
-- **Start or continue a workshop design.** You also see *Design the workshop* under step 3. It opens SOAR-In, which helps you design your strategic planning workshop one phase at a time. Once you've started, the button reads *Continue your design* and takes you back to where you were, and *Start a new workshop design* sits beside it. Six months on, when it's time to plan again, *Design a new workshop* comes first, and *Open your last design* takes you to the previous one.
+- **Start or continue a workshop design.** You also see *Design the workshop* under step 3. It opens Aimee, who helps you design your strategic planning workshop one phase at a time. Once you've started, the button reads *Continue your design* and takes you back to where you were, and *Start a new workshop design* sits beside it. Six months on, when it's time to plan again, *Design a new workshop* comes first, and *Open your last design* takes you to the previous one.
 - **Coming soon: annual and quarterly designs.** Under step 4, *Design your annual* and *Design a quarterly* show what's on the way. They don't do anything yet.
 - **Get help building the team.** Under step 1, *With Aimee* opens Aimee with the Functional Chart Builder ready.
 

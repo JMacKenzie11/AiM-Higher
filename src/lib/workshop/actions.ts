@@ -101,7 +101,7 @@ export async function addWorkshopTranscriptsAction(
     added.push(file.name);
   }
   revalidatePath(`/workshop/${designId}`);
-  const note = cut.length ? ` ${cut.join(", ")} was long, so SOAR-In reads its first ${MAX_TRANSCRIPT_CHARS.toLocaleString()} characters.` : "";
+  const note = cut.length ? ` ${cut.join(", ")} was long, so Aimee reads its first ${MAX_TRANSCRIPT_CHARS.toLocaleString()} characters.` : "";
   return { ok: true, message: `Added ${added.length === 1 ? added[0] : `${added.length} transcripts`}.${note}` };
 }
 
@@ -165,7 +165,7 @@ export async function confirmWorkshopBriefAction(input: {
     .eq("conversation_id", convo.id)
     .maybeSingle<{ content: string; role: string }>();
   const brief = msg && msg.role === "assistant" ? briefInMessage(msg.content) : null;
-  if (!brief) return { ok: false, message: "That brief couldn't be read. Ask SOAR-In to write it again." };
+  if (!brief) return { ok: false, message: "That brief couldn't be read. Ask Aimee to write it again." };
   const design = await getWorkshopDesign(supabase, convo.workshop_design_id);
   if (!design || !canUseSoarIn(session.profile, design.companyId)) {
     return { ok: false, message: "You can't change this workshop design." };

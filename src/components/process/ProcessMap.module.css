@@ -269,10 +269,6 @@ a.helper:hover {
   font-size: 10px;
   font-style: normal;
 }
-.helper i[data-mark="S"] {
-  background: linear-gradient(135deg, #c8d648, #9daa2a);
-  color: var(--aims-navy);
-}
 .go {
   color: var(--primary);
 }
@@ -643,9 +639,6 @@ a.helper:hover {
 .panel .helper i {
   background: var(--aims-white);
   color: var(--aims-navy);
-}
-.panel .helper i[data-mark="S"] {
-  background: var(--aims-chartreuse);
 }
 .panel .go {
   color: var(--aims-sky);

@@ -40,7 +40,7 @@ export function WorkshopBriefCard({
   if (!brief) {
     return (
       <div className={styles.pending} role="status" aria-live="polite">
-        {streaming ? "Writing your brief…" : "The brief did not come through this time. Ask SOAR-In to write it again."}
+        {streaming ? "Writing your brief…" : "The brief did not come through this time. Ask Aimee to write it again."}
       </div>
     );
   }

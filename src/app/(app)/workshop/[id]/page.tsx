@@ -126,7 +126,7 @@ export default async function WorkshopDesignPage({
     ["Who", brief?.who],
   ];
   return (
-    <PageShell backHref="/scorecard" backLabel="AiMS Implementation" eyebrow="SOAR-In · Workshop design" title={design.title} subtitle={started} flush>
+    <PageShell backHref="/scorecard" backLabel="AiMS Implementation" eyebrow="Aimee · Workshop design" title={design.title} subtitle={started} flush>
       <div className={styles.stack}>
         <section className={styles.card} aria-labelledby="cycle">
           <header className={styles.band}>
@@ -190,7 +190,7 @@ export default async function WorkshopDesignPage({
                       </span>
                     </div>
                     <p className={styles.lead}>
-                      Already talked this workshop through? Add those transcripts. SOAR-In reads them and drafts your why, what and who for you to check.
+                      Already talked this workshop through? Add those transcripts. Aimee reads them and drafts your why, what and who for you to check.
                     </p>
                     {transcripts.length > 0 ? (
                       <ul className={styles.files}>
@@ -216,7 +216,7 @@ export default async function WorkshopDesignPage({
                       <div className={styles.label}>{transcripts.length > 0 ? "Ready when you are" : "No transcripts?"}</div>
                       <h3 className={styles.secTitle}>Get clear on the conversation you&apos;re bringing people together to have.</h3>
                       <p className={styles.lead}>
-                        SOAR-In asks a few questions: why it matters, what you want to make possible, and who needs to help create it.
+                        Aimee asks a few questions: why it matters, what you want to make possible, and who needs to help create it.
                       </p>
                       <form action={startWorkshopPhaseAction}>
                         <input type="hidden" name="design_id" value={design.id} />
@@ -257,7 +257,7 @@ export default async function WorkshopDesignPage({
                     ))}
                   </dl>
                   <p className={styles.foot}>
-                    {brief ? "Inquire, the next phase, starts from this." : "When you confirm what SOAR-In writes, it's saved here and Inquire starts from it."}
+                    {brief ? "Inquire, the next phase, starts from this." : "When you confirm what Aimee writes, it's saved here and Inquire starts from it."}
                   </p>
                 </div>
               </div>

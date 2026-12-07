@@ -352,7 +352,9 @@ export const PRACTICES: readonly Practice[] = [
     // ride in the system prompt (coach/turn/setup.ts). Initiate is Jeff's
     // brief; the later phases come as he writes them.
     id: "soar-in",
-    title: "SOAR-In",
+    // Titled for the job: the conversation is with Aimee (Jason,
+    // 2026-12-07: "rename SOAR-In to Aimee", the workshop agent only).
+    title: "Workshop design",
     description:
       "Design your strategic planning workshop, one phase at a time, from your design calls and what AiMS already knows about the company.",
     category: "Strategy",
