@@ -8,7 +8,6 @@ import {
 import { PageShell } from "@/components/ui/PageShell";
 import { listAgentsIncludingArchived } from "@/lib/practices/resolve";
 import { AskAimeeNewButton } from "./AskAimeeNewButton";
-import { MemorySweep } from "./MemorySweep";
 import { ArchiveConversationButton } from "../coach/[profileId]/ArchiveConversationButton";
 import styles from "../coach/coach.module.css";
 import { simplifyOn } from "@/lib/ui/simplify";
@@ -62,9 +61,6 @@ export default async function AskAimeePage() {
           : "A thinking partner for the situation you're working through: a decision, a conversation to prep for, an employee not on the platform, or your own leadership. Only the person who started a conversation can see it. AiMS reviews anonymised summaries of conversation themes to improve Aimee. You can invite people from your company into a conversation, and pick a guided agent from inside any chat."
       }
     >
-      {/* Entering the surface with nothing open: every finished
-          conversation is a candidate. */}
-      <MemorySweep openConversationId={null} />
       <div className={styles.card}>
         <div className={`${styles.listActions} ${styles.listBand}`}>
           <h2 className={styles.listBandTitle}>

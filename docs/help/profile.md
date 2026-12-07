@@ -4,14 +4,13 @@ title: Your profile
 
 # Your profile
 
-Where you change your own photo, name, position, strengths and password, and see what Aimee remembers about you.
+Where you change your own photo, name, position, strengths and password.
 
 ## What you can do here
 
 - **Add or change your photo.** It shows in the sidebar and wherever your name appears.
 - **Update your name and position.** They show on the Team list, and Aimee uses them to know who you are.
 - **Edit your Strengths & superpowers:** what you're strong at, and what people say you're uniquely good at. Aimee uses these to tailor your conversations, and they show on your scorecard.
-- **See and manage what Aimee remembers** under **Memory**.
 - **Change your password.**
 
 Your role and company aren't changed here.
@@ -32,24 +31,6 @@ The saved photo has to be under 2 MB. Cropping often brings a slightly large fil
 
 Type into the empty row at the end of the list. A new empty row appears as you go, so you can add several without reaching for the mouse. Then save.
 
-## Memory
-
-Memory shows what Aimee has noted from your conversations, newest first, ten at a time. Use *Previous* and *Next* to see the rest. Each line is dated and says where it came from:
-
-- **You said:** something you told Aimee.
-- **Aimee inferred:** her read on something, not something you said.
-- **You asked me to remember:** something you added yourself.
-
-**To add one,** type it in the box and click *Add a memory*. It's kept as written and carried into every conversation. You can also just ask Aimee in a conversation, for example *"remember that I want every plan checked against cash before headcount"*.
-
-**To edit one,** click the pencil on the row, change the wording and save. The label and date stay as they were, and the row is marked *edited*.
-
-**To delete one,** click the bin and confirm. Aimee won't use it again. There's no undo.
-
-Aimee never keeps notes about health or medical matters, or about family and personal life, even if you ask. She'll say so and offer to note the work side instead.
-
-Only you can read your Memory. Not your manager, your company admin, your AiMS Coach, or anyone at AiMS.
-
 ## How to change your email
 
 Ask an admin at your company. They change it on your People page; it can't be changed from here.
@@ -60,7 +41,7 @@ Enter your current password, then a new one of at least 8 characters, and save. 
 
 ## Common questions
 
-**Who sees what I put here?** Your photo, name and position show to everyone at your company. Your strengths show on your scorecard and help Aimee coach you. Your password and your Memory are yours alone.
+**Who sees what I put here?** Your photo, name and position show to everyone at your company. Your strengths show on your scorecard and help Aimee coach you. Your password is yours alone.
 
 ::: feature outside_assistants
 ## Your connected AI apps

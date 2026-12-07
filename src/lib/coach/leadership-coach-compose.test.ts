@@ -88,7 +88,7 @@ import path from "node:path";
 // The rules that hold with no block stay here.
 // guidance-blocks.test.ts checks nothing was lost.
 const LEADERSHIP_COACH_BASE_SHA =
-  "37e8a5eb63b398bec0acfa8cfac8361c3c6ea725045413d4268c60e80f19691c";
+  "be5b44601d9eaea0016194ed1c3a3ea52a210b2cdca2603c4acf82ee436d0fb7";
 
 describe("leadership-coach base composition", () => {
   it("splices aims-voice.md into leadership-coach.md byte-equivalent to the pre-split file", async () => {

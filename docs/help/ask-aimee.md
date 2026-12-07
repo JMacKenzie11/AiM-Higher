@@ -82,7 +82,6 @@ Aimee's icon sits in the bottom-right corner of every page. Click it, or press *
 - **Ask from a meeting's page.** On a team meeting's page, *Ask Aimee about this meeting* opens the panel and asks your question there, in a new conversation, and she answers from that meeting.
 - **She knows the page you're on.** On a page about one thing (a person, a function, a goal, a priority, a meeting) she can read its name and description, so you can ask "what is this for?" On the Functional Chart that includes the function open beside it. She only sees what you could open yourself.
 - **Charts and role descriptions open full size.** A chart proposal or role description in the panel has an *Open full size* link, which opens the same conversation on the Aimee page with room to lay it out. The buttons on the card work the same in either place.
-- **The panel only adds to what Aimee remembers when you ask.** Say "remember that…" and she saves it and tells you what she saved. Otherwise she doesn't take notes from the panel, though she still uses what she already knows. For coaching you want her to note as you go, use the Aimee page.
 
 Panel conversations are listed here with your others.
 
@@ -90,13 +89,11 @@ Panel conversations are listed here with your others.
 
 **Who can see my conversations?** Only the person who started a conversation can see it. AiMS reviews anonymised summaries of conversation themes to improve Aimee. If you share one, the people you share it with can see it too. Admins, your manager and AiMS Coaches can't see them.
 
-**Where do I see what Aimee remembers?** In the Memory card on your profile page. You can correct or delete any of it.
-
-**What won't Aimee remember?** Anything about health, family or personal life. And when you're talking about someone on your team, she keeps what you plan to do, not what you think of them: ask her to remember "Marcus is unreliable" and she'll offer to note the conversation you're planning instead.
+**Does Aimee remember earlier conversations?** No. Each conversation starts fresh, and nothing you say in one is carried into the next. What she does know across conversations is your company's record: commitments, priorities, measures, meetings and issues, as they stand. To pick up where you left off, open the earlier conversation and carry on there. If something should last, make it a commitment or a priority.
 
 **Can I rename a conversation?** Yes. Aimee names it after your first exchange, but a name you give it is never replaced.
 
-**Why does Aimee take a moment before answering?** She looks things up first: past commitments, meeting summaries, strengths results, earlier conversations. While she does, the reply area tells you what she's reading. A first message usually takes longest.
+**Why does Aimee take a moment before answering?** She looks things up first: past commitments, meeting summaries, strengths results. While she does, the reply area tells you what she's reading. A first message usually takes longest.
 
 **Aimee didn't know something obvious about my company.** She only knows what she can see in AiMS, and she never makes numbers up. Check the page the information should be on.
 

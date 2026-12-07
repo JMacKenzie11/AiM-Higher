@@ -143,17 +143,10 @@ export async function prepareTurn(args: {
 
   const personBlock = context.personContext ? `${context.personContext}\n\n` : "";
   const partnerBlock = context.partnerContext ? `${context.partnerContext}\n\n` : "";
-  // Memory rides LAST among the data blocks, immediately before the
-  // coaching context that tells the model how to use it. Absent
-  // entirely when there is nothing to recall — an empty
-  // <coach_memory> block is a prompt saying "there is a memory system
-  // and it is empty", which invites apologising for it.
-  // Each block carries its own guidance, and only when the block is
-  // there (lib/coach/guidance-blocks.ts).
-  const { strengthsBlock, memoryBlock } = dataBlocks({
+  // The strengths block carries its own guidance, and only when the
+  // block is there (lib/coach/guidance-blocks.ts).
+  const { strengthsBlock } = dataBlocks({
     strengthsContext: context.strengthsContext,
-    memoryContext: context.memoryContext,
-    voiceOnly: agentConfig?.basePromptMode === "voice_only",
     guidance,
   });
   // WHAT IS OPEN BESIDE THE PANEL (Step 4). A panel conversation's
@@ -169,11 +162,11 @@ export async function prepareTurn(args: {
   const handoffText = convo.handoff_summary ? `${handoffBlock(convo.handoff_summary)}\n\n` : "";
   // The one thing here that waits for the person's message to be saved.
   const history = await args.history;
-  const userTurnPrefix = `${context.companyContext}\n\n${personBlock}${partnerBlock}${strengthsBlock}${memoryBlock}${context.coachingContext}\n\n${handoffText}${pageBlock ? `${pageBlock}\n\n` : ""}`;
+  const userTurnPrefix = `${context.companyContext}\n\n${personBlock}${partnerBlock}${strengthsBlock}${context.coachingContext}\n\n${handoffText}${pageBlock ? `${pageBlock}\n\n` : ""}`;
   const messages = buildMessages(history, userTurnPrefix);
 
   // Tools: plain Aimee adds search_help and person_record; every
-  // conversation gets memory, history, live-state and about_aims;
+  // conversation gets history, live-state and about_aims;
   // subject-scoped tools (strengths) only in about mode; classroom when
   // the feature is on (buildCoachTools); an agent adds its own pinned
   // tools. Duplicates are dropped by name.

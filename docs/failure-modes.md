@@ -846,7 +846,8 @@ queue. The bug needs ineligible items at the head, and a test that
 constructs the happy precondition cannot see a bug that lives in the
 unhappy one.
 
-**Pinned by.** `selectSweepCandidates` in `src/lib/coach/memory-shape.ts`,
+**Pinned by** (until 2026-12-07, when coach memory was switched off and
+these files went with it; the lesson stands). `selectSweepCandidates` in `src/lib/coach/memory-shape.ts`,
 extracted from the action precisely so the selection rule is testable
 without a database, and its tests in `memory-shape.test.ts` — which
 demonstrate the old shape rather than asserting about it: the same
@@ -898,7 +899,8 @@ material being processed outweighs a paragraph deep in a long system
 prompt, so the layer nearest the data is the first place to look and
 the last place people think of.
 
-**Pinned by.** The two-half prompt guard in `memory-prompt.test.ts`
+**Pinned by** (until 2026-12-07, when coach memory was switched off and
+these files went with it; the lesson stands). The two-half prompt guard in `memory-prompt.test.ts`
 — SHA plus line-level assertions on the operative sentences, so a
 softening edit fails even with a regenerated SHA — and the about-mode
 E2E, which asserts provenance on the row's own `data-kind` attribute

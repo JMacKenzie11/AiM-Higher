@@ -71,14 +71,4 @@ describe("preview conversations are excluded from every analytics path", () => {
     const source = read("src/lib/admin/dashboard-service.ts");
     expect(source).toContain('.eq("coaching_conversations.is_preview", false)');
   });
-
-  it("the memory sweep is NOT in this list, and that is deliberate", () => {
-    // The sweep already filters practice_id is null (agents produce
-    // no memory), and a preview always carries a practice_id — so it
-    // is excluded by a rule that predates previews entirely. Adding
-    // is_preview there would look load-bearing and would not be.
-    const sweep = read("src/lib/coach/memory-actions.ts");
-    expect(sweep).toContain('.is("practice_id", null)');
-    expect(sweep).not.toContain("is_preview");
-  });
 });

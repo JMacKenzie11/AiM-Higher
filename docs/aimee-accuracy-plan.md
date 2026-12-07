@@ -1,6 +1,6 @@
 # Aimee accuracy: assessment and plan
 
-**Status:** round 1 approved 2026-12-06; phases 0 and 1 merged 2026-12-07 (#713, #715). Rounds 2 to 6 added as section 7, 2026-12-07; decisions 6 to 10 taken.
+**Status:** round 1 approved 2026-12-06; phases 0 and 1 merged 2026-12-07 (#713, #715). Rounds 2 to 6 added as section 7, 2026-12-07; decisions 6 to 11 taken (11: coach memory switched off).
 **Input:** Grokbot's round 1 (8 conversations as Meridian's leaders, production), checked against Meridian's production data and the code at `1126079a`.
 
 ## Summary
@@ -256,7 +256,7 @@ What goes wrong:
 
 ### Architecture changes, added
 
-**A8. Memory keeps only what the person said about themselves, and ranks below the record.**
+**A8. Memory keeps only what the person said about themselves, and ranks below the record.** *Superseded 2026-12-07 by decision 11: memory is switched off instead. The chat-A to chat-B check is in the accuracy eval, proving nothing crosses.*
 - **Distil less.** Keep the person's own goals, intentions and patterns. Never keep decisions or commitments about company work (those belong in the record, through the draft card), anything from role-play or rehearsal, or Aimee's suggestions. No inferred memories (decision 6).
 - **Recall below the record.** The block moves after the state of play (A4), labelled as things the person said in past conversations that may be out of date, with the rule that the live record wins and that "last time you said" needs a memory behind it. The chat-A to chat-B eval (role-play a decision, ask about the record in a new conversation) goes into the accuracy eval.
 - **Scope recall to the company** the conversation is in, through the conversation each memory came from. No new column, so 0194's reasoning stands.
@@ -285,17 +285,18 @@ What goes wrong:
 8. **Job-leaving and wellbeing thoughts** **Decided (Jason, 2026-12-07): never stored.** ("a recurring thought about quitting"). I recommend adding them to the never-written list beside health.
 9. **Resolving an issue.** **Decided (Jason, 2026-12-07): as recommended.** Today its open commitments become kept. I recommend closing them as "closed with the issue" and leaving them out of follow-through, so the number only counts work that was done.
 10. **Off-topic requests** (a poem). **Decided (Jason, 2026-12-07): no change.** I recommend a short answer and back to work, as she did. No change.
+11. **Keep coach memory at all?** **Decided (Jason, 2026-12-07): switch it off.** Production held 20 memories across 3 people (one customer, 9), promiseone none; 7 people used Aimee in production in 90 days. Memory was the source of C7, and the eval reproduced the West Ada leak on main. Switched off with the data kept (decisions 6 to 8 are moot); deleting the stored rows is a separate decision.
 
 ### Sequence, revised
 
 | Phase | What | Notes |
 |---|---|---|
 | 0, 1 | As before. | Merged. |
-| **1b, now** | **Safety fixes that don't wait for the facts layer:** `remember_this` check and placeholder refusal, distillation changes (A8, first part), memory ranked below the record and kept out of agents, company-scoped recall, Delete all; the retry and error fixes; Chart Builder tools; weekday; the dash rule; text glue. | Small, independent, and they stop false statements now. Two PRs: memory, and turn robustness. |
+| **1b, now** | **Safety fixes that don't wait for the facts layer:** coach memory switched off (decision 11, replacing the A8 memory changes); the retry and error fixes; Chart Builder tools; weekday; the dash rule; text glue. | Small, independent, and they stop false statements now. Two PRs: memory off, and turn robustness. |
 | **1c** | **Speed that doesn't wait for the facts layer** (A6, moved forward from phase 5, Jason 2026-12-07): stream the first reply (decision 4), low effort for passes that only pick lookups, every lookup requested in one pass, the cache split, and a timed and trimmed `person_record`. Measured with the phase 0 turn log and `eval:accuracy` before and after. | Testers saw 15 to 50s on general turns and up to 95s, against 4 to 10s for agents, which skip the held-back reply and the long lookup chains. |
 | 2 | Facts layer, adding the People list and person page, and decision 9. | As before. |
 | 3 | Tools on the facts layer, adding meeting status, decisions and totals, mentions, overdue flags, and the panel's record context. | |
-| 4 | Turn memory and state of play, with memory placed after the state of play. | |
+| 4 | Turn memory (A3, within one conversation) and state of play. | |
 | 5 | Instructions, adding A9, A10's prompt parts, the prompt-only findings, draft outcomes, panel and meeting entry, titles. | |
 | 6 | The next Grokbot round (round 7), one login per persona, plus the chat-A to chat-B check. | |
 

@@ -1,10 +1,3 @@
-import {
-  selectForContext,
-  formatMemoryBlock,
-  CONTEXT_MEMORY_LIMIT,
-  type StoredMemory,
-} from "./memory-shape";
-import { reportError } from "@/lib/observability/report";
 import { compareToOwnBaseline, themesFrom } from "./history-shape";
 import "server-only";
 import { notesForReader } from "@/lib/notes/clean";
@@ -80,13 +73,6 @@ export type CoachContextInput = {
 
 export type CoachContextBlocks = {
   companyContext: string;
-  // What the coach remembers about the PARTICIPANT from their previous
-  // conversations, in either mode. Null only when there is nothing to
-  // recall. It is always the participant's own memory: a leader's
-  // memory is recalled to the leader, never to or about the subject.
-  // Recency-weighted and capped; older memories fall out of this
-  // block and stay reachable through memory_lookup.
-  memoryContext: string | null;
   // Null in general mode (except for practices, which load the
   // participant's own person_context so the coach can ground its
   // guidance in the participant's actual role and history).
@@ -186,25 +172,9 @@ export async function buildCoachContext(
 
   const mode: "about" | "general" = input.subjectProfileId ? "about" : "general";
 
-  // Read-before, in BOTH modes as of 2026-09-14, and about the
-  // participant, never the subject: memory is written for whoever is
-  // talking, so that is the only person it can honestly be recalled
-  // to. currentAdminProfileId is that person in either mode.
-  //
-  // This used to be general-only, on the reasoning that recalling a
-  // leader's own memory into a conversation about somebody else was
-  // "material from a different relationship". That held while memory
-  // came only from general-mode conversations. Now that an about-mode
-  // conversation is itself summarized, in the participant frame, the
-  // leader's memory is exactly the thread to pick up: what they said
-  // last time they sat down to think about this person, and whether
-  // they did it. Withholding it would make the write half useless.
-  const memoryContext = await loadMemoryContext(
-    supabase,
-    input.currentAdminProfileId,
-    todayIso,
-    input.subjectProfileId ?? null
-  );
+  // Nothing from an earlier conversation reaches this one. Coach memory
+  // was removed on 2026-12-07 (Jason): the company's record is the only
+  // thing Aimee reads across conversations.
 
   if (!subjectBundle) {
     // Vanilla general mode — Ask Aimee. No subject; no person,
@@ -221,7 +191,6 @@ export async function buildCoachContext(
     ].join("\n");
     return {
       companyContext,
-      memoryContext,
       personContext: null,
       partnerContext: null,
       strengthsContext: null,
@@ -273,7 +242,6 @@ export async function buildCoachContext(
 
   return {
     companyContext,
-    memoryContext,
     personContext,
     partnerContext,
     // Strengths for a practice session would leak the participant's
@@ -504,83 +472,6 @@ async function loadSubjectOpenIssues(
     // issue_casefiles returns the thread when the conversation wants it.
     attempts: counts.get(i.id) ?? 0,
   }));
-}
-
-// Read-before: the participant's own recent memory.
-//
-// RLS does the work — coach_memories admits `profile_id = auth.uid()`
-// and nothing else, so this query CANNOT return another person's rows
-// however it is called. The explicit eq() is belt-and-braces and a
-// statement of intent, not the boundary.
-async function loadMemoryContext(
-  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
-  participantProfileId: string,
-  todayIso: string,
-  // In about mode, the person this conversation is about. Their
-  // memories are fetched separately and placed first.
-  subjectProfileId: string | null = null
-): Promise<string | null> {
-  const { data } = await supabase
-    .from("coach_memories")
-    .select("id, kind, content, created_at")
-    .eq("profile_id", participantProfileId)
-    .order("created_at", { ascending: false })
-    // A generous read, narrowed in memory by selectForContext. The
-    // window and the cap are a context budget, not a privacy control;
-    // the privacy control is the policy.
-    .limit(60);
-  const rows = (data ?? []) as StoredMemory[];
-
-  // SUBJECT-SCOPED RECALL.
-  //
-  // A SECOND read rather than a filter over the first, and the
-  // difference matters. The pool above is the 60 most recent, so a
-  // leader who coaches about several people can have this person's
-  // thread fall out of it entirely on recency, which is exactly the
-  // case the feature is for: picking a months-old thread about one
-  // person back up. Asking for them by name guarantees they are in
-  // the pool at all; selectForContext then decides what fits.
-  //
-  // The join is coach_memories.conversation_ref ->
-  // coaching_conversations.subject_profile_id, over the FK declared
-  // in 0194. `!inner` makes the embedded filter a join condition
-  // rather than a nullable side-load. Both reads run as the caller,
-  // so RLS bounds this to the leader's own memory and their own
-  // conversations; it can only ever narrow, never widen.
-  const priorityIds = new Set<string>();
-  if (subjectProfileId) {
-    const { data: scoped, error } = await supabase
-      .from("coach_memories")
-      .select(
-        "id, kind, content, created_at, coaching_conversations!inner(subject_profile_id)"
-      )
-      .eq("profile_id", participantProfileId)
-      .eq("coaching_conversations.subject_profile_id", subjectProfileId)
-      .order("created_at", { ascending: false })
-      .limit(60);
-    if (error) {
-      // Not fatal: the general block below is still correct, just not
-      // prioritised. Silence here would make a broken join look like
-      // a leader who has never discussed this person.
-      reportError("coach.memory.subject_scoped", error, {
-        participantProfileId,
-        subjectProfileId,
-      });
-    }
-    for (const row of (scoped ?? []) as StoredMemory[]) {
-      priorityIds.add(row.id);
-      if (!rows.some((r) => r.id === row.id)) rows.push(row);
-    }
-  }
-
-  const picked = selectForContext(
-    rows,
-    `${todayIso}T12:00:00Z`,
-    CONTEXT_MEMORY_LIMIT,
-    priorityIds
-  );
-  const block = formatMemoryBlock(picked, `${todayIso}T12:00:00Z`);
-  return block === "" ? null : block;
 }
 
 // Emit the subject's strengths context — combines two sources:

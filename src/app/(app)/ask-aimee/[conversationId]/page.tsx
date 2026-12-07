@@ -19,7 +19,6 @@ import { leadsAnyFunction } from "@/lib/practices/function-leads";
 import { ChatPageStage } from "../../coach/ChatPageStage";
 import { ChatView } from "../../coach/[profileId]/[conversationId]/ChatView";
 import { ShareChatButton } from "./ShareChatButton";
-import { MemorySweep } from "../MemorySweep";
 
 export const metadata = { title: "Ask Aimee" };
 
@@ -221,10 +220,6 @@ export default async function AskAimeeChatPage({
   const back = backLinkForFrom(from);
   return (
     <ChatPageStage backHref={back.href} backLabel={back.label}>
-      {/* Opening one conversation summarizes the OTHERS. The one in
-          front of the person is never distilled while they are in it:
-          the thought is not finished until they move on. */}
-      <MemorySweep openConversationId={conversation.id} />
       <ChatView
         conversation={conversation}
         // The link check in replies: only pages this person can open

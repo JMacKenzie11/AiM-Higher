@@ -52,21 +52,10 @@ async function savedRows() {
 test.describe("Aimee's commitment draft", () => {
   test.describe.configure({ timeout: 480_000 });
 
-  test.afterEach(async ({ page }) => {
-    // The fixture keeps no commitment and no memory from this test.
+  test.afterEach(async () => {
+    // The fixture keeps no commitment from this test.
     const { error } = await db().from("commitments").delete().eq("description", MARKER);
     if (error) throw new Error(`commitment cleanup FAILED: ${error.message}`);
-    const outcome = await page
-      .evaluate(async () => {
-        const res = await fetch("/api/coach/memory", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ all: true }),
-        });
-        return { status: res.status, body: await res.text() };
-      })
-      .catch((err) => ({ status: 0, body: String(err) }));
-    if (outcome.status !== 200) throw new Error(`coach_memories cleanup FAILED: ${outcome.body}`);
   });
 
   test("the leader says yes, sees the draft, and saves it once as their own", async ({ page }) => {
