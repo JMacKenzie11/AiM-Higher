@@ -5,8 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Drawer } from "@/components/ui/Drawer";
 import { recordPanelEventAction } from "@/lib/aimee/panel-actions";
-import { AIMEE_ASK_EVENT, askAimee, readAimeeAsk, type AimeeAsk } from "@/lib/aimee/ask";
-import { exampleQuestion } from "@/lib/aimee/example-questions";
+import { AIMEE_ASK_EVENT, readAimeeAsk, type AimeeAsk } from "@/lib/aimee/ask";
 import type { NotificationItem } from "@/lib/notifications/service";
 import { useArriving } from "@/lib/notifications/use-arriving";
 import styles from "./AimeeLauncher.module.css";
@@ -17,10 +16,8 @@ import styles from "./AimeeLauncher.module.css";
 // THE PILL (Jason, 2026-12-07; board A of
 // https://claude.ai/artifact/EQoTuuEmzmaYAxCemVyCCL, built to match it):
 // "Ask Aimee anything" on the brand gradient, with her mark, in place of
-// a 44px circle that was easy to miss and said nothing. Above it, one
-// example question in a bubble, a different one as the person moves
-// between pages, to show how wide "anything" is; clicking it asks it.
-// The bubble is hidden on a phone and while the panel is open.
+// a 44px circle that was easy to miss and said nothing. The example
+// question that sat above it was taken away the same day (Jason).
 //
 // A conversation with Aimee (AimeePanelChat): her last one started in
 // the panel, or a new one, opening with a greeting and a few questions
@@ -100,14 +97,6 @@ export function AimeeLauncher({
   const notifications = useArriving(notificationsSource, NO_NOTIFICATIONS);
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
-  // One example per page visit, moving on as the person moves between
-  // pages. Starts at a random place after the first render, so the
-  // server and browser agree on the first paint.
-  const [exampleAt, setExampleAt] = useState<number | null>(null);
-  useEffect(() => {
-    setExampleAt((n) => (n === null ? Math.floor(Math.random() * 1000) : n + 1));
-  }, [pathname]);
-  const example = exampleAt === null ? null : exampleQuestion(exampleAt);
   // True from the first open on. The conversation is not drawn before
   // that; after it, it stays mounted with the panel (keepMounted).
   const [everOpened, setEverOpened] = useState(false);
@@ -118,10 +107,6 @@ export function AimeeLauncher({
   // The message box, where focus goes on a computer. Not on a phone:
   // focusing it there throws the keyboard up the moment the panel opens.
   const composer = useRef<HTMLTextAreaElement>(null);
-  // The pill, so asking from the example can hand focus to it first:
-  // the example goes away when the panel opens, and the panel returns
-  // focus on close to whatever had it on open.
-  const launcherRef = useRef<HTMLButtonElement>(null);
   // A question a page put to Aimee (lib/aimee/ask.ts), with a number so
   // the same question asked twice is still a new ask.
   const [ask, setAsk] = useState<(AimeeAsk & { n: number }) | null>(null);
@@ -175,23 +160,8 @@ export function AimeeLauncher({
 
   return (
     <>
-      {example && !open && !phone ? (
-        <button
-          type="button"
-          className={styles.example}
-          data-testid="aimee-example"
-          onPointerEnter={() => void loadPanelChat()}
-          onClick={() => {
-            launcherRef.current?.focus();
-            askAimee({ text: example, send: true });
-          }}
-        >
-          &ldquo;{example}&rdquo;
-        </button>
-      ) : null}
       <button
         type="button"
-        ref={launcherRef}
         className={launcherClass}
         data-testid="corner-launcher"
         aria-label={

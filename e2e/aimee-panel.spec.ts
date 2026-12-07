@@ -10,44 +10,19 @@ import { test, expect, signIn, users } from "./fixtures";
 test.describe("Aimee's panel, desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  // The pill (Jason, 2026-12-07): it says "Ask Aimee anything", and one
-  // example question sits above it until the panel opens.
-  test("the pill invites any question, with an example above it", async ({ page }) => {
+  // The pill (Jason, 2026-12-07): it says "Ask Aimee anything", with
+  // nothing above it.
+  test("the pill invites any question", async ({ page }) => {
     await signIn(page, users.member());
     await page.goto("/plan");
     const launcher = page.getByTestId("corner-launcher");
     await expect(launcher).toContainText("Ask Aimee anything");
     const box = await launcher.boundingBox();
     expect(box?.height).toBe(56);
-    const example = page.getByTestId("aimee-example");
-    await expect(example).toBeVisible();
-    await expect(example).toHaveText(/^\u201c.+\u201d$/);
     await launcher.click();
-    await expect(example).toHaveCount(0);
     // Open, the pill is the panel's toggle: the mark alone.
     await expect(launcher).toHaveAttribute("aria-label", "Close Aimee");
     await expect(launcher.getByText("Ask Aimee")).toBeHidden();
-  });
-
-  // Asking from the example opens the panel with that question, and
-  // closing it hands focus back to the pill (the example is gone by
-  // then). Sends one message to the model.
-  test("the example asks its question, and closing returns focus to the pill", async ({ page }) => {
-    test.setTimeout(240_000);
-    await signIn(page, users.member());
-    await page.goto("/plan");
-    const example = page.getByTestId("aimee-example");
-    const question = ((await example.textContent()) ?? "").replace(/[\u201c\u201d]/g, "");
-    await example.click();
-    const panel = page.locator('[data-testid="aimee-panel"]');
-    await expect(panel.getByTestId("coach-bubble").filter({ hasText: question }).first()).toBeVisible({ timeout: 60_000 });
-    // Escape closes the side panel from inside it, as a person would.
-    const composer = panel.getByPlaceholder("Ask Aimee…");
-    await expect(composer).toBeEnabled({ timeout: 180_000 });
-    await composer.click();
-    await page.keyboard.press("Escape");
-    await expect(panel).toBeHidden({ timeout: 10_000 });
-    await expect(page.getByTestId("corner-launcher")).toBeFocused();
   });
 
   test("opens beside the page, which stays usable, and Escape hands focus back", async ({ page }) => {
