@@ -14450,6 +14450,14 @@ create temp table _d (who text, t text, before bigint, after bigint) on commit d
 grant all on _d to authenticated;
 create temp table _p (k text, v text) on commit drop;
 grant all on _p to authenticated;
+-- The question is whether a company_id narrows what a system admin
+-- reads, not whether the company has a feature. The strengths item
+-- bank is read by anyone with no company OR whose company has
+-- strengths, so with the fixture company's strengths off (0340 turned
+-- it off everywhere) the probe failed on the feature, not the role.
+-- Switched on here, inside the transaction that rolls back.
+insert into public.company_features (company_id, feature) values ('${CO}', 'strengths')
+on conflict do nothing;
 ${countAll("before")}
 update public.profiles set company_id = '${CO}' where id in ('${ROOT}', '${G}');
 insert into public.guide_assignments (guide_id, company_id) values
