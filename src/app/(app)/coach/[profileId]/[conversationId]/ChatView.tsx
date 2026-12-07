@@ -15,6 +15,8 @@ import {
 import { AimeeAvatar } from "@/components/aimee/AimeeMark";
 import { RecordsCard } from "@/components/aimee/RecordsCard";
 import { QuickReplies } from "@/components/aimee/QuickReplies";
+import { HowToVideoCard } from "@/components/aimee/HowToVideoCard";
+import { splitHowToVideos } from "@/lib/how-to/videos";
 import { fadeWords } from "@/lib/aimee/fade-words";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -1269,7 +1271,10 @@ function MessageBubble({
   // "did this break?" for first-time users. Show an explicit
   // "Thinking…" indicator until at least one token has arrived, at
   // which point the streaming content takes over.
-  const isThinking = message.streaming && message.content.length === 0;
+  // A how-to video goes above the reply, wherever its block came
+  // (lib/how-to/videos.ts): the route sends it first, the text follows.
+  const { keys: videoKeys, text: replyText } = splitHowToVideos(message.content);
+  const isThinking = message.streaming && replyText.length === 0 && videoKeys.length === 0;
   const isStreaming = message.streaming === true;
 
   // Intercept fenced code blocks whose tag matches the current
@@ -1302,6 +1307,9 @@ function MessageBubble({
         <ThinkingSteps steps={message.activities ?? []} />
       ) : (
       <div className={styles.bubbleAssistant}>
+        {videoKeys.map((k) => (
+          <HowToVideoCard key={k} taskKey={k} />
+        ))}
         {isThinking ? null : (
           <BubbleCardContext.Provider value={cardData}>
           <ReactMarkdown
@@ -1313,7 +1321,7 @@ function MessageBubble({
                 included (Jason, 2026-09-29). Run on the whole text so
                 far, so a dash settles into its comma or colon as the
                 next word arrives; the route saves the same result. */}
-            {cardFencesOnOwnLine(stripEmDashes(message.content))}
+            {cardFencesOnOwnLine(stripEmDashes(replyText))}
           </ReactMarkdown>
           </BubbleCardContext.Provider>
         )}

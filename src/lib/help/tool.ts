@@ -5,6 +5,7 @@ import type { ModuleFeature } from "@/lib/subscriptions/service";
 import type { CoachTool } from "@/lib/coach/tools";
 import { searchHelp } from "./search";
 import type { HelpDoc } from "./loader";
+import { matchHowToVideo, type HowToVideoEntry } from "@/lib/how-to/videos";
 
 // Aimee's help search. The role and the company's features are closed
 // over from the SESSION when the route builds the tool list: the model
@@ -24,6 +25,11 @@ export function makeSearchHelpTool(args: {
   onSearch?: (found: boolean) => void;
   // The docs this turn already read, so a search does not read them again.
   docs?: Promise<HelpDoc[]>;
+  // HOW-TO VIDEOS (lib/how-to/videos.ts). The catalog, read when a
+  // search first needs it; onVideo hears the task whose video goes
+  // above the reply. The model is told only not to mention it.
+  videos?: () => Promise<readonly HowToVideoEntry[]>;
+  onVideo?: (taskKey: string) => void;
 }): CoachTool {
   return {
     definition: {
@@ -49,11 +55,22 @@ export function makeSearchHelpTool(args: {
           ? (input as { query: string }).query.trim().slice(0, 200)
           : "";
       if (!query) return { status: "empty" as const, results: [] };
-      const results = await searchHelp(query, args.role, args.features, args.companyId, 3, args.docs);
+      const [results, catalog] = await Promise.all([
+        searchHelp(query, args.role, args.features, args.companyId, 3, args.docs),
+        args.videos ? args.videos().catch(() => [] as const) : Promise.resolve([] as const),
+      ]);
       args.onSearch?.(results.length > 0);
+      const video = matchHowToVideo(query, args.role, catalog);
+      if (video) args.onVideo?.(video.task_key);
+      // Said only when there is one: with no video, nothing about video.
+      const videoNote = video
+        ? { video_above_reply: video.title, video_note: "A one-minute video of this is shown above your reply. Do not mention or link it; answer as usual." }
+        : {};
       return results.length > 0
-        ? { status: "found" as const, results }
-        : { status: "none" as const, results: [], note: "Nothing in the help matched. Say so; do not guess." };
+        ? { status: "found" as const, results, ...videoNote }
+        : video
+          ? { status: "video_only" as const, results: [], video_above_reply: video.title, video_note: "A one-minute video of this is shown above your reply, and the help pages say nothing more. Do not mention or link the video, and do not guess at steps it does not give." }
+          : { status: "none" as const, results: [], note: "Nothing in the help matched. Say so; do not guess." };
     },
   };
 }
