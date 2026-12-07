@@ -954,6 +954,7 @@ npm run how-to:serve                      # port 3200, against the dev clone
 npm run how-to:record -- commitments.add  # .how-to-out/<key>/recording.webm + meta.json
 npm run how-to:publish -- commitments.add            # dry run
 npm run how-to:publish -- commitments.add --apply    # one file and one row, main instance
+npm run how-to:publish -- commitments.add --notify   # only tell the Grok Bot again
 npm run how-to:stale                      # which videos are behind the app
 ```
 
@@ -979,9 +980,12 @@ npm run how-to:stale                      # which videos are behind the app
   `how_to.recording_ready` (task, title, page, length, and the current
   video's link when it is a re-record). The script reads
   `MEETING_READY_WEBHOOK_URL`, `_HEADER` and `_KEY` from
-  `.env.provisioning`, copied from Vercel; without them nobody is told,
+  `.env.provisioning`, copied from Vercel (the key is the whole header
+  value, `Bearer <key>`); without them nobody is told,
   and the Grok Bot finds it with `get_how_to_recording`. Either way it
-  saves the Vimeo link with `save_how_to_video`.
+  saves the Vimeo link with `save_how_to_video`. `--notify` tells the
+  Grok Bot again about the newest recording already sent, uploading
+  nothing: for a webhook that failed.
 - **After a merge that changes a page with a video**, `how-to:stale`
   lists it as behind. Record it again and publish it; the Grok Bot
   replaces the video on Vimeo, so its link and its catalog row stay.
