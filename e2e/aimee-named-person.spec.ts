@@ -15,8 +15,8 @@ import { createClient } from "@supabase/supabase-js";
 // she could only have from their record. (The streamed response cannot
 // be read back from the browser, so the tool call itself is not seen.)
 //
-// Writes on E2E Fixture Co only: the conversation, and the memory the
-// sweep may write from it, which is cleared at the end.
+// Writes on E2E Fixture Co only: the conversation. The lead's open
+// commitments come from seed:e2e.
 
 function db() {
   const url = process.env.LOCAL_INSTANCE_SUPABASE_URL;
