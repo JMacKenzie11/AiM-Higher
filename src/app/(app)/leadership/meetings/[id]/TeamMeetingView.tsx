@@ -33,7 +33,7 @@ export type PriorCommitment = {
   id: string;
   description: string;
   owner: string | null;
-  state: "done" | "not_done" | "open";
+  state: "done" | "not_done" | "closed" | "open";
 };
 
 export type TeamMeetingViewProps = {
@@ -427,7 +427,13 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
               <span className={styles.grow} style={{ flexBasis: 260 }}>{c.description}</span>
               {c.owner ? <span className={styles.muted}>{c.owner}</span> : null}
               <span className={styles.state} data-state={c.state}>
-                {c.state === "done" ? "Done" : c.state === "not_done" ? "Not done" : "Still open"}
+                {c.state === "done"
+                  ? "Done"
+                  : c.state === "not_done"
+                    ? "Not done"
+                    : c.state === "closed"
+                      ? "Closed with the issue"
+                      : "Still open"}
               </span>
             </div>
           ))}

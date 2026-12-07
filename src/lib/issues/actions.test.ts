@@ -110,7 +110,7 @@ const mocks = vi.hoisted(() => {
           return {
             in: (_col: string, ids: string[]) => {
               commitmentsUpdateIds(ids);
-              return { select: commitmentsUpdateSelect };
+              return { eq: () => ({ select: commitmentsUpdateSelect }) };
             },
           };
         },
@@ -446,18 +446,15 @@ describe("resolveIssueAction", () => {
     expect(typeof patch.resolved_at).toBe("string");
   });
 
-  // The cascade writes real performance data into Follow-Through and
-  // the weekly scorecard, so the on-time/late split is pinned here
-  // rather than trusted.
-  it("closes the open commitments on it, on-time vs late by due date", async () => {
+  // Decision 9 (Jason, 2026-12-07): closed WITH THE ISSUE, not kept,
+  // whatever the due date, so follow-through only counts work somebody
+  // marked done. Was kept on time / kept late by due date.
+  it("closes the open commitments on it as closed with the issue, never kept", async () => {
     mocks.requireProfile.mockResolvedValue({ profile: ADMIN });
     mocks.issuesSelectMaybeSingle.mockResolvedValue({ data: baseIssue() });
     mocks.issuesUpdateSingle.mockResolvedValue({
       data: baseIssue({ status: "resolved" }),
       error: null,
-    });
-    mocks.companiesSelectMaybeSingle.mockResolvedValue({
-      data: { timezone: "UTC" },
     });
     const today = new Date().toISOString().slice(0, 10);
     mocks.commitmentsSelectReturns.mockResolvedValue({
@@ -466,7 +463,7 @@ describe("resolveIssueAction", () => {
         { id: "c_late", due_date: "2020-01-01" },
       ],
     });
-    mocks.commitmentsUpdateSelect.mockResolvedValue({ data: [{ id: "x" }] });
+    mocks.commitmentsUpdateSelect.mockResolvedValue({ data: [{ id: "c_ontime" }, { id: "c_late" }] });
 
     const result = await resolveIssueAction("i_1");
     expect(result.ok).toBe(true);
@@ -477,12 +474,11 @@ describe("resolveIssueAction", () => {
     const idSets = mocks.commitmentsUpdateIds.mock.calls.map(
       (c) => c[0] as string[]
     );
-    expect(patches).toHaveLength(2);
-    expect(patches[0]?.status).toBe("kept_on_time");
-    expect(idSets[0]).toEqual(["c_ontime"]);
-    expect(patches[1]?.status).toBe("kept_late");
-    expect(idSets[1]).toEqual(["c_late"]);
-    // Resolved BY the person who resolved the issue, in their role.
+    expect(patches).toHaveLength(1);
+    expect(patches[0]?.status).toBe("closed_with_issue");
+    expect(idSets[0]).toEqual(["c_ontime", "c_late"]);
+    for (const p of patches) expect(String(p.status)).not.toMatch(/^kept/);
+    // Closed BY the person who resolved the issue, in their role.
     expect(patches[0]?.resolved_by_role).toBe("admin");
     expect(patches[0]?.resolved_by_profile_id).toBe(ADMIN.id);
   });

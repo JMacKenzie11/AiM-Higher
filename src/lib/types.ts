@@ -232,13 +232,19 @@ export type Priority = {
 //                   distinct display (check + clock badge, never X or
 //                   red), NOT counted in the Follow-Through numerator.
 //   missed        — not done.
+//   closed_with_issue — still open when its issue was resolved, and
+//                   closed with it (0342, decision 9, Jason 2026-12-07).
+//                   Neither kept nor missed: outside follow-through and
+//                   every kept count, because nobody said the work was
+//                   done.
 // The old `in_progress` and `kept` values are retired; `in_progress`
 // collapses into `open`, `kept` becomes `kept_on_time`.
 export type CommitmentStatus =
   | "open"
   | "kept_on_time"
   | "kept_late"
-  | "missed";
+  | "missed"
+  | "closed_with_issue";
 
 // Roles allowed to resolve a commitment, recorded on the row so
 // downstream (coaching context, scoring) can distinguish "no reason

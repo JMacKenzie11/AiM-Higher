@@ -32,7 +32,10 @@ import type { CommitmentWithMeta } from "@/lib/commitments/service";
 // the work landed, and an issue whose commitment landed late is just
 // as ready for the "did this solve it?" question as one that landed on
 // time. Judging the lateness is follow-through's job, not this one's.
-const DONE = new Set(["kept_on_time", "kept_late", "missed"]);
+//
+// `closed_with_issue` (0342) is in the thread too: it is finished, by
+// the issue's resolution, even though follow-through leaves it out.
+const DONE = new Set(["kept_on_time", "kept_late", "missed", "closed_with_issue"]);
 
 export type IssueThread = {
   // Finished commitments, OLDEST FIRST, so the thread reads downward

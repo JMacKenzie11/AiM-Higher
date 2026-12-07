@@ -19,7 +19,7 @@ export function shortDate(iso: string): string {
 }
 
 export type CommitmentFacts = {
-  status: "open" | "kept_on_time" | "kept_late" | "missed";
+  status: "open" | "kept_on_time" | "kept_late" | "missed" | "closed_with_issue";
   due_date: string;
   due_date_defaulted: boolean;
   parked_at: string | null;
@@ -45,6 +45,7 @@ export function commitmentChips(c: CommitmentFacts, todayIso: string): Chip[] {
   else if (c.status === "kept_on_time") chips.push({ label: "Kept", tone: "good" });
   else if (c.status === "kept_late") chips.push({ label: "Kept late", tone: "good" });
   else if (c.status === "missed") chips.push({ label: "Missed", tone: "late" });
+  else if (c.status === "closed_with_issue") chips.push({ label: "Closed with the issue", tone: "plain" });
   else {
     const days = dayNumber(todayIso) - dayNumber(c.due_date);
     if (days > 0) chips.push({ label: `${days} ${days === 1 ? "day" : "days"} overdue`, tone: "late" });

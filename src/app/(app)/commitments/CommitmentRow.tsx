@@ -170,6 +170,9 @@ export function CommitmentRow({
   const isKeptLate = commitment.status === "kept_late";
   const isKept = isKeptOnTime || isKeptLate;
   const isMissed = commitment.status === "missed";
+  // Still open when its issue was resolved (0342). Finished, but
+  // neither kept nor missed, and nothing to do from here: no menu.
+  const isClosedWithIssue = commitment.status === "closed_with_issue";
   const isOverdue = isOpen && !isParked && commitment.due_date < todayIso;
   const isOngoing = commitment.is_ongoing;
 
@@ -429,7 +432,7 @@ export function CommitmentRow({
         )}
         {...actionMenu.triggerProps}
         onClick={onCircleClick}
-        disabled={pending || !canResolve}
+        disabled={pending || !canResolve || isClosedWithIssue}
         data-state={
           isKeptOnTime
             ? "kept_on_time"
@@ -437,7 +440,9 @@ export function CommitmentRow({
               ? "kept_late"
               : isMissed
                 ? "missed"
-                : isParked
+                : isClosedWithIssue
+                  ? "closed_with_issue"
+                  : isParked
                   ? "parked"
                   : "open"
         }
@@ -448,13 +453,15 @@ export function CommitmentRow({
               ? "Kept, late — open actions"
               : isMissed
                 ? "Missed — open actions"
-                : isParked
+                : isClosedWithIssue
+                  ? "Closed with the issue"
+                  : isParked
                   ? "Parked — open actions"
                   : isOverdue
                     ? "Overdue — open actions"
                     : "Open actions"
         }
-        aria-label="Open actions"
+        aria-label={isClosedWithIssue ? "Closed with the issue" : "Open actions"}
         aria-pressed={isKept || isMissed}
       >
         <span
@@ -466,7 +473,7 @@ export function CommitmentRow({
               : { color: "var(--text-muted)" }
           }
         >
-          {isMissed ? "✕" : isKeptLate ? "✓" : "✓"}
+          {isMissed ? "✕" : isClosedWithIssue ? "–" : "✓"}
         </span>
         {isKeptLate ? (
           <span

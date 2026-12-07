@@ -107,6 +107,35 @@ test.describe("issue commitment thread", () => {
     ).toHaveCount(1);
   });
 
+  // Decision 9 (0342): a commitment still open when its issue is
+  // resolved closes with it, not as kept.
+  test("resolving an issue closes its open commitment with it, not as kept", async ({ page }) => {
+    await scopeIn(page);
+    const title = ISSUE_TITLE();
+    const drawer = await createIssue(page, title);
+    await addCommitment(drawer, "Left open at resolve");
+    await drawer.getByRole("button", { name: "Close" }).click();
+
+    const row = page.getByRole("article").filter({ hasText: title });
+    await row.getByRole("button", { name: /resolve this issue/i }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("the commitment still open on it will close with it, without counting as kept.");
+    await dialog.getByRole("button", { name: "Resolve", exact: true }).click();
+
+    const resolved = page
+      .getByRole("region", { name: "Resolved issues" })
+      .getByRole("article")
+      .filter({ hasText: title });
+    await expect(resolved).toHaveCount(1, { timeout: 30_000 });
+    await resolved.getByRole("button", { name: title }).click();
+    const line = page
+      .getByTestId("drawer-panel")
+      .getByTestId("commitment-row")
+      .filter({ hasText: "Left open at resolve" });
+    await expect(line.getByRole("button", { name: "Closed with the issue" })).toBeVisible({ timeout: 30_000 });
+    await expect(line.getByRole("button", { name: "Closed with the issue" })).toBeDisabled();
+  });
+
   test("a second commitment can be added while the first is still open", async ({
     page,
   }) => {

@@ -882,7 +882,14 @@ async function teamMeetingExtras(
       id: r.id,
       description: r.description,
       owner: r.owner_id ? owners.get(r.owner_id) ?? null : null,
-      state: r.status === "kept_on_time" || r.status === "kept_late" ? "done" : r.status === "missed" ? "not_done" : "open",
+      state:
+        r.status === "kept_on_time" || r.status === "kept_late"
+          ? "done"
+          : r.status === "missed"
+            ? "not_done"
+            : r.status === "closed_with_issue"
+              ? "closed"
+              : "open",
     })),
   };
 }
