@@ -445,6 +445,42 @@ async function main() {
   }
   console.log(`  function "${LED_FUNCTION}" → led by ${leadEmail}`);
 
+  // ---- the function lead's open commitments ----------------------
+  //
+  // aimee-named-person asks Aimee about the lead by name and checks her
+  // answer against these. Nothing else gave the lead any: the spec
+  // passed on three rows a since-deleted duplicate lead held, and
+  // failed once it was gone (2026-12-07). Operational (no priority),
+  // matched by description, so a rerun moves the dates rather than
+  // adding rows. The due date is always next week, so they stay open
+  // and not overdue.
+  const LEAD_COMMITMENTS = [
+    "Finalise the conveyor maintenance schedule with the vendor",
+    "Interview three warehouse supervisor candidates",
+  ];
+  {
+    const today = new Date();
+    const friday = new Date(today);
+    friday.setUTCDate(today.getUTCDate() + ((5 - today.getUTCDay() + 7) % 7) + 7);
+    const due = friday.toISOString().slice(0, 10);
+    for (const description of LEAD_COMMITMENTS) {
+      const { data: found } = await admin
+        .from("commitments")
+        .select("id")
+        .eq("company_id", companyId)
+        .eq("owner_id", leadId)
+        .eq("description", description)
+        .maybeSingle<{ id: string }>()
+        .then(orThrow("the lead's commitment"));
+      const row = { status: "open", week_ending: due, due_date: due, deleted_at: null, parked_at: null };
+      const { error } = found?.id
+        ? await admin.from("commitments").update(row).eq("id", found.id)
+        : await admin.from("commitments").insert({ company_id: companyId, owner_id: leadId, description, ...row });
+      if (error) throw error;
+    }
+    console.log(`  ${LEAD_COMMITMENTS.length} open commitments → ${leadEmail}, due ${due}`);
+  }
+
   // ---- a small chart, with measures ------------------------------
   //
   // So the chart and measures specs write into THIS company and never
