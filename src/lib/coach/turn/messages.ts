@@ -80,3 +80,19 @@ export function passSeparator(before: string, next: string): string {
   if (/\s$/.test(before) || /^\s/.test(next)) return "";
   return "\n\n";
 }
+
+// THE SYSTEM PROMPT IN TWO CACHED PARTS (phase 1c, 2026-12-07). One
+// block mixed the shared instructions with what varies by person and
+// page (the help index for their role, AI apps, session offers, the
+// panel note), so the cache missed on the first pass of every new
+// conversation. The shared base is its own block with its own mark, so
+// anyone's first pass reads it from the cache; the tail gets the second
+// mark. With the two conversation marks that is the API's four.
+export function systemBlocks(base: string, tail: string): Anthropic.TextBlockParam[] {
+  const rest = tail.replace(/^\s+/, "");
+  if (rest === "") return [{ type: "text", text: base, cache_control: { type: "ephemeral" } }];
+  return [
+    { type: "text", text: base, cache_control: { type: "ephemeral" } },
+    { type: "text", text: rest, cache_control: { type: "ephemeral" } },
+  ];
+}

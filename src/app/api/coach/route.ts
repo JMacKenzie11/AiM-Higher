@@ -297,7 +297,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     );
   }
   historyIn(history);
-  const { model, systemPromptText, messages, tools, toolDefs, checkedTurn } = await turnReady;
+  const { model, system, messages, tools, toolDefs, checkedTurn, isFirstPlainReply } = await turnReady;
   const client = new Anthropic({ apiKey });
 
   const stream = new ReadableStream<Uint8Array>({
@@ -411,15 +411,13 @@ export async function POST(req: NextRequest): Promise<Response> {
             {
               model,
               max_tokens: agentConfig?.maxTokens ?? MAX_TOKENS,
-              system: [
-                {
-                  type: "text",
-                  text: systemPromptText,
-                  cache_control: { type: "ephemeral" },
-                },
-              ],
+              system,
               messages: withCacheMarks(currentMessages),
               tools: toolDefs,
+              // Low effort on the first pass was tried in phase 1c
+              // (2026-12-07) and reverted: with it, she skipped lookups
+              // she needed (27 of 34 eval turns looked something up, 20
+              // with it) and answered less (74% to 62%).
               // The last pass may not call a tool. A call there used to
               // run, have its result thrown
               // away, and leave an empty reply saved with no word to
@@ -579,7 +577,9 @@ export async function POST(req: NextRequest): Promise<Response> {
               profileId: session.profile.id,
               role: session.profile.role,
               conversationId,
-              surface: "conversation",
+              // The first reply streams now and is counted as its own
+              // surface, so its rate stays comparable (phase 1c).
+              surface: isFirstPlainReply ? "first_reply" : "conversation",
               origin: convo.origin === "panel" ? "panel" : "page",
               practiceId: practice?.id ?? null,
               rules,
@@ -646,7 +646,7 @@ export async function POST(req: NextRequest): Promise<Response> {
                 {
                   model,
                   max_tokens: agentConfig?.maxTokens ?? MAX_TOKENS,
-                  system: [{ type: "text", text: systemPromptText, cache_control: { type: "ephemeral" } }],
+                  system,
                   messages: withCacheMarks([
                     ...currentMessages,
                     { role: "assistant", content: assistantText },

@@ -293,7 +293,7 @@ What goes wrong:
 |---|---|---|
 | 0, 1 | As before. | Merged. |
 | 1b | **Safety fixes that don't wait for the facts layer:** coach memory switched off (decision 11, replacing the A8 memory changes; #717); the retry and error fixes, a keep-alive, Chart Builder reading the chart, the weekday, the dash rule for ranges, and a break between passes (turn robustness PR). | Done 2026-12-07. |
-| **1c** | **Speed that doesn't wait for the facts layer** (A6, moved forward from phase 5, Jason 2026-12-07): stream the first reply (decision 4), low effort for passes that only pick lookups, every lookup requested in one pass, the cache split, and a timed and trimmed `person_record`. Measured with the phase 0 turn log and `eval:accuracy` before and after. | Testers saw 15 to 50s on general turns and up to 95s, against 4 to 10s for agents, which skip the held-back reply and the long lookup chains. |
+| 1c | **Speed that doesn't wait for the facts layer** (A6, moved forward from phase 5, Jason 2026-12-07): stream the first reply (decision 4), low effort for passes that only pick lookups, every lookup requested in one pass, the cache split, and a timed and trimmed `person_record`. Measured with the phase 0 turn log and `eval:accuracy` before and after. | Testers saw 15 to 50s on general turns and up to 95s, against 4 to 10s for agents, which skip the held-back reply and the long lookup chains. |
 | 2 | Facts layer, adding the People list and person page, and decision 9. | As before. |
 | 3 | Tools on the facts layer, adding meeting status, decisions and totals, mentions, overdue flags, and the panel's record context. | |
 | 4 | Turn memory (A3, within one conversation) and state of play. | |
