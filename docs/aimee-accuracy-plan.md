@@ -1,6 +1,6 @@
 # Aimee accuracy: assessment and plan
 
-**Status:** round 1 approved 2026-12-06; phases 0 and 1 merged 2026-12-07. Rounds 2 to 6 added as section 7, 2026-12-07; decisions 6, 8, 9 and 10 taken; 7 open.
+**Status:** round 1 approved 2026-12-06; phases 0 and 1 merged 2026-12-07 (#713, #715). Rounds 2 to 6 added as section 7, 2026-12-07; decisions 6 to 10 taken.
 **Input:** Grokbot's round 1 (8 conversations as Meridian's leaders, production), checked against Meridian's production data and the code at `1126079a`.
 
 ## Summary
@@ -260,7 +260,6 @@ What goes wrong:
 - **Distil less.** Keep the person's own goals, intentions and patterns. Never keep decisions or commitments about company work (those belong in the record, through the draft card), anything from role-play or rehearsal, or Aimee's suggestions. No inferred memories (decision 6).
 - **Recall below the record.** The block moves after the state of play (A4), labelled as things the person said in past conversations that may be out of date, with the rule that the live record wins and that "last time you said" needs a memory behind it. The chat-A to chat-B eval (role-play a decision, ask about the record in a new conversation) goes into the accuracy eval.
 - **Scope recall to the company** the conversation is in, through the conversation each memory came from. No new column, so 0194's reasoning stands.
-- **Say when something was kept** (decision 7).
 - **`remember_this` checks the person's latest message** asks to remember something, and refuses placeholder text.
 - **Memory stays out of agents.**
 - **A "Delete all" on the Memory page.** Today it is one row at a time.
@@ -282,7 +281,7 @@ What goes wrong:
 ### Decisions for you, added
 
 6. **Inferred memories.** **Decided (Jason, 2026-12-07): dropped.** I recommended dropping them. The one kind that might be worth keeping, a working preference ("prefers short answers"), the person can say, and then it's `said`.
-7. **Saying when something was kept.** Options: (a) a line when they next open Ask Aimee, "I kept 3 things from your last conversation", linking to the list; (b) ask before keeping anything. I recommend (a): it costs the person nothing and they can delete there.
+7. **Saying when something was kept.** **Decided (Jason, 2026-12-07): no notice.** With inferred, wellbeing and company-work memories gone, what is left is the person's own goals and intentions, and the Memory page stays the one place to see it. Options: (a) a line when they next open Ask Aimee, "I kept 3 things from your last conversation", linking to the list; (b) ask before keeping anything. I recommend (a): it costs the person nothing and they can delete there.
 8. **Job-leaving and wellbeing thoughts** **Decided (Jason, 2026-12-07): never stored.** ("a recurring thought about quitting"). I recommend adding them to the never-written list beside health.
 9. **Resolving an issue.** **Decided (Jason, 2026-12-07): as recommended.** Today its open commitments become kept. I recommend closing them as "closed with the issue" and leaving them out of follow-through, so the number only counts work that was done.
 10. **Off-topic requests** (a poem). **Decided (Jason, 2026-12-07): no change.** I recommend a short answer and back to work, as she did. No change.
