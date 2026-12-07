@@ -74,7 +74,7 @@ Only you can invite people, change their access, remove them, rename the convers
 
 ## Aimee's panel, on every page
 
-*Ask Aimee anything* sits in the bottom-right corner of every page. Above it is an example of something you could ask; click the example to ask it, or click *Ask Aimee anything* or press **Ctrl + .** (Ctrl and the full stop, on a Mac too), to open her panel beside the page you're on. On a computer you can keep working in the page. On a phone the panel fills the screen until you close it.
+*Ask Aimee anything* sits in the bottom-right corner of every page. Click it or press **Ctrl + .** (Ctrl and the full stop, on a Mac too), to open her panel beside the page you're on. On a computer you can keep working in the page. On a phone the panel fills the screen until you close it.
 
 - **For you.** When someone shares a conversation with you, it's listed here with their name, and a number shows on *Ask Aimee anything*. *Open the chat* opens it in the panel. A conversation about a person can't open there. A note appears under it instead: click *Open it* to go to it on their coaching page.
 - **A conversation.** Aimee greets you and suggests a few questions about the page you're on. Click one, or ask anything. Each time you come back to AiM Higher the panel starts a new conversation. While you stay, it keeps the one you're in, even if you close the panel or reload the page, and *New conversation* starts another. It stays with you as you move between pages. When you have earlier conversations, *Earlier conversations with Aimee* at the top of the panel takes you to the Aimee page, where you can open one and carry on.

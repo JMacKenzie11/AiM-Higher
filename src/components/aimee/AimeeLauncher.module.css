@@ -53,35 +53,6 @@
   display: none;
 }
 
-/* One example question above the pill (board A's bubble). A button:
-   clicking it asks Aimee that question. */
-.example {
-  position: fixed;
-  right: 20px;
-  bottom: 92px;
-  z-index: 100;
-  max-width: 230px;
-  padding: 8px 12px;
-  background: var(--aims-white);
-  border: 1px solid var(--border-control);
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(17, 21, 26, 0.08);
-  font: 600 13px/1.3 var(--font-sans);
-  color: var(--aims-navy);
-  text-align: left;
-  cursor: pointer;
-}
-.example:hover {
-  border-color: var(--border-interactive);
-}
-.example:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring), 0 4px 12px rgba(17, 21, 26, 0.08);
-}
-:global(html:has([aria-modal="true"]:not([hidden]):not([data-drawer-name="aimee-panel"]))) .example {
-  visibility: hidden;
-}
-
 /* While the panel is open the button would sit on its composer. On
    desktop it steps left to the panel's edge and stays a toggle; on a
    phone the panel covers the screen and has its own close, so the
