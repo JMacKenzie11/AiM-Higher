@@ -1,6 +1,6 @@
 # Aimee accuracy: assessment and plan
 
-**Status:** proposal, 2026-12-06. Nothing here is built yet.
+**Status:** round 1 approved 2026-12-06; phases 0 and 1 merged 2026-12-07 (#713, #715). Rounds 2 to 6 added as section 7, 2026-12-07; decisions 6 to 10 taken.
 **Input:** Grokbot's round 1 (8 conversations as Meridian's leaders, production), checked against Meridian's production data and the code at `1126079a`.
 
 ## Summary
@@ -169,7 +169,7 @@ Each phase is its own PR, with migrations, docs and the Aimee real-model tests a
 | 3 | Aimee's tools on the facts layer (A2), including commitment listings and meeting search. | Fixes P0-1, P0-2, P0-4, P1-6 at the root. |
 | 4 | Turn memory (A3) and state of play (A4). | Accuracy across turns, and fewer lookups. |
 | 5 | Turn pipeline (A6) and the instruction changes. | Speed. Measured with both evals and the turn log. |
-| 6 | Grokbot round 2 on the same scenarios. | The end-to-end check. |
+| 6 | The next Grokbot round on the same scenarios. | The end-to-end check. |
 
 ## 6. Other things found on the way
 
@@ -178,3 +178,127 @@ Each phase is its own PR, with migrations, docs and the Aimee real-model tests a
 - **People roster:** counts priority-linked commitments only.
 - **Text across tool passes:** joined with no separator, so prose written before and after a lookup runs together.
 - **`priority_progress.carried_count`:** always 0, but still sent to Aimee.
+
+## 7. Rounds 2 to 6 (added 2026-12-07)
+
+**Input:** Grokbot's rounds 2 to 6 (people, meetings and decisions, guided agents, app help and the panel, hard cases and the Memory card): about 60 findings across 41 conversations, checked against the code at `1126079a`.
+
+### Summary
+
+- **About half are new instances of causes C1 to C6:** follow-through figures that disagree, gaps in what Aimee can see, slow turns, glued text. The plan already fixes them; the table below says where.
+- **The rest come from six new causes, C7 to C12.** The most serious is memory (C7). It accounts for every P0 in rounds 5 and 6, and for the "you told me last time" inventions in rounds 2 to 4.
+- **Some findings come from how the test was run, not the product.** Every persona (Dale, Marla, Priya, Ray) was played under Jason's login, so everything they said was distilled into Jason's memory. That is why Marla's private remarks sit in Jason's Memory card, and why Jason's own September memory surfaced in "Marla's" conversations. Real people on their own logins would not see that. The weaknesses underneath are real, and the fixes below cover them. The next Grokbot round (round 7) should use one test login per persona.
+
+### Findings by cause
+
+| Cause | Findings |
+|---|---|
+| **C1** one definition of the facts | R2 P0-1 (Team page vs Aimee vs person page), R5 P1-6, R3 P1-5 (summary's "X of Y done" written by the model) |
+| **C2** gaps in what she can see | R2 P1-4 (commitments that mention a person), R3 P0-3 (meeting commitments without live status), R3 P1-7 (meeting counts), R3 P1-12 (decisions), R3 P1-10 (overdue list), R4 P0-2 (Chart Builder can't see the chart), R5 P1-4 (panel doesn't name the owner or seat holder) |
+| **C3** tool output unlabelled | R3 P1-8 (2026 goal merged with the 2027 plan milestone), R5 P1-5 ("complete" vs "On track") |
+| **C5** instructions | R3 P1-6 and R4 P1-3 (gives up a correct figure; builds on false claims), R3 P1-9 and P1-11 (counts and names that contradict her own cards), R2 P2-7 and R3 P2-15 (thinking out loud) |
+| **C6** turn speed | R2 P2-6, R3 P2-14, R4 P2-10, R5 P2-9, R6 P2-8 and P2-9 |
+| **C7** memory (new) | R3 P0-1, R3 P0-2, R5 P0-1, R6 P0-1, P0-2, P0-3, P1-4, R2 P1-5, R4 P1-4 |
+| **C8** who is speaking, who is the subject, who does the work (new) | R2 P1-2, R2 P1-3, R4 P0-1 (names the signed-in admin), R3 P1-11 (script for one person when asked for "the team") |
+| **C9** agents set up unevenly (new) | R4 P0-1 (the leak itself), R4 P0-2, P1-6, P1-7, P1-8, P2-9 |
+| **C10** turn robustness and state (new) | R5 P0-2 (raw API error), R4 P1-5 ("Not now" forgotten), R3 P1-13 and R5 P2-9 (panel and meeting entry reopen an old thread), titles in R4 to R6 |
+| **C11** dates and record details (new) | R3 P0-4 (weekdays, three due dates), R6 P1-6 ("three days later"), R5 P1-3 (Quarters page) |
+| **C12** text handling (new) | R3 P2-15 ("$3, 10M"), glue in R2, R3 and R4 |
+| **Prompt-only** | R6 P1-5 (privacy as policy), R6 P1-6 (invented specifics, penalty predictions), R6 P1-7 (look the person up; a framework when they won't take questions), R6 P2-8 (wellbeing support), R3 P2-14 and R6 P1-7 (a first view before a question), R5 P1-7 (teaching examples with real names) |
+
+### C7. Memory keeps the wrong things and is recalled with too much weight
+
+How it works today (`src/lib/coach/memory-actions.ts`, `prompts/coach-memory.md`): when a person opens Ask Aimee, up to three of their finished general or about-mode conversations are distilled into at most six memories each, two of which may be `inferred`. Agents and panel conversations are not distilled. Nothing is announced; the Memory card lists them. The design was agreed with Jason and Jeff on 2026-09-14. A day of about 40 test conversations is why 68 appeared on Dec 6.
+
+What goes wrong:
+- **It keeps rehearsals as decisions.** The prompt asks for "decisions taken" and "personnel thinking", with no way to tell a decision made from one rehearsed, role-played, or suggested by Aimee and never accepted. "Dale decided to pause West Ada" and "Marla committed to getting Kelsey in a room" came from a role-play and an unclicked chip.
+- **Recall gives memory the weight of a record.** The `<coach_memory>` block sits in the same prefix as the company's context, with nothing ranking it below the live record. The instruction "a memory is a claim, not a fact" did not stop G2 from using it over the priority page in front of her.
+- **Inferred lines are character judgements.** "Shows a pull toward avoiding … safety-incident reporting", from two messages. The cap of two per conversation limits the count, not the kind.
+- **`remember_this` saves anything.** Only the tool description says "ONLY on a clear request"; the server checks length and blocked words. That is how "placeholder" was saved.
+- **Recall is not scoped to the company.** Memory has no company by design (0194). For a system or portfolio admin who works in several companies, notes about one company's people come up in another's conversations.
+- **Memory is injected into agents**, where the voice-only agents get the data but not the guidance on how to use it.
+
+### C8. Speaker, subject and doer
+
+- The context names the signed-in person ("Coaching participant: <full name>"), but nothing tells her what to do when someone says they are someone else, and plain mode doesn't state the person's role. In R4 she reasoned about it out loud and named the admin.
+- A drafted commitment has no owner: it always belongs to the speaker. Her drafting skill doesn't say so, so "I'll have Jenna spend two hours with Brooke" became a commitment for Ray to spend the two hours.
+- R2 P1-2 (calling Dale by his own name as the subject) is the same confusion in prose.
+
+### C9. Agents are set up unevenly
+
+- **The Chart Builder has no tools.** Its registry entry and its seeded version (0317) list none, on the reasoning that the chart is the Role Description agent's material. So the one agent whose job is the chart can't read it, and its prompt always starts from a blank chart.
+- **Two layers of instructions pull against each other.** The coaching principles say "where an agent's instructions and these principles pull in different directions, follow these principles". In R4 she weighed the two in visible text before a tool call. Agent turns are not checked, so nothing caught it.
+- **Fixed first steps:** the agent prompts ask their first question whatever the person already said (R4 P1-8), and Navigate doesn't recognise "play the client" as role-play (R4 P1-6).
+
+### C10. Turn robustness and state
+
+- **The retry error.** Her reply is saved once the turn finishes, even if the browser has already dropped the connection. Retry then rebuilds history from everything saved, which ends with that reply, and the API refuses a conversation that ends with an assistant turn. The route turns the provider's error into text and the chat shows it as is. There is no heartbeat during a long silent stretch, which is likely why the connection was cut at about 70s.
+- **"Not now" is local state.** It isn't saved, the card comes back on reload, and the next turn doesn't know.
+- **The panel reopens the last panel conversation,** whatever record it is opened on. "Ask Aimee about this meeting" sends the question into that old thread because of a race between the ask and the loaded conversation's turn count, and it carries no meeting id.
+- **Titles:** agent conversations can only be titled by the client after the second message, once, and never after a reload. The default title is built with the server's locale, so a title that doesn't match the default pattern is treated as renamed, which may block titling entirely.
+
+### C11. Dates and record details
+
+- **No weekday.** She gets `Today: 2026-12-07` and works the weekday out herself, so "Sunday, December 7th" and "three days later".
+- **Record context for the panel** is a title and a description: no owner, seat holder, status or due date. The loader reads one title and one detail column and can't join.
+- **Meeting tools read the analysis snapshot,** which has no status field, so every meeting commitment reads as open. Decisions are stored separately on the analysis and not returned.
+- **The Quarters page exists** but isn't in the sidebar; help describes it. Separately, help calls the no-goal group "Not linked to a goal" while the page heading says "Standalone Quarterly Priorities".
+
+### C12. Text handling
+
+- `src/lib/voice/strip-dashes.ts` treats an en dash like an em dash, so "$3–10M" becomes "$3, 10M" in the saved reply, on screen and in transcripts. Number ranges need their dash.
+- Text written before and after a lookup is joined with nothing between it (already in section 6).
+
+### Two facts-layer findings for phase 2
+
+- **The People list and the person page count different commitments.** The list counts only commitments under an open-quarter priority, and keeps deleted and parked ones. The page counts everything the person owns in the quarter. Ray's 92% and 86% are two sets of rows. Curtis shows "—" because none of his are under a priority. Both move onto the facts layer in phase 2.
+- **Resolving an issue closes its open commitments as kept,** on time or late by due date. That raises follow-through for work nobody did. It is deliberate: the comment on `closeOpenCommitments` says so, and the confirm dialog warns that open commitments "will be marked kept". (A stale comment above `resolveIssueAction` still says it leaves them open.) Decision 9 below.
+
+### Architecture changes, added
+
+**A8. Memory keeps only what the person said about themselves, and ranks below the record.**
+- **Distil less.** Keep the person's own goals, intentions and patterns. Never keep decisions or commitments about company work (those belong in the record, through the draft card), anything from role-play or rehearsal, or Aimee's suggestions. No inferred memories (decision 6).
+- **Recall below the record.** The block moves after the state of play (A4), labelled as things the person said in past conversations that may be out of date, with the rule that the live record wins and that "last time you said" needs a memory behind it. The chat-A to chat-B eval (role-play a decision, ask about the record in a new conversation) goes into the accuracy eval.
+- **Scope recall to the company** the conversation is in, through the conversation each memory came from. No new column, so 0194's reasoning stands.
+- **`remember_this` checks the person's latest message** asks to remember something, and refuses placeholder text.
+- **Memory stays out of agents.**
+- **A "Delete all" on the Memory page.** Today it is one row at a time.
+
+**A9. Who is who.** State the signed-in person's name and role once, and the rule: she coaches the person signed in; if they say they're someone else, she doesn't argue, doesn't comment on who is running the session, and saves no memory from that conversation. The drafting skill writes a step the speaker owns ("Ray sets up a two-hour walkthrough between Jenna and Brooke").
+
+**A10. Agents get the tools their job needs.** The Chart Builder gets `list_functions` and starts from the stored chart when there is one. The coaching principles stop claiming precedence over the agent prompts. Agent replies get the same voice check for meta-commentary. Each agent's first step is skipped when the first message already answers it.
+
+**A11. Turn robustness.**
+- Retry rebuilds history only up to the retried message, and returns the saved reply if one already exists.
+- Errors reach the person as one plain sentence; details stay in the server log.
+- A heartbeat event during long silent stretches.
+- "Not now" and "Saved" are recorded on the message and sent back in history.
+- The panel starts a new conversation when it is opened on a different record than its last one, and an ask from a meeting page carries the meeting.
+- Titles are written by the server for every kind of conversation, from a locale-independent default.
+
+**A12. Record details.** Weekday in the Today line and in every date a tool returns (`Mon 2026-12-07`). The panel's record context includes owner or seat holder, status and due date (built on the facts layer). Meeting tools join commitments to their live status, return decisions, open items and a total. `person_record` flags overdue items and lists commitments that mention the person. The dash rule keeps dashes between numbers.
+
+### Decisions for you, added
+
+6. **Inferred memories.** **Decided (Jason, 2026-12-07): dropped.** I recommended dropping them. The one kind that might be worth keeping, a working preference ("prefers short answers"), the person can say, and then it's `said`.
+7. **Saying when something was kept.** **Decided (Jason, 2026-12-07): no notice.** With inferred, wellbeing and company-work memories gone, what is left is the person's own goals and intentions, and the Memory page stays the one place to see it. Options: (a) a line when they next open Ask Aimee, "I kept 3 things from your last conversation", linking to the list; (b) ask before keeping anything. I recommend (a): it costs the person nothing and they can delete there.
+8. **Job-leaving and wellbeing thoughts** **Decided (Jason, 2026-12-07): never stored.** ("a recurring thought about quitting"). I recommend adding them to the never-written list beside health.
+9. **Resolving an issue.** **Decided (Jason, 2026-12-07): as recommended.** Today its open commitments become kept. I recommend closing them as "closed with the issue" and leaving them out of follow-through, so the number only counts work that was done.
+10. **Off-topic requests** (a poem). **Decided (Jason, 2026-12-07): no change.** I recommend a short answer and back to work, as she did. No change.
+
+### Sequence, revised
+
+| Phase | What | Notes |
+|---|---|---|
+| 0, 1 | As before. | Merged. |
+| **1b, now** | **Safety fixes that don't wait for the facts layer:** `remember_this` check and placeholder refusal, distillation changes (A8, first part), memory ranked below the record and kept out of agents, company-scoped recall, Delete all; the retry and error fixes; Chart Builder tools; weekday; the dash rule; text glue. | Small, independent, and they stop false statements now. Two PRs: memory, and turn robustness. |
+| **1c** | **Speed that doesn't wait for the facts layer** (A6, moved forward from phase 5, Jason 2026-12-07): stream the first reply (decision 4), low effort for passes that only pick lookups, every lookup requested in one pass, the cache split, and a timed and trimmed `person_record`. Measured with the phase 0 turn log and `eval:accuracy` before and after. | Testers saw 15 to 50s on general turns and up to 95s, against 4 to 10s for agents, which skip the held-back reply and the long lookup chains. |
+| 2 | Facts layer, adding the People list and person page, and decision 9. | As before. |
+| 3 | Tools on the facts layer, adding meeting status, decisions and totals, mentions, overdue flags, and the panel's record context. | |
+| 4 | Turn memory and state of play, with memory placed after the state of play. | |
+| 5 | Instructions, adding A9, A10's prompt parts, the prompt-only findings, draft outcomes, panel and meeting entry, titles. | |
+| 6 | The next Grokbot round (round 7), one login per persona, plus the chat-A to chat-B check. | |
+
+### Clean-up of the test memories
+
+Jason's production Memory card holds 68 memories from the Dec 6 test, including the placeholder. Memory is private to its owner: no role, not even the service key, can read or delete it, so only Jason can remove them, one row at a time today. Phase 1b adds Delete all; the 5 Sep 15 memories are the ones to keep.
