@@ -293,10 +293,11 @@ What goes wrong:
 |---|---|---|
 | 0, 1 | As before. | Merged. |
 | **1b, now** | **Safety fixes that don't wait for the facts layer:** `remember_this` check and placeholder refusal, distillation changes (A8, first part), memory ranked below the record and kept out of agents, company-scoped recall, Delete all; the retry and error fixes; Chart Builder tools; weekday; the dash rule; text glue. | Small, independent, and they stop false statements now. Two PRs: memory, and turn robustness. |
+| **1c** | **Speed that doesn't wait for the facts layer** (A6, moved forward from phase 5, Jason 2026-12-07): stream the first reply (decision 4), low effort for passes that only pick lookups, every lookup requested in one pass, the cache split, and a timed and trimmed `person_record`. Measured with the phase 0 turn log and `eval:accuracy` before and after. | Testers saw 15 to 50s on general turns and up to 95s, against 4 to 10s for agents, which skip the held-back reply and the long lookup chains. |
 | 2 | Facts layer, adding the People list and person page, and decision 9. | As before. |
 | 3 | Tools on the facts layer, adding meeting status, decisions and totals, mentions, overdue flags, and the panel's record context. | |
 | 4 | Turn memory and state of play, with memory placed after the state of play. | |
-| 5 | Pipeline and instructions, adding A9, A10's prompt parts, the prompt-only findings, draft outcomes, panel and meeting entry, titles. | |
+| 5 | Instructions, adding A9, A10's prompt parts, the prompt-only findings, draft outcomes, panel and meeting entry, titles. | |
 | 6 | Grokbot round 2, one login per persona, plus the chat-A to chat-B check. | |
 
 ### Clean-up of the test memories
