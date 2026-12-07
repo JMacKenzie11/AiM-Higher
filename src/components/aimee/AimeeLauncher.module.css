@@ -165,9 +165,7 @@
   flex: 0 0 auto;
   max-height: 35%;
   overflow-y: auto;
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-inset);
+  padding: var(--space-1) var(--space-4) var(--space-3);
 }
 
 .forYouHeading {
@@ -187,10 +185,19 @@
   gap: var(--space-3);
 }
 
+/* Each item is the chartreuse "one step to take" card (option 2), so
+   it reads on navy; navy text and controls inside it. */
 .forYouItem {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--grad-accent-card);
+  --text: var(--aims-navy);
+  --text-muted: #3b4a63;
+  --primary: var(--aims-navy);
+  color: var(--aims-navy);
 }
 
 .forYouEyebrow {
@@ -242,6 +249,16 @@
 
 .forYouOpen {
   composes: btnSecondary from "../ui/ui.module.css";
+  background: var(--aims-navy);
+  border-color: var(--aims-navy);
+  color: var(--aims-white);
+}
+.forYouOpen:hover:not(:disabled) {
+  background: #2a4478;
+  border-color: #2a4478;
+  /* btnSecondary's hover turns the label --primary, which is navy
+     inside the card: keep it white on the navy fill. */
+  color: var(--aims-white);
 }
 
 .forYouNotNow {
@@ -262,4 +279,37 @@
   font: 600 12px/20px var(--font-sans, sans-serif);
   text-align: center;
   pointer-events: none;
+}
+
+/* ---- THE PANEL: NAVY AND GLASS (Jason, 2026-12-07) -------------------
+   Option 2 of https://claude.ai/artifact/EQoTuuEmzmaYAxCemVyCCL. The
+   whole panel on navy, its header part of it rather than a band. The
+   chat inside is styled in coach.module.css (.chatWrapPanel). */
+:global([data-drawer][data-drawer-name="aimee-panel"]):has(> div > .body) {
+  background: linear-gradient(180deg, #1f3352 0%, #22385e 60%, #2a4478 100%);
+  border-left-color: #2c4165;
+}
+:global([data-drawer][data-drawer-name="aimee-panel"]):has(> div > .body) > div:first-child {
+  background: transparent;
+  padding: 18px 20px;
+  align-items: center;
+}
+
+.panelTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.panelTitleText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font: 700 17px/1.1 var(--font-sans);
+  color: var(--aims-white);
+}
+
+.panelTitleSub {
+  font: 400 12px/1.2 var(--font-body);
+  color: var(--aims-sky);
 }

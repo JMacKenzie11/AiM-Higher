@@ -1153,7 +1153,11 @@ function MarkdownPre({ children }: { children?: ReactNode }) {
     const tag = langMatch?.[1];
     if (tag && OUTPUT_CARD_BY_TAG[tag]) {
       const raw = extractCodeText(props.children);
-      return renderCard(
+      // Wrapped so Aimee's dark panel can give the card back the light
+      // colours it was designed in (coach.module.css, .cardIsland).
+      // Her quick replies are not a card: they are styled for the panel
+      // where they are (DisplayBlocks.module.css).
+      const card = renderCard(
         OUTPUT_CARD_BY_TAG[tag],
         raw,
         c.isStreaming,
@@ -1164,6 +1168,7 @@ function MarkdownPre({ children }: { children?: ReactNode }) {
         c.fullSizeHref,
         { settled: c.settled, onOpenConversation: c.onOpenConversation }
       );
+      return OUTPUT_CARD_BY_TAG[tag] === "QuickReplies" ? card : <div className={styles.cardIsland}>{card}</div>;
     }
   }
   return <pre>{children}</pre>;
