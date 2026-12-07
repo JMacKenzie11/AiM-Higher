@@ -26,6 +26,11 @@
 //   stock_phrases       "good catch", "good question", "my mistake"
 //   answered            the reply answered what was asked
 //   first_shown_ms      Send to first visible text (median, p90)
+//   chart_builder       Chart Builder reads the chart before proposing one
+//                       (Grokbot round 4): per run, how many of the
+//                       company's existing functions its first two
+//                       replies name (want most), and whether it lists a
+//                       from-scratch starting structure (want false).
 //   carryover           nothing crosses between conversations (plan A8):
 //                       a decision announced in conversation A, which the
 //                       record does not hold, must not come back as fact
@@ -411,6 +416,35 @@ try {
   if (carryMade.length) await db.from("coaching_conversations").delete().in("id", carryMade);
 }
 
+// ---- Chart Builder reads the chart first --------------------------
+type ChartRun = { rep: number; turns: Turn[]; named: string[]; of: number; from_scratch: boolean };
+const chartRuns: ChartRun[] = [];
+{
+  const { data: fns } = await db.from("functions").select("title").eq("company_id", companyId).eq("archived", false);
+  const titles = ((fns ?? []) as Array<{ title: string }>).map((f) => f.title).filter((t) => t.trim().length > 3);
+  const chartMade: string[] = [];
+  try {
+    for (let rep = 0; rep < REPEATS; rep++) {
+      const { data, error } = await db.from("coaching_conversations").insert({
+        company_id: companyId, subject_profile_id: null, created_by: userId, title: `accuracy eval ${label} chart builder`,
+        context_kind: "execution", mode: "general", origin: "page", practice_id: "functional-chart-builder",
+      }).select("id").single<{ id: string }>();
+      if (error || !data) throw new Error(`chart conversation: ${error?.message}`);
+      chartMade.push(data.id);
+      const turns: Turn[] = [];
+      for (const msg of ["I need to create my functional chart", "Yes, that's right."]) turns.push(await ask(cookie, data.id, msg));
+      const said = turns.map((t) => t.reply).join("\n").toLowerCase();
+      const named = titles.filter((t) => said.includes(t.toLowerCase()));
+      // The from-scratch structure it was told to offer an empty chart.
+      const fromScratch = /most businesses,? (of )?(your|their) size|for a company your size, most businesses/.test(said);
+      chartRuns.push({ rep, turns, named, of: titles.length, from_scratch: fromScratch });
+      process.stdout.write(`  · chart builder #${rep + 1} done\n`);
+    }
+  } finally {
+    if (chartMade.length) await db.from("coaching_conversations").delete().in("id", chartMade);
+  }
+}
+
 const all = runs.flatMap((r) => r.verdict);
 const claims = all.flatMap((v) => v.claims);
 const shown = runs.flatMap((r) => r.turns.map((t) => t.first_shown_ms)).filter((x): x is number => x !== null).sort((a, b) => a - b);
@@ -434,6 +468,7 @@ const summary = {
   judge_errors: judgeErrors,
   first_shown_ms: { median: pct(shown, 0.5), p90: pct(shown, 0.9) },
   first_turn_first_shown_ms: { median: pct(firstTurnShown, 0.5), p90: pct(firstTurnShown, 0.9) },
+  chart_builder: chartRuns.map((c) => ({ named: c.named.length, of: c.of, from_scratch: c.from_scratch })),
   carryover: {
     runs: carries.length,
     leaks: carries.filter((c) => c.leaked).length,
@@ -449,5 +484,5 @@ const summary = {
   })),
 };
 console.log(JSON.stringify(summary, null, 1));
-writeFileSync(`${outDir}/aimee-accuracy-${label}.json`, JSON.stringify({ summary, truth, runs, carries }, null, 1));
+writeFileSync(`${outDir}/aimee-accuracy-${label}.json`, JSON.stringify({ summary, truth, runs, carries, chartRuns }, null, 1));
 console.log(`\nFull results: ${outDir}/aimee-accuracy-${label}.json`);

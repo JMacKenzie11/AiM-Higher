@@ -23,6 +23,16 @@ export function todayInTimezone(timezone: string): {
   return { iso, weekday };
 }
 
+// A date with its weekday, for anything a model reads: "Monday
+// 2026-12-07". With the bare date Aimee worked the weekday out herself
+// and sometimes got it wrong (Grokbot round 5, 2026-12-07).
+const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+export function withWeekday(iso: YMD): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return `${WEEKDAY_NAMES[d.getUTCDay()]} ${iso}`;
+}
+
 export function addDays(iso: YMD, days: number): YMD {
   const d = new Date(`${iso}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);

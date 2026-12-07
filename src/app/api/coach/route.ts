@@ -6,10 +6,11 @@ import { requireProfile } from "@/lib/auth/current-user";
 import { reportError } from "@/lib/observability/report";
 import { prepareTurn } from "@/lib/coach/turn/setup";
 import { SURFACE, turnCheckFor } from "@/lib/coach/turn/checked-turn";
-import { firstAssistantMessage } from "@/lib/coach/turn/persist";
+import { firstAssistantMessage, replyAfter } from "@/lib/coach/turn/persist";
 import { generateTitleForConversation } from "@/lib/coach/turn/title";
-import { encodeEvent, SSE_HEADERS, streamErrorResponse, streamSavedMessage } from "@/lib/coach/turn/sse";
-import { buildMessages, withCacheMarks } from "@/lib/coach/turn/messages";
+import { encodeEvent, encodeHeartbeat, HEARTBEAT_MS, SSE_HEADERS, streamErrorResponse, streamSavedMessage } from "@/lib/coach/turn/sse";
+import { friendlyTurnError, rawTurnError } from "@/lib/coach/turn/error-message";
+import { buildMessages, withCacheMarks, passSeparator } from "@/lib/coach/turn/messages";
 import { addUsage, textOf } from "@/lib/coach/turn/anthropic";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { toolLabel } from "@/lib/coach/tool-labels";
@@ -217,6 +218,10 @@ export async function POST(req: NextRequest): Promise<Response> {
     if (!last) {
       return new Response("No user message to retry", { status: 400 });
     }
+    // The reply may already be saved: the connection dropped, the
+    // server finished. Hand that back rather than asking again.
+    const saved = await replyAfter(supabase, conversationId, last);
+    if (saved) return streamSavedMessage(saved);
     userRow = last;
   } else {
     const { data: inserted, error: insertError } = await supabase
@@ -309,6 +314,14 @@ export async function POST(req: NextRequest): Promise<Response> {
       let retried = false;
       let checkMs: number | null = null;
       let retryMs: number | null = null;
+      // Keep-alive while the turn is silent; stopped when it ends.
+      const heartbeat = setInterval(() => {
+        try {
+          controller.enqueue(encodeHeartbeat());
+        } catch {
+          clearInterval(heartbeat);
+        }
+      }, HEARTBEAT_MS);
       try {
         controller.enqueue(
           encodeEvent("ready", { userMessageId: userRow?.id ?? null })
@@ -363,6 +376,8 @@ export async function POST(req: NextRequest): Promise<Response> {
 
         for (let iter = 0; iter < MAX_TOOL_ITERATIONS; iter++) {
           iterations += 1;
+          let passStarted = false;
+          let passSep = "";
 
           // ---- WHAT THIS PASS IS, AND WHY WE RECORD IT ----------
           //
@@ -425,6 +440,13 @@ export async function POST(req: NextRequest): Promise<Response> {
               event.delta.type === "text_delta"
             ) {
               firstTextAt ??= performance.now();
+              // The first text of a pass that follows another's gets a
+              // break before it, on screen and in what is saved.
+              if (!passStarted) {
+                passStarted = true;
+                passSep = passSeparator(combinedAssistantText, event.delta.text);
+                if (passSep && !checkedTurn) show(passSep);
+              }
               // A CHECKED TURN IS BUFFERED, NOT STREAMED (see
               // checkedTurn above). A banned phrase or an invented
               // quote cannot be fixed mid-stream without the text
@@ -437,7 +459,8 @@ export async function POST(req: NextRequest): Promise<Response> {
 
           const final = await messageStream.finalMessage();
           const textThisTurn = textOf(final.content);
-          combinedAssistantText += textThisTurn;
+          if (!passStarted) passSep = passSeparator(combinedAssistantText, textThisTurn);
+          combinedAssistantText += (textThisTurn ? passSep : "") + textThisTurn;
           finalUsage = final.usage;
           addUsage(turnUsage, final.usage);
           iterationShape.push({
@@ -836,14 +859,11 @@ export async function POST(req: NextRequest): Promise<Response> {
 
         controller.close();
       } catch (error) {
-        const message =
-          error instanceof Anthropic.APIError
-            ? `Claude API error (${error.status}): ${error.message}`
-            : error instanceof Error
-            ? error.message
-            : "Something went wrong.";
+        // The raw text is for the log; the person reads a sentence.
+        const message = rawTurnError(error);
+        if (!abortSignal.aborted) reportError("coach.turn_failed", error, { conversationId });
         try {
-          controller.enqueue(encodeEvent("error", { message }));
+          controller.enqueue(encodeEvent("error", { message: friendlyTurnError(error) }));
         } catch {
           // Controller may already be closed.
         }
@@ -876,6 +896,8 @@ export async function POST(req: NextRequest): Promise<Response> {
           .from("coaching_conversations")
           .update({ updated_at: new Date().toISOString() })
           .eq("id", conversationId);
+      } finally {
+        clearInterval(heartbeat);
       }
     },
   });

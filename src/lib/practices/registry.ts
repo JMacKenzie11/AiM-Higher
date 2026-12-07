@@ -234,6 +234,10 @@ export const PRACTICES: readonly Practice[] = [
     basePromptMode: "voice_only",
     skipSetup: false,
     allowedRoles: ["company_admin", "system_admin", "aims_guide"],
+    // The chart it is helping build. Without it, it proposed a chart
+    // from scratch to a company that already had one (Grokbot round 4,
+    // 2026-12-07).
+    tools: ["list_functions"],
   },
   {
     id: "role-description",

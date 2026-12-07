@@ -15,6 +15,14 @@ export function encodeEvent(event: string, data: unknown): Uint8Array {
   return new TextEncoder().encode(`event: ${event}\ndata: ${payload}\n\n`);
 }
 
+// A keep-alive: an SSE comment line, which every reader skips. Sent
+// while a turn is silent (thinking, a run of lookups), so a proxy or the
+// browser never takes a quiet connection for a dead one (2026-12-07).
+export const HEARTBEAT_MS = 15_000;
+export function encodeHeartbeat(): Uint8Array {
+  return new TextEncoder().encode(`: keep-alive\n\n`);
+}
+
 // A message already saved, sent in the same shape as a fresh reply,
 // so the chat shows it exactly as if it had just been written.
 export function streamSavedMessage(row: CoachingMessage): Response {
