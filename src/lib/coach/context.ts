@@ -682,12 +682,44 @@ async function loadSubjectCommitments(
       .is("parked_at", null)
       .gte("week_ending", openQuarter.start_date)
       .lte("week_ending", openQuarter.end_date);
-    const rows = (data ?? []) as Array<
-      Pick<
-        Commitment,
-        "description" | "status" | "missed_reason" | "week_ending" | "due_date"
-      > & { resolved_by_role: string | null }
-    >;
+    // The resolved weeks of their recurring commitments too, so the
+    // lists below name every miss and late keep the counts include
+    // (the counts come from the facts layer, which counts each week).
+    // A week has no due date of its own; its week_ending stands in.
+    const { data: weeks } = await supabase
+      .from("commitment_occurrences")
+      .select(
+        "status, missed_reason, week_ending, resolved_by_role, commitments!inner(description, owner_id, deleted_at, parked_at)"
+      )
+      .eq("commitments.owner_id", subjectId)
+      .is("commitments.deleted_at", null)
+      .is("commitments.parked_at", null)
+      .gte("week_ending", openQuarter.start_date)
+      .lte("week_ending", openQuarter.end_date);
+    const rows = [
+      ...((data ?? []) as Array<
+        Pick<
+          Commitment,
+          "description" | "status" | "missed_reason" | "week_ending" | "due_date"
+        > & { resolved_by_role: string | null }
+      >),
+      ...(
+        (weeks ?? []) as unknown as Array<{
+          status: string;
+          missed_reason: string | null;
+          week_ending: string;
+          resolved_by_role: string | null;
+          commitments: { description: string } | null;
+        }>
+      ).map((w) => ({
+        description: `${w.commitments?.description ?? ""} (weekly, week of ${w.week_ending})`,
+        status: w.status as Commitment["status"],
+        missed_reason: w.missed_reason,
+        week_ending: w.week_ending,
+        due_date: w.week_ending,
+        resolved_by_role: w.resolved_by_role,
+      })),
+    ];
     for (const row of rows) {
       if (row.status === "kept_on_time") {
         keptOnTimeCount += 1;
