@@ -18,7 +18,10 @@ export const COMMITMENTS_KEPT = {
   // The short label beside the number.
   label: "commitments kept",
   priority:
-    "commitments kept (on time or late) ÷ every commitment made under this priority, open ones included; 100 once the priority is marked complete",
+    // As priority_progress counts (0342): a recurring commitment's
+    // resolved weeks each count; parked, deleted and closed-with-the-
+    // issue commitments do not.
+    "commitments kept (on time or late) ÷ the commitments under this priority, open ones included, with each week of a recurring commitment counted on its own; parked commitments and those closed with an issue are left out; 100 once the priority is marked complete",
   goal:
     "the average of its priorities' commitments kept (on time or late), across every quarter, not only the one on screen; 100 once the goal is marked complete",
   focusArea:
