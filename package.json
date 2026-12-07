@@ -38,6 +38,7 @@
     "check:help": "node --experimental-strip-types scripts/check-help-coverage.ts",
     "check:sheet-pulls": "tsx --tsconfig scripts/tsconfig.json scripts/check-sheet-pulls.ts",
     "eval:aimee": "tsx --tsconfig scripts/tsconfig.json scripts/aimee-first-reply-eval.mts",
+    "eval:accuracy": "tsx --tsconfig scripts/tsconfig.json scripts/aimee-accuracy-eval.mts",
     "eval:draft": "tsx --tsconfig scripts/tsconfig.json scripts/aimee-draft-eval.mts",
     "eval:rubric": "tsx --tsconfig scripts/tsconfig.json scripts/rubric-eval.mts",
     "rls:hazards": "tsx --tsconfig scripts/tsconfig.json scripts/rls-harness.ts",
