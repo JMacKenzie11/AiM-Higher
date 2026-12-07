@@ -16,6 +16,7 @@ import { formatShortDate, formatWeekBeginning } from "@/lib/dates";
 import styles from "./dashboard.module.css";
 import { simplifyOn } from "@/lib/ui/simplify";
 import { planItemHref } from "@/lib/plan/item-href";
+import { COMMITMENTS_KEPT } from "@/lib/facts/plan-progress";
 
 // The Dashboard tab: Company Dashboard, Section 8.2. What was the whole
 // /dashboard page until the This week tab joined it (Jason, 2026-11-21).
@@ -154,8 +155,8 @@ export async function CompanyDashboard({
             <div className={styles.statRow}>
               <HeroStat
                 label="Strategic Progress"
-                caption="Focus Areas this quarter"
-                tooltip="Average progress across your Focus Areas this quarter. Rolls up from priority-level progress and reflects only strategic commitments — operational (unlinked) commitments don't count here."
+                caption="Commitments kept across Focus Areas"
+                tooltip={`${COMMITMENTS_KEPT.company}.`}
                 value={
                   data.headline.executionPercent === null ? (
                     "—"

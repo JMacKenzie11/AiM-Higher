@@ -23,6 +23,10 @@ export const COMMITMENTS_KEPT = {
     "the average of its priorities' commitments kept, across every quarter, not only the one on screen; 100 once the goal is marked complete",
   focusArea:
     "the average of the commitments kept on its goals and on the priorities directly under it; 100 once the focus area is marked complete",
+  // The dashboard's Strategic Progress: the focus areas' figures,
+  // averaged one each.
+  company:
+    "The average of your Focus Areas' commitments kept: how many of the commitments made under their goals and priorities were kept, not how much of the work is finished. It covers every quarter, and operational (unlinked) commitments don't count",
 } as const;
 
 export function commitmentsKeptLabel(percent: number): string {
