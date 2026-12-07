@@ -190,6 +190,116 @@
   border-radius: 0;
 }
 
+/* ---- AIMEE'S PANEL: NAVY AND GLASS (Jason, 2026-12-07) ---------------
+   The panel variant lives only in Aimee's panel, which sets the app's
+   dark colours (data-theme="dark"). Option 2 of
+   https://claude.ai/artifact/EQoTuuEmzmaYAxCemVyCCL: the person's
+   messages and hers on glass, the message box glass with a chartreuse
+   send. White on these glass fills over #1F3352 to #2A4478 is above
+   9:1; chartreuse links above 8:1. */
+.chatWrapPanel {
+  background: transparent;
+  color: var(--aims-white);
+}
+
+.chatWrapPanel .thread {
+  background: transparent;
+}
+
+.chatWrapPanel .bubbleUser {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--aims-white);
+  border-radius: 16px 16px 4px 16px;
+}
+
+.chatWrapPanel .bubbleAssistant {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--aims-white);
+}
+
+.chatWrapPanel .bubbleAssistant a {
+  color: var(--aims-chartreuse);
+}
+
+.chatWrapPanel .panelChip {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--aims-white);
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+.chatWrapPanel .panelChip:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.chatWrapPanel .composer {
+  background: transparent;
+  border-top: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.chatWrapPanel .composerInputWrap > .composerInput,
+.chatWrapPanel .composerInputWrap::after {
+  border-color: rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+}
+
+.chatWrapPanel .composerInput {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--aims-white);
+}
+
+.chatWrapPanel .composerInput::placeholder {
+  color: #a8b4c4;
+}
+
+.chatWrapPanel .sendButton {
+  background: var(--aims-chartreuse);
+  border-color: var(--aims-chartreuse);
+  color: var(--aims-navy);
+  box-shadow: var(--shadow-cta);
+}
+
+.chatWrapPanel .sendButton:hover:not(:disabled) {
+  background: #e2ec7c;
+  border-color: #e2ec7c;
+  color: var(--aims-navy);
+}
+
+/* A card in one of her replies (a chart, a role description, a draft
+   commitment, a session offer...) keeps the light colours it was
+   designed in, on its own white card. */
+.chatWrapPanel .cardIsland {
+  --bg: var(--aims-sand);
+  --surface: var(--aims-white);
+  --surface-raised: var(--aims-white);
+  --surface-inset: var(--aims-sky-tint);
+  --text: var(--aims-midnight);
+  --text-heading: var(--aims-navy);
+  --text-muted: #5b6472;
+  --text-faint: #606a77;
+  --border: #e2e4de;
+  --border-strong: #c9ccc4;
+  --border-interactive: #7285bf;
+  --border-control: #c9d0dc;
+  --control-pressed: var(--aims-cobalt-tint);
+  --primary: var(--aims-cobalt);
+  --primary-hover: var(--aims-cobalt-hover);
+  --on-primary: var(--aims-white);
+  --focus-ring: rgba(53, 81, 164, 0.5);
+  color: var(--text);
+  background: var(--surface);
+  border-radius: 12px;
+  margin: var(--space-2) 0;
+}
+
+.chatWrapPanel .cardIsland a {
+  color: var(--primary);
+}
+
 .srOnly {
   position: absolute;
   width: 1px;

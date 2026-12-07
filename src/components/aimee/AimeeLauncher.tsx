@@ -194,7 +194,18 @@ export function AimeeLauncher({
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
-        title="Ask Aimee"
+        title={
+          <span className={styles.panelTitle}>
+            <span className={styles.mark} aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/aimee/aimee-icon-white-128.png" alt="" width={24} height={24} />
+            </span>
+            <span className={styles.panelTitleText}>
+              <span>Aimee</span>
+              <span className={styles.panelTitleSub}>Ask me anything</span>
+            </span>
+          </span>
+        }
         side={!phone}
         trapFocus={phone}
         keepMounted
@@ -203,7 +214,12 @@ export function AimeeLauncher({
         initialFocusRef={phone ? undefined : composer}
         fill
       >
-        <div id="aimee-panel" className={styles.body}>
+        {/* Navy and glass (Jason, 2026-12-07: option 2 of the panel
+            prototypes, https://claude.ai/artifact/EQoTuuEmzmaYAxCemVyCCL).
+            The app's dark colours (brand/tokens.css) for everything in
+            the panel; the cards in Aimee's replies keep the light ones
+            (coach.module.css, .cardIsland). */}
+        <div id="aimee-panel" className={styles.body} data-theme="dark">
           {open || everOpened ? (
             <AimeePanelChat
               active={open}
