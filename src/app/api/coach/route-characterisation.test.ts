@@ -76,7 +76,7 @@ vi.mock("@/lib/supabase/server", () => ({
       const b: Record<string, unknown> = {};
       const eqs: Record<string, unknown> = {};
       let inserted: unknown = null;
-      for (const m of ["select", "neq", "in", "is", "not", "gte", "lte", "order", "limit", "delete", "upsert", "or", "ilike"]) b[m] = () => b;
+      for (const m of ["select", "neq", "in", "is", "not", "gt", "gte", "lte", "order", "limit", "delete", "upsert", "or", "ilike"]) b[m] = () => b;
       b.eq = (col: string, val: unknown) => ((eqs[col] = val), b);
       b.insert = (payload: unknown) => (h.inserts.push({ table, payload }), (inserted = payload), b);
       b.update = (payload: unknown) => (h.updates.push({ table, payload }), b);
@@ -251,6 +251,37 @@ describe("an ordinary turn", () => {
     expect(events[0].data).toEqual({ userMessageId: "earlier-user-row" });
   });
 
+  it("puts a paragraph break between one pass's text and the next", async () => {
+    h.stream
+      .mockImplementationOnce(() => toolUse("search_help", { query: "priorities" }, "Let me check."))
+      .mockImplementation(() => text("It is on Goals & Priorities."));
+    const { events } = await post();
+    const saved = String(inserted("coaching_messages", "assistant")[0].content);
+    expect(saved).toContain("Let me check.\n\nIt is on Goals & Priorities.");
+    const shown = events.filter((e) => e.event === "delta").map((e) => (e.data as { text: string }).text).join("");
+    expect(shown).toContain("Let me check.\n\nIt is on Goals & Priorities.");
+  });
+
+  it("on a retry whose reply was already saved, hands that reply back and asks nothing", async () => {
+    h.lastUser = { id: "earlier-user-row", role: "user", content: "Where do I add a priority?", created_at: "2026-12-07T10:00:00Z" };
+    h.firstAssistant = { id: "saved-reply", role: "assistant", content: "It is on Goals & Priorities." };
+    const { events } = await post({ retry: true, userMessage: "" });
+    expect(h.stream).not.toHaveBeenCalled();
+    expect(events.find((e) => e.event === "delta")?.data).toEqual({ text: "It is on Goals & Priorities." });
+    expect(events.find((e) => e.event === "done")?.data).toMatchObject({ assistantMessageId: "saved-reply" });
+  });
+
+  it("never sends a conversation that ends on Aimee's own reply", async () => {
+    h.history = [
+      { role: "user", content: "Where do I add a priority?" },
+      { role: "assistant", content: "On Goals & Priorities." },
+    ];
+    h.lastUser = { id: "earlier-user-row", role: "user", content: "Where do I add a priority?", created_at: "2026-12-07T10:00:00Z" };
+    await post({ retry: true, userMessage: "" });
+    const messages = firstCall().messages as Array<{ role: string }>;
+    expect(messages[messages.length - 1].role).toBe("user");
+  });
+
   it("puts the context on the latest user turn only", async () => {
     await post();
     const messages = firstCall().messages as Array<{ role: string; content: unknown }>;
@@ -292,7 +323,8 @@ describe("an ordinary turn", () => {
     });
     const { events } = await post();
     expect(events.map((e) => e.event)).toEqual(["ready", "error"]);
-    expect(events[1].data.message).toBe("boom");
+    // The person reads a sentence, never the raw error (2026-12-07).
+    expect(events[1].data.message).toBe("Something went wrong on our side. Try again.");
     expect(h.updates.some((u) => u.table === "coaching_conversations")).toBe(true);
   });
 });

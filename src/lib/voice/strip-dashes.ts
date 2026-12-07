@@ -25,6 +25,7 @@
 //   "**Bold** — text"      a label and its explanation   → colon
 //   "word — word"          an aside mid-sentence          → comma
 //   "text —"  /  "— text"  a dangling dash                → dropped
+//   "10–15"                a range between numbers        → "to"
 //
 // Never a hyphen. "The crew - and Ray - had it done" is a worse
 // sentence than either alternative, and it is the substitution
@@ -37,6 +38,11 @@ export function stripEmDashes(text: string): string {
 
   return (
     text
+      // A range between numbers reads "to": "10–15" is "10 to 15",
+      // "$40k–$60k" is "$40k to $60k", "Q1–Q3" is "Q1 to Q3". The comma
+      // rule below turned "15–20%" into "15, 20%", which reads as two
+      // numbers (Grokbot round 5, 2026-12-07).
+      .replace(/(\d[\d.,]*[%kKmMx]?)[^\S\n]*[—–][^\S\n]*([$£€]?Q?\d)/g, "$1 to $2")
       // A bolded or italic label followed by its explanation. Colon.
       .replace(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*)\s+[—–]\s+/g, "$1: ")
       // A list item's label followed by its explanation. Colon.

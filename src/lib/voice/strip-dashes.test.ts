@@ -75,3 +75,17 @@ describe("while a reply streams", () => {
     expect(stripEmDashes(reply)).toBe("**The pricing review**: it moved. Your team, Dana and Ray, set a date. Next, the owner.");
   });
 });
+
+describe("ranges between numbers", () => {
+  it("read as 'to', never as two numbers", () => {
+    expect(stripEmDashes("Aim for 15–20% this quarter.")).toBe("Aim for 15 to 20% this quarter.");
+    expect(stripEmDashes("Budget $40k–$60k for it.")).toBe("Budget $40k to $60k for it.");
+    expect(stripEmDashes("Over Q1–Q3 it held.")).toBe("Over Q1 to Q3 it held.");
+    expect(stripEmDashes("Between 10 – 15 people.")).toBe("Between 10 to 15 people.");
+    expect(stripEmDashes("In 2025–2026 we grew.")).toBe("In 2025 to 2026 we grew.");
+  });
+
+  it("still turns a dash between words into a comma", () => {
+    expect(stripEmDashes("The crew — and Ray — had it done.")).toBe("The crew, and Ray, had it done.");
+  });
+});

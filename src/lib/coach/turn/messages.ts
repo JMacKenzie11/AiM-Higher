@@ -9,6 +9,12 @@ export function buildMessages(
   // block is prepended to the LATEST user message only. Prepending
   // context to a stable earlier turn would keep growing the token
   // count without any benefit, and would blow the prompt cache too.
+  // A request must end on the person's turn: one ending on Aimee's
+  // own reply is a prefill, which the API refuses. That reached it on a
+  // retry whose reply had already been saved (2026-12-07).
+  let end = history.length;
+  while (end > 0 && history[end - 1].role === "assistant") end--;
+  history = history.slice(0, end);
   const messages: Anthropic.MessageParam[] = [];
   history.forEach((m, idx) => {
     const isLast = idx === history.length - 1;
@@ -62,4 +68,15 @@ export function withCacheMarks(messages: Anthropic.MessageParam[]): Anthropic.Me
   }
   if (latestUser > 0 && latestUser - 1 !== out.length - 1) mark(latestUser - 1);
   return out;
+}
+
+// TEXT FROM ONE PASS AFTER ANOTHER'S (2026-12-07, Grokbot round 4).
+// When Aimee writes, looks something up, then writes again, the two
+// pieces were joined as they came: "Let me check.Here is what I found".
+// A paragraph break goes between them, unless the first already ends,
+// or the second already starts, with space. Nothing before the first.
+export function passSeparator(before: string, next: string): string {
+  if (before.trim() === "" || next === "") return "";
+  if (/\s$/.test(before) || /^\s/.test(next)) return "";
+  return "\n\n";
 }

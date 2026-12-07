@@ -4,7 +4,7 @@ import { notesForReader } from "@/lib/notes/clean";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentQuarter } from "@/lib/quarters/service";
-import { todayInTimezone } from "@/lib/dates";
+import { todayInTimezone, withWeekday } from "@/lib/dates";
 import { computeFollowThroughRate } from "@/lib/utils";
 import { companyHasFeature } from "@/lib/subscriptions/service";
 import { SUB_STRENGTH_LABELS } from "@/lib/strengths/types";
@@ -186,7 +186,7 @@ export async function buildCoachContext(
       `Coaching participant: ${input.currentAdminName}`,
       "There is no subject on file. The participant brings the situation in-thread — they may be talking about themselves, another person, a decision, or a conversation they're preparing for. Follow their lead.",
       "When the participant names someone in the company, person_record reads that person's record: what the participant could see on their scorecard. Anything it does not return, you do not know. Never invent details about a person.",
-      `Today: ${todayIso}`,
+      `Today: ${withWeekday(todayIso)}`,
       "</coaching_context>",
     ].join("\n");
     return {
@@ -211,7 +211,7 @@ export async function buildCoachContext(
         partnerContext
           ? "The participant has named who the conversation is about. Their partner's platform data is provided in <partner_context> for grounding — use it to keep observations specific, not to escalate."
           : "The participant has not named a partner. Draw only on what they share in-thread; do not invent names or details.",
-        `Today: ${todayIso}`,
+        `Today: ${withWeekday(todayIso)}`,
         "</coaching_context>",
       ].join("\n")
     : [
@@ -236,7 +236,7 @@ export async function buildCoachContext(
         "This is a leadership coaching session about another person. Refer to the subject by their name.",
         "Pronouns for the subject are unknown. Use they/them by default; never infer gender from names. If you use a name repeatedly, that's fine — just do not guess pronouns.",
         "If strengths data is marked incomplete or unavailable, say so if asked and never invent or guess strengths.",
-        `Today: ${todayIso}`,
+        `Today: ${withWeekday(todayIso)}`,
         "</coaching_context>",
       ].join("\n");
 
@@ -884,7 +884,7 @@ export function formatPersonContext({
   lines.push(`Name: ${subject?.full_name ?? "(unknown)"}`);
   lines.push(`Position: ${subject?.position ?? "—"}`);
   lines.push(`Role: ${subject?.role ?? "—"}`);
-  lines.push(`Today: ${todayIso}`);
+  lines.push(`Today: ${withWeekday(todayIso)}`);
 
   lines.push("");
   lines.push(
