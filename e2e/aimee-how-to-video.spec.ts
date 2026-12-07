@@ -105,10 +105,23 @@ test.describe("Aimee shows a how-to video", () => {
     expect(src).toContain(`player.vimeo.com/video/${VIMEO_ID}`);
     expect(src).toContain("title=0");
     expect(src).toContain("byline=0");
-    // Escape closes it, and focus goes back to the card.
+    // A click on the video (to pause it, say), and Escape still closes
+    // it: the player is Vimeo's page, so the card takes focus back.
+    await expect(modal.getByRole("button", { name: "Close video" })).toBeFocused();
+    await modal.locator("iframe").click();
+    await expect(modal.locator("iframe")).not.toBeFocused();
     await page.keyboard.press("Escape");
     await expect(modal).toHaveCount(0);
+    // Focus goes back to the card.
     await expect(card).toBeFocused();
+
+    // From the keyboard, Tab reaches the player's controls.
+    await card.press("Enter");
+    await expect(modal).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(modal.locator("iframe")).toBeFocused();
+    await modal.getByRole("button", { name: "Close video" }).click();
+    await expect(modal).toHaveCount(0);
 
     // Asked something with no video: no card, no word about one.
     const other = await sendIn(page, "What does follow-through rate mean?");

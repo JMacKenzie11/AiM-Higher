@@ -81,6 +81,30 @@ function VideoModal({ video, onClose }: { video: Video; onClose: () => void }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   useModalFocus({ active: mounted, containerRef: ref, initialFocusRef: closeRef, onEscape: onClose });
+  // ESCAPE STILL CLOSES IT AFTER A CLICK ON THE VIDEO. The player is
+  // Vimeo's page, so once it has focus our keys never hear Escape. A
+  // click there (to pause, say) takes focus away from this window: we
+  // take it back, and the click has already done its job. Tabbing in
+  // is left alone, so a keyboard user can reach the player's controls
+  // and Shift+Tab back out.
+  useEffect(() => {
+    if (!mounted) return;
+    let lastTab = 0;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") lastTab = Date.now();
+    };
+    const onBlur = () => {
+      window.setTimeout(() => {
+        if (document.activeElement instanceof HTMLIFrameElement && Date.now() - lastTab > 500) ref.current?.focus();
+      }, 0);
+    };
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, [mounted]);
   if (!mounted) return null;
   return createPortal(
     <div
@@ -105,7 +129,10 @@ function VideoModal({ video, onClose }: { video: Video; onClose: () => void }) {
           </button>
         </div>
         <div className={styles.frame}>
+          {/* A tab stop of its own: the modal's focus trap counts only
+              elements it can name, and the player's controls are in here. */}
           <iframe
+            tabIndex={0}
             src={video.embed_url}
             title={video.title}
             allow="autoplay; fullscreen; picture-in-picture"
