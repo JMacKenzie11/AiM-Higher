@@ -169,7 +169,7 @@ Each phase is its own PR, with migrations, docs and the Aimee real-model tests a
 | 3 | Aimee's tools on the facts layer (A2), including commitment listings and meeting search. | Fixes P0-1, P0-2, P0-4, P1-6 at the root. |
 | 4 | Turn memory (A3) and state of play (A4). | Accuracy across turns, and fewer lookups. |
 | 5 | Turn pipeline (A6) and the instruction changes. | Speed. Measured with both evals and the turn log. |
-| 6 | Grokbot round 2 on the same scenarios. | The end-to-end check. |
+| 6 | The next Grokbot round on the same scenarios. | The end-to-end check. |
 
 ## 6. Other things found on the way
 
@@ -187,7 +187,7 @@ Each phase is its own PR, with migrations, docs and the Aimee real-model tests a
 
 - **About half are new instances of causes C1 to C6:** follow-through figures that disagree, gaps in what Aimee can see, slow turns, glued text. The plan already fixes them; the table below says where.
 - **The rest come from six new causes, C7 to C12.** The most serious is memory (C7). It accounts for every P0 in rounds 5 and 6, and for the "you told me last time" inventions in rounds 2 to 4.
-- **Some findings come from how the test was run, not the product.** Every persona (Dale, Marla, Priya, Ray) was played under Jason's login, so everything they said was distilled into Jason's memory. That is why Marla's private remarks sit in Jason's Memory card, and why Jason's own September memory surfaced in "Marla's" conversations. Real people on their own logins would not see that. The weaknesses underneath are real, and the fixes below cover them. Round 2 of Grokbot should use one test login per persona.
+- **Some findings come from how the test was run, not the product.** Every persona (Dale, Marla, Priya, Ray) was played under Jason's login, so everything they said was distilled into Jason's memory. That is why Marla's private remarks sit in Jason's Memory card, and why Jason's own September memory surfaced in "Marla's" conversations. Real people on their own logins would not see that. The weaknesses underneath are real, and the fixes below cover them. The next Grokbot round (round 7) should use one test login per persona.
 
 ### Findings by cause
 
@@ -252,7 +252,7 @@ What goes wrong:
 ### Two facts-layer findings for phase 2
 
 - **The People list and the person page count different commitments.** The list counts only commitments under an open-quarter priority, and keeps deleted and parked ones. The page counts everything the person owns in the quarter. Ray's 92% and 86% are two sets of rows. Curtis shows "—" because none of his are under a priority. Both move onto the facts layer in phase 2.
-- **Resolving an issue closes its open commitments as kept,** on time or late by due date. That raises follow-through for work nobody did. A code comment beside it says the opposite. Decision 9 below.
+- **Resolving an issue closes its open commitments as kept,** on time or late by due date. That raises follow-through for work nobody did. It is deliberate: the comment on `closeOpenCommitments` says so, and the confirm dialog warns that open commitments "will be marked kept". (A stale comment above `resolveIssueAction` still says it leaves them open.) Decision 9 below.
 
 ### Architecture changes, added
 
@@ -297,7 +297,7 @@ What goes wrong:
 | 3 | Tools on the facts layer, adding meeting status, decisions and totals, mentions, overdue flags, and the panel's record context. | |
 | 4 | Turn memory and state of play, with memory placed after the state of play. | |
 | 5 | Instructions, adding A9, A10's prompt parts, the prompt-only findings, draft outcomes, panel and meeting entry, titles. | |
-| 6 | Grokbot round 2, one login per persona, plus the chat-A to chat-B check. | |
+| 6 | The next Grokbot round (round 7), one login per persona, plus the chat-A to chat-B check. | |
 
 ### Clean-up of the test memories
 
