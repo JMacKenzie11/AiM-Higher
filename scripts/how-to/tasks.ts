@@ -589,6 +589,68 @@ export const TASKS: Task[] = [
     },
     cleanup: async () => {},
   },
+  {
+    key: "meeting.run",
+    title: "Run your weekly meeting",
+    route: "/meeting",
+    roles: [],
+    as: "team_member",
+    match: [
+      "run the meeting", "run our meeting", "run a meeting", "run the weekly meeting", "run our weekly meeting",
+      "facilitate the meeting", "lead the weekly meeting", "start the meeting", "meeting agenda",
+    ],
+    help: "meeting",
+    watch: ["src/app/(app)/meeting", "src/lib/meeting", "src/lib/ui/simplify.ts"],
+    // Ticking yourself as here writes this week's attendance: start
+    // unmarked, and put back whatever was there.
+    setup: async (c) => {
+      const { data, error } = await c.db
+        .from("meeting_attendance")
+        .select("company_id, week_ending, profile_id, marked_by, marked_at")
+        .eq("company_id", c.me.company_id)
+        .eq("week_ending", c.friday)
+        .eq("profile_id", c.me.id)
+        .maybeSingle();
+      if (error) throw new Error(`setup: reading this week's attendance: ${error.message}`);
+      if (data) await c.db.from("meeting_attendance").delete().eq("company_id", c.me.company_id).eq("week_ending", c.friday).eq("profile_id", c.me.id);
+      return { wasHere: data ? JSON.stringify(data) : "" };
+    },
+    play: async ({ page, say, click, pause, me }) => {
+      const agenda = page.getByRole("navigation", { name: "Meeting agenda" });
+      const step = async (label: string) => {
+        await click(agenda.getByRole("link", { name: label }));
+        await agenda.getByRole("link", { name: label }).and(page.locator('[aria-current="step"]')).waitFor();
+        await page.mouse.wheel(0, 0);
+      };
+      await say("Run your weekly meeting from Run the meeting, on the screen everyone's looking at. The agenda runs across the top, with a timer beside it.", async () => {
+        await pause(1500);
+      });
+      await say("Start with Check-in. Tick who's here, then go round the room on what went well.", async () => {
+        await click(page.getByRole("list", { name: "Who's here" }).getByRole("button", { name: new RegExp(me.full_name) }));
+      });
+      await say("Headlines: each functional area's update on the week.", async () => {
+        await step("Headlines");
+      });
+      await say("Then the numbers, and the quarter's priorities.", async () => {
+        await step("Numbers");
+        await pause(1800);
+        await step("Strategy");
+      });
+      await say("Commitments: each person's week. Close them out, or add new ones, right here.", async () => {
+        await step("Commitments");
+      });
+      await say("Solve: talk the issues through, in order, and add the next commitment to each.", async () => {
+        await step("Solve");
+      });
+      await say("Close shows what changed while you met. Press Next to move on, or click any step. Everything here is the same as on its own page.", async () => {
+        await step("Close");
+      });
+    },
+    cleanup: async (c, made) => {
+      await c.db.from("meeting_attendance").delete().eq("company_id", c.me.company_id).eq("week_ending", c.friday).eq("profile_id", c.me.id);
+      if (made.wasHere) await c.db.from("meeting_attendance").insert(JSON.parse(made.wasHere));
+    },
+  },
 ];
 
 export function taskByKey(key: string): Task {
