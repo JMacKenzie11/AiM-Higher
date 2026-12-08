@@ -9,7 +9,7 @@ import {
   summarizeTable,
   type Row,
 } from "./diff";
-import { classroom, type SyncTable } from "./datasets";
+import { classroom, howTo, type SyncTable } from "./datasets";
 import {
   assertNotCompanyScoped,
   assertNoStorageReferences,
@@ -294,12 +294,20 @@ describe("the storage guard", () => {
 });
 
 describe("the empty-source guard", () => {
-  const spec = { table: "how_to_videos", primaryKey: ["id"] };
-  it("refuses a source table that read as empty: mirroring it would empty every target", () => {
-    expect(() => assertSourceNotEmpty(spec, [])).toThrow(SyncRefused);
-    expect(() => assertSourceNotEmpty(spec, [])).toThrow(/empty on the primary/);
+  const content = { table: "how_to_videos", primaryKey: ["id"], neverEmpty: true as const };
+  it("refuses a content table that read as empty: mirroring it would empty every target", () => {
+    expect(() => assertSourceNotEmpty(content, [])).toThrow(SyncRefused);
+    expect(() => assertSourceNotEmpty(content, [])).toThrow(/empty on the primary/);
   });
-  it("lets a source with rows through", () => {
-    expect(() => assertSourceNotEmpty(spec, [{ id: "1" }])).not.toThrow();
+  it("lets a content table with rows through", () => {
+    expect(() => assertSourceNotEmpty(content, [{ id: "1" }])).not.toThrow();
+  });
+  it("lets a table that may be empty through empty, so a Classroom with no attachments still syncs", () => {
+    const attachments = classroom.tables.find((t) => t.table === "classroom_attachments")!;
+    expect(() => assertSourceNotEmpty(attachments, [])).not.toThrow();
+  });
+  it("marks the tables whose emptiness means a fault", () => {
+    expect(howTo.tables[0].neverEmpty).toBe(true);
+    expect(classroom.tables.find((t) => t.table === "classroom_lessons")?.neverEmpty).toBe(true);
   });
 });

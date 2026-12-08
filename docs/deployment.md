@@ -543,9 +543,11 @@ dataset also runs on a schedule:
 The Classroom is still by hand (`npm run sync:content -- --dataset
 classroom`).
 
-Both ways refuse a table that reads back empty on the primary, since a
-full mirror of nothing would empty it on every instance. Emptying one
-everywhere on purpose is a migration.
+Both ways refuse a content table that reads back empty on the primary
+(the video catalog, the Classroom's lessons: `neverEmpty` in
+`datasets.ts`), since a full mirror of nothing would empty it on every
+instance. Emptying one everywhere on purpose is a migration. Tables
+that may be empty, such as attachments, sync as before.
 
 ## Repair scripts
 

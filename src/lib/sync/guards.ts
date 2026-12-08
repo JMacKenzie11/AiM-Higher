@@ -114,13 +114,15 @@ export function assertNoStorageReferences(hits: readonly StorageHit[]): void {
 // ---- 3. Never mirror an empty source ----------------------------
 //
 // The sync is a full mirror: what the source lacks, a target loses. A
-// source table that reads as empty is far more likely a fault (the
+// table marked neverEmpty (datasets.ts) holds the dataset's content
+// itself, so reading it back empty is far more likely a fault (the
 // wrong database, a table not yet migrated, a query that returned
 // nothing) than content somebody meant to delete everywhere, and
-// mirroring it would empty that table on every instance. Refused
-// outright. Removing every row on purpose is a migration, not a sync.
+// mirroring it would empty it on every instance. Refused outright.
+// Tables that may legitimately be empty, such as attachments, are not
+// marked and sync as before.
 export function assertSourceNotEmpty(spec: SyncTable, sourceRows: readonly Row[]): void {
-  if (sourceRows.length > 0) return;
+  if (!spec.neverEmpty || sourceRows.length > 0) return;
   throw new SyncRefused(
     `${spec.table} is empty on the primary. Mirroring it would delete ` +
       `every row of it on every target, so the sync refuses; if the table ` +
