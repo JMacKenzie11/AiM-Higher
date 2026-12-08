@@ -236,7 +236,7 @@ survive the copy.
 
 ## Registering a new dataset
 
-In `scripts/lib/sync/datasets.ts`:
+In `src/lib/sync/datasets.ts`:
 
 ```ts
 export const myDataset: SyncDataset = {

@@ -1,5 +1,5 @@
-import type { Row } from "./diff.ts";
-import type { SyncDataset, SyncTable } from "./datasets.ts";
+import type { Row } from "./diff";
+import type { SyncDataset, SyncTable } from "./datasets";
 
 // The two things a content sync must refuse to do.
 //

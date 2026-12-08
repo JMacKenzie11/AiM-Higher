@@ -8,14 +8,14 @@ import {
   rowsDiffer,
   summarizeTable,
   type Row,
-} from "./diff.ts";
-import { classroom, type SyncTable } from "./datasets.ts";
+} from "./diff";
+import { classroom, type SyncTable } from "./datasets";
 import {
   assertNotCompanyScoped,
   assertNoStorageReferences,
   findStorageReferences,
   SyncRefused,
-} from "./guards.ts";
+} from "./guards";
 
 // The diff decides what gets written into a live customer database,
 // so it is tested as a pure function with no network anywhere near it.

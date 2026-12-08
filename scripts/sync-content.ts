@@ -38,20 +38,20 @@ import {
   datasetByName,
   type SyncDataset,
   type SyncTable,
-} from "./lib/sync/datasets.ts";
+} from "@/lib/sync/datasets";
 import {
   diffTable,
   planWrites,
   summarizeTable,
   type Row,
   type TableDiff,
-} from "./lib/sync/diff.ts";
+} from "@/lib/sync/diff";
 import {
   assertNotCompanyScoped,
   assertNoStorageReferences,
   findStorageReferences,
   SyncRefused,
-} from "./lib/sync/guards.ts";
+} from "@/lib/sync/guards";
 
 try {
   process.loadEnvFile(".env.provisioning");

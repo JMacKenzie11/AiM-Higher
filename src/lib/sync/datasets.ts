@@ -75,7 +75,21 @@ export const classroom: SyncDataset = {
   ],
 };
 
-export const DATASETS: readonly SyncDataset[] = [classroom];
+// The how-to video catalog Aimee shows (0343). Grokbot saves a video on
+// the primary only, so without this an instance has no videos at all
+// (Jason, 2026-12-08: every instance, and every new one). Mirrored by
+// the how-to-catalog cron as well as by sync:content.
+//
+// recording_id and added_by point at rows that exist only on the
+// primary (its recordings, its profiles); on a target they would name
+// nothing, so they stay null there. Neither decides what a target shows.
+export const howTo: SyncDataset = {
+  name: "how-to",
+  description: "How-to videos Aimee shows (the catalog only, not the recordings)",
+  tables: [{ table: "how_to_videos", primaryKey: ["id"], excludeColumns: ["recording_id", "added_by"] }],
+};
+
+export const DATASETS: readonly SyncDataset[] = [classroom, howTo];
 
 export function datasetByName(name: string): SyncDataset | null {
   return DATASETS.find((d) => d.name === name) ?? null;
