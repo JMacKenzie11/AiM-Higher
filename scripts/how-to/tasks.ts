@@ -470,12 +470,14 @@ export const TASKS: Task[] = [
         .eq("archived", false)
         .single<{ id: string }>();
       if (error || !m) throw new Error(`setup: ${LOGGED.measure}: ${error?.message}`);
-      const { data: e } = await c.db
+      const { data: e, error: readError } = await c.db
         .from("success_measure_entries")
         .select("id, value_number, value_text, entered_by")
         .eq("measure_id", m.id)
         .eq("week_ending", c.friday)
         .maybeSingle<{ id: string; value_number: number | null; value_text: string | null; entered_by: string | null }>();
+      // Unread is not empty: cleanup would delete a number it never saw.
+      if (readError) throw new Error(`setup: reading this week's ${LOGGED.measure}: ${readError.message}`);
       return { measure: m.id, before: JSON.stringify(e ?? null) };
     },
     play: async ({ page, say, type, click }) => {
