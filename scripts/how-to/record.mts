@@ -76,8 +76,10 @@ const { data: people, error: peopleError } = await db
   .eq("role", task.as)
   .eq("status", "active")
   .order("full_name");
+const chosen = task.person ? people?.find((p) => p.full_name === task.person) : people?.[0];
+if (task.person && !chosen) throw new Error(`${task.person} is not an active ${task.as} at ${COMPANY}.`);
 if (peopleError || !people?.length) throw new Error(`No active ${task.as} at ${COMPANY}: ${peopleError?.message}`);
-const me = people[0] as { id: string; full_name: string; company_id: string };
+const me = chosen as { id: string; full_name: string; company_id: string };
 const { data: authUser } = await db.auth.admin.getUserById(me.id);
 const email = authUser.user?.email;
 if (!email) throw new Error(`${me.full_name} has no sign-in on the dev clone.`);
