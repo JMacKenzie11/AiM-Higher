@@ -60,6 +60,13 @@ const ALLOWED = new Map<string, string>([
       "of counts and slugs, never tenant content.",
   ],
   [
+    "lib/how-to/mirror.ts",
+    "The how-to catalog mirror. Runs from the how-to-catalog cron, never " +
+      "while serving anyone; reads the primary's how_to_videos, which is " +
+      "help about the app and holds no company's data; and only writes " +
+      "OUTWARD. Nothing read from a target reaches a response beyond counts.",
+  ],
+  [
     "lib/instances/registry.ts",
     "The registry itself: it reads the control plane and resolves a " +
       "subdomain to credentials. It hands them out; it does not use them.",

@@ -24,6 +24,11 @@ export type SyncTable = {
   // should be COPIED but not counted as a change, see
   // IGNORED_WHEN_COMPARING below.
   excludeColumns?: string[];
+  // The table's content IS the dataset: empty on the primary means a
+  // fault, not a choice, and the sync refuses rather than mirror it
+  // (guards.ts, assertSourceNotEmpty). Left off tables that are
+  // legitimately empty, such as a Classroom with no attachments.
+  neverEmpty?: true;
 };
 
 export type SyncDataset = {
@@ -68,14 +73,28 @@ export const classroom: SyncDataset = {
   tables: [
     { table: "classroom_categories", primaryKey: ["id"] },
     { table: "classroom_tags", primaryKey: ["id"] },
-    { table: "classroom_lessons", primaryKey: ["id"] },
+    { table: "classroom_lessons", primaryKey: ["id"], neverEmpty: true },
     { table: "classroom_lesson_tags", primaryKey: ["lesson_id", "tag_id"] },
     { table: "classroom_trainings", primaryKey: ["id"] },
     { table: "classroom_attachments", primaryKey: ["id"] },
   ],
 };
 
-export const DATASETS: readonly SyncDataset[] = [classroom];
+// The how-to video catalog Aimee shows (0343). Grokbot saves a video on
+// the primary only, so without this an instance has no videos at all
+// (Jason, 2026-12-08: every instance, and every new one). Mirrored by
+// the how-to-catalog cron as well as by sync:content.
+//
+// recording_id and added_by point at rows that exist only on the
+// primary (its recordings, its profiles); on a target they would name
+// nothing, so they stay null there. Neither decides what a target shows.
+export const howTo: SyncDataset = {
+  name: "how-to",
+  description: "How-to videos Aimee shows (the catalog only, not the recordings)",
+  tables: [{ table: "how_to_videos", primaryKey: ["id"], excludeColumns: ["recording_id", "added_by"], neverEmpty: true }],
+};
+
+export const DATASETS: readonly SyncDataset[] = [classroom, howTo];
 
 export function datasetByName(name: string): SyncDataset | null {
   return DATASETS.find((d) => d.name === name) ?? null;

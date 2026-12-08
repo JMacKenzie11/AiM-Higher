@@ -1,4 +1,4 @@
-import { IGNORED_WHEN_COMPARING, type SyncTable } from "./datasets.ts";
+import { IGNORED_WHEN_COMPARING, type SyncTable } from "./datasets";
 
 // The diff, as a pure function over two arrays of rows.
 //

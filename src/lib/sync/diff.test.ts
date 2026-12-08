@@ -8,14 +8,15 @@ import {
   rowsDiffer,
   summarizeTable,
   type Row,
-} from "./diff.ts";
-import { classroom, type SyncTable } from "./datasets.ts";
+} from "./diff";
+import { classroom, howTo, type SyncTable } from "./datasets";
 import {
   assertNotCompanyScoped,
   assertNoStorageReferences,
+  assertSourceNotEmpty,
   findStorageReferences,
   SyncRefused,
-} from "./guards.ts";
+} from "./guards";
 
 // The diff decides what gets written into a live customer database,
 // so it is tested as a pure function with no network anywhere near it.
@@ -289,5 +290,24 @@ describe("the storage guard", () => {
       { id: "t", body_json: { src: "https://www.youtube.com/watch?v=abc" } },
     ]);
     expect(hits).toEqual([]);
+  });
+});
+
+describe("the empty-source guard", () => {
+  const content = { table: "how_to_videos", primaryKey: ["id"], neverEmpty: true as const };
+  it("refuses a content table that read as empty: mirroring it would empty every target", () => {
+    expect(() => assertSourceNotEmpty(content, [])).toThrow(SyncRefused);
+    expect(() => assertSourceNotEmpty(content, [])).toThrow(/empty on the primary/);
+  });
+  it("lets a content table with rows through", () => {
+    expect(() => assertSourceNotEmpty(content, [{ id: "1" }])).not.toThrow();
+  });
+  it("lets a table that may be empty through empty, so a Classroom with no attachments still syncs", () => {
+    const attachments = classroom.tables.find((t) => t.table === "classroom_attachments")!;
+    expect(() => assertSourceNotEmpty(attachments, [])).not.toThrow();
+  });
+  it("marks the tables whose emptiness means a fault", () => {
+    expect(howTo.tables[0].neverEmpty).toBe(true);
+    expect(classroom.tables.find((t) => t.table === "classroom_lessons")?.neverEmpty).toBe(true);
   });
 });
