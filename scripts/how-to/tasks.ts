@@ -13,6 +13,12 @@
 //     description", never "click its words" (Jason, 2026-12-07).
 //   * From the page's help (docs/help/<page>.md), which is where
 //     Aimee's written steps come from, so the two never disagree.
+//   * Every commitment on screen is a good one: it passes the clarity
+//     check green (a due date, and a finish line you can see), so the
+//     video never shows a red dot (Jason, 2026-12-07). Test new wording
+//     against src/lib/commitments/clarity.ts's prompt before recording.
+//     One the app adds is scored by the app; one setup() inserts carries
+//     the green score itself (CLEAR), since setup skips the scorer.
 //   * It undoes what it adds: setup() makes what the video needs and
 //     returns the ids cleanup() removes.
 //   * A change to the screen changes its script in the same PR
@@ -44,6 +50,9 @@ export type Task = {
   route: string;
   roles: Role[]; // who it's for; empty is everyone
   as: "team_member" | "company_admin"; // whose screen it's recorded on
+  // Who, by name, when the first of that role won't do: a video about
+  // a function's numbers needs someone who leads one.
+  person?: string;
   match: string[]; // what a person might ask
   help: string; // the help page it follows
   // Code shared with other pages that the video shows (stale.mts): a
@@ -53,6 +62,11 @@ export type Task = {
   play: (c: Ctx, made: Record<string, string>) => Promise<void>;
   cleanup: (c: Omit<Ctx, "say" | "click" | "type" | "pause" | "page">, made: Record<string, string>, startedAt: string) => Promise<void>;
 };
+
+// The score the app's clarity check gives every commitment a script
+// inserts: each was run three times against its prompt and passed all
+// three. Wording that hasn't been checked that way doesn't go in.
+const CLEAR = { clarity_timeline: true, clarity_success: true, clarity_note: null };
 
 // The visible row: the page also holds hidden copies of a row.
 const row = (page: Page, text: string) => page.getByTestId("commitment-row").filter({ hasText: text, visible: true }).first();
@@ -68,6 +82,7 @@ async function openCommitment(c: Omit<Ctx, "say" | "click" | "type" | "pause" | 
       due_date: due,
       week_ending: due,
       status: "open",
+      ...CLEAR,
     })
     .select("id")
     .single<{ id: string }>();
@@ -83,6 +98,39 @@ async function removeCommitments(c: Omit<Ctx, "say" | "click" | "type" | "pause"
 // What every Commitments video shows besides its page: the work drawer
 // that adds one, and the actions that save the changes.
 const COMMITMENT_CODE = ["src/components/work-drawer", "src/lib/commitments", "src/lib/ui/simplify.ts"];
+
+
+type Base = Omit<Ctx, "say" | "click" | "type" | "pause" | "page">;
+
+// An issue of mine at the foot of the open list, as Add an issue makes one.
+async function openIssue(c: Base, title: string, desired: string) {
+  const { data: top } = await c.db
+    .from("issues")
+    .select("rank")
+    .eq("company_id", c.me.company_id)
+    .order("rank", { ascending: false })
+    .limit(1)
+    .maybeSingle<{ rank: number }>();
+  const { data, error } = await c.db
+    .from("issues")
+    .insert({ company_id: c.me.company_id, title, desired_outcome: desired, rank: (top?.rank ?? -1) + 1, created_by: c.me.id })
+    .select("id")
+    .single<{ id: string }>();
+  if (error) throw new Error(`setup: ${error.message}`);
+  return data.id;
+}
+
+async function removeIssue(c: Base, id: string) {
+  if (!id) return;
+  await c.db.from("commitments").delete().eq("issue_id", id);
+  await c.db.from("issues").delete().eq("id", id);
+}
+
+const ISSUE_CODE = ["src/components/work-drawer", "src/lib/issues", "src/app/(app)/issues", "src/lib/ui/simplify.ts"];
+const DASHBOARD_CODE = ["src/lib/welcome", "src/lib/measures", "src/app/(app)/measures/board", "src/lib/ui/simplify.ts"];
+
+// The measure the numbers video logs, and the one who leads its function.
+const LOGGED = { person: "Hank Ostergaard", measure: "Toolbox talks delivered this week" };
 
 export const TASKS: Task[] = [
   {
@@ -252,7 +300,7 @@ export const TASKS: Task[] = [
         await click(page.getByRole("button", { name: "Add a commitment" }).first());
       });
       await say("Say what you'll do each week.", async () => {
-        await type(page.getByRole("textbox", { name: "New commitment", exact: true }), "Walk every active job site with the superintendent");
+        await type(page.getByRole("textbox", { name: "New commitment", exact: true }), "Walk every active job site with the superintendent and send the team the punch list");
       });
       await say("Tick Repeats every week, then press Add commitment.", async () => {
         await click(page.getByRole("checkbox", { name: "Repeats every week" }));
@@ -274,7 +322,7 @@ export const TASKS: Task[] = [
         .from("commitments")
         .delete()
         .eq("company_id", c.me.company_id)
-        .eq("description", "Walk every active job site with the superintendent")
+        .eq("description", "Walk every active job site with the superintendent and send the team the punch list")
         .gte("created_at", startedAt);
     },
   },
@@ -313,6 +361,233 @@ export const TASKS: Task[] = [
         .eq("title", "Concrete deliveries keep arriving late on the Kuna job")
         .gte("created_at", startedAt);
     },
+  },
+  {
+    key: "issues.add-commitment",
+    title: "Add a commitment to an issue",
+    route: "/issues",
+    roles: [],
+    as: "team_member",
+    match: [
+      "add a commitment to an issue", "commitment on an issue", "next step on an issue",
+      "commit to an issue", "work on an issue", "issue commitment",
+    ],
+    help: "issues",
+    watch: ISSUE_CODE,
+    setup: async (c) => ({ id: await openIssue(c, "Submittals for the Kuna job keep coming back late", "Every submittal is back within a week") }),
+    play: async ({ page, say, click, type, friday }, made) => {
+      const line = page.locator(`#issue-${made.id}`);
+      await say("To take the next step on an issue, open it: click its description.", async () => {
+        await line.scrollIntoViewIfNeeded();
+        await click(line.getByRole("button", { name: "Submittals for the Kuna job keep coming back late" }));
+      });
+      await say("Under Commitments, type the next step in New commitment.", async () => {
+        await type(page.locator(`#work-add-${made.id}`), "Get the architect's sign-off on the two oldest submittals");
+      });
+      await say("The owner starts as you. Set the due date, then press Add.", async () => {
+        // The issue's own Commitments section: the page has other date fields.
+        const section = page.locator(`#work-add-${made.id}`).locator("xpath=ancestor::section[1]");
+        await section.getByLabel("Due date").fill(friday);
+        await click(section.getByRole("button", { name: "Add", exact: true }));
+        const added = section.getByText("Get the architect's sign-off on the two oldest submittals").first();
+        await added.waitFor();
+        // Centred: the panel's sticky header covers a row merely "in view".
+        await added.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "smooth" }));
+      });
+      await say("It's on the issue, and it shows on Commitments too, tagged From issue. It counts like any other.");
+      await say("On someone else's issue, ask them or your company admin to add it.", async () => {
+        await page.keyboard.press("Escape");
+      });
+    },
+    cleanup: async (c, made) => removeIssue(c, made.id),
+  },
+  {
+    key: "issues.resolve",
+    title: "Resolve an issue",
+    route: "/issues",
+    roles: [],
+    as: "team_member",
+    match: ["resolve an issue", "close an issue", "issue is solved", "issue is fixed", "mark an issue resolved", "finish an issue"],
+    help: "issues",
+    watch: ISSUE_CODE,
+    setup: async (c) => {
+      const id = await openIssue(c, "Punch lists on Caldwell keep growing after walkthroughs", "Punch lists close within two weeks");
+      const { error } = await c.db.from("commitments").insert({
+        company_id: c.me.company_id,
+        owner_id: c.me.id,
+        created_by: c.me.id,
+        description: "Book a second walkthrough with the owner's rep",
+        due_date: c.friday,
+        week_ending: c.friday,
+        status: "open",
+        issue_id: id,
+        ...CLEAR,
+      });
+      if (error) throw new Error(`setup: ${error.message}`);
+      return { id };
+    },
+    play: async ({ page, say, click }, made) => {
+      const line = page.locator(`#issue-${made.id}`);
+      await say("When an issue is solved, resolve it. Only do it once the work has actually landed.", async () => {
+        await line.scrollIntoViewIfNeeded();
+      });
+      await say("Tick the round check at the left of its line.", async () => {
+        await click(line.getByRole("button", { name: "Resolve this issue" }));
+      });
+      await say("It tells you how many open commitments close with it. Those don't count as kept or missed, so to count one as kept, mark it kept first.", async () => {
+        await page.getByRole("dialog").getByText(/close with it/).waitFor();
+      });
+      await say("Press Resolve. It moves to Resolved issues, at the bottom, with every commitment it took to get there.", async () => {
+        await click(page.getByRole("dialog").getByRole("button", { name: "Resolve", exact: true }));
+        await line.waitFor({ state: "detached" });
+        const resolved = page.getByText("Punch lists on Caldwell keep growing after walkthroughs").last();
+        await resolved.waitFor();
+        await resolved.scrollIntoViewIfNeeded();
+      });
+    },
+    cleanup: async (c, made) => removeIssue(c, made.id),
+  },
+  {
+    key: "measures.log",
+    title: "Log your function's numbers",
+    route: "/measures",
+    roles: [],
+    as: "team_member",
+    person: LOGGED.person,
+    match: [
+      "log my numbers", "log our numbers", "enter my numbers", "log a number", "enter a number",
+      "log this week's numbers", "update my numbers", "log a measure", "critical success factor numbers", "weekly numbers",
+    ],
+    help: "measures",
+    watch: ["src/app/(app)/measures/MeasuresGrid.tsx", "src/lib/measures", "src/lib/ui/simplify.ts"],
+    // This week's value as it was, so cleanup puts it back exactly.
+    setup: async (c) => {
+      const { data: m, error } = await c.db
+        .from("success_measures")
+        .select("id")
+        .eq("company_id", c.me.company_id)
+        .eq("description", LOGGED.measure)
+        .eq("archived", false)
+        .single<{ id: string }>();
+      if (error || !m) throw new Error(`setup: ${LOGGED.measure}: ${error?.message}`);
+      const { data: e, error: readError } = await c.db
+        .from("success_measure_entries")
+        .select("id, value_number, value_text, entered_by")
+        .eq("measure_id", m.id)
+        .eq("week_ending", c.friday)
+        .maybeSingle<{ id: string; value_number: number | null; value_text: string | null; entered_by: string | null }>();
+      // Unread is not empty: cleanup would delete a number it never saw.
+      if (readError) throw new Error(`setup: reading this week's ${LOGGED.measure}: ${readError.message}`);
+      return { measure: m.id, before: JSON.stringify(e ?? null) };
+    },
+    play: async ({ page, say, type, click }) => {
+      const box = page.getByRole("textbox", { name: new RegExp(`^${LOGGED.measure}, Week`) }).last();
+      await say("If you lead a function, you log its numbers here, on Critical Success Factors. Your rows have a box for each week that's due.", async () => {
+        await box.scrollIntoViewIfNeeded();
+      });
+      await say("Type this week's number in its box.", async () => {
+        await click(box);
+        await box.fill("");
+        await type(box, "6"); // over its target of 5, so the edge shows green
+      });
+      await say("It saves as you go. A green edge means on target, red means off.", async () => {
+        await page.keyboard.press("Tab");
+        await page.getByText("Changes save as you go").waitFor();
+      });
+      await say("If a measure is connected to an external system, its number comes in on its own.");
+      await say("Show only what needs a number lists just the rows you still owe.", async () => {
+        await click(page.getByRole("button", { name: /Show only what needs a number/ }));
+      });
+    },
+    cleanup: async (c, made, startedAt) => {
+      if (!made.measure) return;
+      const before = JSON.parse(made.before ?? "null") as { id: string; value_number: number | null; value_text: string | null; entered_by: string | null } | null;
+      if (before) {
+        await c.db
+          .from("success_measure_entries")
+          .update({ value_number: before.value_number, value_text: before.value_text, entered_by: before.entered_by })
+          .eq("id", before.id);
+      } else {
+        await c.db.from("success_measure_entries").delete().eq("measure_id", made.measure).eq("week_ending", c.friday);
+      }
+      await c.db.from("success_measure_entry_changes").delete().eq("measure_id", made.measure).gte("changed_at", startedAt);
+    },
+  },
+  {
+    key: "dashboard.this-week",
+    title: "Your week at a glance",
+    route: "/dashboard",
+    roles: [],
+    as: "team_member",
+    match: ["this week tab", "week at a glance", "home page", "honor roll", "week in review", "done this week", "follow-through last week"],
+    help: "dashboard",
+    watch: DASHBOARD_CODE,
+    play: async ({ page, say, click, pause }) => {
+      const hover = async (target: ReturnType<Page["locator"]>) => {
+        await target.scrollIntoViewIfNeeded();
+        const b = await target.boundingBox();
+        if (b) await page.mouse.move(b.x + b.width / 2, b.y + Math.min(b.height / 2, 40), { steps: 24 });
+      };
+      await say("Home opens on This week: how the week is going, at a glance.", async () => {
+        await pause(800);
+      });
+      await say("The recap video of your last weekly meeting is at the top, when there is one.", async () => {
+        await hover(page.getByRole("region", { name: "Weekly recap video" }));
+      });
+      await say("Follow-through last week is the share of commitments kept on time. Done this week counts what's already finished.", async () => {
+        await hover(page.getByText("Follow-through last week").first());
+        await pause(1200);
+        await hover(page.getByText("Done this week").first());
+      });
+      await say("Week in review sums up what's worth knowing. The honor roll is everyone who kept every commitment due last week.", async () => {
+        await hover(page.getByText("Week in review").first());
+        await pause(1500);
+        await hover(page.getByText("Honor roll").first());
+      });
+      await say("Open commitments shows what's due by the end of next week. Switch to By person, and click any one to open it.", async () => {
+        await hover(page.getByText("Open commitments").first());
+        await click(page.getByRole("button", { name: "By person" }));
+      });
+    },
+    cleanup: async () => {},
+  },
+  {
+    key: "dashboard.company",
+    title: "How the company is doing",
+    route: "/dashboard",
+    roles: [],
+    as: "team_member",
+    match: [
+      "dashboard tab", "company dashboard", "how the company is doing", "how is the company doing",
+      "read the dashboard", "where to lend support", "strategic progress",
+    ],
+    help: "dashboard",
+    watch: DASHBOARD_CODE,
+    play: async ({ page, say, click, pause }) => {
+      const hover = async (target: ReturnType<Page["locator"]>) => {
+        await target.scrollIntoViewIfNeeded();
+        const b = await target.boundingBox();
+        if (b) await page.mouse.move(b.x + b.width / 2, b.y + Math.min(b.height / 2, 40), { steps: 24 });
+      };
+      await say("For how the quarter is going, open the Dashboard tab.", async () => {
+        await click(page.getByRole("navigation", { name: "Dashboard views" }).getByRole("link", { name: "Dashboard" }));
+        await page.getByRole("region", { name: "Company summary" }).waitFor();
+      });
+      await say("Follow-Through Rate is at the top: the share of this quarter's commitments kept on time. Point at any number to see what it means.", async () => {
+        await hover(page.getByRole("region", { name: "Company summary" }).getByText("Follow-Through Rate").first());
+        await pause(1500);
+      });
+      await say("Strategic Progress, On Track and Open This Week sit under it.", async () => {
+        await hover(page.getByText("On Track").first());
+      });
+      await say("Further down, every function's numbers for the last thirteen weeks, against target.", async () => {
+        await hover(page.getByRole("tablist", { name: "Board view" }));
+      });
+      await say("Where to lend support lists everyone, lowest follow-through first. Click a name to open their scorecard.", async () => {
+        await hover(page.getByRole("heading", { name: "Where to lend support" }));
+      });
+    },
+    cleanup: async () => {},
   },
 ];
 

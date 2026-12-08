@@ -969,9 +969,16 @@ npm run how-to:stale                      # which videos are behind the app
   so Reschedule sits on "Saving…". The recorder hides Next's dev badge.
   Load the page once before recording, so the compile wait is not in
   the video.
+- **Every commitment a video shows passes the clarity check green.**
+  Test new wording first with `npx tsx scripts/how-to/clarity.mts
+  <due date> "<wording>"`, which scores it three times with the app's
+  own prompt and model. A commitment a script inserts carries that
+  green score itself, since setup skips the app's scorer.
 - **Record on dev, never production.** `record.mts` refuses when
   `LOCAL_INSTANCE` is production. It signs in as an active Meridian
-  person with the task's role, setting a fresh random password on the
+  person with the task's role (the one its `person` names, when a
+  video needs someone in particular, such as a function's lead),
+  setting a fresh random password on the
   dev clone, and deletes what the script added, whether the take
   succeeds or not.
 - **A video is a minute or less.** `record.mts` exits 1 over 60
