@@ -601,19 +601,20 @@ export const TASKS: Task[] = [
     ],
     help: "meeting",
     watch: ["src/app/(app)/meeting", "src/lib/meeting", "src/lib/ui/simplify.ts"],
-    // Ticking yourself as here writes this week's attendance: start
-    // unmarked, and put back whatever was there.
+    // Ticking someone as here writes this week's attendance. The video
+    // ticks a person nobody has marked yet and cleanup takes off only
+    // that mark: an existing one is never touched, since its insert
+    // trigger would restamp who marked it and when.
     setup: async (c) => {
-      const { data, error } = await c.db
+      const { data: marked, error } = await c.db
         .from("meeting_attendance")
-        .select("company_id, week_ending, profile_id, marked_by, marked_at")
+        .select("profile_id")
         .eq("company_id", c.me.company_id)
-        .eq("week_ending", c.friday)
-        .eq("profile_id", c.me.id)
-        .maybeSingle();
+        .eq("week_ending", c.friday);
       if (error) throw new Error(`setup: reading this week's attendance: ${error.message}`);
-      if (data) await c.db.from("meeting_attendance").delete().eq("company_id", c.me.company_id).eq("week_ending", c.friday).eq("profile_id", c.me.id);
-      return { wasHere: data ? JSON.stringify(data) : "" };
+      const here = new Set((marked ?? []).map((r) => r.profile_id as string));
+      if (here.has(c.me.id)) throw new Error(`setup: ${c.me.full_name} is already marked here this week; take the mark off on dev, or record another week.`);
+      return { tick: c.me.id };
     },
     play: async ({ page, say, click, pause, me }) => {
       const agenda = page.getByRole("navigation", { name: "Meeting agenda" });
@@ -646,9 +647,16 @@ export const TASKS: Task[] = [
         await step("Close");
       });
     },
-    cleanup: async (c, made) => {
-      await c.db.from("meeting_attendance").delete().eq("company_id", c.me.company_id).eq("week_ending", c.friday).eq("profile_id", c.me.id);
-      if (made.wasHere) await c.db.from("meeting_attendance").insert(JSON.parse(made.wasHere));
+    // Only the mark this take made: none if setup never returned.
+    cleanup: async (c, made, startedAt) => {
+      if (!made.tick) return;
+      await c.db
+        .from("meeting_attendance")
+        .delete()
+        .eq("company_id", c.me.company_id)
+        .eq("week_ending", c.friday)
+        .eq("profile_id", made.tick)
+        .gte("marked_at", startedAt);
     },
   },
 ];
