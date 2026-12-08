@@ -9,6 +9,8 @@
 // RULES FOR A SCRIPT
 //   * A minute at most, all in. record.mts refuses a longer one.
 //   * The words on screen, exactly: a button is named as it reads.
+//   * A thing without a label is named for what it is: "click its
+//     description", never "click its words" (Jason, 2026-12-07).
 //   * From the page's help (docs/help/<page>.md), which is where
 //     Aimee's written steps come from, so the two never disagree.
 //   * It undoes what it adds: setup() makes what the video needs and
@@ -207,7 +209,7 @@ export const TASKS: Task[] = [
     setup: async (c) => ({ id: await openCommitment(c, "Order the rebar for the Kuna footings", c.friday) }),
     play: async ({ page, say, click, type }) => {
       const r = row(page, "Order the rebar for the Kuna footings");
-      await say("To change a commitment, click its words. It opens on the right.", async () => {
+      await say("To change a commitment, click its description. It opens on the right.", async () => {
         await r.scrollIntoViewIfNeeded();
         await click(r.getByRole("button", { name: "Order the rebar for the Kuna footings" }));
       });
