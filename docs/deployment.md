@@ -539,13 +539,15 @@ dataset also runs on a schedule:
   the primary only, so this is how every instance gets them. **A new
   instance needs no step**: the first run after it goes active fills it.
   Check it in the Vercel log, `[how-to-catalog] <instance>: +N ~N -N`.
-  It stops red, writing nothing, if the primary's catalog reads back
-  empty.
 
 The Classroom is still by hand (`npm run sync:content -- --dataset
 classroom`).
 
+Both ways refuse a table that reads back empty on the primary, since a
+full mirror of nothing would empty it on every instance. Emptying one
+everywhere on purpose is a migration.
 
+## Repair scripts
 
 One-off data repairs live in `scripts/repair-*.ts` and follow one
 shape: plan every instance first, print what would change, ask for a

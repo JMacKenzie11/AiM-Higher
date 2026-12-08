@@ -13,6 +13,7 @@ import { classroom, type SyncTable } from "./datasets";
 import {
   assertNotCompanyScoped,
   assertNoStorageReferences,
+  assertSourceNotEmpty,
   findStorageReferences,
   SyncRefused,
 } from "./guards";
@@ -289,5 +290,16 @@ describe("the storage guard", () => {
       { id: "t", body_json: { src: "https://www.youtube.com/watch?v=abc" } },
     ]);
     expect(hits).toEqual([]);
+  });
+});
+
+describe("the empty-source guard", () => {
+  const spec = { table: "how_to_videos", primaryKey: ["id"] };
+  it("refuses a source table that read as empty: mirroring it would empty every target", () => {
+    expect(() => assertSourceNotEmpty(spec, [])).toThrow(SyncRefused);
+    expect(() => assertSourceNotEmpty(spec, [])).toThrow(/empty on the primary/);
+  });
+  it("lets a source with rows through", () => {
+    expect(() => assertSourceNotEmpty(spec, [{ id: "1" }])).not.toThrow();
   });
 });

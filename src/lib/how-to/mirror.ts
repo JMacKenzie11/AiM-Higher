@@ -6,7 +6,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { lookupInstance } from "@/lib/instances/registry";
 import { howTo } from "@/lib/sync/datasets";
 import { diffTable, planWrites, type Row, type TableDiff } from "@/lib/sync/diff";
-import { assertNoStorageReferences, assertNotCompanyScoped, findStorageReferences } from "@/lib/sync/guards";
+import { assertNoStorageReferences, assertNotCompanyScoped, assertSourceNotEmpty, findStorageReferences } from "@/lib/sync/guards";
 
 // THE HOW-TO CATALOG, ON EVERY INSTANCE (Jason, 2026-12-08).
 //
@@ -39,7 +39,7 @@ export async function readPrimaryCatalog(): Promise<Row[]> {
   // primary has had videos since 0343 shipped, so an empty read is a
   // fault (a wrong database, a failed query that returned no rows), and
   // the run stops red rather than act on it.
-  if (rows.length === 0) throw new Error("the primary's catalog came back empty; refusing to mirror it, which would delete every instance's videos");
+  assertSourceNotEmpty(CATALOG, rows);
   // The same guards sync:content applies, against the source, before
   // anything is written anywhere.
   assertNotCompanyScoped(howTo, { [CATALOG.table]: rows[0] ? Object.keys(rows[0]) : [] });
@@ -59,10 +59,19 @@ export function mirrorLine(r: MirrorResult): string {
   return r.source ? "source of the catalog" : `+${r.inserted} ~${r.updated} -${r.deleted} (${r.unchanged} unchanged)`;
 }
 
+// Paged, as sync:content reads. A missed page is not a smaller catalog:
+// in a full mirror it reads as "these videos are gone" and deletes them
+// from every target. Ordered by id so the pages do not overlap or skip.
+const PAGE = 1000;
 async function fetchAll(client: SupabaseClient): Promise<Row[]> {
-  const { data, error } = await client.from(CATALOG.table).select("*").order("id");
-  if (error) throw new Error(`reading ${CATALOG.table}: ${error.message}`);
-  return (data ?? []) as Row[];
+  const rows: Row[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await client.from(CATALOG.table).select("*").order("id").range(from, from + PAGE - 1);
+    if (error) throw new Error(`reading ${CATALOG.table}: ${error.message}`);
+    const page = (data ?? []) as Row[];
+    rows.push(...page);
+    if (page.length < PAGE) return rows;
+  }
 }
 
 // Deletes before upserts, as sync:content does: task_key is unique, so a

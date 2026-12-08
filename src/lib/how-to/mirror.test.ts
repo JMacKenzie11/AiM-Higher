@@ -14,12 +14,18 @@ import { mirrorCatalogTo, readPrimaryCatalog, mirrorLine } from "./mirror";
 
 type Row = Record<string, unknown>;
 
-// Just enough of the query builder for the mirror: select→order, delete→in, upsert.
+// Just enough of the query builder for the mirror: select→order→range
+// (served in pages of at most 1000, as PostgREST caps a response),
+// delete→in, upsert.
 function fakeClient(rows: Row[]) {
   const writes: { deleted: string[]; upserted: Row[] } = { deleted: [], upserted: [] };
   const client = {
     from: () => ({
-      select: () => ({ order: async () => ({ data: rows, error: null }) }),
+      select: () => ({
+        order: () => ({
+          range: async (from: number, to: number) => ({ data: rows.slice(from, Math.min(to + 1, from + 1000)), error: null }),
+        }),
+      }),
       delete: () => ({
         in: async (_col: string, ids: string[]) => {
           writes.deleted.push(...ids);
@@ -83,11 +89,22 @@ describe("the how-to catalog mirror", () => {
   });
 
   it("refuses an empty source, which would delete every instance's videos", async () => {
-    await expect(readPrimaryCatalog()).rejects.toThrow(/came back empty/);
+    await expect(readPrimaryCatalog()).rejects.toThrow(/empty on the primary/);
   });
 
   it("reads the primary's catalog when it has one", async () => {
     primaryRows.push(video("1", "Add"));
     expect(await readPrimaryCatalog()).toHaveLength(1);
+  });
+
+  it("reads every page, so a target is never trimmed to the first thousand", async () => {
+    const many = Array.from({ length: 2500 }, (_, i) => video(String(i).padStart(4, "0"), `Video ${i}`));
+    primaryRows.push(...many);
+    const source = await readPrimaryCatalog();
+    expect(source).toHaveLength(2500);
+    const { client, writes } = fakeClient(many.map((v) => ({ ...v, recording_id: null, added_by: null })));
+    const r = await mirrorCatalogTo("promiseone", client, source);
+    expect(r).toMatchObject({ deleted: 0, unchanged: 2500 });
+    expect(writes.deleted).toEqual([]);
   });
 });

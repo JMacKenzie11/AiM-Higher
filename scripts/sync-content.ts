@@ -49,6 +49,7 @@ import {
 import {
   assertNotCompanyScoped,
   assertNoStorageReferences,
+  assertSourceNotEmpty,
   findStorageReferences,
   SyncRefused,
 } from "@/lib/sync/guards";
@@ -221,6 +222,7 @@ async function syncInstance(opts: {
     for (const spec of dataset.tables) {
       const rows = await fetchAll(primary, spec.table);
       sourceByTable.set(spec.table, rows);
+      assertSourceNotEmpty(spec, rows);
       assertNoStorageReferences(findStorageReferences(spec, rows));
     }
 
