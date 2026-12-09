@@ -17,13 +17,6 @@ describe("the installed app's files", () => {
     expect(APP_COLOURS.soar.sand).toBe(token("brand/tokens-soar.css", "aims-sand"));
   });
 
-  it("have an offline page in the AiMS colours that holds no data and loads nothing", () => {
-    const html = readFileSync("public/offline.html", "utf8");
-    expect(html).toContain(token("brand/tokens.css", "aims-navy"));
-    expect(html).toContain(token("brand/tokens.css", "aims-chartreuse"));
-    expect(html).not.toMatch(/<link|src=|fetch\(|https?:\/\//);
-  });
-
   it("have every icon the manifest and the iPhone tags name", () => {
     for (const brand of ["aims", "soar"])
       for (const f of ["192", "512", "maskable-512", "apple-180"]) expect(existsSync(`public/icons/${brand}-${f}.png`), `${brand}-${f}`).toBe(true);

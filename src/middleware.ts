@@ -248,6 +248,6 @@ export const config = {
   // the service worker must load for everyone or it never installs.
   // The manifest is NOT out: it needs the instance resolved (above).
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|monitoring(?:$|[/?])|sw\\.js$|offline\\.html$|icons/.*\\.png$|brand/.*\\.(?:png|jpg|jpeg|svg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|monitoring(?:$|[/?])|sw\\.js$|icons/.*\\.png$|brand/.*\\.(?:png|jpg|jpeg|svg|gif|webp)$).*)",
   ],
 };

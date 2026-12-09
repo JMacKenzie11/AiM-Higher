@@ -14,7 +14,7 @@ export function RegisterServiceWorker() {
     if (!("serviceWorker" in navigator)) return;
     const register = () => {
       navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
-        // No worker means no offline page and no install on some
+        // No worker means no reminders and no install on some
         // browsers; the app itself works the same. Nothing to tell
         // the person.
       });
