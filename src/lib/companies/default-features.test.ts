@@ -61,14 +61,17 @@ describe("hidden switches", () => {
   const hidden = (value: string) =>
     COMPANY_FEATURES.find((f) => f.value === value)?.hidden === true;
 
-  it("offers neither Execution Platform nor Strengths", () => {
+  it("offers neither Execution Platform, Strengths nor Classroom", () => {
     expect(hidden("execution")).toBe(true);
     expect(hidden("strengths")).toBe(true);
+    expect(hidden("classroom")).toBe(true);
   });
 
-  it("still gives every new company the execution platform", () => {
-    // The create form has no checkbox for it now, so nothing it sends
-    // can carry it; createCompany() adds the always-on set itself.
-    expect(alwaysOnFeatures()).toEqual(["execution"]);
+  it("still gives every new company the execution platform and the classroom", () => {
+    // The create form has no checkbox for them now, so nothing it sends
+    // can carry them; createCompany() adds the always-on set itself.
+    // Classroom: Jason, 2026-12-09, "every company will always have the
+    // classroom enabled".
+    expect(alwaysOnFeatures()).toEqual(["execution", "classroom"]);
   });
 });

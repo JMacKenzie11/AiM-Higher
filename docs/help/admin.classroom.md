@@ -5,7 +5,7 @@ roles: [system_admin]
 
 # Classroom authoring
 
-Where you write and update the shared Classroom library. Every lesson you publish shows in every company that has Classroom turned on. There's one library, not a copy per company.
+Where you write and update the shared Classroom library. Every lesson you publish shows in every company. There's one library, not a copy per company.
 
 ## What you can do here
 
@@ -47,12 +47,12 @@ Add PDFs, slides or worksheets to a section, up to 25 MB each. Readers download 
 1. Create the lesson in the right category.
 2. Add each section: title, text, any videos and attachments.
 3. Tick *Published* on the lesson and on each section, then press *Save lesson* or *Save section*. Anything left as a draft stays hidden from every company.
-4. Open Classroom inside a company that has it turned on to check the lesson the way readers see it.
+4. Open Classroom inside any company to check the lesson the way readers see it.
 
 ## Common questions
 
-**Why isn't a lesson showing for a company?** Either the lesson or its sections aren't published, or that company doesn't have Classroom turned on in its settings.
+**Why isn't a lesson showing for a company?** The lesson or its sections aren't published. Tick *Published* on both and save.
 
-**Can a company hide one lesson?** No. The library is shared. A company either has Classroom turned on and sees all of it, or has it off and sees none.
+**Can a company hide one lesson?** No. The library is shared. Every company sees all of it.
 
 **Should I change a lesson's Slug?** It's the last part of the lesson's web address, and it's made from the title when you create the lesson. Once people have the link, or Aimee has recommended the lesson, changing it breaks those links.

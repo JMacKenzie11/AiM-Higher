@@ -11,7 +11,7 @@ import {
   COMPANY_ADMIN_ROLES,
 } from "@/lib/auth/permissions";
 import { recordPortfolioEvent } from "@/lib/portfolio/audit";
-import { createCompany } from "@/lib/companies/create-company";
+import { alwaysOnFeatures, createCompany } from "@/lib/companies/create-company";
 import { VALID_COMPANY_FEATURES } from "@/lib/companies/features";
 import { isValidCompanyTimezone } from "@/lib/companies/timezones";
 import { setScopedCompanyCookie } from "@/lib/admin/scope";
@@ -134,8 +134,11 @@ export async function setCompanyFeaturesAction(
   // Only catalogue features are the form's to remove. Anything else on
   // the company (e2e_testing, which only seed:e2e sets) is not on the
   // form, so its absence from the ticked boxes says nothing about it.
+  // Nor are the always-on ones (Execution Platform, Classroom): no
+  // caller can switch them off.
+  const alwaysOn = new Set(alwaysOnFeatures());
   const toRemove = Array.from(existing).filter(
-    (f) => !desired.has(f) && VALID_COMPANY_FEATURES.has(f)
+    (f) => !desired.has(f) && VALID_COMPANY_FEATURES.has(f) && !alwaysOn.has(f)
   );
 
   if (toAdd.length > 0) {

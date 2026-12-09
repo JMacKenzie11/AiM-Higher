@@ -27,8 +27,7 @@ export default async function AdminClassroomPage() {
           <h1 className={styles.h1}>Classroom</h1>
           <span className={styles.rule} aria-hidden="true" />
           <p className={styles.subtitle}>
-            Author lessons and video trainings for every Classroom-enabled
-            company. Drafts stay hidden until you publish.
+            Author lessons and video trainings for every company. Drafts stay hidden until you publish.
           </p>
         </div>
       </section>

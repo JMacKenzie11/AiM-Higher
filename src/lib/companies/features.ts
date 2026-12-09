@@ -92,6 +92,13 @@ export const COMPANY_FEATURES: ReadonlyArray<CompanyFeature> = [
     value: "classroom",
     label: "Classroom",
     hint: "Adds a shared training library — lessons, videos, and downloadable resources authored centrally by AiMS. Aimee can also recommend a training in conversation.",
+    // Always on, 2026-12-09 (Jason: "every company will always have
+    // the classroom enabled"). Hidden from the settings and create
+    // forms like Execution Platform; createCompany() adds it whatever
+    // the form sent, setCompanyFeaturesAction never removes it, and
+    // 0346's trigger gives it to any company created by any path.
+    defaultOnCreate: true,
+    hidden: true,
   },
   {
     // Hidden 2026-09-22. The Role Description Creator replaced the
