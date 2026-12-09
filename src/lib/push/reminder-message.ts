@@ -21,6 +21,7 @@ import { addDays } from "@/lib/dates";
 
 export type ReminderCommitment = {
   id: string;
+  company_id: string;
   description: string;
   due_date: string; // YYYY-MM-DD
 };
@@ -87,11 +88,18 @@ export function buildReminder(open: readonly ReminderCommitment[], today: string
   }
   if (others > 0) parts.push(`${others} other open commitment${others === 1 ? "" : "s"}.`);
 
+  // The link names the company of the first commitment it names, so a
+  // Coach or admin not in that company is offered the switch rather
+  // than sent to pick one (commitments/OtherCompanyNotice).
   const only = open.length === 1 ? open[0] : null;
+  const first = only ?? namedToday[0] ?? namedOpen[0];
+  const qs = only
+    ? new URLSearchParams({ open: only.id, company: only.company_id })
+    : new URLSearchParams({ owner: "me", company: first.company_id });
   return {
     title: REMINDER_TITLE,
     body: parts.join(" "),
-    url: only ? `/commitments?open=${only.id}` : "/commitments?owner=me",
+    url: `/commitments?${qs.toString()}`,
     badge: open.filter((c) => effectiveDueDate(c.due_date) <= today).length,
   };
 }

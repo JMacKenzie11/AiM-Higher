@@ -57,7 +57,7 @@ describe("the daily reminder job", () => {
     expect(new Set(sent.map((x) => x.endpoint))).toEqual(new Set(["https://fcm.googleapis.com/fcm/send/phone", "https://web.push.apple.com/laptop"]));
     const msg = JSON.parse(sent[0].payload);
     expect(msg.body).toBe("Due today: Send Q1 forecast to Dana. Still open from yesterday: Book supplier call.");
-    expect(msg.url).toBe("/commitments?owner=me");
+    expect(msg.url).toBe("/commitments?owner=me&company=co");
     expect(msg.tag).toBe("aims-reminder");
     expect(tables.push_log).toHaveLength(2);
     expect(JSON.stringify(tables.push_log)).not.toMatch(/forecast|supplier/);
@@ -78,7 +78,7 @@ describe("the daily reminder job", () => {
     const sent: string[] = [];
     await runDailyReminders(client, { now: WED_8AM_NY, vapid: VAPID, send: async (_s, p) => (sent.push(p), { statusCode: 201, body: "", headers: {} }) });
     expect(JSON.parse(sent[0]).body).toBe("Due today: Send Q1 forecast to Dana.");
-    expect(JSON.parse(sent[0]).url).toBe("/commitments?open=a");
+    expect(JSON.parse(sent[0]).url).toBe("/commitments?open=a&company=co");
   });
 
   it("sends nothing outside the hour, on a weekend, or to someone with reminders off", async () => {

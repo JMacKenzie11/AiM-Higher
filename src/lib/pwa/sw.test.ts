@@ -49,14 +49,29 @@ describe("the service worker", () => {
     expect(code).toMatch(/showNotification\(/);
     expect(code).toMatch(/tag: typeof msg\.tag === "string" \? msg\.tag : "aims-reminder"/);
     // A url from the message is used only when it is a path here.
-    expect(code).toMatch(/msg\.url\.startsWith\("\/"\)/);
+    expect(code).toMatch(/appPath\(msg\.url\)/);
     expect(code).toMatch(/new URL\(path, self\.location\.origin\)/);
   });
 
-  it("on a tap, focuses an open AiMS-HQ window and navigates it, or opens one", () => {
+  it("on a tap, tells an open AiMS-HQ window where to go and focuses it, or opens one", () => {
     expect(code).toMatch(/addEventListener\("notificationclick"/);
+    // Not WindowClient.navigate(): missing or refused in Safari, so an
+    // iPhone tap only brought the app forward.
+    expect(code).not.toMatch(/\.navigate\(/);
+    expect(code).toMatch(/open\.postMessage\(\{ type: "aims-open", url: target \}\)/);
     expect(code).toMatch(/\.focus\(\)/);
     expect(code).toMatch(/openWindow\(target\)/);
+  });
+
+  it("keeps a tapped address for a minute, for the first page of an app the tap started", () => {
+    expect(code).toMatch(/pendingOpen = \{ url: target, at: Date\.now\(\) \}/);
+    expect(code).toMatch(/event\.data\.type !== "aims-ready"/);
+    expect(code).toMatch(/Date\.now\(\) - pending\.at < 60000/);
+  });
+
+  it("opens only a path in this app, never a //host address", () => {
+    expect(code).toMatch(/url\.charAt\(0\) === "\/" && url\.charAt\(1\) !== "\/" && url\.charAt\(1\) !== "\\\\"/);
+    expect(code).toMatch(/appPath\(event\.notification\.data && event\.notification\.data\.url\)/);
   });
 });
 

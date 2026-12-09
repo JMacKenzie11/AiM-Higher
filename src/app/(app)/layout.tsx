@@ -32,6 +32,7 @@ import { getInstanceBrand } from "@/lib/brand/instance-brand";
 import { BrandAttribute } from "@/components/brand/SoarMark";
 import { SoarRename } from "@/components/brand/SoarRename";
 import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
+import { ClearAppBadge } from "@/components/pwa/ClearAppBadge";
 
 // The SOAR demo brand's installed-app name, iPhone icon and colour
 // (lib/pwa/manifest.ts). The root layout carries the AiMS values; these
@@ -184,6 +185,7 @@ export default async function AppLayout({
       <BrandAttribute brand={brand} />
       {brand === "soar" ? <SoarRename /> : null}
       <RegisterServiceWorker />
+      <ClearAppBadge />
         <div
           className={styles.frame}
           data-nav-collapsed={initialCollapsed ? "true" : undefined}
