@@ -17281,12 +17281,12 @@ async function portfolioProbes(
       (select feature from public.company_features
         where company_id = (select company_id from ranked offset 0 limit 1)
         limit 1) as feature_a,
-      (select f.feature from (values ('classroom'),('strengths'),('role_descriptions')) f(feature)
-        where not exists (
-          select 1 from public.company_features cf
-           where cf.company_id = (select company_id from ranked offset 0 limit 1)
-             and cf.feature = f.feature)
-        limit 1) as spare_feature;`);
+      -- A name no company holds, not one picked from the catalogue.
+      -- The catalogue's candidates ran out: the fixture company has
+      -- every optional one on the dev clone, and since 0346 Classroom
+      -- is on everywhere. company_features.feature has no CHECK, and
+      -- the insert is rolled back.
+      'harness_spare_feature'::text as spare_feature;`);
 
   const missing = Object.entries(fx ?? {})
     .filter(([, v]) => v === null || v === undefined)
