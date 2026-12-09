@@ -38,7 +38,7 @@ export default async function ProfilePage() {
       subtitle="Keep your name, position, and password up to date. Only you can edit this page."
     >
       {/* Shows itself only where the app can be installed and is not
-          already, and until dismissed (components/pwa/InstallCard). */}
+          already (components/pwa/InstallCard). */}
       <InstallCard appName={app.name} iconSrc={`${app.iconBase}-192.png`} />
 
       <section className={styles.card} aria-labelledby="photo">
