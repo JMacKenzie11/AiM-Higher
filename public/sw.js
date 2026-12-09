@@ -75,7 +75,7 @@ self.addEventListener("fetch", (event) => {
 //
 // A tap opens the page the reminder names. An app window that is
 // already open is told to go there itself (postMessage, handled in
-// RegisterServiceWorker): WindowClient.navigate() is missing or refused
+// OpenFromReminder, on every page): WindowClient.navigate() is missing or refused
 // in Safari, and on an iPhone a tap only brought the app forward (Jason,
 // 2026-12-08). An app the tap had to start may open at its start page
 // instead, so the address is also kept for a minute, for the first page

@@ -3,6 +3,7 @@ import { figtree, inter } from "@/lib/fonts";
 import "./globals.css";
 import { simplifyAttr } from "@/lib/ui/simplify";
 import { APP_MANIFEST_PATH, appIdentity } from "@/lib/pwa/manifest";
+import { OpenFromReminder } from "@/components/pwa/OpenFromReminder";
 
 // The AiMS values, static so the public pages stay static. The SOAR
 // demo brand overrides the app's name, iPhone icon and colour in the
@@ -58,7 +59,10 @@ export default function RootLayout({
       // (components/brand/SoarMark.tsx); this lets React accept it.
       suppressHydrationWarning
     >
-      <body>{children}</body>
+      <body>
+        <OpenFromReminder />
+        {children}
+      </body>
     </html>
   );
 }

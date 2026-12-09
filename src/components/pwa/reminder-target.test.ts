@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { reminderTarget } from "./RegisterServiceWorker";
+import { reminderTarget } from "./OpenFromReminder";
 
 const here = { origin: "https://www.aims-hq.com", pathname: "/hq", search: "" };
 
