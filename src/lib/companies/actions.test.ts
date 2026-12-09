@@ -59,7 +59,7 @@ const mocks = vi.hoisted(() => {
       return {
         insert: featuresInsert,
         // createCompany upserts (0346's trigger may already have added
-        // Classroom); the settings action inserts. One mock records both.
+        // Classroom and External Measures); the settings action inserts. One mock records both.
         upsert: featuresInsert,
         select: () => ({ eq: () => featuresSelectEq() }),
         delete: () => ({
@@ -301,7 +301,8 @@ describe("createCompanyAction", () => {
       feature: string;
     }>;
     expect(rows.map((r) => r.feature).sort()).toEqual(["classroom", "strengths"]);
-    // 0346's trigger adds Classroom when the company row lands, so a
+    // 0346's trigger adds Classroom and External Measures when the company
+    // row lands, so a
     // plain insert here would fail on the primary key.
     expect(mocks.featuresInsert.mock.calls[0][1]).toEqual({
       onConflict: "company_id,feature",

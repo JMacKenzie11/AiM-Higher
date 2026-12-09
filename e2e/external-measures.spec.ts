@@ -30,7 +30,8 @@ import { test, expect, signIn, users } from "./fixtures";
 //    numeric value cell — a dashboard-style figure, not a table.
 // 3. Share the workbook, as Viewer, with the Google account connected
 //    to the fixture company on the dev instance.
-// 4. Turn on the external_measures flag for the fixture company.
+// 4. Nothing to switch on: every company has external_measures
+//    (0346, 2026-12-09), and seed:e2e gives it to the fixture.
 // 5. Put these in .env.local:
 //
 //      E2E_SHEET_ID=<the spreadsheet id>

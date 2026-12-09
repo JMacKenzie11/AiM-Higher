@@ -79,7 +79,7 @@ To add one, choose it under **Add a connection**. Its setup opens below. Once it
 
 - **Disconnect** stops Teams transcripts coming in until you connect again.
 
-**HubSpot** feeds Critical Success Factors from your deals. AiMS only reads; it never changes anything in HubSpot. It's in the list when your company has measures from outside systems switched on.
+**HubSpot** feeds Critical Success Factors from your deals. AiMS only reads; it never changes anything in HubSpot.
 
 1. In HubSpot, a Super Admin creates a **service key**: Settings → Integrations → Service keys. Give it two read-only scopes: `crm.objects.deals.read` and `crm.schemas.deals.read`.
 2. Choose *HubSpot* under *Add a connection*, paste the key into *HubSpot service key*, then click *Save key*.
@@ -175,7 +175,7 @@ To end a coach's access, use *Remove from this company* on their row. They keep 
 
 **Timezone.** Every weekly and daily number is counted by the company's own clock: the scorecard, follow-through, the weekly figures. Changing the timezone changes where each day starts and ends, so counts near midnight can read differently afterwards. The last three changes are listed under the control, with who made them. Company admins and coaches can't change the timezone.
 
-**Features.** Turn parts of AiMS on or off for this company: *Success Tracking*, *External Measures*, *Meeting Facilitation Review*, and *Automated Commitment Tracking*. Each has a one-line description beside it. Turning one off hides it from the company's menu and keeps its data. Turning it back on brings everything back as it was. Every company has the Execution Platform and Classroom, so neither has a switch.
+**Features.** Turn parts of AiMS on or off for this company: *Success Tracking*, *Meeting Facilitation Review* and *Automated Commitment Tracking*. Each has a one-line description beside it. Turning one off hides it from the company's menu and keeps its data. Turning it back on brings everything back as it was. Every company has the Execution Platform, External Measures and Classroom, so they have no switch.
 :::
 
 ::: role system_admin,portfolio_admin
@@ -197,8 +197,6 @@ Once a company is archived, *Delete* appears. It removes the company from every 
 :::
 
 ::: role company_admin,system_admin,aims_guide,portfolio_admin
-**Why isn't HubSpot under Add a connection?** It appears only when your company has measures from outside systems switched on. Ask AiMS if you'd like it.
-
 **Where did the Connections page go?** It's the External connections card on this page now, so everything is set up in one place.
 :::
 

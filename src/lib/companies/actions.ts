@@ -134,7 +134,8 @@ export async function setCompanyFeaturesAction(
   // Only catalogue features are the form's to remove. Anything else on
   // the company (e2e_testing, which only seed:e2e sets) is not on the
   // form, so its absence from the ticked boxes says nothing about it.
-  // Nor are the always-on ones (Execution Platform, Classroom): no
+  // Nor are the always-on ones (Execution Platform, External
+  // Measures, Classroom): no
   // caller can switch them off.
   const alwaysOn = new Set(alwaysOnFeatures());
   const toRemove = Array.from(existing).filter(

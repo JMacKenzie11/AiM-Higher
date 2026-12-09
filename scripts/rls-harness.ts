@@ -14298,19 +14298,19 @@ select current_setting('harness.seen')::int as n,
   }];
 }
 
-// ---- Classroom always on (0346) -----------------------------------
+// ---- Classroom and External Measures always on (0346) -------------
 //
-// Every company holds the classroom row: the backfill gave it to the
-// ones that existed, and a trigger on companies gives it to each new
+// Every company holds both rows: the backfill gave them to the ones
+// that existed, and a trigger on companies gives them to each new
 // one, whatever inserts it. As a system admin, in one rolled-back
 // transaction:
-//   granted   a company it creates has the classroom row, and the
-//             trigger added no other feature; no company lacks it
+//   granted   a company it creates has both rows, and the trigger
+//             added no other feature; no company lacks either
 //   withheld  a team member still cannot create a company, so the
 //             trigger hands nobody a new way to write feature rows
-// Red before 0346: the new company has no classroom row.
-async function classroomAlwaysOnProbes(run: Runner, ids: Identities, pending: string): Promise<GrantProbe[]> {
-  const name = "classroom · always on";
+// Red before 0346: the new company has neither row.
+async function alwaysOnFeatureProbes(run: Runner, ids: Identities, pending: string): Promise<GrantProbe[]> {
+  const name = "company features · classroom and external measures always on";
   const CO = randomUUID(), MEMBER_CO = randomUUID();
   let created: Record<string, number> | undefined;
   let createErr = "";
@@ -14321,12 +14321,13 @@ insert into public.companies (id, name, timezone) values ('${CO}', 'Harness 0346
 reset role;
 select
   (select count(*)::int from public.company_features
-    where company_id = '${CO}' and feature = 'classroom') as classroom,
+    where company_id = '${CO}' and feature in ('classroom', 'external_measures')) as always_on,
   (select count(*)::int from public.company_features
-    where company_id = '${CO}' and feature <> 'classroom') as others,
+    where company_id = '${CO}' and feature not in ('classroom', 'external_measures')) as others,
   (select count(*)::int from public.companies c
+   cross join (values ('classroom'), ('external_measures')) as w(feature)
     where not exists (select 1 from public.company_features f
-                       where f.company_id = c.id and f.feature = 'classroom')) as missing;`)
+                       where f.company_id = c.id and f.feature = w.feature)) as missing;`)
     );
   } catch (err) {
     createErr = unwrapDbError(err instanceof Error ? err.message : String(err)).replace(/\s+/g, " ").slice(0, 80);
@@ -14344,25 +14345,25 @@ select
   }
 
   const ok =
-    created?.classroom === 1 && created?.others === 0 && created?.missing === 0 &&
+    created?.always_on === 2 && created?.others === 0 && created?.missing === 0 &&
     !member.includes("row(s) written");
   return [{
     name,
     granted: created
-      ? `new company's classroom rows: ${created.classroom} (want 1) | other features added: ${created.others} (want 0) | companies without it: ${created.missing} (want 0)`
+      ? `new company's classroom + external_measures rows: ${created.always_on} (want 2) | other features added: ${created.others} (want 0) | missing company rows: ${created.missing} (want 0)`
       : `create: ERROR ${createErr}`,
     withheld: `team member creates a company: ${member}`,
     ok,
     detail: ok
-      ? "every company has Classroom, a new one gets it on insert, and no role gained a write"
+      ? "every company has both, a new one gets them on insert, and no role gained a write"
       : !created
         ? "NOT PROVEN: the system admin could not create the company"
-        : created.classroom !== 1
-          ? "A NEW COMPANY HAS NO CLASSROOM: is 0346 applied?"
+        : created.always_on !== 2
+          ? "A NEW COMPANY LACKS CLASSROOM OR EXTERNAL MEASURES: is 0346 applied?"
           : created.missing !== 0
-            ? "SOME COMPANY LACKS CLASSROOM: the backfill did not cover it"
+            ? "SOME COMPANY LACKS ONE: the backfill did not cover it"
             : created.others !== 0
-              ? "the trigger added more than classroom"
+              ? "the trigger added more than the two"
               : "A TEAM MEMBER CAN CREATE A COMPANY",
   }];
 }
@@ -18056,7 +18057,7 @@ async function main(): Promise<void> {
   const rewording = await needsRewordingProbes(run, ids, pendingSql);
   const companyStays = await companyStaysProbes(run, ids, pendingSql);
   const guideFeatures = await guideFeatureReadProbes(run, ids, pendingSql);
-  const classroomOn = await classroomAlwaysOnProbes(run, ids, pendingSql);
+  const classroomOn = await alwaysOnFeatureProbes(run, ids, pendingSql);
   const notes = await notesFollowTheRowProbes(run, ids, pendingSql);
   const headlines = await meetingHeadlinesProbes(run, ids, pendingSql);
   const headlinesSource = await meetingHeadlinesSourceProbes(run, ids, pendingSql);

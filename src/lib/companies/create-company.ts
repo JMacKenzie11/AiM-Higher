@@ -112,9 +112,10 @@ export async function createCompany(
   // ---- Features -----------------------------------------------
   //
   // An upsert that ignores duplicates, not a plain insert: 0346's
-  // trigger has already given the new company Classroom by the time
-  // this runs, and a plain insert of it would fail on the primary
-  // key. ON CONFLICT DO NOTHING needs only the insert policy.
+  // trigger has already given the new company Classroom and External
+  // Measures by the time this runs, and a plain insert of either would
+  // fail on the primary key. ON CONFLICT DO NOTHING needs only the
+  // insert policy.
   const { error: featuresError } = await db
     .from("company_features")
     .upsert(

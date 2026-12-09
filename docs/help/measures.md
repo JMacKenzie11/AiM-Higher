@@ -15,7 +15,7 @@ For example: "Zero lost time incidents" or "Percentage of reports accepted first
 - **Log your function's numbers.** If you lead a function, you get an input box on its rows: as its lead you hold Lead, Track and Decide, so keeping its numbers is yours. Type this week's value. Click **Save** above the table, or, where it says *Changes save as you go*, just move to the next box.
 - **Run your own function's list.** As a function's lead you can also add a critical success factor, change a target, edit its settings and archive rows you've outgrown. Click a name to open its settings, or use the **⋯** beside it. On other functions you see the numbers but no boxes, and the names aren't clickable.
 - **Reorder your function's rows.** Point at a row and drag the handle that appears beside its name.
-- **Connect a measure to a spreadsheet or to HubSpot**, for a function you lead, when your company has External Measures turned on.
+- **Connect a measure to a spreadsheet or to HubSpot**, for a function you lead.
 
 If you don't lead a function, the page is read only for you.
 :::
@@ -29,7 +29,7 @@ Everything a function's lead can do, on every function:
 - **Add, edit and archive** critical success factors in any functional area.
 - **Reorder rows** within a functional area, and **reorder whole functional areas** by dragging the handle on the function's band.
 - **Pull now** from the **⋯** beside a connected measure, to bring in its latest number straight away.
-- **Connect any measure to a spreadsheet or to HubSpot**, when your company has External Measures turned on.
+- **Connect any measure to a spreadsheet or to HubSpot**.
 :::
 
 ::: role facilitator
@@ -40,7 +40,7 @@ As a facilitator you keep the whole company's numbers, on every function:
 - **Log a value for anyone**, in any week on the page, not just the two open ones.
 - **Add, edit and archive** critical success factors in any functional area, and change their targets.
 - **Reorder rows** within a functional area by dragging the handle.
-- **Connect a measure to a spreadsheet or to HubSpot**, when your company has External Measures turned on. Connected numbers come in on their own each week; *Pull now* is for company admins.
+- **Connect a measure to a spreadsheet or to HubSpot**. Connected numbers come in on their own each week; *Pull now* is for company admins.
 
 Moving whole functional areas changes the chart, so that stays with your company's admins.
 :::
@@ -142,7 +142,7 @@ The Dashboard also has a 13-week board with the same name as this page, under *W
 
 ## Connecting a measure to a spreadsheet
 
-When your company has External Measures turned on, a measure can take its weekly number from a Google Sheet or from HubSpot instead of someone typing it. Choose which under *Source*. The fields are at the bottom of the add and edit panel. They're never required. On a new measure, they become usable once the measure is saved, and the panel stays open so you can fill them in.
+A measure can take its weekly number from a Google Sheet or from HubSpot instead of someone typing it. Choose which under *Source*. The fields are at the bottom of the add and edit panel. They're never required. On a new measure, they become usable once the measure is saved, and the panel stays open so you can fill them in.
 
 You name two column headings: the one holding dates and the one holding the number. It finds the row for the week and reads the number across from it.
 
