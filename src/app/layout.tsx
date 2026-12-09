@@ -5,10 +5,9 @@ import { simplifyAttr } from "@/lib/ui/simplify";
 import { APP_MANIFEST_PATH, appIdentity } from "@/lib/pwa/manifest";
 import { OpenFromReminder } from "@/components/pwa/OpenFromReminder";
 
-// The AiMS values, static so the public pages stay static. The SOAR
-// demo brand overrides the app's name, iPhone icon and colour in the
-// signed-in layout ((app)/layout.tsx), where the brand is read anyway.
-const app = appIdentity("aims");
+// The installed app's name, iPhone icon and colour, static so the
+// public pages stay static.
+const app = appIdentity();
 
 export const metadata: Metadata = {
   title: {
@@ -55,9 +54,6 @@ export default function RootLayout({
       // The simplification switches (lib/ui/simplify.ts), for the CSS
       // that reads them. Absent when every change is off.
       data-simplify={simplifyAttr()}
-      // The SOAR demo switch sets data-brand here before hydration
-      // (components/brand/SoarMark.tsx); this lets React accept it.
-      suppressHydrationWarning
     >
       <body>
         <OpenFromReminder />

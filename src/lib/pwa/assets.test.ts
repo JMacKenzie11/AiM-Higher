@@ -10,15 +10,13 @@ const token = (file: string, name: string) =>
   readFileSync(file, "utf8").match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`))![1].toUpperCase();
 
 describe("the installed app's files", () => {
-  it("use the navy and sand of each brand's tokens", () => {
+  it("use the navy and sand of the AiMS tokens", () => {
     expect(APP_COLOURS.aims.navy).toBe(token("brand/tokens.css", "aims-navy"));
     expect(APP_COLOURS.aims.sand).toBe(token("brand/tokens.css", "aims-sand"));
-    expect(APP_COLOURS.soar.navy).toBe(token("brand/tokens-soar.css", "aims-navy"));
-    expect(APP_COLOURS.soar.sand).toBe(token("brand/tokens-soar.css", "aims-sand"));
   });
 
   it("have every icon the manifest and the iPhone tags name", () => {
-    for (const brand of ["aims", "soar"])
+    for (const brand of ["aims"])
       for (const f of ["192", "512", "maskable-512", "apple-180"]) expect(existsSync(`public/icons/${brand}-${f}.png`), `${brand}-${f}`).toBe(true);
   });
 });

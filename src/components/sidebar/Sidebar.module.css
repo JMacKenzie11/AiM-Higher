@@ -859,19 +859,3 @@
   }
 }
 
-/* SOAR demo (lib/brand/instance-brand.ts). The sidebar is SOAR blue,
-   so cyan headings and a cyan current-page pill with blue text do not
-   read on it: headings go a pale cyan, and the pill white with deep
-   blue text. */
-:global(:root[data-brand="soar"]) .sidebar[data-skin="scoreboard"] .sectionLabel,
-:global(:root[data-brand="soar"]) .sidebar[data-skin="scoreboard"] .sectionLabelAccent {
-  color: #BDEBFC;
-}
-:global(:root[data-brand="soar"]) .sidebar[data-skin="scoreboard"] .navRow[data-active="true"],
-:global(:root[data-brand="soar"]) .sidebar[data-skin="scoreboard"] .navRow[data-active="true"] .navIcon {
-  background-color: var(--aims-white);
-  color: #1B2A63;
-}
-:global(:root[data-brand="soar"]) .sidebar[data-skin="scoreboard"] .navRow[data-active="true"] .navIcon {
-  background-color: transparent;
-}

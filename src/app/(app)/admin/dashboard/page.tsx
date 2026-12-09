@@ -26,8 +26,6 @@ import { Sparkline } from "./Sparkline";
 import { InfoTip } from "./InfoTip";
 import styles from "./dashboard.module.css";
 import { ScopeIntoCompanyButton } from "../companies/ScopeIntoCompanyButton";
-import { BrandSwitch } from "./BrandSwitch";
-import { getInstanceBrand } from "@/lib/brand/instance-brand";
 
 export const metadata = { title: "Platform" };
 
@@ -59,7 +57,6 @@ export default async function AdminDashboardPage() {
     insightsSynthesis,
     systemAdmins,
     portfolioAdmins,
-    brand,
   ] = await Promise.all([
     getPlatformPulse(),
     getCompanyActivity(),
@@ -73,7 +70,6 @@ export default async function AdminDashboardPage() {
     getCoachingInsightsSynthesis(insightsInitialFilters),
     listSystemAdmins(),
     listPortfolioAdmins(),
-    getInstanceBrand(),
   ]);
   const atRisk = computeAtRisk(activity);
   // Prefer real invoiced numbers from the Anthropic Admin API when
@@ -432,14 +428,6 @@ export default async function AdminDashboardPage() {
         initialAdoption={insightsAdoption}
         initialSynthesis={insightsSynthesis}
       />
-
-      {/* ---- Branding: the temporary SOAR demo switch (0339) ---- */}
-      <section className={styles.card}>
-        <div className={styles.cardHeader}>
-          <h2 className={styles.cardTitle}>Branding</h2>
-        </div>
-        <BrandSwitch initial={brand} />
-      </section>
 
       {/* ---- System admins ----
           Here rather than on a company page because a system_admin

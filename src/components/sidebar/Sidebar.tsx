@@ -24,8 +24,6 @@ import type { Role } from "@/lib/types";
 import { navBandsFor, type NavBand } from "./nav-bands";
 import { visibleSections, visibleTabs } from "./sections";
 import { simplifyOn } from "@/lib/ui/simplify";
-import { SoarMark } from "@/components/brand/SoarMark";
-import type { Brand } from "@/lib/brand/instance-brand";
 
 // Left-rail primary navigation. Replaces the top NavBand: one click
 // to any surface, groups become section headers instead of dropdowns
@@ -351,8 +349,6 @@ const COMPANY_ADMIN_BOTTOM_ITEMS: readonly NavItem[] = [
 ];
 
 export type SidebarProps = {
-  // The SOAR demo switch (lib/brand/instance-brand.ts). Absent is AiMS.
-  brand?: Brand;
   userName: string;
   userAvatarUrl?: string | null;
   userRole: NavRole;
@@ -394,7 +390,6 @@ export function Sidebar({
   initialCollapsed = false,
   initialCollapsedGroups = [],
   initialHomeOpen = false,
-  brand = "aims",
 }: SidebarProps) {
   const pathname = usePathname() ?? "";
   const notifications = useArriving(notificationsSource, NO_NOTIFICATIONS);
@@ -628,18 +623,14 @@ export function Sidebar({
           <span aria-hidden="true">{mobileOpen ? "×" : "☰"}</span>
         </button>
         <Link href="/" className={styles.mobileLogoLink} aria-label="AiMS HQ home">
-          {brand === "soar" ? (
-            <SoarMark compact />
-          ) : (
-            <Image
-              src={LOGO_WHITE_SRC}
-              alt="AiMS HQ"
-              priority
-              width={LOGO_INTRINSIC_WIDTH}
-              height={LOGO_INTRINSIC_HEIGHT}
-              className={styles.mobileLogo}
-            />
-          )}
+          <Image
+            src={LOGO_WHITE_SRC}
+            alt="AiMS HQ"
+            priority
+            width={LOGO_INTRINSIC_WIDTH}
+            height={LOGO_INTRINSIC_HEIGHT}
+            className={styles.mobileLogo}
+          />
         </Link>
       </div>
 
@@ -654,18 +645,14 @@ export function Sidebar({
       >
         <div className={styles.header}>
           <Link href="/" className={styles.logoLink} aria-label="AiMS HQ home">
-            {brand === "soar" ? (
-              <SoarMark compact={collapsed} />
-            ) : (
-              <Image
-                src={collapsed ? LOGO_MARK_SRC : LOGO_WHITE_SRC}
-                alt="AiMS HQ"
-                priority
-                width={LOGO_INTRINSIC_WIDTH}
-                height={LOGO_INTRINSIC_HEIGHT}
-                className={styles.logo}
-              />
-            )}
+            <Image
+              src={collapsed ? LOGO_MARK_SRC : LOGO_WHITE_SRC}
+              alt="AiMS HQ"
+              priority
+              width={LOGO_INTRINSIC_WIDTH}
+              height={LOGO_INTRINSIC_HEIGHT}
+              className={styles.logo}
+            />
           </Link>
           <button
             type="button"

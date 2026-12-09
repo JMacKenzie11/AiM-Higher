@@ -8,8 +8,6 @@ vi.mock("next/headers", () => ({
   headers: async () =>
     new Headers({ host, ...(proto ? { "x-forwarded-proto": proto } : {}) }),
 }));
-let brand: "aims" | "soar" = "aims";
-vi.mock("@/lib/brand/instance-brand", () => ({ getInstanceBrand: async () => brand }));
 
 import { GET } from "@/app/manifest.webmanifest/route";
 import { APP_COLOURS } from "./colours.generated";
@@ -23,7 +21,6 @@ async function manifest() {
 beforeEach(() => {
   host = "promiseone.aims-hq.com";
   proto = "https";
-  brand = "aims";
 });
 
 describe("the installed app's manifest", () => {
@@ -55,13 +52,7 @@ describe("the installed app's manifest", () => {
     ]);
   });
 
-  it("is SOAR, in SOAR's colours and icon, on an instance switched to the SOAR brand", async () => {
-    brand = "soar";
-    const m = await manifest();
-    expect(m).toMatchObject({ name: "SOAR", short_name: "SOAR", theme_color: APP_COLOURS.soar.navy });
-    expect(m.icons.every((i: { src: string }) => i.src.includes("/icons/soar-"))).toBe(true);
-    expect(APP_COLOURS.soar.navy).not.toBe(APP_COLOURS.aims.navy);
-  });
+
 
   it("keeps plain http on a local dev host", async () => {
     host = "localhost:3200";

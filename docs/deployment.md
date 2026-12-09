@@ -568,7 +568,7 @@ that may be empty, such as attachments, sync as before.
 The app icons and `src/lib/pwa/colours.generated.ts`
 are drawn from the brand tokens by `npx tsx
 scripts/pwa/build-app-assets.mts`. Rerun it after changing
-`brand/tokens.css` or `brand/tokens-soar.css`, and commit what it
+`brand/tokens.css`, and commit what it
 writes; `src/lib/pwa/assets.test.ts` fails until you do.
 
 `public/sw.js` handles reminders only: no fetch handler and no cache
