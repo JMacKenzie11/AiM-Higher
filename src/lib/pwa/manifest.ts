@@ -21,7 +21,7 @@ export function appIdentity(brand: Brand): AppIdentity {
   const colours = APP_COLOURS[brand];
   return brand === "soar"
     ? { name: "SOAR", shortName: "SOAR", iconBase: "/icons/soar", ...colours }
-    : { name: "AiMS-HQ", shortName: "AiMS", iconBase: "/icons/aims", ...colours };
+    : { name: "AiMS-HQ", shortName: "AiMS-HQ", iconBase: "/icons/aims", ...colours };
 }
 
 export const APP_MANIFEST_PATH = "/manifest.webmanifest";

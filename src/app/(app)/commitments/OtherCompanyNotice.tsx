@@ -8,8 +8,9 @@ import styles from "./commitments.module.css";
 export { linkCompanyFrom, openIdFrom } from "@/lib/commitments/link";
 
 // A link into one company's commitment (?company=<id>, the weekly
-// meeting email's) opened by a Coach or admin who is looking at a
-// different company. Visiting a URL never switches company (see
+// meeting email's and a reminder's) opened by a Coach or admin who is
+// looking at a different company, or at none yet (an installed app
+// starts with no company chosen). Visiting a URL never switches company (see
 // scope-request.ts), so this says where the commitment is and offers
 // the switch as a button, which lands back on the same link.
 //
@@ -22,11 +23,14 @@ export async function OtherCompanyNotice({
   companyId,
   linkCompanyId,
   destination,
+  several = false,
 }: {
   session: Session;
-  companyId: string;
+  companyId: string | null;
   linkCompanyId: string | null;
   destination: string;
+  // A reminder for several opens the list: "Your commitments are in".
+  several?: boolean;
 }) {
   if (!linkCompanyId || linkCompanyId === companyId) return null;
   if (!roleUsesCompanyScope(session.profile.role)) return null;
@@ -41,7 +45,9 @@ export async function OtherCompanyNotice({
 
   return (
     <div className={styles.noticeCard} role="status">
-      <p className={styles.noticeText}>This commitment is in {data.name}.</p>
+      <p className={styles.noticeText}>
+        {several ? "Your commitments are in" : "This commitment is in"} {data.name}.
+      </p>
       <ScopeIntoCompanyButton
         companyId={linkCompanyId}
         destination={destination}

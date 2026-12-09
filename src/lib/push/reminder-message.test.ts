@@ -6,7 +6,8 @@ import { commitmentsPageWindow, isOpenOnCommitmentsPage } from "@/lib/commitment
 // 2026-12-07 is a Monday.
 const MON = "2026-12-07", TUE = "2026-12-08", WED = "2026-12-09", FRI = "2026-12-04", SAT = "2026-12-12", SUN = "2026-12-13";
 let n = 0;
-const c = (description: string, due_date: string): ReminderCommitment => ({ id: `c${++n}`, description, due_date });
+const CO = "11111111-1111-4111-8111-111111111111", OTHER = "22222222-2222-4222-8222-222222222222";
+const c = (description: string, due_date: string, company_id = CO): ReminderCommitment => ({ id: `c${++n}`, company_id, description, due_date });
 const later = (k: number) => Array.from({ length: k }, (_, i) => c(`Later thing ${i}`, "2026-12-30"));
 
 describe("the daily reminder's words", () => {
@@ -42,10 +43,15 @@ describe("the daily reminder's words", () => {
     expect(r?.badge).toBe(2);
   });
 
-  it("opens the one commitment when it is the only one open, and the list otherwise", () => {
+  it("opens the one commitment when it is the only one open, and the list otherwise, naming the company", () => {
     const one = c("Only one", WED);
-    expect(buildReminder([one], WED)?.url).toBe(`/commitments?open=${one.id}`);
-    expect(buildReminder([c("x", WED), ...later(1)], WED)?.url).toBe("/commitments?owner=me");
+    expect(buildReminder([one], WED)?.url).toBe(`/commitments?open=${one.id}&company=${CO}`);
+    expect(buildReminder([c("x", WED), ...later(1)], WED)?.url).toBe(`/commitments?owner=me&company=${CO}`);
+  });
+
+  it("the company is the first named commitment's, due today first", () => {
+    const r = buildReminder([c("Yesterday's", TUE, CO), c("Today's", WED, OTHER)], WED);
+    expect(r?.url).toBe(`/commitments?owner=me&company=${OTHER}`);
   });
 
   it("cuts a long description to fit, at a word", () => {
@@ -84,15 +90,15 @@ describe("the reminder counts what the Commitments page shows", () => {
     const thisFri = "2026-12-11";
     const w = commitmentsPageWindow("2026-10-01", thisFri);
     const rows = [
-      { id: "a", status: "open", week_ending: thisFri, due_date: WED, description: "Due today" },
-      { id: "b", status: "open", week_ending: "2026-12-04", due_date: TUE, description: "From yesterday" },
-      { id: "c", status: "open", week_ending: "2026-11-27", due_date: "2026-11-25", description: "Older, Needs attention" },
-      { id: "d", status: "open", week_ending: "2025-11-28", due_date: "2025-11-26", description: "Stranded in the year before the quarter" },
-      { id: "e", status: "open", week_ending: "2024-06-28", due_date: "2024-06-26", description: "Older than the page reaches" },
-      { id: "f", status: "kept_on_time", week_ending: thisFri, due_date: WED, description: "Done" },
-      { id: "g", status: "open", week_ending: thisFri, due_date: WED, description: "Deleted", deleted_at: "2026-12-01" },
-      { id: "h", status: "open", week_ending: thisFri, due_date: WED, description: "Parked", parked_at: "2026-12-01" },
-      { id: "i", status: "open", week_ending: "2026-12-18", due_date: "2026-12-16", description: "Next week" },
+      { id: "a", company_id: CO, status: "open", week_ending: thisFri, due_date: WED, description: "Due today" },
+      { id: "b", company_id: CO, status: "open", week_ending: "2026-12-04", due_date: TUE, description: "From yesterday" },
+      { id: "c", company_id: CO, status: "open", week_ending: "2026-11-27", due_date: "2026-11-25", description: "Older, Needs attention" },
+      { id: "d", company_id: CO, status: "open", week_ending: "2025-11-28", due_date: "2025-11-26", description: "Stranded in the year before the quarter" },
+      { id: "e", company_id: CO, status: "open", week_ending: "2024-06-28", due_date: "2024-06-26", description: "Older than the page reaches" },
+      { id: "f", company_id: CO, status: "kept_on_time", week_ending: thisFri, due_date: WED, description: "Done" },
+      { id: "g", company_id: CO, status: "open", week_ending: thisFri, due_date: WED, description: "Deleted", deleted_at: "2026-12-01" },
+      { id: "h", company_id: CO, status: "open", week_ending: thisFri, due_date: WED, description: "Parked", parked_at: "2026-12-01" },
+      { id: "i", company_id: CO, status: "open", week_ending: "2026-12-18", due_date: "2026-12-16", description: "Next week" },
     ];
     const onPage = rows.filter((r) => isOpenOnCommitmentsPage(r, w));
     expect(onPage.map((r) => r.id)).toEqual(["a", "b", "c", "d", "i"]);

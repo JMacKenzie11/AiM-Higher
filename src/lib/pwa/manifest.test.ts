@@ -43,7 +43,7 @@ describe("the installed app's manifest", () => {
     const m = await manifest();
     expect(m).toMatchObject({
       name: "AiMS-HQ",
-      short_name: "AiMS",
+      short_name: "AiMS-HQ",
       display: "standalone",
       theme_color: APP_COLOURS.aims.navy,
       background_color: APP_COLOURS.aims.navy,
