@@ -16,6 +16,9 @@ export type Device = {
   // Safari's own version on a Mac ("Version/17.1"), for Add to Dock,
   // which arrived with Safari 17 (macOS Sonoma). Null elsewhere.
   safariVersion: number | null;
+  // Firefox's version ("Firefox/143.0"): on Windows, 143 and later add
+  // a site to the taskbar as a web app. Null elsewhere.
+  firefoxVersion: number | null;
 };
 
 export function detectDevice(ua: string, platform = "", touchPoints = 0): Device {
@@ -47,7 +50,8 @@ export function detectDevice(ua: string, platform = "", touchPoints = 0): Device
               ? "safari"
               : "other";
   const v = os === "mac" && browser === "safari" ? /Version\/(\d+)/.exec(ua) : null;
-  return { os, browser, safariVersion: v ? Number(v[1]) : null };
+  const f = browser === "firefox" ? /Firefox\/(\d+)/.exec(ua) : null;
+  return { os, browser, safariVersion: v ? Number(v[1]) : null, firefoxVersion: f ? Number(f[1]) : null };
 }
 
 // What the install card shows.
@@ -58,7 +62,11 @@ export function detectDevice(ua: string, platform = "", touchPoints = 0): Device
 //                     browser has offered the install, else its address
 //                     bar icon or its menu
 //   android           the button, else the browser's menu
-//   firefox-desktop   Firefox can't install apps on a computer
+//   firefox-windows   Firefox 143+ on Windows: the address bar's web
+//                     apps icon, then Add to taskbar (Mozilla's
+//                     "Use web apps in Firefox for Windows")
+//   firefox-desktop   Firefox elsewhere on a computer, or older: it
+//                     can't install; Chrome or Edge can
 //   none              nothing: steps we can't stand behind
 export type InstallRoute =
   | "ios"
@@ -66,6 +74,7 @@ export type InstallRoute =
   | "mac-safari-old"
   | "chromium-desktop"
   | "android"
+  | "firefox-windows"
   | "firefox-desktop"
   | "none";
 
@@ -76,6 +85,7 @@ export function installRoute(d: Device): InstallRoute {
   if (d.os === "android") return "android";
   if (d.os === "mac" && d.browser === "safari") return (d.safariVersion ?? 17) >= 17 ? "mac-safari" : "mac-safari-old";
   if (COMPUTER.includes(d.os) && (d.browser === "chrome" || d.browser === "edge")) return "chromium-desktop";
+  if (d.os === "windows" && d.browser === "firefox" && (d.firefoxVersion ?? 0) >= 143) return "firefox-windows";
   if (COMPUTER.includes(d.os) && d.browser === "firefox") return "firefox-desktop";
   return "none";
 }

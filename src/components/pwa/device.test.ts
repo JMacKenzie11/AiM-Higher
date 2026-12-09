@@ -8,6 +8,7 @@ const UA = {
   windowsChrome:
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
   windowsFirefox: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0",
+  windowsFirefox145: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:145.0) Gecko/20100101 Firefox/145.0",
   macSafari:
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
   macSafari16:
@@ -92,7 +93,12 @@ describe("installRoute", () => {
     expect(route(UA.macSafari16)).toBe("mac-safari-old");
   });
 
-  it("Firefox on a computer can't install, and says so", () => {
+  it("Firefox 143 and later on Windows adds it to the taskbar", () => {
+    expect(route(UA.windowsFirefox145)).toBe("firefox-windows");
+    expect(detectDevice(UA.windowsFirefox145).firefoxVersion).toBe(145);
+  });
+
+  it("Firefox elsewhere, or older on Windows, can't install, and says so", () => {
     expect(route(UA.windowsFirefox)).toBe("firefox-desktop");
     expect(route(UA.macFirefox)).toBe("firefox-desktop");
   });

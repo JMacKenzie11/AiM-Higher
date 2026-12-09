@@ -28,7 +28,8 @@ import { detectDevice, installRoute, type Device, type InstallRoute } from "./de
 //     button when it has offered one, else its address-bar icon or its
 //     menu; then where the app lands on Windows, a Mac or elsewhere.
 //   Android: the button, else the browser's menu.
-//   Firefox on a computer: it can't install; Chrome or Edge can.
+//   Firefox 143+ on Windows: the web apps icon, then Add to taskbar.
+//   Firefox elsewhere on a computer: it can't install; Chrome or Edge can.
 //   Anything else: nothing, rather than steps that do not work.
 
 // Where the card's old "Got it" was remembered. Cleared, so it shows
@@ -92,8 +93,17 @@ export function InstallCard({
       <>Open {appName} from your Dock, in its own window, like any other app.</>
     ) : route === "firefox-desktop" ? (
       <>
-        Firefox can&apos;t install apps on a computer. To open {appName} from
-        its own icon, in its own window, use Chrome or Edge.
+        {device.os === "windows" ? (
+          <>
+            Firefox can add {appName} to your taskbar from version 143. Update
+            Firefox, or use Chrome or Edge.
+          </>
+        ) : (
+          <>
+            Firefox can&apos;t install apps here. To open {appName} from its own
+            icon, in its own window, use Chrome or Edge.
+          </>
+        )}
       </>
     ) : (
       <>Open {appName} from its own icon, in its own window, like any other app.</>
@@ -133,6 +143,18 @@ export function InstallCard({
           Update your Mac, or open this page in Chrome or Edge and install{" "}
           {appName} from there.
         </p>
+      ) : null}
+      {route === "firefox-windows" ? (
+        <ol className={styles.steps}>
+          <li>
+            Click the web apps icon in the address bar, then{" "}
+            <strong>Add to taskbar</strong>.
+          </li>
+          <li>
+            {appName} is then on your taskbar and in your Start menu, and opens
+            in its own window.
+          </li>
+        </ol>
       ) : null}
       {route === "firefox-desktop" ? (
         <p className={styles.text}>

@@ -33,7 +33,8 @@ A card near the top of this page gives the steps for the phone or computer and b
 - **Android:** tap **Install AiMS-HQ** on the card. No button? Open the browser's menu (**⋮** in Chrome), tap **Install app** or **Add to Home screen**, then **Install**. In Samsung Internet, it's **≡**, then **Add page to**, then **Home screen**.
 - **Mac, in Safari:** choose **File**, then **Add to Dock**, then **Add**, and open AiMS-HQ from the Dock. Add to Dock needs Safari 17 or later (macOS Sonoma).
 - **Windows, Mac or Chromebook, in Chrome or Edge:** click **Install AiMS-HQ** on the card, then **Install**. No button? Click the install icon at the right end of the address bar. Or open the menu: in Chrome, **⋮**, then **Cast, save, and share**, then **Install AiMS-HQ**; in Edge, **···**, then **Apps**, then **Install AiMS-HQ**. On Windows it's then in your Start menu: right-click its taskbar icon and choose **Pin to taskbar** to keep it there. On a Mac it's in Applications: right-click its Dock icon, then **Options**, then **Keep in Dock**.
-- **Firefox on a computer** can't install apps. Use Chrome or Edge to install AiMS-HQ; reminders work in Firefox without it.
+- **Windows, in Firefox** (version 143 or later): click the web apps icon in the address bar, then **Add to taskbar**.
+- **Firefox on a Mac or Linux** can't install apps. Use Chrome or Edge to install AiMS-HQ; reminders work in Firefox without it.
 
 **Password-reset and invite emails open in your browser, not the app.** Finish there, then open the app and sign in.
 
