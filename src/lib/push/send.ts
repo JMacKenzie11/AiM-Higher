@@ -4,6 +4,8 @@ import * as Sentry from "@sentry/nextjs";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendNotification, type PushSubscription, type SendResult } from "web-push";
 
+import { isPushServiceEndpoint } from "./endpoint";
+
 // SENDING A PUSH (Jason, 2026-12-08): one message to every device a
 // person turned reminders on for (push_subscriptions, 0344).
 //
@@ -12,6 +14,8 @@ import { sendNotification, type PushSubscription, type SendResult } from "web-pu
 // bookkeeping (last_success_at, failure_count) has no write rule.
 //
 // Per device:
+//   * not a browser push service (endpoint.ts): no request is made at
+//     all; the row is deleted and counted as gone;
 //   * accepted: last_success_at now, failure_count back to 0;
 //   * 404 or 410: the device is no longer subscribed (the app was
 //     removed, the permission withdrawn); its row is deleted;
@@ -96,7 +100,9 @@ export async function sendPush(
     const target: PushSubscription = { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } };
     let status: number | null = null;
     let result: "sent" | "gone" | "failed" = "failed";
-    for (let attempt = 1; attempt <= 2; attempt++) {
+    const allowed = isPushServiceEndpoint(sub.endpoint);
+    if (!allowed) result = "gone";
+    for (let attempt = 1; allowed && attempt <= 2; attempt++) {
       try {
         const res = await send(target, payload, vapid);
         status = res.statusCode;

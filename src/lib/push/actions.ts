@@ -4,6 +4,7 @@ import { requireProfile } from "@/lib/auth/current-user";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isPushServiceEndpoint } from "./endpoint";
 import { sendPush, vapidConfig } from "./send";
 
 // Turning reminders on and off for this device, and a test (0344).
@@ -17,11 +18,9 @@ export type ReminderSubscription = { endpoint: string; p256dh: string; auth: str
 
 type Result = { ok: true } | { ok: false; message: string };
 
-const ENDPOINT = /^https:\/\/[^\s]{8,990}$/;
-
 export async function saveReminderSubscriptionAction(sub: ReminderSubscription): Promise<Result> {
   await requireProfile();
-  if (!ENDPOINT.test(sub.endpoint) || !sub.p256dh || !sub.auth) {
+  if (!isPushServiceEndpoint(sub.endpoint) || !sub.p256dh || !sub.auth) {
     return { ok: false, message: "This browser didn't give a usable subscription. Try again." };
   }
   const db = await createSupabaseServerClient(getCurrentInstanceConfig());
@@ -42,7 +41,7 @@ export async function saveReminderSubscriptionAction(sub: ReminderSubscription):
 // reach by the table's rules, so this can only ever remove their own.
 export async function removeReminderSubscriptionAction(endpoint: string): Promise<Result> {
   await requireProfile();
-  if (!ENDPOINT.test(endpoint)) return { ok: true };
+  if (!isPushServiceEndpoint(endpoint)) return { ok: true };
   const db = await createSupabaseServerClient(getCurrentInstanceConfig());
   const { error } = await db.from("push_subscriptions").delete().eq("endpoint", endpoint);
   if (error) return { ok: false, message: "Couldn't turn reminders off. Try again." };
@@ -54,7 +53,7 @@ export async function removeReminderSubscriptionAction(endpoint: string): Promis
 // turned on there by someone else).
 export async function reminderStateAction(endpoint: string): Promise<{ on: boolean }> {
   await requireProfile();
-  if (!ENDPOINT.test(endpoint)) return { on: false };
+  if (!isPushServiceEndpoint(endpoint)) return { on: false };
   const db = await createSupabaseServerClient(getCurrentInstanceConfig());
   const { data } = await db.from("push_subscriptions").select("id").eq("endpoint", endpoint).maybeSingle();
   return { on: Boolean(data) };

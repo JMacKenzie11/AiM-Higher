@@ -22,8 +22,8 @@ function world(extra: { commitments?: Record<string, unknown>[] } = {}) {
         { id: "off", status: "active" },
       ],
       push_subscriptions: [
-        { id: "s1", profile_id: "me", endpoint: "https://push.example/phone", p256dh: "k", auth: "a", failure_count: 0 },
-        { id: "s2", profile_id: "me", endpoint: "https://push.example/laptop", p256dh: "k", auth: "a", failure_count: 0 },
+        { id: "s1", profile_id: "me", endpoint: "https://fcm.googleapis.com/fcm/send/phone", p256dh: "k", auth: "a", failure_count: 0 },
+        { id: "s2", profile_id: "me", endpoint: "https://web.push.apple.com/laptop", p256dh: "k", auth: "a", failure_count: 0 },
       ],
       quarters: [{ company_id: "co", start_date: "2026-10-01", status: "open" }],
       commitments: extra.commitments ?? [
@@ -54,7 +54,7 @@ describe("the daily reminder job", () => {
     const sent: Array<{ endpoint: string; payload: string }> = [];
     const s = await runDailyReminders(client, { now: WED_8AM_NY, vapid: VAPID, send: async (sub, payload) => (sent.push({ endpoint: sub.endpoint, payload }), { statusCode: 201, body: "", headers: {} }) });
     expect(s).toMatchObject({ companies: 1, people: 1, sent: 2, failed: 0 });
-    expect(new Set(sent.map((x) => x.endpoint))).toEqual(new Set(["https://push.example/phone", "https://push.example/laptop"]));
+    expect(new Set(sent.map((x) => x.endpoint))).toEqual(new Set(["https://fcm.googleapis.com/fcm/send/phone", "https://web.push.apple.com/laptop"]));
     const msg = JSON.parse(sent[0].payload);
     expect(msg.body).toBe("Due today: Send Q1 forecast to Dana. Still open from yesterday: Book supplier call.");
     expect(msg.url).toBe("/commitments?owner=me");
@@ -128,6 +128,16 @@ describe("sending to a person's devices", () => {
     const r = await sendPush(client, "me", "test", { title: "t", body: "b", url: "/" }, { vapid: VAPID, send: async () => { calls++; throw fail(400); } });
     expect(calls).toBe(2); // one per device, no retry
     expect(r.failed).toBe(2);
+  });
+
+  it("never calls an endpoint that is not a browser push service, and removes it", async () => {
+    const { client, tables } = world();
+    tables.push_subscriptions[0].endpoint = "https://169.254.169.254/latest/meta-data";
+    const called: string[] = [];
+    const r = await sendPush(client, "me", "test", { title: "t", body: "b", url: "/" }, { vapid: VAPID, send: async (sub) => (called.push(sub.endpoint), { statusCode: 201, body: "", headers: {} }) });
+    expect(called).toEqual(["https://web.push.apple.com/laptop"]);
+    expect(r).toEqual({ sent: 1, gone: 1, failed: 0 });
+    expect(tables.push_subscriptions.map((s) => s.id)).toEqual(["s2"]);
   });
 
   it("refuses to run without the keys", async () => {
