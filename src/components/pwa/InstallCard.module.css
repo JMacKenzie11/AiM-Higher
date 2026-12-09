@@ -63,3 +63,11 @@
   flex-wrap: wrap;
   gap: var(--space-3);
 }
+
+/* "Reminders are on for this device" (RemindersCard). */
+.status {
+  margin: 0;
+  font: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--aims-success);
+}

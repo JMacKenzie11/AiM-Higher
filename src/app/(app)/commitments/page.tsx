@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { ClearAppBadge } from "@/components/pwa/ClearAppBadge";
 import { requireProfile } from "@/lib/auth/current-user";
 import { getEffectiveCompanyId } from "@/lib/admin/scope";
 import { Suspense } from "react";
@@ -39,6 +40,7 @@ export default async function CommitmentsPage({ searchParams }: PageProps) {
       <Suspense fallback={null}>
         <OpenCommitmentFromLink />
       </Suspense>
+      <ClearAppBadge />
       <CommitmentsView
         session={session}
         companyId={companyId}

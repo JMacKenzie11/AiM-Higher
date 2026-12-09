@@ -20,7 +20,7 @@ export default function PrivacyPolicyPage() {
     <main className={styles.page}>
       <div className={styles.inner}>
         <h1 className={styles.title}>Privacy Policy</h1>
-        <p className={styles.updated}>Last updated November 12, 2026</p>
+        <p className={styles.updated}>Last updated December 8, 2026</p>
 
         <p>
           AiMS HQ&trade; is built and run by the AiMS Institute (&ldquo;AiMS&rdquo;, &ldquo;we&rdquo;). This page explains what information AiMS HQ keeps, why, and the choices you have.
@@ -76,6 +76,17 @@ export default function PrivacyPolicyPage() {
         </p>
         <p>
           Your company&rsquo;s Microsoft 365 administrator approves AiMS HQ once before it can read transcripts. The permission is stored encrypted. Your company can remove it at any time with <strong>Disconnect</strong> on its Company settings, and its administrator can also remove AiMS HQ from the organisation&rsquo;s Microsoft settings.
+        </p>
+
+        <h2>Reminders on your device</h2>
+        <p>
+          If you turn on <strong>Reminders</strong> on your profile, AiMS HQ sends a short reminder to that phone or computer on weekdays when you have a commitment due. It contains your own open commitments: the text of up to three of them, and how many others you have open. Nothing else, and never anyone else&rsquo;s.
+        </p>
+        <p>
+          Reminders are delivered by your device&rsquo;s push service (Apple for an iPhone, iPad or Mac in Safari, Google for Chrome and Android, Mozilla for Firefox). The message is encrypted on its way and only your device can read it. To send them, we keep the address your browser gives us for that device, the name of the device (such as &ldquo;iPhone&rdquo;), and whether each reminder was delivered, but not what it said.
+        </p>
+        <p>
+          You can turn reminders off at any time with <strong>Turn off</strong> on your profile, by signing out on that device, or by blocking notifications for AiMS HQ in your browser or phone&rsquo;s settings.
         </p>
 
         <h2>Keeping it safe, and how long</h2>

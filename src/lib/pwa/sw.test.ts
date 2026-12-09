@@ -43,4 +43,20 @@ describe("the service worker", () => {
     expect(code.match(/caches\s*\.open\(/g)).toHaveLength(1);
     expect(code).toMatch(/filter\(\(n\) => n !== CACHE\)/);
   });
+
+  it("shows a reminder with the app icon and one shared tag, opening only a path in this app", () => {
+    expect(code).toMatch(/addEventListener\("push"/);
+    expect(code).toMatch(/showNotification\(/);
+    expect(code).toMatch(/tag: typeof msg\.tag === "string" \? msg\.tag : "aims-reminder"/);
+    // A url from the message is used only when it is a path here.
+    expect(code).toMatch(/msg\.url\.startsWith\("\/"\)/);
+    expect(code).toMatch(/new URL\(path, self\.location\.origin\)/);
+  });
+
+  it("on a tap, focuses an open AiMS-HQ window and navigates it, or opens one", () => {
+    expect(code).toMatch(/addEventListener\("notificationclick"/);
+    expect(code).toMatch(/\.focus\(\)/);
+    expect(code).toMatch(/openWindow\(target\)/);
+  });
 });
+

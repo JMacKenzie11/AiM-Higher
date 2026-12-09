@@ -35,6 +35,10 @@
     {
       "path": "/api/cron/how-to-catalog",
       "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron/push-reminders",
+      "schedule": "*/15 * * * *"
     }
   ]
 }

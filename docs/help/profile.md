@@ -37,6 +37,19 @@ If this browser can install it, a card at the top of this page says **Add AiMS-H
 
 **Without a connection,** the app shows a "You're offline" page until you're back online. Nothing from your company is kept on your device.
 
+## Reminders on your phone
+
+Turn on reminders and you get one short reminder at 8:00 on weekdays, in your company's time, on your phone or computer, even when AiMS-HQ is closed. It comes when you have a commitment due today, or one that was due yesterday and is still open. It lists what's due first, then counts everything else you have open, and tapping it opens your commitments. Nothing comes on Saturday or Sunday: something due on a Friday that's still open gets its reminder on Monday.
+
+**To turn them on,** open your profile on the phone or computer you want them on and click **Turn on reminders** in the **Reminders** card, then allow notifications when your browser asks. **Send a test reminder** checks it's working. Each device is turned on separately.
+
+**To turn them off,** click **Turn off** in the same card on that device. Signing out also turns them off on that device, so a shared computer doesn't show your reminders to the next person.
+
+- **iPhone or iPad:** reminders need AiMS-HQ on your home screen first (see *The AiMS-HQ app*, above), and iOS 16.4 or later. Open AiMS-HQ from its icon, sign in, and turn reminders on there.
+- **Computer:** reminders arrive while your browser is running, even with AiMS-HQ closed. If you quit Chrome completely, they arrive when you next open it.
+
+A reminder shows your commitments' text on your lock screen. To hide it until your phone is unlocked, on an iPhone go to **Settings**, then **Notifications**, then **Show Previews**, and choose **When Unlocked**.
+
 ## How to set your photo
 
 1. Click *Add photo* (or *Change photo*) and pick a PNG, JPG or WebP file.
@@ -58,6 +71,8 @@ Ask an admin at your company. They change it on your People page; it can't be ch
 Enter your current password, then a new one of at least 8 characters, and save. You stay signed in on this device. Forgotten your current password? Sign out and use **Forgot password?** on the sign-in page.
 
 ## Common questions
+
+**Can AiMS-HQ remind me about my commitments?** Yes: turn on reminders in the **Reminders** card on this page (see *Reminders on your phone*, above).
 
 **Is there an app?** Yes, AiMS-HQ itself: add it to your phone's home screen or install it on your computer (see *The AiMS-HQ app*, above). There's nothing to download from an app store.
 

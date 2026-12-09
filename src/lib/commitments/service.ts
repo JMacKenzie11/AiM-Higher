@@ -10,6 +10,7 @@ import {
 } from "@/lib/dates";
 import { followThrough, loadCommitmentFacts } from "@/lib/facts/commitments";
 import { isNeedsAttention } from "./needs-attention";
+import { commitmentsPageWindow } from "./page-window";
 import { loadLinkablePriorities, type LinkablePriority } from "./linkable-priorities";
 import type {
   Commitment,
@@ -294,8 +295,12 @@ export async function getCommitmentsPageData(
   // considered stale history for this page's purposes; the forward
   // side gives Future Weeks 6 months of headroom, plenty for the
   // AiMS weekly cadence without loading the world.
-  const windowStart = openQuarter?.start_date ?? addDays(thisFri, -84);
-  const windowEnd = addDays(thisFri, 26 * 7);
+  // The window is shared with the daily reminder (page-window.ts), so
+  // what a reminder counts is what this page shows.
+  const { windowStart, windowEnd, strandedFloor } = commitmentsPageWindow(
+    openQuarter?.start_date ?? null,
+    thisFri
+  );
   // Filter out soft-deleted and parked rows in every query — they
   // don't belong in any list, count, or metric on this page. Parked
   // rows come back through their own dedicated query below.
@@ -327,7 +332,6 @@ export async function getCommitmentsPageData(
   // commitments from 2024, forgotten but never resolved) don't grow
   // this fetch without limit — a stale row from more than 12 months
   // ago is history, not a "needs attention" today.
-  const strandedFloor = addDays(windowStart, -365);
 
   // ---- Wave 2: everything that needed the quarter or the clock ----
   // The two commitment windows need windowStart, which comes from the

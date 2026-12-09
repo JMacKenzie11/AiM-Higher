@@ -11,6 +11,8 @@ import { HowToConnectButton } from "@/components/ai-apps/ConnectAiAppsDrawer";
 import { listMyAssistantsAction } from "@/lib/mcp/grants";
 import { currentHelpViewer, helpFeaturesFor } from "@/lib/help/loader";
 import { InstallCard } from "@/components/pwa/InstallCard";
+import { RemindersCard } from "@/components/pwa/RemindersCard";
+import { vapidConfig } from "@/lib/push/send";
 import { getInstanceBrand } from "@/lib/brand/instance-brand";
 import { appIdentity } from "@/lib/pwa/manifest";
 
@@ -40,6 +42,9 @@ export default async function ProfilePage() {
       {/* Shows itself only where the app can be installed and is not
           already (components/pwa/InstallCard). */}
       <InstallCard appName={app.name} iconSrc={`${app.iconBase}-192.png`} />
+      {/* Push reminders for this device (lib/push). Hidden until the
+          server has its keys. */}
+      <RemindersCard appName={app.name} publicKey={vapidConfig()?.publicKey ?? null} />
 
       <section className={styles.card} aria-labelledby="photo">
         <h2 id="photo" className={styles.h2}>

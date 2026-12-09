@@ -142,6 +142,21 @@ it also carries `X-AiMS-Timestamp` (Unix seconds) and
 `X-AiMS-Signature: sha256=<hex HMAC-SHA256 of "<timestamp>.<body>">`. The `/api/cron/bot-health` cron runs every 15 minutes
 (`vercel.json`) and needs `CRON_SECRET` like the others.
 
+`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` — web push
+for the daily commitment reminder (`src/lib/push`, 0344). One key pair
+for every instance: the browser subscribes with the public key, and
+every send is signed with the private one, so changing the pair cuts
+off every device that turned reminders on until its person turns them
+on again. Set the private key `sensitive`, in Production and Preview;
+the dev clone reads them from `.env.local`. The subject is
+`mailto:hello@aimshigher.tools`. With any of the three unset the
+Reminders card on /profile does not show, and the `/api/cron/push-reminders`
+cron (every 15 minutes, `vercel.json`) logs "not configured", sends
+nothing and answers 500. Its line per instance reads `N companies at
+8:00, N reminded: N sent, N gone, N failed`. `push_log` holds each
+send's outcome (system admins read it): `select outcome, count(*) from
+push_log where created_at > now() - interval '1 day' group by 1`.
+
 `PROD_*` has a second job. The cron routes are excluded from instance
 resolution entirely, because a scheduled invocation has no visitor and
 no meaningful hostname. They read `PROD_*` through
