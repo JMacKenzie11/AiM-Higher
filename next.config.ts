@@ -101,6 +101,20 @@ const nextConfig: NextConfig = {
       { source: "/welcome", destination: "/dashboard", permanent: false },
     ];
   },
+  // The installed app's service worker (public/sw.js) is checked for a
+  // new version on every visit rather than kept by a cache, so a fix to
+  // it reaches every installed copy on the next open.
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
+    ];
+  },
 };
 
 export default withSentryConfig(nextConfig, {

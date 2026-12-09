@@ -10,12 +10,14 @@
 .frame {
   min-height: 100dvh;
   background: var(--bg);
-  padding-left: 260px;
+  /* The rail moves right by the safe area in landscape (Sidebar.module.css). */
+  padding-left: calc(260px + var(--safe-left));
+  padding-right: var(--safe-right);
   transition: padding-left var(--duration-normal) var(--ease-out);
 }
 
 .frame[data-nav-collapsed="true"] {
-  padding-left: 68px;
+  padding-left: calc(68px + var(--safe-left));
 }
 
 /* Skip link: off screen until focused, then pinned top-left above the
@@ -58,10 +60,13 @@
      `right: 0` was pushed off the screen by it. */
   --page-gutter: var(--space-6);
   padding: var(--space-6) var(--page-gutter);
+  /* On a wide screen there is no top bar, so the page itself clears
+     the status bar of an installed app (an iPad). */
+  padding-top: calc(var(--space-6) + var(--safe-top));
   /* Room under the last thing on the page for Aimee's pill (2026-12-07),
      which is fixed 20px from the bottom and 56px tall: scrolled to the
      end, nothing is left underneath it. */
-  padding-bottom: 112px;
+  padding-bottom: calc(112px + var(--safe-bottom));
 }
 
 @media (max-width: 768px) {
@@ -74,8 +79,9 @@
   }
   .main {
     --page-gutter: var(--space-4);
+    /* The top bar clears the status bar here, so no --safe-top. */
     padding: var(--space-5) var(--page-gutter);
-    padding-bottom: 112px;
+    padding-bottom: calc(112px + var(--safe-bottom));
   }
 }
 

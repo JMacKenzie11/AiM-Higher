@@ -220,7 +220,7 @@
 .undoChip {
   position: fixed;
   left: 50%;
-  bottom: var(--space-6);
+  bottom: calc(var(--space-6) + var(--safe-bottom));
   transform: translateX(-50%);
   z-index: 70;
   display: inline-flex;

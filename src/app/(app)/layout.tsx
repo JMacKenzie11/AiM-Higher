@@ -1,4 +1,6 @@
+import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
+import { appIdentity } from "@/lib/pwa/manifest";
 import { redirect } from "next/navigation";
 import {
   NAV_GROUPS_COOKIE,
@@ -29,6 +31,25 @@ import { NavInfoProvider } from "@/components/sidebar/NavInfo";
 import { getInstanceBrand } from "@/lib/brand/instance-brand";
 import { BrandAttribute } from "@/components/brand/SoarMark";
 import { SoarRename } from "@/components/brand/SoarRename";
+import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
+
+// The SOAR demo brand's installed-app name, iPhone icon and colour
+// (lib/pwa/manifest.ts). The root layout carries the AiMS values; these
+// replace them only where the brand is SOAR.
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await getInstanceBrand();
+  if (brand !== "soar") return {};
+  const app = appIdentity(brand);
+  return {
+    icons: { apple: `${app.iconBase}-apple-180.png` },
+    appleWebApp: { capable: true, title: app.name, statusBarStyle: "black-translucent" },
+  };
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const brand = await getInstanceBrand();
+  return brand === "soar" ? { themeColor: appIdentity(brand).navy } : {};
+}
 
 // Layout for authenticated routes. Guards on session + profile and
 // renders the gradient nav band. When a system_admin or aims_guide
@@ -162,6 +183,7 @@ export default async function AppLayout({
     <InstanceProvider config={toPublicInstanceConfig(await getCurrentInstanceConfig())}>
       <BrandAttribute brand={brand} />
       {brand === "soar" ? <SoarRename /> : null}
+      <RegisterServiceWorker />
         <div
           className={styles.frame}
           data-nav-collapsed={initialCollapsed ? "true" : undefined}

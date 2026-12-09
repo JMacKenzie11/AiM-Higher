@@ -549,6 +549,19 @@ Both ways refuse a content table that reads back empty on the primary
 instance. Emptying one everywhere on purpose is a migration. Tables
 that may be empty, such as attachments, sync as before.
 
+## The installed app's files
+
+The app icons, the offline page and `src/lib/pwa/colours.generated.ts`
+are drawn from the brand tokens by `npx tsx
+scripts/pwa/build-app-assets.mts`. Rerun it after changing
+`brand/tokens.css` or `brand/tokens-soar.css`, and commit what it
+writes; `src/lib/pwa/assets.test.ts` fails until you do.
+
+After changing `public/sw.js`'s precache list or the offline page, bump
+`VERSION` in `public/sw.js`. Installed copies pick the new worker up on
+their next open, since `/sw.js` is served `no-cache`, and the new
+version clears the old cache.
+
 ## Repair scripts
 
 One-off data repairs live in `scripts/repair-*.ts` and follow one

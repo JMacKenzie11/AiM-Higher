@@ -38,6 +38,20 @@ describe("searchHelp: role and access", () => {
     expect(hits.some((h) => h.link === "/plan")).toBe(true);
   });
 
+  it("answers \"is there an app?\" with adding AiMS-HQ to the home screen, for every role", async () => {
+    for (const role of ["team_member", "company_admin", "portfolio_admin", "aims_guide"] as const) {
+      for (const q of ["Is there an app?", "add it to my phone home screen", "install it on my computer"]) {
+        // Aimee is given the top three (searchHelp's limit) and answers
+        // from them; "app" also finds Connect AI apps, which is fine as
+        // long as this is among them.
+        const hits = await searchHelp(q, role, [...ALL_FEATURES]);
+        const hit = hits.find((h) => h.section === "The AiMS-HQ app: add it to your home screen");
+        expect(hit, `${role}: ${q} -> ${hits.map((h) => h.section).join(" | ")}`).toBeDefined();
+        expect(hit?.link).toBe("/profile");
+      }
+    }
+  });
+
   it("returns nothing for a query of only filler words", async () => {
     expect(await searchHelp("how do I", "team_member", [...ALL_FEATURES])).toEqual([]);
   });

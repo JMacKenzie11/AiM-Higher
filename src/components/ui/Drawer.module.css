@@ -66,6 +66,10 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-5);
+  /* Full height on a phone: the navy runs under the status bar, the
+     title and close start below it (--safe-*, globals.css). */
+  padding-top: calc(var(--space-5) + var(--safe-top));
+  padding-right: calc(var(--space-5) + var(--safe-right));
   /* The navy panel's colours (2026-11-29), as every card's title. */
   background: var(--panel-bg);
   color: var(--aims-white);
@@ -162,6 +166,9 @@
 
 .bodyFill {
   padding: 0;
+  /* A filled body (Aimee's conversation) runs to the bottom edge: its
+     composer clears the home indicator. */
+  padding-bottom: var(--safe-bottom);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -175,6 +182,7 @@
   justify-content: flex-start;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
+  padding-bottom: calc(var(--space-4) + var(--safe-bottom));
   border-top: 1px solid var(--border);
   background: color-mix(in srgb, var(--aims-navy-tint) 45%, var(--surface));
 }

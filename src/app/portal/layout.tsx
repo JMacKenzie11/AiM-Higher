@@ -6,6 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { PortalBar } from "./PortalBar";
 import styles from "./portal.module.css";
+import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
 
 // THE CLIENT PORTAL (0307). Where a Capacity Diagnostic client's people
 // land, and the only page they have. Outside the (app) group on
@@ -35,6 +36,7 @@ export default async function PortalLayout({ children }: { children: ReactNode }
         </form>
       </PortalBar>
       {children}
+      <RegisterServiceWorker />
     </div>
   );
 }

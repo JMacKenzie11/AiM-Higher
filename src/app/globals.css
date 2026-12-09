@@ -35,6 +35,19 @@
   box-sizing: border-box;
 }
 
+/* THE SCREEN'S SAFE AREA (the installed app, 2026-12-08). The page is
+   drawn edge to edge (viewport-fit=cover, app/layout.tsx) and on an
+   iPhone the installed app draws under a translucent status bar, so
+   anything pinned to an edge of the screen pads itself by these: the
+   notch and status bar at the top, the home indicator at the bottom,
+   the notch at a side in landscape. All 0 on a screen without them. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
 html,
 body {
   margin: 0;

@@ -19,6 +19,20 @@ Your role and company aren't changed here.
 Ask your company admin if either needs changing.
 :::
 
+## The AiMS-HQ app: add it to your home screen
+
+There's no app to download from an app store. Instead, you put AiMS-HQ on your phone, on its home screen, or install it on your computer. It then opens from its own icon, in its own window, without the browser's address bar, like any other app. It's the same AiMS-HQ, with the same sign-in.
+
+If this browser can install it, a card at the top of this page says **Add AiMS-HQ to your home screen**. **Not now** or **Got it** hides it in this browser.
+
+- **iPhone or iPad:** in Safari, tap **Share**, then **Add to Home Screen**, then **Add**. Open AiMS-HQ from its new icon and sign in once more. The app keeps its own sign-in, separate from Safari's.
+- **Android:** in Chrome, tap **Install AiMS-HQ** on the card, or open Chrome's menu and choose **Add to Home screen**.
+- **Computer:** in Chrome or Edge, click **Install AiMS-HQ** on the card, or the install icon at the right of the address bar. In Safari on a Mac, choose **File**, then **Add to Dock**.
+
+**Password-reset and invite emails open in your browser, not the app.** Finish there, then open the app and sign in.
+
+**Without a connection,** the app shows a "You're offline" page until you're back online. Nothing from your company is kept on your device.
+
 ## How to set your photo
 
 1. Click *Add photo* (or *Change photo*) and pick a PNG, JPG or WebP file.
@@ -40,6 +54,8 @@ Ask an admin at your company. They change it on your People page; it can't be ch
 Enter your current password, then a new one of at least 8 characters, and save. You stay signed in on this device. Forgotten your current password? Sign out and use **Forgot password?** on the sign-in page.
 
 ## Common questions
+
+**Is there an app?** Yes, AiMS-HQ itself: add it to your phone's home screen or install it on your computer (see *The AiMS-HQ app*, above). There's nothing to download from an app store.
 
 **Who sees what I put here?** Your photo, name and position show to everyone at your company. Your strengths show on your scorecard and help Aimee coach you. Your password is yours alone.
 

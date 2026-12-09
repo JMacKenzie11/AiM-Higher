@@ -6,7 +6,8 @@ import {
   isInstanceExemptPath,
   routeForInstance,
 } from "@/lib/instances/middleware-decision";
-import { hostnameFromHeaders } from "@/lib/instances/request";
+import { hostnameFromHeaders, INSTANCE_HEADER, serializeInstance } from "@/lib/instances/request";
+import { APP_MANIFEST_PATH, APP_START_PARAM, APP_START_VALUE } from "@/lib/pwa/manifest";
 import {
   SCOPE_COOKIE_NAME,
   scopedCompanyIdForProfile,
@@ -124,6 +125,18 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // The installed app's manifest (lib/pwa/manifest.ts). A browser
+  // fetches it without a session, and it must answer for everyone:
+  // a pending user or a portal client redirected away from it would
+  // get a page where a manifest belongs, and the app would not
+  // install. It needs the instance (whose host and brand it describes)
+  // and nothing else, so it gets that and skips the session entirely.
+  if (path === APP_MANIFEST_PATH) {
+    const headers = new Headers(request.headers);
+    headers.set(INSTANCE_HEADER, serializeInstance(routing.instance));
+    return NextResponse.next({ request: { headers } });
+  }
+
   const needsPendingCheck = !pendingAllowsPath(path);
   const { response, isAuthenticated, isPending, role, profileId } =
     await updateSession(request, routing.instance, {
@@ -177,6 +190,18 @@ export async function middleware(request: NextRequest) {
   // which resolves to their own tenant. Root-URL routing deliberately
   // ignores the scope cookie so typing aims-hq.com/ doesn't strand a
   // sysadmin inside whichever company they last scoped into.
+  // The installed app opens at /?source=app (lib/pwa/manifest.ts).
+  // Signed out, / is the public landing page, which is the wrong first
+  // screen for someone opening the app they installed: on an iPhone
+  // the app keeps its own sign-in, so that is every first open there.
+  if (
+    path === "/" &&
+    !isAuthenticated &&
+    request.nextUrl.searchParams.get(APP_START_PARAM) === APP_START_VALUE
+  ) {
+    return NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+
   if (request.nextUrl.pathname === "/" && isAuthenticated) {
     // portfolio_admin is cross-tenant but does not belong on Guide
     // HQ, which is a caseload surface for coaches and admits only the
@@ -217,7 +242,12 @@ export const config = {
   // whole of the above, so every report cost a hostname lookup, a call
   // to the auth server and a profiles read. Sentry's own setup notes
   // ask for the tunnel to be kept out of middleware.
+  //
+  // The installed app's public files (lib/pwa) are out for the same
+  // reasons and one more: a browser fetches them with no session, and
+  // the service worker must load for everyone or it never installs.
+  // The manifest is NOT out: it needs the instance resolved (above).
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|monitoring(?:$|[/?])|brand/.*\\.(?:png|jpg|jpeg|svg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|monitoring(?:$|[/?])|sw\\.js$|offline\\.html$|icons/.*\\.png$|brand/.*\\.(?:png|jpg|jpeg|svg|gif|webp)$).*)",
   ],
 };
