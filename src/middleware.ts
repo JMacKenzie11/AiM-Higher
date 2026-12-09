@@ -192,8 +192,8 @@ export async function middleware(request: NextRequest) {
   // sysadmin inside whichever company they last scoped into.
   // The installed app opens at /?source=app (lib/pwa/manifest.ts).
   // Signed out, / is the public landing page, which is the wrong first
-  // screen for someone opening the app they installed: on an iPhone
-  // the app keeps its own sign-in, so that is every first open there.
+  // screen for someone opening the app they installed (on an iPhone
+  // the app keeps its own sign-in, and older iOS starts it signed out).
   if (
     path === "/" &&
     !isAuthenticated &&

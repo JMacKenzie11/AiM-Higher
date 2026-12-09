@@ -132,8 +132,8 @@ export function InstallCard({
               home screen.
             </li>
             <li>
-              Open {appName} from that icon and sign in once more. The app
-              keeps its own sign-in, separate from the browser&apos;s.
+              Open {appName} from that icon. You&apos;re usually still signed
+              in; if it asks, sign in once.
             </li>
           </ol>
         </>
