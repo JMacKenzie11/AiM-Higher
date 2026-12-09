@@ -14,8 +14,10 @@ import {
 
 // "Add AiMS-HQ to your home screen", on /profile (Jason, 2026-12-08).
 // The one place the install is offered: nothing pops up on its own.
-// Hidden when already running installed, and once dismissed, in this
-// browser (a dismissal is the person's answer, not a setting to sync).
+// Hidden only when already running installed. There is no dismiss
+// (Jason, 2026-12-08): it lives on Profile, out of everyone's way, and
+// a "Got it" that hid it for good left someone who tapped it by
+// mistake with no way back to the steps.
 //
 //   Chrome, Edge (Android, computers): the browser's own install, from
 //     the button.
@@ -23,7 +25,9 @@ import {
 //   Safari on a Mac: File, then Add to Dock.
 //   Anything else: nothing, rather than steps that do not work.
 
-const DISMISSED_KEY = "aims-install-card-dismissed";
+// Where the card's old "Got it" was remembered. Cleared, so it shows
+// again for anyone who tapped it.
+const OLD_DISMISSED_KEY = "aims-install-card-dismissed";
 
 export function InstallCard({
   appName,
@@ -37,12 +41,6 @@ export function InstallCard({
   useEffect(() => {
     const decide = () => {
       if (runningInstalled()) return setRoute("hidden");
-      try {
-        if (window.localStorage.getItem(DISMISSED_KEY))
-          return setRoute("hidden");
-      } catch {
-        // Storage blocked: show it; dismissing just won't stick.
-      }
       const r = installRoute(
         navigator.userAgent,
         navigator.platform,
@@ -51,30 +49,26 @@ export function InstallCard({
       );
       setRoute(r === "none" ? "hidden" : r);
     };
+    try {
+      window.localStorage.removeItem(OLD_DISMISSED_KEY);
+    } catch {
+      // Storage blocked: nothing was kept there either.
+    }
     decide();
     return onInstallPromptChange(decide);
   }, []);
 
   if (route === "hidden") return null;
 
-  const dismiss = () => {
-    try {
-      window.localStorage.setItem(DISMISSED_KEY, new Date().toISOString());
-    } catch {
-      // As above.
-    }
-    setRoute("hidden");
-  };
-
   const install = async () => {
     const offer = heldInstallPrompt();
     if (!offer) return;
     await offer.prompt();
-    const { outcome } = await offer.userChoice;
-    // The browser offers it once; either way the card's job is done
-    // for now. Accepted, the app opens; declined, it is a dismissal.
+    await offer.userChoice;
+    // The browser offers it once. Accepted, the app opens; declined,
+    // the browser decides when to offer it again, and the card comes
+    // back with it.
     clearInstallPrompt();
-    if (outcome === "dismissed") dismiss();
   };
 
   const intro =
@@ -83,7 +77,10 @@ export function InstallCard({
         Open {appName} from its own icon, in its own window, like any other app.
       </>
     ) : route === "ios" ? (
-      <>Open {appName} from its own icon, like any other app. In Safari:</>
+      <>
+        Open {appName} from its own icon, like any other app. In Safari or
+        Chrome:
+      </>
     ) : (
       <>
         Open {appName} from your Dock, in its own window. In Safari, choose{" "}
@@ -98,7 +95,9 @@ export function InstallCard({
     <section className={styles.card} aria-labelledby="install-app">
       <h2 id="install-app">Add {appName} to your home screen</h2>
       <div className={styles.intro}>
-        {/* The installed icon exactly as it lands, unresized: a 4 KB file the service worker already holds. */}
+        {/* The installed icon exactly as it lands, unresized: a 4 KB file the service worker already holds.
+            Inert (styles.icon): pressed on an iPhone it opened the image's own Share, which shares
+            the picture, not the page (Jason, 2026-12-08). */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={iconSrc}
@@ -113,21 +112,34 @@ export function InstallCard({
         <>
           <ol className={styles.steps}>
             <li>
-              Tap <ShareIcon /> <strong>Share</strong>.
+              Tap the browser&apos;s own <ShareIcon /> <strong>Share</strong>{" "}
+              button, the square with an arrow pointing up, not the picture
+              on this page. Can&apos;t see it? Tap the web address to bring
+              the browser&apos;s buttons back. If you see only{" "}
+              <strong>&middot;&middot;&middot;</strong>, tap that, then{" "}
+              <strong>Share</strong>. In Chrome, Share is at the top, beside
+              the address.
             </li>
             <li>
-              Tap <AddIcon /> <strong>Add to Home Screen</strong>, then{" "}
-              <strong>Add</strong>.
+              The list that opens starts with {appName}. Scroll down it and
+              tap <AddIcon />{" "}
+              <strong>Add to Home Screen</strong>. Not there? Tap{" "}
+              <strong>More</strong> or <strong>Edit Actions</strong> at the
+              bottom of the list.
+            </li>
+            <li>
+              Tap <strong>Add</strong>. The {appName} icon is now on your
+              home screen.
+            </li>
+            <li>
+              Open {appName} from that icon. You&apos;re usually still signed
+              in; if it asks, sign in once.
             </li>
           </ol>
-          <p className={styles.text}>
-            Then sign in once more in the app: it keeps its own sign-in,
-            separate from Safari.
-          </p>
         </>
       ) : null}
-      <div className={styles.actions}>
-        {route === "prompt" ? (
+      {route === "prompt" ? (
+        <div className={styles.actions}>
           <button
             type="button"
             className={`${ui.btn} ${ui.btnPrimary}`}
@@ -135,15 +147,8 @@ export function InstallCard({
           >
             Install {appName}
           </button>
-        ) : null}
-        <button
-          type="button"
-          className={`${ui.btn} ${ui.btnGhost}`}
-          onClick={dismiss}
-        >
-          {route === "prompt" ? "Not now" : "Got it"}
-        </button>
-      </div>
+        </div>
+      ) : null}
     </section>
   );
 }

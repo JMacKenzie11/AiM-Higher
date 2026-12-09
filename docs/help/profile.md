@@ -23,9 +23,13 @@ Ask your company admin if either needs changing.
 
 There's no app to download from an app store. Instead, you put AiMS-HQ on your phone, on its home screen, or install it on your computer. It then opens from its own icon, in its own window, without the browser's address bar, like any other app. It's the same AiMS-HQ, with the same sign-in.
 
-If this browser can install it, a card at the top of this page says **Add AiMS-HQ to your home screen**. **Not now** or **Got it** hides it in this browser.
+If this browser can install it, a card at the top of this page says **Add AiMS-HQ to your home screen**, with the steps. It stays there until you open this page from the app itself.
 
-- **iPhone or iPad:** in Safari, tap **Share**, then **Add to Home Screen**, then **Add**. Open AiMS-HQ from its new icon and sign in once more. The app keeps its own sign-in, separate from Safari's.
+- **iPhone or iPad,** in Safari or Chrome:
+  1. Tap the browser's own **Share** button, the square with an arrow pointing up, not the picture on this page. Can't see it? Tap the web address to bring the browser's buttons back. If you see only **···**, tap that, then **Share**. In Chrome, Share is at the top, beside the address.
+  2. The list that opens starts with AiMS-HQ. (If it says *PNG Image*, you're sharing the picture: close it and start again.) Scroll down and tap **Add to Home Screen**. Not there? Tap **More** or **Edit Actions** at the bottom of the list.
+  3. Tap **Add**. The AiMS-HQ icon is now on your home screen.
+  4. Open AiMS-HQ from that icon. You're usually still signed in; if it asks, sign in once.
 - **Android:** in Chrome, tap **Install AiMS-HQ** on the card, or open Chrome's menu and choose **Add to Home screen**.
 - **Computer:** in Chrome or Edge, click **Install AiMS-HQ** on the card, or the install icon at the right of the address bar. In Safari on a Mac, choose **File**, then **Add to Dock**.
 
