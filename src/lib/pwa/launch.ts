@@ -13,10 +13,12 @@ import { APP_START_PARAM, APP_START_VALUE } from "./manifest";
 //
 // Now middleware answers that first request itself, before any of that
 // work, with this one small page: the logo on the same navy, its bars
-// rising and falling. The page replaces itself straight away with the
-// same address plus a marker, and the marked request takes the
-// original path (sign-in when signed out, the role's home when signed
-// in). A browser keeps the current page painted until the next one has
+// rising and falling. Once it has painted (two animation frames, at the
+// end of the body: a redirect in the head started the next navigation
+// before the body existed, and a browser may then never paint it) the
+// page replaces itself with the same address plus a marker, and the
+// marked request takes the original path (sign-in when signed out,
+// the role's home when signed in). A browser keeps the current page painted until the next one has
 // something to show, so the logo stays up for exactly as long as the
 // app takes to arrive.
 //
@@ -61,7 +63,6 @@ p{margin:0;opacity:0;animation:fade .6s ease-out .25s forwards}
 @keyframes fade{to{opacity:.85}}
 @media (prefers-reduced-motion:reduce){rect{animation:none}p{animation:none;opacity:.85}}
 </style>
-<script>location.replace(${JSON.stringify(LAUNCH_NEXT)});</script>
 <noscript><meta http-equiv="refresh" content="0;url=${LAUNCH_NEXT.replace(/&/g, "&amp;")}"></noscript>
 </head>
 <body>
@@ -71,6 +72,7 @@ p{margin:0;opacity:0;animation:fade .6s ease-out .25s forwards}
 <rect x="44" y="6" width="11" height="50" rx="5.5" fill="#D6E264"/>
 </svg>
 <p>AiMS-HQ</p>
+<script>requestAnimationFrame(function(){requestAnimationFrame(function(){location.replace(${JSON.stringify(LAUNCH_NEXT)});});});</script>
 </body>
 </html>`;
 }

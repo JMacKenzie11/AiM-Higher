@@ -27,6 +27,16 @@ describe("launchScreenHtml", () => {
 
   it("sends the app on, with a fallback when scripts are off", () => {
     expect(html).toContain(`location.replace("${LAUNCH_NEXT}")`);
+  });
+
+  it("moves on only after it has painted, never from the head", () => {
+    // A redirect in <head> starts the next navigation before <body>
+    // exists, and a browser may then never paint the launch screen:
+    // the blank window this replaces (review on #751).
+    const head = html.slice(0, html.indexOf("</head>"));
+    expect(head).not.toContain("location.replace");
+    expect(html).toMatch(/requestAnimationFrame\(function\(\)\{requestAnimationFrame\(function\(\)\{location\.replace/);
+    expect(html.indexOf("location.replace")).toBeGreaterThan(html.indexOf("<p>AiMS-HQ</p>"));
     expect(html).toContain(`url=/?source=app&amp;launched=1`);
   });
 
