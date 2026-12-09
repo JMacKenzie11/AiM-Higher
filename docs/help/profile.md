@@ -38,7 +38,7 @@ A card near the top of this page gives the steps for the phone or computer and b
 
 **Password-reset and invite emails open in your browser, not the app.** Finish there, then open the app and sign in.
 
-**Without a connection,** the app shows a "You're offline" page until you're back online. Nothing from your company is kept on your device.
+**Without a connection,** the app can't open pages, and shows your browser's own message until you're back online. Nothing from your company is kept on your device.
 
 ## Reminders on your phone
 

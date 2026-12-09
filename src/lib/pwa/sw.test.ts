@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 
-// public/sw.js may keep nothing on the device but the offline page and
-// the icons. Every page is someone's company data behind their sign-in,
+// public/sw.js keeps nothing on the device and handles no requests. Every page is someone's company data behind their sign-in,
 // and so is every API response. This reads the worker's source, since
 // the rule is about what the code is able to do at all.
 
@@ -10,38 +9,17 @@ const sw = readFileSync("public/sw.js", "utf8");
 const code = sw.replace(/\/\/.*$/gm, ""); // comments name /api and /monitoring on purpose
 
 describe("the service worker", () => {
-  it("never writes a response into a cache: the only cache.addAll is the precache", () => {
-    expect(code).not.toMatch(/\.put\s*\(/);
-    expect(code.match(/\.add(All)?\s*\(/g)).toEqual([".addAll("]);
-    expect(code).toMatch(/cache\.addAll\(PRECACHE\)/);
+  it("handles no requests: no fetch handler, so a page load never depends on it", () => {
+    // Safari runs the worker in the page's process; a crash there failed
+    // page loads with "Service Worker context closed" (2026-12-09).
+    expect(code).not.toMatch(/addEventListener\(\s*"fetch"/);
+    expect(code).not.toMatch(/respondWith/);
   });
 
-  it("precaches the offline page and the icons, and nothing else", () => {
-    const list = code.match(/const PRECACHE = \[([\s\S]*?)\];/);
-    expect(list).not.toBeNull();
-    const entries = [...list![1].matchAll(/"([^"]+)"|(OFFLINE_PAGE)/g)].map((m) => m[1] ?? "/offline.html");
-    expect(entries.length).toBeGreaterThan(1);
-    for (const entry of entries) {
-      expect(entry === "/offline.html" || /^\/icons\/[a-z-]+\d+\.png$/.test(entry), entry).toBe(true);
-      expect(existsSync(`public${entry}`), `public${entry} exists`).toBe(true);
-    }
-    expect(code).toMatch(/const OFFLINE_PAGE = "\/offline\.html"/);
-  });
-
-  it("has no rule that matches /api, /monitoring, or any page but the offline one", () => {
+  it("keeps nothing on the device, and deletes what an earlier version kept", () => {
+    expect(code).not.toMatch(/caches\s*\.open\(|\.put\s*\(|\.add(All)?\s*\(/);
+    expect(code).toMatch(/names\.map\(\(n\) => caches\.delete\(n\)\)/);
     expect(code).not.toMatch(/\/api|monitoring/);
-    // The only path it ever answers from the cache is the offline page.
-    expect(code.match(/caches\.match\(([^)]*)\)/g)).toEqual(["caches.match(OFFLINE_PAGE)"]);
-  });
-
-  it("answers only failed page loads, and leaves every other request to the browser", () => {
-    expect(code).toMatch(/if \(request\.mode !== "navigate" \|\| request\.method !== "GET"\) return;/);
-    expect(code).toMatch(/fetch\(request\)\.catch\(/);
-  });
-
-  it("has one cache, and drops any other on activation", () => {
-    expect(code.match(/caches\s*\.open\(/g)).toHaveLength(1);
-    expect(code).toMatch(/filter\(\(n\) => n !== CACHE\)/);
   });
 
   it("shows a reminder with the app icon and one shared tag, opening only a path in this app", () => {

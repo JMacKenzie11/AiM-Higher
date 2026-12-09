@@ -565,16 +565,15 @@ that may be empty, such as attachments, sync as before.
 
 ## The installed app's files
 
-The app icons, the offline page and `src/lib/pwa/colours.generated.ts`
+The app icons and `src/lib/pwa/colours.generated.ts`
 are drawn from the brand tokens by `npx tsx
 scripts/pwa/build-app-assets.mts`. Rerun it after changing
 `brand/tokens.css` or `brand/tokens-soar.css`, and commit what it
 writes; `src/lib/pwa/assets.test.ts` fails until you do.
 
-After changing `public/sw.js`'s precache list or the offline page, bump
-`VERSION` in `public/sw.js`. Installed copies pick the new worker up on
-their next open, since `/sw.js` is served `no-cache`, and the new
-version clears the old cache.
+`public/sw.js` handles reminders only: no fetch handler and no cache
+(2026-12-09). Installed copies pick a changed worker up on their next
+open, since `/sw.js` is served `no-cache`.
 
 ## Repair scripts
 

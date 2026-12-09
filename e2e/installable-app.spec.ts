@@ -5,8 +5,9 @@ import { test, expect, signIn, users } from "./fixtures";
 // What a unit test cannot see: that middleware lets the app's files
 // through to a browser with no session, and with a session that is
 // otherwise redirected; that opening the app lands each role where it
-// lands today; and that the worker shows the offline page, and nothing
-// else, when the network is gone.
+// lands today; and that the worker handles no page load and keeps
+// nothing on the device (2026-12-09: Safari ran it in the page's
+// process, and a crash there failed page loads).
 
 test.describe("the installed app", () => {
   test("its files load without a session, and are never redirected", async ({ playwright, baseURL }) => {
@@ -15,7 +16,7 @@ test.describe("the installed app", () => {
     expect(sw.status()).toBe(200);
     expect(sw.headers()["content-type"]).toMatch(/javascript/);
     expect(sw.headers()["cache-control"]).toMatch(/no-cache/);
-    expect(await sw.text()).toContain("OFFLINE_PAGE");
+    expect(await sw.text()).toContain('addEventListener("push"');
 
     const manifest = await anon.get("/manifest.webmanifest");
     expect(manifest.status()).toBe(200);
@@ -24,7 +25,7 @@ test.describe("the installed app", () => {
     expect(m.display).toBe("standalone");
     expect(m.start_url).toBe(`${baseURL}/?source=app`);
 
-    for (const path of ["/offline.html", ...m.icons.map((i: { src: string }) => new URL(i.src).pathname)]) {
+    for (const path of [...m.icons.map((i: { src: string }) => new URL(i.src).pathname)]) {
       const res = await anon.get(path);
       expect(res.status(), path).toBe(200);
     }
@@ -58,28 +59,20 @@ test.describe("the installed app", () => {
     });
   }
 
-  test("offline, a page shows the offline page and no company data", async ({ page, context }) => {
+  test("the worker is active but keeps nothing, and a load never waits on it", async ({ page }) => {
     await signIn(page, users.member());
     await page.goto("/dashboard");
-    // The worker registers after load and takes control at once.
-    await page.waitForFunction(() => navigator.serviceWorker?.controller != null, null, { timeout: 15_000 });
-
-    await context.setOffline(true);
-    await page.goto("/commitments").catch(() => {});
-    await expect(page.getByRole("heading", { name: "You're offline" })).toBeVisible();
-    await expect(page.getByTestId("user-menu-trigger")).toHaveCount(0);
-
-    // Nothing but the precache is kept.
-    const cached = await page.evaluate(async () => {
-      const urls: string[] = [];
-      for (const name of await caches.keys()) {
-        const cache = await caches.open(name);
-        for (const req of await cache.keys()) urls.push(new URL(req.url).pathname);
-      }
-      return urls.sort();
-    });
-    for (const path of cached) expect(path === "/offline.html" || path.startsWith("/icons/"), path).toBe(true);
-
-    await context.setOffline(false);
+    // Registered after load. With no fetch handler a browser need not
+    // make it the page's controller, so wait for it to be active.
+    await page.waitForFunction(
+      async () => (await navigator.serviceWorker?.getRegistration())?.active?.state === "activated",
+      null,
+      { timeout: 20_000 },
+    );
+    // A page load still reaches the server with the worker active.
+    await page.goto("/commitments");
+    await expect(page.getByTestId("user-menu-trigger")).toBeVisible();
+    // No cache at all: an earlier version's is deleted on activation.
+    expect(await page.evaluate(() => caches.keys())).toEqual([]);
   });
 });
