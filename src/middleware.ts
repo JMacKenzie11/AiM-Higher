@@ -8,6 +8,7 @@ import {
 } from "@/lib/instances/middleware-decision";
 import { hostnameFromHeaders, INSTANCE_HEADER, serializeInstance } from "@/lib/instances/request";
 import { APP_MANIFEST_PATH, APP_START_PARAM, APP_START_VALUE } from "@/lib/pwa/manifest";
+import { isAppLaunch, launchScreenHtml } from "@/lib/pwa/launch";
 import {
   SCOPE_COOKIE_NAME,
   scopedCompanyIdForProfile,
@@ -89,6 +90,19 @@ export async function middleware(request: NextRequest) {
   // pathname; the cookie stays put.
 
   const path = request.nextUrl.pathname;
+
+  // The installed app's first request gets the launch screen, before
+  // instance resolution or the session check: it is the same on every
+  // instance and for every person, and its whole point is to paint
+  // before that work is done. See lib/pwa/launch.ts.
+  if (isAppLaunch(path, request.nextUrl.searchParams)) {
+    return new NextResponse(launchScreenHtml(), {
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+      },
+    });
+  }
 
   // One resolution per request, before anything else. resolveInstance
   // is pure — env and the registry lookup are injected — so the order
