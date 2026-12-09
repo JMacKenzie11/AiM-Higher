@@ -95,7 +95,9 @@ export function InstallCard({
     <section className={styles.card} aria-labelledby="install-app">
       <h2 id="install-app">Add {appName} to your home screen</h2>
       <div className={styles.intro}>
-        {/* The installed icon exactly as it lands, unresized: a 4 KB file the service worker already holds. */}
+        {/* The installed icon exactly as it lands, unresized: a 4 KB file the service worker already holds.
+            Inert (styles.icon): pressed on an iPhone it opened the image's own Share, which shares
+            the picture, not the page (Jason, 2026-12-08). */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={iconSrc}
@@ -110,14 +112,17 @@ export function InstallCard({
         <>
           <ol className={styles.steps}>
             <li>
-              Tap <ShareIcon /> <strong>Share</strong>, the square with an
-              arrow pointing up. In Safari it&apos;s at the bottom of the
-              screen; if you see only <strong>&middot;&middot;&middot;</strong>,
-              tap that first. In Chrome it&apos;s at the top, beside the
-              address.
+              Tap the browser&apos;s own <ShareIcon /> <strong>Share</strong>{" "}
+              button, the square with an arrow pointing up, not the picture
+              on this page. Can&apos;t see it? Tap the web address to bring
+              the browser&apos;s buttons back. If you see only{" "}
+              <strong>&middot;&middot;&middot;</strong>, tap that, then{" "}
+              <strong>Share</strong>. In Chrome, Share is at the top, beside
+              the address.
             </li>
             <li>
-              Scroll down the list that opens and tap <AddIcon />{" "}
+              The list that opens starts with {appName}. Scroll down it and
+              tap <AddIcon />{" "}
               <strong>Add to Home Screen</strong>. Not there? Tap{" "}
               <strong>More</strong> or <strong>Edit Actions</strong> at the
               bottom of the list.
