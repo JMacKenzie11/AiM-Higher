@@ -221,36 +221,3 @@ export function scrubPersonalDataIntegration() {
     },
   };
 }
-
-/**
- * Session Replay recording events. Only "custom" rrweb events reach
- * this hook (performance spans for network requests and navigation,
- * and breadcrumbs); DOM snapshots do not, and those are masked by
- * replay's defaults (maskAllText, maskAllInputs, blockAllMedia).
- */
-export function scrubReplayRecordingEvent<
-  T extends { type: number; data?: unknown },
->(event: T): T {
-  const data = event.data as
-    | { tag?: string; payload?: Record<string, unknown> }
-    | undefined;
-  const payload = data?.payload;
-  if (!payload) return event;
-  if (data.tag === "performanceSpan") {
-    if (typeof payload.description === "string") {
-      payload.description = stripQuery(payload.description);
-    }
-    // Network spans carry { method, statusCode, request, response };
-    // request/response hold headers and bodies only for URLs on
-    // networkDetailAllowUrls, which we leave empty. Drop them anyway.
-    const d = payload.data as Record<string, unknown> | undefined;
-    if (d) {
-      delete d.request;
-      delete d.response;
-      scrubKeyValues(d);
-    }
-  } else if (data.tag === "breadcrumb") {
-    scrubBreadcrumb(payload as Breadcrumb);
-  }
-  return event;
-}

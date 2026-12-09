@@ -15,7 +15,6 @@ import {
 import {
   DATA_COLLECTION,
   scrubEvent,
-  scrubReplayRecordingEvent,
   stripQuery,
 } from "./scrub-event";
 
@@ -206,44 +205,6 @@ describe("scrubEvent", () => {
       "https://app.example.com/a",
       "https://app.example.com/d",
     ]);
-  });
-});
-
-describe("scrubReplayRecordingEvent", () => {
-  it("strips query strings and drops network detail from performance spans", () => {
-    const ev = scrubReplayRecordingEvent({
-      type: 5,
-      timestamp: 0,
-      data: {
-        tag: "performanceSpan",
-        payload: {
-          op: "resource.fetch",
-          description: "https://app.example.com/api/coach?c=42",
-          data: {
-            method: "POST",
-            statusCode: 200,
-            request: { size: 10, headers: { cookie: "x" }, body: "struggling" },
-            response: { size: 20, body: "reply" },
-          },
-        },
-      },
-    });
-    expect(JSON.stringify(ev)).not.toMatch(/\?|struggling|reply|cookie/);
-  });
-
-  it("scrubs breadcrumbs recorded into the replay", () => {
-    const ev = scrubReplayRecordingEvent({
-      type: 5,
-      timestamp: 0,
-      data: {
-        tag: "breadcrumb",
-        payload: {
-          category: "fetch",
-          data: { url: "/api/coach?c=1", method: "POST", body: "struggling" },
-        },
-      },
-    });
-    expect(JSON.stringify(ev)).not.toMatch(/\?|struggling/);
   });
 });
 

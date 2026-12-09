@@ -236,7 +236,7 @@ export const config = {
   // Skip static and image assets; only run for real routes.
   //
   // `monitoring` is the Sentry tunnel (tunnelRoute in next.config.ts):
-  // the browser posts error reports, traces and replay segments there
+  // the browser posts error reports and traces there
   // and Next forwards them to Sentry. It is not a page and reads
   // nothing from a database, but without this it went through the
   // whole of the above, so every report cost a hostname lookup, a call
