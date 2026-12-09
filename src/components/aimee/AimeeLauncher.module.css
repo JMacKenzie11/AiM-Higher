@@ -5,8 +5,8 @@
    chartreuse. In the corner the "?" used. */
 .launcher {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: calc(20px + var(--safe-right));
+  bottom: calc(20px + var(--safe-bottom));
   z-index: 100;
   height: 56px;
   padding: 0 22px 0 8px;

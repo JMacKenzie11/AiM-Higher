@@ -134,7 +134,8 @@
    below (matches every other page's card treatment). */
 .pageNav {
   position: sticky;
-  top: 0;
+  /* Below the status bar of an installed app on a wide screen. */
+  top: var(--safe-top);
   z-index: 15;
   display: flex;
   flex-wrap: wrap;

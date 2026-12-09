@@ -562,7 +562,10 @@
   z-index: 20;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  /* The bar's navy runs up under the status bar; its controls start
+     below it (--safe-*, globals.css). */
+  padding: calc(var(--space-3) + var(--safe-top)) calc(var(--space-4) + var(--safe-right))
+    var(--space-3) calc(var(--space-4) + var(--safe-left));
   background: var(--grad-brand);
   color: var(--aims-white);
   border-bottom: 1px solid var(--glass-border);
@@ -621,6 +624,13 @@
     transform: translateX(0);
     box-shadow: var(--shadow-lg);
   }
+  /* The drawer is full height: its first and last rows clear the
+     status bar and the home indicator. */
+  .sidebar {
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
+  }
   /* Collapse toggle makes no sense on mobile (drawer is either open
      or closed). Hide it in the mobile drawer. */
   .collapseToggle {
@@ -676,15 +686,15 @@
 
 @media (min-width: 769px) {
   .sidebar[data-skin="scoreboard"] {
-    top: 12px;
-    left: 12px;
-    bottom: 12px;
+    top: calc(12px + var(--safe-top));
+    left: calc(12px + var(--safe-left));
+    bottom: calc(12px + var(--safe-bottom));
     width: 236px;
     border-radius: 28px;
     box-shadow: 0 18px 50px -24px rgb(17 21 26 / 0.55);
   }
   .sidebar[data-skin="scoreboard"][data-collapsed="true"] {
-    left: 6px;
+    left: calc(6px + var(--safe-left));
     width: 56px;
     border-radius: 20px;
   }

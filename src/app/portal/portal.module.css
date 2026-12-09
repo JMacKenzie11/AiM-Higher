@@ -10,6 +10,8 @@
 .bar {
   background: var(--grad-brand);
   color: var(--aims-white);
+  /* The installed app draws under the status bar (--safe-*, globals.css). */
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
 }
 
 .barInner,

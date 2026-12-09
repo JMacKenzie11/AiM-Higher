@@ -10,6 +10,9 @@ import { ConnectedAssistants } from "./ConnectedAssistants";
 import { HowToConnectButton } from "@/components/ai-apps/ConnectAiAppsDrawer";
 import { listMyAssistantsAction } from "@/lib/mcp/grants";
 import { currentHelpViewer, helpFeaturesFor } from "@/lib/help/loader";
+import { InstallCard } from "@/components/pwa/InstallCard";
+import { getInstanceBrand } from "@/lib/brand/instance-brand";
+import { appIdentity } from "@/lib/pwa/manifest";
 
 export const metadata = { title: "My profile" };
 
@@ -21,7 +24,8 @@ export default async function ProfilePage() {
   const session = await requireProfile();
   const strengths = await getUserStrengths(session.profile.id);
 
-  const [assistants, viewer] = await Promise.all([listMyAssistantsAction(), currentHelpViewer()]);
+  const [assistants, viewer, brand] = await Promise.all([listMyAssistantsAction(), currentHelpViewer(), getInstanceBrand()]);
+  const app = appIdentity(brand);
   // Shown where this person's role can use AI apps here, on or off for
   // their company: switched off, How to connect says so and who to ask.
   const helpFeatures = helpFeaturesFor(session.profile.role, viewer);
@@ -33,6 +37,10 @@ export default async function ProfilePage() {
       title="My profile"
       subtitle="Keep your name, position, and password up to date. Only you can edit this page."
     >
+      {/* Shows itself only where the app can be installed and is not
+          already, and until dismissed (components/pwa/InstallCard). */}
+      <InstallCard appName={app.name} iconSrc={`${app.iconBase}-192.png`} />
+
       <section className={styles.card} aria-labelledby="photo">
         <h2 id="photo" className={styles.h2}>
           Photo

@@ -369,7 +369,8 @@
    conversation is, its title, the agent picker and Share. */
 .chatHeader {
   position: sticky;
-  top: 0;
+  /* Below the status bar of an installed app on a wide screen. */
+  top: var(--safe-top);
   z-index: 5;
   color: var(--aims-white);
   padding: var(--space-4) var(--space-5);
