@@ -41,7 +41,7 @@ If this browser can install it, a card at the top of this page says **Add AiMS-H
 
 Turn on reminders and you get one short reminder at 8:00 on weekdays, in your company's time, on your phone or computer, even when AiMS-HQ is closed. It comes when you have a commitment due today, or one that was due yesterday and is still open. It lists what's due first, then counts everything else you have open, and tapping it opens your commitments. If you're a Coach or admin and the commitments are in a company you aren't in right now, it offers **Switch to** that company. The number on the app's icon goes away when you open the app. Nothing comes on Saturday or Sunday: something due on a Friday that's still open gets its reminder on Monday.
 
-**To turn them on,** open your profile on the phone or computer you want them on and click **Turn on reminders** in the **Reminders** card, then allow notifications when your browser asks. **Send a test reminder** checks it's working. Each device is turned on separately.
+**To turn them on,** open your profile on the phone or computer you want them on and click **Turn on reminders** in the **Reminders** card, then allow notifications when your browser asks. **Send a test reminder** checks it's working: tapping the test brings you back here. Each device is turned on separately.
 
 **To turn them off,** click **Turn off** in the same card on that device. Signing out also turns them off on that device, so a shared computer doesn't show your reminders to the next person.
 

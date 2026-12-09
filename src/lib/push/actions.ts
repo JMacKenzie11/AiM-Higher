@@ -81,7 +81,10 @@ export async function sendTestReminderAction(): Promise<Result> {
     {
       title: "Test reminder",
       body: "Reminders are on for this device. You'll get one at 8:00 on weekdays when a commitment is due.",
-      url: "/commitments?owner=me",
+      // Back to Profile, where the test was sent: it proves a tap opens
+      // the app, and needs no company (a Coach or admin in the
+      // installed app may have none chosen yet).
+      url: "/profile",
     },
     { vapid }
   );
