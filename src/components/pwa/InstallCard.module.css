@@ -27,6 +27,12 @@
   width: 48px;
   height: 48px;
   border-radius: 11px;
+  /* A picture, not a control: a press on an iPhone otherwise opens the
+     image's menu, whose Share sends the PNG instead of the page. */
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .text {
