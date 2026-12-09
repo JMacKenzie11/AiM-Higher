@@ -23,15 +23,18 @@ Ask your company admin if either needs changing.
 
 There's no app to download from an app store. Instead, you put AiMS-HQ on your phone, on its home screen, or install it on your computer. It then opens from its own icon, in its own window, without the browser's address bar, like any other app. It's the same AiMS-HQ, with the same sign-in.
 
-If this browser can install it, a card at the top of this page says **Add AiMS-HQ to your home screen**, with the steps. It stays there until you open this page from the app itself.
+A card near the top of this page gives the steps for the phone or computer and browser you're using right now: **Add AiMS-HQ to your home screen** on a phone, **Add AiMS-HQ to your Dock** in Safari on a Mac, and **Install AiMS-HQ** in Chrome or Edge. It stays there until you open this page from the app itself. The steps for each:
 
 - **iPhone or iPad,** in Safari or Chrome:
   1. Tap the browser's own **Share** button, the square with an arrow pointing up, not the picture on this page. Can't see it? Tap the web address to bring the browser's buttons back. If you see only **···**, tap that, then **Share**. In Chrome, Share is at the top, beside the address.
   2. The list that opens starts with AiMS-HQ. (If it says *PNG Image*, you're sharing the picture: close it and start again.) Scroll down and tap **Add to Home Screen**. Not there? Tap **More** or **Edit Actions** at the bottom of the list.
   3. Tap **Add**. The AiMS-HQ icon is now on your home screen.
   4. Open AiMS-HQ from that icon. You're usually still signed in; if it asks, sign in once.
-- **Android:** in Chrome, tap **Install AiMS-HQ** on the card, or open Chrome's menu and choose **Add to Home screen**.
-- **Computer:** in Chrome or Edge, click **Install AiMS-HQ** on the card, or the install icon at the right of the address bar. In Safari on a Mac, choose **File**, then **Add to Dock**.
+- **Android:** tap **Install AiMS-HQ** on the card. No button? Open the browser's menu (**⋮** in Chrome), tap **Install app** or **Add to Home screen**, then **Install**. In Samsung Internet, it's **≡**, then **Add page to**, then **Home screen**.
+- **Mac, in Safari:** choose **File**, then **Add to Dock**, then **Add**, and open AiMS-HQ from the Dock. Add to Dock needs Safari 17 or later (macOS Sonoma).
+- **Windows, Mac or Chromebook, in Chrome or Edge:** click **Install AiMS-HQ** on the card, then **Install**. No button? Click the install icon at the right end of the address bar. Or open the menu: in Chrome, **⋮**, then **Cast, save, and share**, then **Install AiMS-HQ**; in Edge, **···**, then **Apps**, then **Install AiMS-HQ**. On Windows it's then in your Start menu: right-click its taskbar icon and choose **Pin to taskbar** to keep it there. On a Mac it's in Applications: right-click its Dock icon, then **Options**, then **Keep in Dock**.
+- **Windows, in Firefox** (version 143 or later): click the web apps icon in the address bar, then **Add to taskbar**.
+- **Firefox on a Mac or Linux** can't install apps. Use Chrome or Edge to install AiMS-HQ; reminders work in Firefox without it.
 
 **Password-reset and invite emails open in your browser, not the app.** Finish there, then open the app and sign in.
 
@@ -47,6 +50,16 @@ Turn on reminders and you get one short reminder at 8:00 on weekdays, in your co
 
 - **iPhone or iPad:** reminders need AiMS-HQ on your home screen first (see *The AiMS-HQ app*, above), and iOS 16.4 or later. Open AiMS-HQ from its icon, sign in, and turn reminders on there.
 - **Computer:** reminders arrive while your browser is running, even with AiMS-HQ closed. If you quit Chrome completely, they arrive when you next open it.
+
+**If the card says notifications are blocked,** they were turned down for AiMS-HQ on this device, and the card says where to allow them again:
+
+- **iPhone or iPad:** **Settings**, then **Notifications**, then **AiMS-HQ**, then **Allow Notifications**.
+- **Mac, the app in your Dock:** **System Settings**, then **Notifications**, then **AiMS-HQ**.
+- **Mac, in Safari:** **Safari**, then **Settings**, then **Websites**, then **Notifications**, and set AiMS-HQ's address to **Allow**.
+- **Chrome or Edge:** click the icon at the left of the web address, then **Site settings**, and set **Notifications** to **Allow**. The installed app uses the same setting.
+- **Firefox:** click the icon at the left of the web address and clear **Blocked** beside **Send notifications**.
+
+Then reload Profile and turn reminders on. **Turned on but the test never arrives?** The card says where your phone or computer's own switch is (on Windows, **Settings**, then **System**, then **Notifications**; on a Mac, **System Settings**, then **Notifications**). Do Not Disturb or a Focus also holds reminders back.
 
 A reminder shows your commitments' text on your lock screen. To hide it until your phone is unlocked, on an iPhone go to **Settings**, then **Notifications**, then **Show Previews**, and choose **When Unlocked**.
 
