@@ -82,13 +82,15 @@
     "remark-gfm": "^4.0.1",
     "resend": "^6.18.1",
     "server-only": "^0.0.1",
-    "unpdf": "1.9.1"
+    "unpdf": "1.9.1",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
     "@types/node": "22.10.7",
     "@types/react": "19.0.7",
     "@types/react-dom": "19.0.3",
+    "@types/web-push": "^3.6.4",
     "@vitest/coverage-v8": "^4.1.10",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.20",

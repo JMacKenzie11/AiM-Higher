@@ -7,6 +7,7 @@ import {
 } from "@/lib/commitments/actions";
 import type { Priority, Profile } from "@/lib/types";
 import { LinkPicker } from "./LinkPicker";
+import { ReminderNudge } from "@/components/pwa/ReminderNudge";
 import { useCanPickOwner } from "@/components/work-drawer/WorkDrawerProvider";
 import styles from "./commitments.module.css";
 
@@ -203,6 +204,11 @@ export function InlineAddRow({
           </p>
         ) : null}
       </form>
+      {/* Once per browser, after someone adds one of their own: would
+          they like a reminder when it is due (components/pwa). */}
+      <ReminderNudge
+        show={Boolean(state && "ok" in state && state.ok && state.commitment.owner_id === currentUserId)}
+      />
     </div>
   );
 }

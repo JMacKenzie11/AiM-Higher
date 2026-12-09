@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth/current-user";
-import { signOutAction } from "@/lib/auth/actions";
+import { SignOutForm } from "@/components/pwa/SignOutForm";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { PortalBar } from "./PortalBar";
@@ -29,11 +29,11 @@ export default async function PortalLayout({ children }: { children: ReactNode }
     <div className={styles.page}>
       <PortalBar clientName={client?.name ?? null}>
         <span className={styles.name}>{session.profile.full_name}</span>
-        <form action={signOutAction}>
+        <SignOutForm>
           <button type="submit" className={styles.signOut}>
             Sign out
           </button>
-        </form>
+        </SignOutForm>
       </PortalBar>
       {children}
       <RegisterServiceWorker />

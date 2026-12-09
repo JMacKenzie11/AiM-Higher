@@ -12981,6 +12981,108 @@ select jsonb_object_agg(k, v)::text as r from _r;`, "rollback;"].join("\n"));
   }];
 }
 
+// ---- Push reminder subscriptions (0344) ---------------------------------
+//
+// Jason, 2026-12-08. A device a person turned reminders on for is theirs
+// alone: they read and delete their own rows, and nobody else reads or
+// deletes them, a system admin included. Rows arrive only through
+// save_push_subscription(), always for the caller; a device subscribed
+// for someone else moves to whoever turns it on there. An AI app reads
+// none of it and cannot call the function. The send log is a system
+// admin's to read; the daily ledger is the service role's alone.
+// Red before 0344: the tables and the function do not exist.
+async function pushSubscriptionProbes(run: Runner, ids: Identities, pending: string): Promise<GrantProbe[]> {
+  const name = "push subscriptions · the person only";
+  const M = ids.member, ADMIN = ids.companyAdmin, SA = ids.systemAdmin;
+  const EP = "https://push.example.invalid/harness-0344";
+  let row: { r: string } | undefined;
+  try {
+    [row] = await run<{ r: string }>(["begin;", pending, `
+insert into public.push_log (profile_id, kind, outcome, status_code) values ('${M}', 'test', 'sent', 201);
+insert into public.push_reminder_runs (profile_id, kind, local_date) values ('${M}', 'daily_reminder', current_date);
+create temp table _r (k text, v text) on commit drop;
+grant all on _r to authenticated;
+set local role authenticated;
+do $$
+declare outcome text; n int; sub_id uuid;
+begin
+  -- The person turns reminders on, and sees their device.
+  perform set_config('request.jwt.claims', '{"sub":"${M}","role":"authenticated"}', true);
+  sub_id := public.save_push_subscription('${EP}', repeat('k', 87), repeat('a', 22), 'Harness phone');
+  select count(*) into n from public.push_subscriptions where endpoint = '${EP}';
+  insert into _r values ('own_reads', n::text);
+  begin
+    insert into public.push_subscriptions (profile_id, endpoint, p256dh, auth) values ('${M}', '${EP}-direct', repeat('k', 87), repeat('a', 22));
+    outcome := 'inserted';
+  exception when others then outcome := 'refused ' || sqlstate; end;
+  insert into _r values ('direct_insert', outcome);
+  select count(*) into n from public.push_log;
+  insert into _r values ('member_reads_log', n::text);
+
+  -- Someone else: a company admin, then a system admin.
+  perform set_config('request.jwt.claims', '{"sub":"${ADMIN}","role":"authenticated"}', true);
+  select count(*) into n from public.push_subscriptions where endpoint = '${EP}';
+  insert into _r values ('admin_reads', n::text);
+  with d as (delete from public.push_subscriptions where endpoint = '${EP}' returning 1) select count(*) into n from d;
+  insert into _r values ('admin_deletes', n::text);
+  perform set_config('request.jwt.claims', '{"sub":"${SA}","role":"authenticated"}', true);
+  select count(*) into n from public.push_subscriptions where endpoint = '${EP}';
+  insert into _r values ('sa_reads', n::text);
+  with d as (delete from public.push_subscriptions where endpoint = '${EP}' returning 1) select count(*) into n from d;
+  insert into _r values ('sa_deletes', n::text);
+  select count(*) into n from public.push_log;
+  insert into _r values ('sa_reads_log', n::text);
+  select count(*) into n from public.push_reminder_runs;
+  insert into _r values ('sa_reads_runs', n::text);
+
+  -- The person, through an AI app.
+  perform set_config('request.jwt.claims', '{"sub":"${M}","role":"authenticated","client_id":"harness-0344"}', true);
+  select count(*) into n from public.push_subscriptions where endpoint = '${EP}';
+  insert into _r values ('assistant_reads', n::text);
+  begin
+    perform public.save_push_subscription('${EP}-ai', repeat('k', 87), repeat('a', 22), 'AI');
+    outcome := 'saved';
+  exception when others then outcome := 'refused ' || sqlstate; end;
+  insert into _r values ('assistant_saves', outcome);
+
+  -- The same device turned on by the company admin moves to them.
+  perform set_config('request.jwt.claims', '{"sub":"${ADMIN}","role":"authenticated"}', true);
+  perform public.save_push_subscription('${EP}', repeat('k', 87), repeat('a', 22), 'Shared laptop');
+  select count(*) into n from public.push_subscriptions where endpoint = '${EP}';
+  insert into _r values ('admin_reads_after_claim', n::text);
+  perform set_config('request.jwt.claims', '{"sub":"${M}","role":"authenticated"}', true);
+  select count(*) into n from public.push_subscriptions where endpoint = '${EP}';
+  insert into _r values ('own_reads_after_claim', n::text);
+
+  -- The person turns their own device off.
+  sub_id := public.save_push_subscription('${EP}-2', repeat('k', 87), repeat('a', 22), 'Second');
+  with d as (delete from public.push_subscriptions where endpoint = '${EP}-2' returning 1) select count(*) into n from d;
+  insert into _r values ('own_deletes', n::text);
+end $$;
+reset role;
+select jsonb_object_agg(k, v)::text as r from _r;`, "rollback;"].join("\n"));
+  } catch (err) {
+    return [{ name, granted: "not measured", withheld: "not measured", ok: false,
+      detail: `ERROR: ${unwrapDbError(err instanceof Error ? err.message : String(err)).slice(0, 160)}` }];
+  }
+  const r = JSON.parse(row?.r ?? "{}") as Record<string, string>;
+  const grantedOk = r.own_reads === "1" && r.own_deletes === "1" && r.sa_reads_log === "1" &&
+    r.admin_reads_after_claim === "1" && r.own_reads_after_claim === "0";
+  const withheldOk = r.admin_reads === "0" && r.admin_deletes === "0" && r.sa_reads === "0" && r.sa_deletes === "0" &&
+    r.direct_insert === "refused 42501" && r.member_reads_log === "0" && r.sa_reads_runs === "0" &&
+    r.assistant_reads === "0" && r.assistant_saves === "refused 42501";
+  const ok = grantedOk && withheldOk;
+  return [{
+    name,
+    granted: `the person reads their device ${r.own_reads}, deletes it ${r.own_deletes} (want 1, 1) | a shared device turned on by another moves: they read ${r.admin_reads_after_claim}, the first person ${r.own_reads_after_claim} (want 1, 0) | a system admin reads the send log ${r.sa_reads_log} (want 1)`,
+    withheld: `a company admin reads ${r.admin_reads}, deletes ${r.admin_deletes}; a system admin reads ${r.sa_reads}, deletes ${r.sa_deletes} (want 0 each) | direct insert ${r.direct_insert} (want refused 42501) | a member reads the log ${r.member_reads_log}, a system admin the daily ledger ${r.sa_reads_runs} (want 0, 0) | an AI app reads ${r.assistant_reads} (want 0), saves ${r.assistant_saves} (want refused 42501)`,
+    ok,
+    detail: ok
+      ? "a device is its person's alone, turned on only through the function, for the caller; the log is a system admin's; an AI app gets nothing"
+      : "SOMEONE ELSE CAN SEE OR REMOVE A PERSON'S DEVICE, A ROW GETS IN DIRECTLY, OR AN AI APP GETS THROUGH (is 0344 applied?)",
+  }];
+}
+
 // ---- SOAR-In workshop designs (0332) ------------------------------------
 //
 // Jason, 2026-11-29. A workshop design and its design-call transcripts are
@@ -17922,6 +18024,7 @@ async function main(): Promise<void> {
     ...(await recapVideoProbes(run, ids, pendingSql)),
     ...(await meetingScoreVideoProbes(run, ids, pendingSql)),
     ...(await howToVideoProbes(run, ids, pendingSql)),
+    ...(await pushSubscriptionProbes(run, ids, pendingSql)),
     ...(await workshopDesignProbes(run, ids, pendingSql)),
     ...(await workshopDeleteProbes(run, ids, pendingSql)),
     ...(await assistantAddProbes(run, ids, pendingSql)),

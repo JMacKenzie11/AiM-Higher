@@ -11,7 +11,7 @@ import {
   NAV_GROUPS_COOKIE,
   serializeCollapsedGroups,
 } from "./nav-group-state";
-import { signOutAction } from "@/lib/auth/actions";
+import { SignOutForm } from "@/components/pwa/SignOutForm";
 import { exitCompanyScopeAction } from "@/lib/admin/scope-actions";
 import { NotificationBell } from "@/components/nav-band/NotificationBell";
 import type { NotificationItem } from "@/lib/notifications/service";
@@ -953,7 +953,8 @@ function SidebarUserMenu({
               </button>
             </form>
           ) : null}
-          <form action={signOutAction}>
+          {/* Takes this device's reminders off the person first (components/pwa). */}
+          <SignOutForm>
             <button
               type="submit"
               className={styles.userMenuItem}
@@ -961,7 +962,7 @@ function SidebarUserMenu({
             >
               Sign out
             </button>
-          </form>
+          </SignOutForm>
         </div>
       ) : null}
     </div>

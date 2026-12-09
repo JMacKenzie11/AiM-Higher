@@ -16,7 +16,9 @@
 // second cache name appears, or the PRECACHE list grows beyond the
 // offline page and the icons.
 //
-// Push reminders (Instruction 2) will add a push handler here.
+// Push reminders (lib/push, 0344): the push and notificationclick
+// handlers at the end. They show the message the server sent and open
+// the page it names; they read and keep nothing.
 //
 // Bump VERSION when PRECACHE or the offline page changes, so the old
 // copy is dropped on the next visit.
@@ -60,5 +62,54 @@ self.addEventListener("fetch", (event) => {
     fetch(request).catch(() =>
       caches.match(OFFLINE_PAGE).then((page) => page || Response.error())
     )
+  );
+});
+
+// ---- Reminders --------------------------------------------------------
+//
+// The server sends { title, body, url, tag, badge } (lib/push/send.ts).
+// One tag for every reminder, so today's replaces yesterday's if it is
+// still on the screen. The badge is the number of open commitments due
+// today or earlier, on the app icon where the device shows one; the
+// Commitments page clears it.
+
+const ICON = "/icons/aims-192.png";
+
+self.addEventListener("push", (event) => {
+  let msg = {};
+  try {
+    msg = event.data ? event.data.json() : {};
+  } catch {
+    msg = {};
+  }
+  const title = typeof msg.title === "string" && msg.title ? msg.title : "AiMS-HQ";
+  const url = typeof msg.url === "string" && msg.url.startsWith("/") ? msg.url : "/commitments?owner=me";
+  const shown = self.registration.showNotification(title, {
+    body: typeof msg.body === "string" ? msg.body : "",
+    icon: ICON,
+    badge: ICON,
+    tag: typeof msg.tag === "string" ? msg.tag : "aims-reminder",
+    renotify: true,
+    data: { url },
+  });
+  const badge =
+    typeof msg.badge === "number" && "setAppBadge" in self.navigator
+      ? (msg.badge > 0 ? self.navigator.setAppBadge(msg.badge) : self.navigator.clearAppBadge()).catch(() => {})
+      : Promise.resolve();
+  event.waitUntil(Promise.all([shown, badge]));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const path = (event.notification.data && event.notification.data.url) || "/commitments?owner=me";
+  const target = new URL(path, self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
+      if (open) {
+        return open.focus().then((w) => (w && "navigate" in w ? w.navigate(target) : self.clients.openWindow(target)));
+      }
+      return self.clients.openWindow(target);
+    })
   );
 });
