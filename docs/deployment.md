@@ -211,8 +211,8 @@ Production events carry `environment: production`, preview events
 It is **off** for local dev, local production builds (`next build` then
 `next start`), and e2e runs. All of those talk to the dev database,
 which holds copies of client data, and every Sentry event can carry
-that data: error messages, stack traces, URLs, traces, logs and, in
-the browser, session replays. Off means nothing is sent at all.
+that data: error messages, stack traces, URLs, traces and logs. Off
+means nothing is sent at all.
 
 How each runtime decides, in `src/lib/observability/sentry-enabled.ts`:
 
@@ -223,8 +223,7 @@ How each runtime decides, in `src/lib/observability/sentry-enabled.ts`:
 
 The browser cannot see `VERCEL`, hence the hostname rule. The LAN
 ranges are there because the dev server is opened from phones on the
-same network (`192.168.x.x:3200`). Session Replay is only attached when
-Sentry is on.
+same network (`192.168.x.x:3200`).
 
 A `vercel env pull` writes `VERCEL_ENV=development` into a local file;
 that is refused explicitly, so a pulled file cannot switch Sentry on.
@@ -825,18 +824,20 @@ values, and AI prompt and response text.
 source around each frame), the page path without its query string,
 breadcrumbs of
 clicks, navigation and network calls (method, path, status code and
-body *size*, never content), sampled performance traces (10%), and
-session replays.
+body *size*, never content), and sampled performance traces (10%).
 
-**Replay** records the page with all text and inputs masked and media
-blocked (replay's defaults, written out in the config). Network
-requests appear as method, path, status and size. Headers and bodies
-are recorded only for URLs on `networkDetailAllowUrls`, which is empty,
-and `networkCaptureBodies` is off as a second lock. Query strings are
-stripped from the network and navigation entries. One residual: the
-page URL in replay's own "meta" frame (the address bar at each
-checkpoint) is written by the recorder below any hook we have, so a
-query string in the address bar can still appear there.
+**No Session Replay** (Jason, 2026-12-09: never needed). It was
+attached to every browser session, in buffer mode for replays on
+error, and its recorder (rrweb) took a page snapshot every 60 seconds,
+each time adding a blank hidden iframe to borrow untouched browser
+functions and removing it again. In Safari 26.5 that teardown crashed
+the page: Safari reloaded it with "This web app was reloaded because a
+problem occurred", usually just after a click to another page. On
+Jason's Mac, macOS's log (`log show`, the AiMS-HQ web app's
+`WebPageProxy::processDidTerminate: reason=Crash`) showed four crashes
+in eight minutes, each about 25 ms after a blank subframe was created,
+and the live page creating one every 60 seconds to the millisecond.
+Do not add `replayIntegration` back without checking Safari first.
 
 **How it is enforced.** Two layers, because either alone has a hole:
 
@@ -847,8 +848,7 @@ query string in the address bar can still appear there.
    2026-09-29. The type is `Required<…>`, so an SDK upgrade that adds
    a category fails to compile until someone decides about it.
 2. `scrubEvent` runs on the way out, as `beforeSend`,
-   `beforeSendTransaction` and an event processor (replay events skip
-   `beforeSend`). Some capture paths ignore `dataCollection`: the Node
+   `beforeSendTransaction` and an event processor. Some capture paths ignore `dataCollection`: the Node
    HTTP integration buffers incoming request bodies up to 10 KB unless
    told `maxIncomingRequestBodySize: "none"` (the server config now
    does), and outgoing-request breadcrumbs always carry `http.query`.

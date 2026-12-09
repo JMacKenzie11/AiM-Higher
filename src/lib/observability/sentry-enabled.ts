@@ -2,7 +2,7 @@
 //
 // Sentry runs on Vercel deployments only. Local dev, local production
 // builds and e2e runs talk to the dev database, which holds copies of
-// client data, so an error, trace, log or session replay from any of
+// client data, so an error, trace or log from any of
 // them would carry that data into the same Sentry project production
 // reports to. Off outside Vercel, and labelled by environment inside
 // it, so dev can never mix with production.
