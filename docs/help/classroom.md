@@ -22,18 +22,6 @@ A shared library of lessons and trainings from AiMS, grouped into phases. Open a
 
 ## Common questions
 
-**Is the library just for my company?** No. Every company with Classroom turned on sees the same lessons.
+**Is the library just for my company?** No. Every company sees the same lessons.
 
 **A video won't play.** Videos come from YouTube or Vimeo, and some workplace networks block one of them. If the thumbnail shows but the video won't start, that's usually why.
-
-::: role team_member
-**Why can't I see Classroom in the menu?** Classroom has to be turned on for your company. Ask your company admin.
-:::
-
-::: role company_admin,aims_guide
-**Why can't I see Classroom in the menu?** Classroom has to be turned on for your company. Ask a system admin to turn it on.
-:::
-
-::: role system_admin,portfolio_admin
-**Why can't I see Classroom in the menu?** Classroom has to be turned on for the company. Open the company from *Companies*, tick *Classroom* on the *Features* card and click *Save features*.
-:::

@@ -58,6 +58,9 @@ const mocks = vi.hoisted(() => {
     if (table === "company_features") {
       return {
         insert: featuresInsert,
+        // createCompany upserts (0346's trigger may already have added
+        // Classroom and External Measures); the settings action inserts. One mock records both.
+        upsert: featuresInsert,
         select: () => ({ eq: () => featuresSelectEq() }),
         delete: () => ({
           eq: () => ({ in: featuresDeleteIn }),
@@ -176,10 +179,16 @@ vi.mock("@/lib/quarters/calendar", () => ({
 
 // VALID_COMPANY_FEATURES is a Set — mock with a fixed set the tests can rely on.
 // COMPANY_FEATURES is empty, so createCompany() adds no always-on
-// defaults here and these tests see exactly what the form sent.
+// defaults here and these tests see exactly what the form sent. The
+// always-on rule has its own test below, with its own catalogue.
+const catalogue = vi.hoisted(() => ({
+  features: [] as Array<{ value: string; label: string; hint: string; defaultOnCreate?: boolean; hidden?: boolean }>,
+}));
 vi.mock("@/lib/companies/features", () => ({
   VALID_COMPANY_FEATURES: new Set(["strengths", "classroom", "commitments"]),
-  COMPANY_FEATURES: [],
+  get COMPANY_FEATURES() {
+    return catalogue.features;
+  },
 }));
 
 // ---- Helpers --------------------------------------------------
@@ -292,6 +301,13 @@ describe("createCompanyAction", () => {
       feature: string;
     }>;
     expect(rows.map((r) => r.feature).sort()).toEqual(["classroom", "strengths"]);
+    // 0346's trigger adds Classroom and External Measures when the company
+    // row lands, so a
+    // plain insert here would fail on the primary key.
+    expect(mocks.featuresInsert.mock.calls[0][1]).toEqual({
+      onConflict: "company_id,feature",
+      ignoreDuplicates: true,
+    });
   });
 
   it("seeds the chart roots and opening quarter through seed_company_roots", async () => {
@@ -464,6 +480,21 @@ describe("setCompanyFeaturesAction", () => {
     const res = await setCompanyFeaturesAction("co_1", ["strengths"]);
     expect(res).toEqual({ ok: true });
     expect(mocks.featuresDeleteIn).toHaveBeenCalledWith("feature", ["classroom"]);
+  });
+
+  it("never removes an always-on feature (Classroom, 2026-12-09), whatever the form sent", async () => {
+    catalogue.features = [{ value: "classroom", label: "Classroom", hint: "", defaultOnCreate: true, hidden: true }];
+    try {
+      mocks.featuresSelectEq.mockResolvedValueOnce({
+        data: [{ feature: "strengths" }, { feature: "classroom" }, { feature: "commitments" }],
+      });
+      const { setCompanyFeaturesAction } = await import("./actions");
+      const res = await setCompanyFeaturesAction("co_1", ["strengths"]);
+      expect(res).toEqual({ ok: true });
+      expect(mocks.featuresDeleteIn).toHaveBeenCalledWith("feature", ["commitments"]);
+    } finally {
+      catalogue.features = [];
+    }
   });
 
   it("cannot switch e2e_testing on from the form", async () => {

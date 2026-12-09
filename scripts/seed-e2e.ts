@@ -72,6 +72,7 @@ const FEATURES = [
   "performance_tracking",
   "meeting_facilitation_review",
   "automated_commitment_tracking",
+  "external_measures",
   "classroom",
   "role_descriptions",
 ] as const;

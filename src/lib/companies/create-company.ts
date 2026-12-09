@@ -38,9 +38,10 @@ export function defaultFeatures(): string[] {
   return COMPANY_FEATURES.filter((f) => f.defaultOnCreate).map((f) => f.value);
 }
 
-// Defaults nobody can untick: hidden from the create form, so its
-// checkboxes never send them, and still every company's (Execution
-// Platform). Added to whatever set a caller supplies.
+// Defaults nobody can untick: hidden from the create and settings
+// forms, so their checkboxes never send them, and still every
+// company's (Execution Platform, Classroom). Added to whatever set a
+// caller supplies, and never removed by setCompanyFeaturesAction.
 export function alwaysOnFeatures(): string[] {
   return COMPANY_FEATURES.filter((f) => f.defaultOnCreate && f.hidden).map(
     (f) => f.value
@@ -109,9 +110,18 @@ export async function createCompany(
   const company = data;
 
   // ---- Features -----------------------------------------------
+  //
+  // An upsert that ignores duplicates, not a plain insert: 0346's
+  // trigger has already given the new company Classroom and External
+  // Measures by the time this runs, and a plain insert of either would
+  // fail on the primary key. ON CONFLICT DO NOTHING needs only the
+  // insert policy.
   const { error: featuresError } = await db
     .from("company_features")
-    .insert(features.map((feature) => ({ company_id: company.id, feature })));
+    .upsert(
+      features.map((feature) => ({ company_id: company.id, feature })),
+      { onConflict: "company_id,feature", ignoreDuplicates: true }
+    );
   if (featuresError) {
     return {
       ok: false,

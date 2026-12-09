@@ -350,7 +350,7 @@ at the next refresh.
 #        filled in for the last four Fridays
 #      - a second tab with one numeric value cell, dashboard style
 # 2. Share it as Viewer with the account connected to "E2E Fixture Co".
-# 3. Turn on the external_measures flag for that company.
+# 3. Nothing to switch on: every company has external_measures (0346).
 # 4. Add to .env.local:
 #      E2E_SHEET_ID=...
 #      E2E_SHEET_TAB=Dashboard Data

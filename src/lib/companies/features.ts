@@ -76,6 +76,14 @@ export const COMPANY_FEATURES: ReadonlyArray<CompanyFeature> = [
     // 3 adds HubSpot, and a flag hint that has to be rewritten every
     // time a connector lands was describing the wrong thing.
     hint: "Take a measure's weekly value from an external data source instead of typing it.",
+    // Always on, 2026-12-09 (Jason), once it was established that a
+    // company with it on and nothing connected still types every
+    // number by hand: the flag only OFFERS connecting a measure (the
+    // Source fields, HubSpot on External connections, Pull now on a
+    // connected row) and takes nothing away. Same treatment as
+    // Classroom below.
+    defaultOnCreate: true,
+    hidden: true,
   },
   {
     value: "meeting_facilitation_review",
@@ -92,6 +100,13 @@ export const COMPANY_FEATURES: ReadonlyArray<CompanyFeature> = [
     value: "classroom",
     label: "Classroom",
     hint: "Adds a shared training library — lessons, videos, and downloadable resources authored centrally by AiMS. Aimee can also recommend a training in conversation.",
+    // Always on, 2026-12-09 (Jason: "every company will always have
+    // the classroom enabled"). Hidden from the settings and create
+    // forms like Execution Platform; createCompany() adds it whatever
+    // the form sent, setCompanyFeaturesAction never removes it, and
+    // 0346's trigger gives it to any company created by any path.
+    defaultOnCreate: true,
+    hidden: true,
   },
   {
     // Hidden 2026-09-22. The Role Description Creator replaced the

@@ -14298,6 +14298,76 @@ select current_setting('harness.seen')::int as n,
   }];
 }
 
+// ---- Classroom and External Measures always on (0346) -------------
+//
+// Every company holds both rows: the backfill gave them to the ones
+// that existed, and a trigger on companies gives them to each new
+// one, whatever inserts it. As a system admin, in one rolled-back
+// transaction:
+//   granted   a company it creates has both rows, and the trigger
+//             added no other feature; no company lacks either
+//   withheld  a team member still cannot create a company, so the
+//             trigger hands nobody a new way to write feature rows
+// Red before 0346: the new company has neither row.
+async function alwaysOnFeatureProbes(run: Runner, ids: Identities, pending: string): Promise<GrantProbe[]> {
+  const name = "company features · classroom and external measures always on";
+  const CO = randomUUID(), MEMBER_CO = randomUUID();
+  let created: Record<string, number> | undefined;
+  let createErr = "";
+  try {
+    [created] = await run<Record<string, number>>(
+      asCaller(ids.systemAdmin, pending, `
+insert into public.companies (id, name, timezone) values ('${CO}', 'Harness 0346 Co', 'UTC');
+reset role;
+select
+  (select count(*)::int from public.company_features
+    where company_id = '${CO}' and feature in ('classroom', 'external_measures')) as always_on,
+  (select count(*)::int from public.company_features
+    where company_id = '${CO}' and feature not in ('classroom', 'external_measures')) as others,
+  (select count(*)::int from public.companies c
+   cross join (values ('classroom'), ('external_measures')) as w(feature)
+    where not exists (select 1 from public.company_features f
+                       where f.company_id = c.id and f.feature = w.feature)) as missing;`)
+    );
+  } catch (err) {
+    createErr = unwrapDbError(err instanceof Error ? err.message : String(err)).replace(/\s+/g, " ").slice(0, 80);
+  }
+
+  let member: string;
+  try {
+    const rows = await run<Record<string, unknown>>(
+      asCaller(ids.member, pending,
+        `insert into public.companies (id, name, timezone) values ('${MEMBER_CO}', 'Harness 0346 member', 'UTC') returning id;`)
+    );
+    member = describeOutcome(rows);
+  } catch (err) {
+    member = describeOutcome(null, err);
+  }
+
+  const ok =
+    created?.always_on === 2 && created?.others === 0 && created?.missing === 0 &&
+    !member.includes("row(s) written");
+  return [{
+    name,
+    granted: created
+      ? `new company's classroom + external_measures rows: ${created.always_on} (want 2) | other features added: ${created.others} (want 0) | missing company rows: ${created.missing} (want 0)`
+      : `create: ERROR ${createErr}`,
+    withheld: `team member creates a company: ${member}`,
+    ok,
+    detail: ok
+      ? "every company has both, a new one gets them on insert, and no role gained a write"
+      : !created
+        ? "NOT PROVEN: the system admin could not create the company"
+        : created.always_on !== 2
+          ? "A NEW COMPANY LACKS CLASSROOM OR EXTERNAL MEASURES: is 0346 applied?"
+          : created.missing !== 0
+            ? "SOME COMPANY LACKS ONE: the backfill did not cover it"
+            : created.others !== 0
+              ? "the trigger added more than the two"
+              : "A TEAM MEMBER CAN CREATE A COMPANY",
+  }];
+}
+
 // ---- Notes follow the row (0287) ---------------------------------
 //
 // Notes are a column on issues and commitments, so they carry each
@@ -17211,12 +17281,12 @@ async function portfolioProbes(
       (select feature from public.company_features
         where company_id = (select company_id from ranked offset 0 limit 1)
         limit 1) as feature_a,
-      (select f.feature from (values ('classroom'),('strengths'),('role_descriptions')) f(feature)
-        where not exists (
-          select 1 from public.company_features cf
-           where cf.company_id = (select company_id from ranked offset 0 limit 1)
-             and cf.feature = f.feature)
-        limit 1) as spare_feature;`);
+      -- A name no company holds, not one picked from the catalogue.
+      -- The catalogue's candidates ran out: the fixture company has
+      -- every optional one on the dev clone, and since 0346 Classroom
+      -- is on everywhere. company_features.feature has no CHECK, and
+      -- the insert is rolled back.
+      'harness_spare_feature'::text as spare_feature;`);
 
   const missing = Object.entries(fx ?? {})
     .filter(([, v]) => v === null || v === undefined)
@@ -17987,6 +18057,7 @@ async function main(): Promise<void> {
   const rewording = await needsRewordingProbes(run, ids, pendingSql);
   const companyStays = await companyStaysProbes(run, ids, pendingSql);
   const guideFeatures = await guideFeatureReadProbes(run, ids, pendingSql);
+  const classroomOn = await alwaysOnFeatureProbes(run, ids, pendingSql);
   const notes = await notesFollowTheRowProbes(run, ids, pendingSql);
   const headlines = await meetingHeadlinesProbes(run, ids, pendingSql);
   const headlinesSource = await meetingHeadlinesSourceProbes(run, ids, pendingSql);
@@ -18037,7 +18108,7 @@ async function main(): Promise<void> {
     ...(await aimeePageContextProbes(run, ids)),
     ...(await meetingSummaryProbes(run, ids)),
   ];
-  console.log(grantSummaryLines([...probes, ...portfolio, ...openers, ...fromAimee, ...vaultProbes, ...plaintextProbes, ...coachProbes, ...contractProbes, ...hubspotProbes, ...timeouts, ...authorStamps, ...rewording, ...companyStays, ...guideFeatures, ...notes, ...headlines, ...headlinesSource, ...checkins, ...guideOwn, ...sysadminOwn, ...portfolioOwn, ...forColleague, ...diagnostics, ...diagnosticClient, ...diagnosticBots, ...diagnosticProposals, ...portalPreview, ...automationAccounts, ...attendance, ...valueChanges, ...conversations, ...companyContent, ...strengthsAnswers, ...strengthsPersonOnly, ...leadOnly, ...assistant, ...contactChange, ...panelEvents, ...coachingCalls]).join("\n"));
+  console.log(grantSummaryLines([...probes, ...portfolio, ...openers, ...fromAimee, ...vaultProbes, ...plaintextProbes, ...coachProbes, ...contractProbes, ...hubspotProbes, ...timeouts, ...authorStamps, ...rewording, ...companyStays, ...guideFeatures, ...classroomOn, ...notes, ...headlines, ...headlinesSource, ...checkins, ...guideOwn, ...sysadminOwn, ...portfolioOwn, ...forColleague, ...diagnostics, ...diagnosticClient, ...diagnosticBots, ...diagnosticProposals, ...portalPreview, ...automationAccounts, ...attendance, ...valueChanges, ...conversations, ...companyContent, ...strengthsAnswers, ...strengthsPersonOnly, ...leadOnly, ...assistant, ...contactChange, ...panelEvents, ...coachingCalls]).join("\n"));
 
   let batchOk = true;
   if (batch && lag.behind.length > 0) {
@@ -18138,6 +18209,7 @@ async function main(): Promise<void> {
     rewording.some((p) => !p.ok) ||
     companyStays.some((p) => !p.ok) ||
     guideFeatures.some((p) => !p.ok) ||
+    classroomOn.some((p) => !p.ok) ||
     notes.some((p) => !p.ok) ||
     conversations.some((p) => !p.ok) ||
     companyContent.some((p) => !p.ok) ||
