@@ -1,5 +1,2 @@
-import { SkeletonPage } from "@/components/skeleton/Skeleton";
-
-export default function QuartersLoading() {
-  return <SkeletonPage cards={2} />;
-}
+// See components/loading/AppLoading.tsx.
+export { AppLoading as default } from "@/components/loading/AppLoading";

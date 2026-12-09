@@ -1,5 +1,2 @@
-import { SkeletonPage } from "@/components/skeleton/Skeleton";
-
-export default function PlanLoading() {
-  return <SkeletonPage cards={3} />;
-}
+// See components/loading/AppLoading.tsx.
+export { AppLoading as default } from "@/components/loading/AppLoading";

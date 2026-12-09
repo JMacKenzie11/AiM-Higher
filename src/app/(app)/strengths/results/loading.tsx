@@ -1,5 +1,2 @@
-import { SkeletonLayeredPage } from "@/components/skeleton/Skeleton";
-
-export default function Loading() {
-  return <SkeletonLayeredPage cards={3} />;
-}
+// See components/loading/AppLoading.tsx.
+export { AppLoading as default } from "@/components/loading/AppLoading";

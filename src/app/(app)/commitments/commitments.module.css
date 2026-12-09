@@ -2,30 +2,6 @@
    filter pills, pinned "Needs attention" group, this week (expanded
    with inline add row), then collapsed prior-week summaries. */
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.h1 {
-  font: var(--text-h1);
-  color: var(--text-heading);
-  margin: 0;
-}
-
-.subtitle {
-  color: var(--text-muted);
-  font: var(--text-subtitle);
-  margin: 0;
-}
-
 .statBar {
   display: flex;
   gap: var(--space-3);
