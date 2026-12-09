@@ -528,6 +528,27 @@ seed writes into tables the migrations create, so seeding an instance
 that is behind would fail on a table that does not exist yet. An
 instance whose migrations were blocked or failed is not seeded at all.
 
+## Content that reaches every instance on its own
+
+`npm run sync:content` mirrors declared datasets (`src/lib/sync/datasets.ts`)
+from the primary to every active instance, when somebody runs it. One
+dataset also runs on a schedule:
+
+- **`how-to`, the how-to video catalog**, by the `how-to-catalog` cron
+  every 15 minutes (`src/lib/how-to/mirror.ts`). Grokbot saves videos on
+  the primary only, so this is how every instance gets them. **A new
+  instance needs no step**: the first run after it goes active fills it.
+  Check it in the Vercel log, `[how-to-catalog] <instance>: +N ~N -N`.
+
+The Classroom is still by hand (`npm run sync:content -- --dataset
+classroom`).
+
+Both ways refuse a content table that reads back empty on the primary
+(the video catalog, the Classroom's lessons: `neverEmpty` in
+`datasets.ts`), since a full mirror of nothing would empty it on every
+instance. Emptying one everywhere on purpose is a migration. Tables
+that may be empty, such as attachments, sync as before.
+
 ## The installed app's files
 
 The app icons, the offline page and `src/lib/pwa/colours.generated.ts`

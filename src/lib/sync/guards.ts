@@ -1,7 +1,7 @@
-import type { Row } from "./diff.ts";
-import type { SyncDataset, SyncTable } from "./datasets.ts";
+import type { Row } from "./diff";
+import type { SyncDataset, SyncTable } from "./datasets";
 
-// The two things a content sync must refuse to do.
+// The three things a content sync must refuse to do.
 //
 // Both are checked against the SOURCE before anything is written, and
 // both throw rather than warn. A sync that reports a problem and
@@ -108,5 +108,24 @@ export function assertNoStorageReferences(hits: readonly StorageHit[]): void {
       `rows is a design decision, not a bug fix. Until it is made, either ` +
       `remove the storage reference from the source content or exclude the ` +
       `column from the dataset.`
+  );
+}
+
+// ---- 3. Never mirror an empty source ----------------------------
+//
+// The sync is a full mirror: what the source lacks, a target loses. A
+// table marked neverEmpty (datasets.ts) holds the dataset's content
+// itself, so reading it back empty is far more likely a fault (the
+// wrong database, a table not yet migrated, a query that returned
+// nothing) than content somebody meant to delete everywhere, and
+// mirroring it would empty it on every instance. Refused outright.
+// Tables that may legitimately be empty, such as attachments, are not
+// marked and sync as before.
+export function assertSourceNotEmpty(spec: SyncTable, sourceRows: readonly Row[]): void {
+  if (!spec.neverEmpty || sourceRows.length > 0) return;
+  throw new SyncRefused(
+    `${spec.table} is empty on the primary. Mirroring it would delete ` +
+      `every row of it on every target, so the sync refuses; if the table ` +
+      `really should be empty everywhere, do that with a migration.`
   );
 }

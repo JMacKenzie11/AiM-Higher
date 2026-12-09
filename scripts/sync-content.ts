@@ -38,20 +38,21 @@ import {
   datasetByName,
   type SyncDataset,
   type SyncTable,
-} from "./lib/sync/datasets.ts";
+} from "@/lib/sync/datasets";
 import {
   diffTable,
   planWrites,
   summarizeTable,
   type Row,
   type TableDiff,
-} from "./lib/sync/diff.ts";
+} from "@/lib/sync/diff";
 import {
   assertNotCompanyScoped,
   assertNoStorageReferences,
+  assertSourceNotEmpty,
   findStorageReferences,
   SyncRefused,
-} from "./lib/sync/guards.ts";
+} from "@/lib/sync/guards";
 
 try {
   process.loadEnvFile(".env.provisioning");
@@ -221,6 +222,7 @@ async function syncInstance(opts: {
     for (const spec of dataset.tables) {
       const rows = await fetchAll(primary, spec.table);
       sourceByTable.set(spec.table, rows);
+      assertSourceNotEmpty(spec, rows);
       assertNoStorageReferences(findStorageReferences(spec, rows));
     }
 

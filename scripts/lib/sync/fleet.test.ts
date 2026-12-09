@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 
 import { syncFleet, summaryLines, type Target } from "../../sync-content.ts";
-import type { SyncDataset } from "./datasets.ts";
-import type { Row } from "./diff.ts";
+import type { SyncDataset } from "@/lib/sync/datasets";
+import type { Row } from "@/lib/sync/diff";
 
 // Isolation and dry-run, tested against fake clients.
 //
