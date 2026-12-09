@@ -1,4 +1,3 @@
-import type { Brand } from "@/lib/brand/instance-brand";
 import { APP_COLOURS } from "./colours.generated";
 
 // THE INSTALLED APP (Jason, 2026-12-08): AiMS-HQ on a phone's home
@@ -7,8 +6,7 @@ import { APP_COLOURS } from "./colours.generated";
 // One deployment serves every instance, so the manifest is built per
 // request (src/app/manifest.webmanifest/route.ts): its addresses are the
 // requesting host's, so an app installed from promiseone opens
-// promiseone, and the SOAR demo brand (instance_settings.brand) gets
-// its own name, icon and colours.
+// promiseone.
 //
 // start_url carries ?source=app so that someone signed out, opening the
 // app, goes to sign-in rather than the public landing page (middleware).
@@ -17,19 +15,16 @@ import { APP_COLOURS } from "./colours.generated";
 
 export type AppIdentity = { name: string; shortName: string; iconBase: string; navy: string; sand: string };
 
-export function appIdentity(brand: Brand): AppIdentity {
-  const colours = APP_COLOURS[brand];
-  return brand === "soar"
-    ? { name: "SOAR", shortName: "SOAR", iconBase: "/icons/soar", ...colours }
-    : { name: "AiMS-HQ", shortName: "AiMS-HQ", iconBase: "/icons/aims", ...colours };
+export function appIdentity(): AppIdentity {
+  return { name: "AiMS-HQ", shortName: "AiMS-HQ", iconBase: "/icons/aims", ...APP_COLOURS.aims };
 }
 
 export const APP_MANIFEST_PATH = "/manifest.webmanifest";
 export const APP_START_PARAM = "source";
 export const APP_START_VALUE = "app";
 
-export function buildManifest(origin: string, brand: Brand) {
-  const app = appIdentity(brand);
+export function buildManifest(origin: string) {
+  const app = appIdentity();
   return {
     id: `${origin}/`,
     name: app.name,

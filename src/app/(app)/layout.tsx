@@ -1,6 +1,4 @@
-import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import { appIdentity } from "@/lib/pwa/manifest";
 import { redirect } from "next/navigation";
 import {
   NAV_GROUPS_COOKIE,
@@ -28,29 +26,8 @@ import type { ModuleFeature } from "@/lib/subscriptions/service";
 import styles from "./layout.module.css";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { NavInfoProvider } from "@/components/sidebar/NavInfo";
-import { getInstanceBrand } from "@/lib/brand/instance-brand";
-import { BrandAttribute } from "@/components/brand/SoarMark";
-import { SoarRename } from "@/components/brand/SoarRename";
 import { RegisterServiceWorker } from "@/components/pwa/RegisterServiceWorker";
 import { ClearAppBadge } from "@/components/pwa/ClearAppBadge";
-
-// The SOAR demo brand's installed-app name, iPhone icon and colour
-// (lib/pwa/manifest.ts). The root layout carries the AiMS values; these
-// replace them only where the brand is SOAR.
-export async function generateMetadata(): Promise<Metadata> {
-  const brand = await getInstanceBrand();
-  if (brand !== "soar") return {};
-  const app = appIdentity(brand);
-  return {
-    icons: { apple: `${app.iconBase}-apple-180.png` },
-    appleWebApp: { capable: true, title: app.name, statusBarStyle: "black-translucent" },
-  };
-}
-
-export async function generateViewport(): Promise<Viewport> {
-  const brand = await getInstanceBrand();
-  return brand === "soar" ? { themeColor: appIdentity(brand).navy } : {};
-}
 
 // Layout for authenticated routes. Guards on session + profile and
 // renders the gradient nav band. When a system_admin or aims_guide
@@ -178,12 +155,8 @@ export default async function AppLayout({
   // Home starts closed; opened, it stays open for the browser session.
   const initialHomeOpen = homeOpenFrom(cookieStore.get(HOME_OPEN_COOKIE)?.value);
 
-  const brand = await getInstanceBrand();
-
   return (
     <InstanceProvider config={toPublicInstanceConfig(await getCurrentInstanceConfig())}>
-      <BrandAttribute brand={brand} />
-      {brand === "soar" ? <SoarRename /> : null}
       <RegisterServiceWorker />
       <ClearAppBadge />
         <div
@@ -196,7 +169,6 @@ export default async function AppLayout({
             Skip to content
           </a>
           <Sidebar
-            brand={brand}
             userName={session.profile.full_name}
             userAvatarUrl={session.profile.avatar_url}
             userRole={session.profile.role}

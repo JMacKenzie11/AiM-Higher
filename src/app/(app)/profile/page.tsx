@@ -13,7 +13,6 @@ import { currentHelpViewer, helpFeaturesFor } from "@/lib/help/loader";
 import { InstallCard } from "@/components/pwa/InstallCard";
 import { RemindersCard } from "@/components/pwa/RemindersCard";
 import { vapidConfig } from "@/lib/push/send";
-import { getInstanceBrand } from "@/lib/brand/instance-brand";
 import { appIdentity } from "@/lib/pwa/manifest";
 
 export const metadata = { title: "My profile" };
@@ -26,8 +25,8 @@ export default async function ProfilePage() {
   const session = await requireProfile();
   const strengths = await getUserStrengths(session.profile.id);
 
-  const [assistants, viewer, brand] = await Promise.all([listMyAssistantsAction(), currentHelpViewer(), getInstanceBrand()]);
-  const app = appIdentity(brand);
+  const [assistants, viewer] = await Promise.all([listMyAssistantsAction(), currentHelpViewer()]);
+  const app = appIdentity();
   // Shown where this person's role can use AI apps here, on or off for
   // their company: switched off, How to connect says so and who to ask.
   const helpFeatures = helpFeaturesFor(session.profile.role, viewer);

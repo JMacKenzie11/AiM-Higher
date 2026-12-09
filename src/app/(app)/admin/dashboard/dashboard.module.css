@@ -760,26 +760,3 @@
   }
 }
 
-/* SOAR demo branding switch (0339). */
-.brandSwitchRow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.brandSwitchLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  font: var(--text-subtitle);
-  color: var(--text-heading);
-  cursor: pointer;
-}
-.brandSwitchLabel input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--primary);
-}
-.brandSwitchHelp {
-  font: var(--text-body-sm);
-  color: var(--text-muted);
-}
