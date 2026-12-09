@@ -49,16 +49,3 @@ export function runningInstalled(): boolean {
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   );
 }
-
-// Where the install comes from. iPadOS reports itself as a Mac, so a
-// "Mac" with a touch screen is an iPad.
-export type InstallRoute = "prompt" | "ios" | "mac-safari" | "none";
-
-export function installRoute(ua: string, platform: string, touchPoints: number, hasPrompt: boolean): InstallRoute {
-  if (hasPrompt) return "prompt";
-  const ios = /iPhone|iPad|iPod/.test(ua) || (platform === "MacIntel" && touchPoints > 1);
-  if (ios) return "ios";
-  const macSafari = /Macintosh/.test(ua) && /Version\/\d+.*Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
-  if (macSafari) return "mac-safari";
-  return "none";
-}
