@@ -36,7 +36,7 @@ describe("launchScreenHtml", () => {
     const head = html.slice(0, html.indexOf("</head>"));
     expect(head).not.toContain("location.replace");
     expect(html).toMatch(/requestAnimationFrame\(function\(\)\{requestAnimationFrame\(function\(\)\{location\.replace/);
-    expect(html.indexOf("location.replace")).toBeGreaterThan(html.indexOf("<p>AiMS-HQ</p>"));
+    expect(html.indexOf("location.replace")).toBeGreaterThan(html.indexOf("</svg>"));
     expect(html).toContain(`url=/?source=app&amp;launched=1`);
   });
 
@@ -48,6 +48,11 @@ describe("launchScreenHtml", () => {
 
   it("matches the manifest's background, so there is no flash between them", () => {
     expect(html).toContain("background:#1F3352");
+  });
+
+  it("shows no text, only the animated logo (Jason, 2026-12-09)", () => {
+    const body = html.slice(html.indexOf("<body>"), html.indexOf("<script>", html.indexOf("<body>")));
+    expect(body.replace(/<[^>]+>/g, "").trim()).toBe("");
   });
 
   it("keeps still for anyone who asks for reduced motion", () => {

@@ -10,14 +10,18 @@
 .frame {
   min-height: 100dvh;
   background: var(--bg);
-  /* The rail moves right by the safe area in landscape (Sidebar.module.css). */
-  padding-left: calc(260px + var(--safe-left));
+  /* The rail moves right by the safe area in landscape (Sidebar.module.css).
+     --rail-offset is where the page area starts, published so the
+     loading screen (components/loading) can centre itself in the page
+     area rather than the window. */
+  --rail-offset: calc(260px + var(--safe-left));
+  padding-left: var(--rail-offset);
   padding-right: var(--safe-right);
   transition: padding-left var(--duration-normal) var(--ease-out);
 }
 
 .frame[data-nav-collapsed="true"] {
-  padding-left: calc(68px + var(--safe-left));
+  --rail-offset: calc(68px + var(--safe-left));
 }
 
 /* Skip link: off screen until focused, then pinned top-left above the
@@ -75,7 +79,7 @@
     /* On mobile the rail is off-canvas and the top strip owns the
        chrome. No left padding — the mobile bar provides its own
        top spacing via its own padding. */
-    padding-left: 0;
+    --rail-offset: 0px;
   }
   .main {
     --page-gutter: var(--space-4);

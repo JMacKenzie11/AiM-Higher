@@ -13,7 +13,8 @@ import { APP_START_PARAM, APP_START_VALUE } from "./manifest";
 //
 // Now middleware answers that first request itself, before any of that
 // work, with this one small page: the logo on the same navy, its bars
-// rising and falling. Once it has painted (two animation frames, at the
+// rising as a growing chart with a bounce, as in the app's loading
+// screen (components/loading/AppLoading), and no text. Once it has painted (two animation frames, at the
 // end of the body: a redirect in the head started the next navigation
 // before the body existed, and a browser may then never paint it) the
 // page replaces itself with the same address plus a marker, and the
@@ -42,8 +43,9 @@ export const LAUNCH_NEXT = `/?${APP_START_PARAM}=${APP_START_VALUE}&${LAUNCH_DON
 
 export function launchScreenHtml(): string {
   const { navy } = APP_COLOURS.aims;
-  // The three bars of src/app/icon.svg, each pulsing in turn. Reduced
-  // motion keeps them still.
+  // The three bars of src/app/icon.svg, rising in turn. The keyframes
+  // match components/loading/AppLoading.module.css. Reduced motion keeps
+  // them still.
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -53,15 +55,15 @@ export function launchScreenHtml(): string {
 <title>AiMS-HQ</title>
 <style>
 html,body{margin:0;height:100%;background:${navy}}
-body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:600 15px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.08em;color:#F7F7F2}
-svg{width:96px;height:96px}
-rect{transform-box:fill-box;transform-origin:50% 100%;animation:rise 1.4s cubic-bezier(.45,0,.25,1) infinite}
-rect:nth-child(2){animation-delay:.2s}
-rect:nth-child(3){animation-delay:.4s}
-@keyframes rise{0%,100%{transform:scaleY(.45)}45%,65%{transform:scaleY(1)}}
-p{margin:0;opacity:0;animation:fade .6s ease-out .25s forwards}
-@keyframes fade{to{opacity:.85}}
-@media (prefers-reduced-motion:reduce){rect{animation:none}p{animation:none;opacity:.85}}
+body{display:flex;align-items:center;justify-content:center}
+svg{width:96px;height:96px;overflow:visible}
+rect{transform-box:fill-box;transform-origin:50% 100%;animation:b1 2.2s infinite}
+rect:nth-child(2){animation-name:b2}
+rect:nth-child(3){animation-name:b3}
+@keyframes b1{0%{transform:scaleY(.08);animation-timing-function:cubic-bezier(.3,0,.3,1)}14%{transform:scaleY(1.12)}20%{transform:scaleY(.95)}25%,80%{transform:scaleY(1)}92%,100%{transform:scaleY(.08)}}
+@keyframes b2{0%,11%{transform:scaleY(.08);animation-timing-function:cubic-bezier(.3,0,.3,1)}25%{transform:scaleY(1.12)}31%{transform:scaleY(.95)}36%,80%{transform:scaleY(1)}92%,100%{transform:scaleY(.08)}}
+@keyframes b3{0%,22%{transform:scaleY(.08);animation-timing-function:cubic-bezier(.3,0,.3,1)}36%{transform:scaleY(1.12)}42%{transform:scaleY(.95)}47%,80%{transform:scaleY(1)}92%,100%{transform:scaleY(.08)}}
+@media (prefers-reduced-motion:reduce){rect{animation:none}}
 </style>
 <noscript><meta http-equiv="refresh" content="0;url=${LAUNCH_NEXT.replace(/&/g, "&amp;")}"></noscript>
 </head>
@@ -71,7 +73,6 @@ p{margin:0;opacity:0;animation:fade .6s ease-out .25s forwards}
 <rect x="27" y="19" width="11" height="37" rx="5.5" fill="#3551A4"/>
 <rect x="44" y="6" width="11" height="50" rx="5.5" fill="#D6E264"/>
 </svg>
-<p>AiMS-HQ</p>
 <script>requestAnimationFrame(function(){requestAnimationFrame(function(){location.replace(${JSON.stringify(LAUNCH_NEXT)});});});</script>
 </body>
 </html>`;
