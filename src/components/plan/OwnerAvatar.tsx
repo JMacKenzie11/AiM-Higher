@@ -21,12 +21,13 @@ export function avatarFill(name: string): number {
   return h % FILLS.length;
 }
 
-export function OwnerAvatar({ name, size = "sm" }: { name: string | null | undefined; size?: "sm" | "xs" }) {
+// "lg" is the meeting's cards: a functional area's lead, who is here.
+export function OwnerAvatar({ name, size = "sm" }: { name: string | null | undefined; size?: "sm" | "xs" | "lg" }) {
   if (!name) return null;
   return (
     <span
       aria-hidden
-      className={`${styles.avatar} ${size === "xs" ? styles.avatarXs : ""} ${FILLS[avatarFill(name)]}`}
+      className={`${styles.avatar} ${size === "xs" ? styles.avatarXs : size === "lg" ? styles.avatarLg : ""} ${FILLS[avatarFill(name)]}`}
     >
       {initials(name)}
     </span>

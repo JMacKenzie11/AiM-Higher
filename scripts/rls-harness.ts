@@ -14545,6 +14545,89 @@ select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
   }];
 }
 
+// ---- Other headlines: one company's own, once a week (0347) ------
+//
+// A headline with no function is the company's Other headline for the
+// week (meeting_headlines.function_id null). As a team member:
+//   granted   the member writes and rewrites its own company's Other
+//             headline
+//   withheld  a second Other headline for the same week is refused
+//             (23505, meeting_headlines_other_once), one for another
+//             company is refused by the policies (42501), and its
+//             rewrite of the other company's reaches no row
+// Red before 0347: function_id is not null, so the member's insert
+// fails (23502).
+async function otherHeadlinesProbes(run: Runner, ids: Identities, pending: string): Promise<GrantProbe[]> {
+  const name = "headlines · other, one company's own, once a week";
+  const M = ids.member, CO = ids.memberCompany, OTHER = ids.otherCompany;
+  const THEIRS = randomUUID();
+  let row: Record<string, string> | undefined;
+  try {
+    [row] = await run(["begin;", pending, `
+delete from public.meeting_headlines where function_id is null and week_ending = current_date + 700 and company_id in ('${CO}', '${OTHER}');
+create temp table _p (k text, v text) on commit drop;
+grant all on _p to authenticated;
+do $$
+begin
+  begin
+    insert into public.meeting_headlines (id, company_id, function_id, week_ending, body)
+    values ('${THEIRS}', '${OTHER}', null, current_date + 700, 'harness 0347 theirs');
+    insert into _p values ('seed', 'ok');
+  exception when others then insert into _p values ('seed', 'error ' || sqlstate); end;
+end $$;
+set local role authenticated;
+do $$
+declare n int;
+begin
+  perform set_config('request.jwt.claims', '{"sub":"${M}","role":"authenticated"}', true);
+  begin
+    insert into public.meeting_headlines (company_id, function_id, week_ending, body)
+    values ('${CO}', null, current_date + 700, 'harness 0347 mine');
+    get diagnostics n = row_count; insert into _p values ('own_insert', n::text);
+  exception when others then insert into _p values ('own_insert', 'error ' || sqlstate); end;
+  begin
+    update public.meeting_headlines set body = 'harness 0347 mine again'
+    where company_id = '${CO}' and function_id is null and week_ending = current_date + 700;
+    get diagnostics n = row_count; insert into _p values ('own_update', n::text);
+  exception when others then insert into _p values ('own_update', 'error ' || sqlstate); end;
+  begin
+    insert into public.meeting_headlines (company_id, function_id, week_ending, body)
+    values ('${CO}', null, current_date + 700, 'harness 0347 second');
+    get diagnostics n = row_count; insert into _p values ('second_insert', n::text);
+  exception when others then insert into _p values ('second_insert', 'error ' || sqlstate); end;
+  begin
+    insert into public.meeting_headlines (company_id, function_id, week_ending, body)
+    values ('${OTHER}', null, current_date + 707, 'harness 0347 trespass');
+    get diagnostics n = row_count; insert into _p values ('their_insert', n::text);
+  exception when others then insert into _p values ('their_insert', 'error ' || sqlstate); end;
+  begin
+    update public.meeting_headlines set body = 'harness 0347 rewritten' where id = '${THEIRS}';
+    get diagnostics n = row_count; insert into _p values ('their_update', n::text);
+  exception when others then insert into _p values ('their_update', 'error ' || sqlstate); end;
+end $$;
+reset role;
+select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
+  } catch (err) {
+    const msg = unwrapDbError(err instanceof Error ? err.message : String(err)).replace(/\s+/g, " ").slice(0, 120);
+    return [{ name, granted: `ERROR: ${msg}`, withheld: "not run", ok: false, detail: "the probe could not run (is 0347 applied?)" }];
+  }
+  const r = JSON.parse(row?.r ?? "{}") as Record<string, string>;
+  const ok =
+    r.own_insert === "1" && r.own_update === "1" &&
+    r.second_insert === "error 23505" && r.their_insert === "error 42501" && r.their_update === "0";
+  return [{
+    name,
+    granted: `member's own Other headline ${r.own_insert}, rewrite ${r.own_update} (want 1 each)`,
+    withheld: `a second one that week ${r.second_insert} (want error 23505), into another company ${r.their_insert} (want error 42501), rewrite of theirs ${r.their_update} (want 0)`,
+    ok,
+    detail: ok
+      ? "a member writes its company's one Other headline a week; a second, and another company's, are refused"
+      : r.own_insert !== "1"
+        ? "OTHER HEADLINES DO NOT SAVE for a member of the company (is 0347 applied?)"
+        : "an Other headline reaches another company, or a week can hold two",
+  }];
+}
+
 // ---- Check-in notes are one company's own (0299) ----------------
 //
 // meeting_checkins holds the weekly meeting's check-in notes for a
@@ -18061,6 +18144,7 @@ async function main(): Promise<void> {
   const notes = await notesFollowTheRowProbes(run, ids, pendingSql);
   const headlines = await meetingHeadlinesProbes(run, ids, pendingSql);
   const headlinesSource = await meetingHeadlinesSourceProbes(run, ids, pendingSql);
+  const otherHeadlines = await otherHeadlinesProbes(run, ids, pendingSql);
   const checkins = await meetingCheckinsProbes(run, ids, pendingSql);
   const guideOwn = await guideOwnCompanyProbes(run, ids, pendingSql);
   const sysadminOwn = await sysadminOwnCompanyProbes(run, ids, pendingSql);
@@ -18108,7 +18192,7 @@ async function main(): Promise<void> {
     ...(await aimeePageContextProbes(run, ids)),
     ...(await meetingSummaryProbes(run, ids)),
   ];
-  console.log(grantSummaryLines([...probes, ...portfolio, ...openers, ...fromAimee, ...vaultProbes, ...plaintextProbes, ...coachProbes, ...contractProbes, ...hubspotProbes, ...timeouts, ...authorStamps, ...rewording, ...companyStays, ...guideFeatures, ...classroomOn, ...notes, ...headlines, ...headlinesSource, ...checkins, ...guideOwn, ...sysadminOwn, ...portfolioOwn, ...forColleague, ...diagnostics, ...diagnosticClient, ...diagnosticBots, ...diagnosticProposals, ...portalPreview, ...automationAccounts, ...attendance, ...valueChanges, ...conversations, ...companyContent, ...strengthsAnswers, ...strengthsPersonOnly, ...leadOnly, ...assistant, ...contactChange, ...panelEvents, ...coachingCalls]).join("\n"));
+  console.log(grantSummaryLines([...probes, ...portfolio, ...openers, ...fromAimee, ...vaultProbes, ...plaintextProbes, ...coachProbes, ...contractProbes, ...hubspotProbes, ...timeouts, ...authorStamps, ...rewording, ...companyStays, ...guideFeatures, ...classroomOn, ...notes, ...headlines, ...headlinesSource, ...otherHeadlines, ...checkins, ...guideOwn, ...sysadminOwn, ...portfolioOwn, ...forColleague, ...diagnostics, ...diagnosticClient, ...diagnosticBots, ...diagnosticProposals, ...portalPreview, ...automationAccounts, ...attendance, ...valueChanges, ...conversations, ...companyContent, ...strengthsAnswers, ...strengthsPersonOnly, ...leadOnly, ...assistant, ...contactChange, ...panelEvents, ...coachingCalls]).join("\n"));
 
   let batchOk = true;
   if (batch && lag.behind.length > 0) {

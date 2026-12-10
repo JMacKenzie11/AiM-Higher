@@ -22,6 +22,8 @@ import { PlanView } from "../plan/PlanView";
 import { CommitmentsView, commitmentFiltersFrom } from "../commitments/CommitmentsView";
 import { IssuesView } from "../issues/IssuesView";
 import { CheckInNotes } from "./CheckInNotes";
+import { TallyCheck, TallyMeter, TallyProvider } from "./Tally";
+import { OwnerAvatar } from "@/components/plan/OwnerAvatar";
 import type { NotesDoc } from "@/components/tiptap/NotesEditor";
 import styles from "./meeting.module.css";
 
@@ -196,6 +198,7 @@ function StepCard({
   title,
   meta,
   action,
+  progress,
   footer,
   children,
 }: {
@@ -203,6 +206,8 @@ function StepCard({
   title: ReactNode;
   meta?: ReactNode;
   action?: ReactNode;
+  // A live meter under the title, the full width of the header.
+  progress?: ReactNode;
   footer: ReactNode;
   children: ReactNode;
 }) {
@@ -214,6 +219,7 @@ function StepCard({
         </h2>
         {meta !== undefined && meta !== null ? <span className={styles.stepMeta}>{meta}</span> : null}
         {action ? <span className={issueStyles.headerAdd}>{action}</span> : null}
+        {progress ? <div className={styles.stepProgress}>{progress}</div> : null}
       </div>
       {children}
       <div className={styles.cardFooter}>{footer}</div>
@@ -258,29 +264,49 @@ async function CheckIn({
   ]);
   const present = ((marked.data ?? []) as Array<{ profile_id: string }>).map((r) => r.profile_id);
 
+  const questions = checkInQuestions(todayIso);
+
+  // The room's look (Jason, 2026-12-10, with the Headlines cards): a
+  // live count of who is here in the header, a tile per person, the
+  // questions as numbered cards, the notes on a sheet of their own.
   return (
-    <StepCard id="meeting-checkin" title="Check-in" footer={footer}>
-      <h3 className={`${styles.subhead} ${styles.subheadFirst}`}>Who&rsquo;s here</h3>
-      <div className={styles.cardBody}>
-        <Attendance
-          people={roster.map((p) => ({ id: p.id, full_name: p.full_name }))}
-          initialPresent={present}
-          canMark={canMark}
-        />
-      </div>
-      <h3 className={styles.subhead}>Suggested positive check-in questions</h3>
-      <div className={styles.cardBody}>
-        <ol className={styles.questionList}>
-          {checkInQuestions(todayIso).map((q) => (
-            <li key={q} className={styles.question}>
-              {q}
-            </li>
-          ))}
-        </ol>
-      </div>
-      <h3 className={styles.subhead}>Check-in notes</h3>
-      <CheckInNotes weekEnding={week} initial={notes.data?.body ?? null} canWrite={canMark} />
-    </StepCard>
+    <TallyProvider initial={present} total={roster.length}>
+      <StepCard id="meeting-checkin" title="Check-in" progress={<TallyMeter noun="here" />} footer={footer}>
+        <div className={styles.board}>
+          <section className={styles.boardSection} aria-labelledby="checkin-here">
+            <h3 id="checkin-here" className={styles.boardLabel}>
+              Who&rsquo;s here
+            </h3>
+            <Attendance
+              people={roster.map((p) => ({ id: p.id, full_name: p.full_name }))}
+              initialPresent={present}
+              canMark={canMark}
+            />
+          </section>
+          <section className={styles.boardSection} aria-labelledby="checkin-questions">
+            <h3 id="checkin-questions" className={styles.boardLabel}>
+              Suggested positive check-in questions
+            </h3>
+            <ol className={styles.questionCards}>
+              {questions.map((q, i) => (
+                <li key={q} className={styles.questionCard}>
+                  <span className={styles.questionNum} aria-hidden>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className={styles.question}>{q}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <section className={`${styles.boardSection} ${styles.sheet}`} aria-labelledby="checkin-notes">
+            <h3 id="checkin-notes" className={styles.boardLabel}>
+              Check-in notes
+            </h3>
+            <CheckInNotes weekEnding={week} initial={notes.data?.body ?? null} canWrite={canMark} />
+          </section>
+        </div>
+      </StepCard>
+    </TallyProvider>
   );
 }
 
@@ -316,57 +342,113 @@ async function Headlines({ companyId, timezone, footer }: { companyId: string; t
   // Integrator, whatever they are called) give no headline
   // (meeting/areas.ts; Jason, 2026-10-20).
   const rows = headlineAreas((functions.data ?? []) as Fn[]);
-  type Headline = { function_id: string; week_ending: string; body: string; source_meeting_id?: string | null };
+  type Headline = { function_id: string | null; week_ending: string; body: string; source_meeting_id?: string | null };
+  // An Other headline (0347) has no function: keyed "other".
   const byKey = new Map(
-    ((headlines.data ?? []) as unknown as Headline[]).map((h) => [`${h.function_id}:${h.week_ending}`, h])
+    ((headlines.data ?? []) as unknown as Headline[]).map((h) => [`${h.function_id ?? "other"}:${h.week_ending}`, h])
   );
   // Under the "transcript-headlines" switch, a headline the meeting's
   // transcript filled in says so, until someone edits it (0292).
   const fromTranscript = (h: Headline | undefined) => Boolean(h?.source_meeting_id);
   const names = new Map(people.map((p) => [p.id, p.full_name]));
   const leadName = (f: Fn) => (f.lead_id ? names.get(f.lead_id) ?? null : null);
+  const written = rows.filter((f) => (byKey.get(`${f.id}:${week}`)?.body.trim() ?? "") !== "").map((f) => f.id);
+  const lastLabel = `Last week · ${formatWeekBeginning(lastWeek)}`;
+  const nowLabel = `This week · ${formatWeekBeginning(week)}`;
+  const otherLast = byKey.get(`other:${lastWeek}`)?.body.trim() ?? "";
+  const otherNow = byKey.get(`other:${week}`)?.body ?? "";
 
+  // Option B of https://claude.ai/artifact/XLzEEK4KVEXmYZhc7WuAqK
+  // (Jason, 2026-12-10): a card per area, two across, the lead's
+  // initials and a check once this week's is written, the room's count
+  // in the header; then Other headlines, a navy band across the foot.
+  // The count is the areas only: Other headlines is optional.
   return (
-    <StepCard id="meeting-headlines" title="Headlines, for this past week" meta={rows.length > 0 ? `${rows.length} functional areas` : null} footer={footer}>
-      {rows.length === 0 ? (
-        <p className={styles.mutedPad}>
-          No functional areas yet. <Link href="/chart">Add them on the Functional Chart</Link>.
-        </p>
-      ) : (
-        rows.map((f, i) => {
-          const lastRow = byKey.get(`${f.id}:${lastWeek}`);
-          const nowRow = byKey.get(`${f.id}:${week}`);
-          const last = lastRow?.body.trim() ?? "";
-          const now = nowRow?.body ?? "";
-          const lead = leadName(f);
-          return (
-            <section key={f.id} aria-label={`${f.title} headlines`}>
-              <h3 className={`${styles.subhead} ${i === 0 ? styles.subheadFirst : ""}`}>
-                {f.title}
-                {lead ? <span className={styles.subheadMeta}>{lead}</span> : null}
+    <TallyProvider initial={written} total={rows.length}>
+      <StepCard
+        id="meeting-headlines"
+        title="Headlines, for this past week"
+        progress={rows.length > 0 ? <TallyMeter srNoun="areas have a headline this week" /> : null}
+        footer={footer}
+      >
+        <div className={styles.board}>
+          {rows.length === 0 ? (
+            <p className={styles.muted}>
+              No functional areas yet. <Link href="/chart">Add them on the Functional Chart</Link>.
+            </p>
+          ) : (
+            <div className={styles.headlineCards}>
+              {rows.map((f) => {
+                const lastRow = byKey.get(`${f.id}:${lastWeek}`);
+                const nowRow = byKey.get(`${f.id}:${week}`);
+                const last = lastRow?.body.trim() ?? "";
+                const now = nowRow?.body ?? "";
+                const lead = leadName(f);
+                return (
+                  <section key={f.id} className={styles.headlineCard} aria-label={`${f.title} headlines`}>
+                    <div className={styles.headlineCardHead}>
+                      <OwnerAvatar name={lead ?? f.title} size="lg" />
+                      <div className={styles.headlineWho}>
+                        <h3 className={styles.headlineArea}>{f.title}</h3>
+                        {lead ? <span className={styles.headlineLead}>{lead}</span> : null}
+                      </div>
+                      <TallyCheck k={f.id} doneLabel="Has a headline this week" openLabel="No headline yet this week" />
+                    </div>
+                    <div className={styles.headlineLastWeek}>
+                      <h4 className={styles.headlineLabel}>{lastLabel}</h4>
+                      {last ? <p className={styles.headlineLast}>{last}</p> : <p className={styles.headlineNone}>Nothing written.</p>}
+                      {last && fromTranscript(lastRow) ? <p className={styles.headlineSource}>From the meeting&rsquo;s transcript.</p> : null}
+                    </div>
+                    <div>
+                      <h4 className={`${styles.headlineLabel} ${styles.headlineLabelNow}`} aria-hidden>
+                        {nowLabel}
+                      </h4>
+                      <HeadlineField
+                        functionId={f.id}
+                        functionTitle={f.title}
+                        weekEnding={week}
+                        initial={now}
+                        fromTranscript={now.trim() !== "" && fromTranscript(nowRow)}
+                      />
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          )}
+
+          <section className={styles.otherBand} aria-labelledby="headlines-other">
+            <div className={styles.otherIntro}>
+              <span className={styles.otherIcon} aria-hidden>
+                <svg viewBox="0 0 20 20" width="20" height="20">
+                  <path d="M3 8v4l9 4V4L3 8zM12 7.5h2.5a2.5 2.5 0 010 5H12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <h3 id="headlines-other" className={styles.otherTitle}>
+                Other headlines
               </h3>
-              <div className={`${styles.headlineGrid} ${styles.headlineRow}`}>
-                <div className={styles.headlineCol}>
-                  <h4>Last week, {formatWeekBeginning(lastWeek)}</h4>
-                  {last ? <p className={styles.headlineLast}>{last}</p> : <p className={styles.muted}>Nothing written.</p>}
-                  {last && fromTranscript(lastRow) ? <p className={styles.headlineSource}>From the meeting&rsquo;s transcript.</p> : null}
-                </div>
-                <div className={styles.headlineCol}>
-                  <h4>This week, {formatWeekBeginning(week)}</h4>
-                  <HeadlineField
-                    functionId={f.id}
-                    functionTitle={f.title}
-                    weekEnding={week}
-                    initial={now}
-                    fromTranscript={now.trim() !== "" && fromTranscript(nowRow)}
-                  />
-                </div>
-              </div>
-            </section>
-          );
-        })
-      )}
-    </StepCard>
+              <p className={styles.otherHint}>Company news, wins and shout-outs that don&rsquo;t belong to one area.</p>
+            </div>
+            <div>
+              <h4 className={styles.otherLabel}>{lastLabel}</h4>
+              {otherLast ? <p className={styles.otherLast}>{otherLast}</p> : <p className={styles.otherNone}>Nothing written.</p>}
+            </div>
+            <div>
+              <h4 className={`${styles.otherLabel} ${styles.otherLabelNow}`} aria-hidden>
+                {nowLabel}
+              </h4>
+              <HeadlineField
+                functionId={null}
+                functionTitle="Other headlines"
+                weekEnding={week}
+                initial={otherNow}
+                placeholder="Anything else the team should hear this week?"
+              />
+            </div>
+          </section>
+        </div>
+      </StepCard>
+    </TallyProvider>
   );
 }
 
@@ -427,24 +509,48 @@ async function Close({
     count(supabase.from("issues").select("id", { count: "exact", head: true }).eq("company_id", companyId).gte("resolved_at", started)),
     count(supabase.from("issues").select("id", { count: "exact", head: true }).eq("company_id", companyId).gte("created_at", started)),
   ]);
-  const line = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  // The close as tiles (Jason, 2026-12-10, with the Headlines cards):
+  // what the meeting did, one big number each, the reminder on a navy
+  // band under them.
+  const tiles: Array<{ n: number; one: string; many: string; win?: boolean }> = [
+    { n: here, one: "person here", many: "people here" },
+    { n: kept, one: "commitment kept", many: "commitments kept", win: true },
+    { n: added, one: "new commitment", many: "new commitments" },
+    { n: resolved, one: "issue resolved", many: "issues resolved", win: true },
+    { n: raised, one: "issue raised", many: "issues raised" },
+  ];
   return (
     <StepCard id="meeting-close" title="In this meeting" footer={footer}>
-      <div className={styles.cardBody}>
-        <p className={styles.closeLine}>
-          Your commitments are in the system. Mark each one complete as you go, before next week.
-        </p>
+      <div className={styles.board}>
+        <ul className={styles.closeTiles}>
+          {tiles.map((t) => (
+            <li key={t.many} className={styles.closeTile} data-win={t.win && t.n > 0 ? "true" : undefined}>
+              <b className={styles.closeNum}>{t.n}</b>
+              <span className={styles.closeLabel}>{t.n === 1 ? t.one : t.many}</span>
+            </li>
+          ))}
+        </ul>
+        <section className={styles.otherBand} aria-label="Before next week">
+          <div className={styles.otherIntro}>
+            <span className={styles.otherIcon} aria-hidden>
+              <svg viewBox="0 0 20 20" width="20" height="20">
+                <path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <h3 className={styles.otherTitle}>Before next week</h3>
+          </div>
+          <p className={styles.closeLine}>
+            Your commitments are in the system. Mark each one complete as you go, before next week.
+          </p>
+          <p className={styles.otherHint}>
+            A transcript of the meeting, once it&rsquo;s analysed, shows on{" "}
+            <Link href="/leadership" className={styles.otherLink}>
+              Meeting Summaries
+            </Link>
+            .
+          </p>
+        </section>
       </div>
-      <ul className={styles.plainList}>
-        <li>{line(here, "person here", "people here")}</li>
-        <li>{line(kept, "commitment kept", "commitments kept")}</li>
-        <li>{line(added, "new commitment", "new commitments")}</li>
-        <li>{line(resolved, "issue resolved", "issues resolved")}</li>
-        <li>{line(raised, "issue raised", "issues raised")}</li>
-      </ul>
-      <p className={styles.mutedPad}>
-        A transcript of the meeting, once it&rsquo;s analysed, shows on <Link href="/leadership">Meeting Summaries</Link>.
-      </p>
     </StepCard>
   );
 }
