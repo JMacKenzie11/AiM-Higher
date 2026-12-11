@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { saveMeetingHeadlineAction } from "@/lib/meeting/actions";
 import { HEADLINE_MAX_CHARS } from "@/lib/meeting/headlines";
 import { useTally } from "./Tally";
@@ -14,6 +14,12 @@ import styles from "./meeting.module.css";
 // the person's (0292). With no functionId it is the week's Other
 // headline (0347), news that belongs to no one area. Each area's save
 // tells the step's tally whether its box now holds anything.
+//
+// The box is as tall as its text (Jason, 2026-12-11): on a shared
+// screen the room must see the whole headline, and the line being
+// typed, without scrolling inside a three-line box. It grows as it is
+// typed in and when the card's width changes (the window, the two
+// columns closing to one), and never shrinks below three lines.
 export function HeadlineField({
   functionId,
   functionTitle,
@@ -35,6 +41,24 @@ export function HeadlineField({
   const [pending, startTransition] = useTransition();
   const [state, setState] = useState<{ ok: boolean; text: string } | null>(null);
   const [marked, setMarked] = useState(fromTranscript);
+  const box = useRef<HTMLTextAreaElement>(null);
+
+  // Fit before paint, so the box never shows a scrollbar for a frame.
+  useLayoutEffect(() => fitToText(box.current), [value]);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    let width = el.clientWidth;
+    const watch = new ResizeObserver(() => {
+      // Only a change of width rewraps the text; our own height change
+      // must not set this off again.
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      fitToText(el);
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
 
   function save() {
     const next = value.trim();
@@ -61,6 +85,7 @@ export function HeadlineField({
         This week, {functionTitle}
       </label>
       <textarea
+        ref={box}
         id={id}
         className={styles.headlineInput}
         value={value}
@@ -78,4 +103,19 @@ export function HeadlineField({
       </p>
     </div>
   );
+}
+
+// The textarea's height, to the pixel, that shows all its text: its
+// content (scrollHeight, measured at a collapsed height) plus its
+// borders, since the box is border-box. rows={3} is the floor.
+function fitToText(el: HTMLTextAreaElement | null) {
+  if (!el) return;
+  const borders = el.offsetHeight - el.clientHeight;
+  // Collapsing it to measure shortens the page for an instant, which
+  // can pull the window up near the foot of the page: hold it still,
+  // instantly, or the page's smooth scrolling animates the jump back.
+  const y = window.scrollY;
+  el.style.height = "auto";
+  el.style.height = `${el.scrollHeight + borders}px`;
+  if (window.scrollY !== y) window.scrollTo({ top: y, behavior: "instant" });
 }

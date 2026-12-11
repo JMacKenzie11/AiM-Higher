@@ -189,7 +189,9 @@
 .headlineInput {
   width: 100%;
   box-sizing: border-box;
-  resize: vertical;
+  /* Sized to its text by HeadlineField, so no handle and no scrollbar. */
+  resize: none;
+  overflow: hidden;
   font: var(--text-body);
   padding: var(--space-3);
   border: 1px solid var(--border-control, var(--border));
