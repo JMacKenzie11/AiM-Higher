@@ -234,7 +234,12 @@ export function transcriptSourcesAllowed(
   return (
     profile.role === "system_admin" ||
     profile.role === "aims_guide" ||
-    profile.role === "company_admin"
+    profile.role === "company_admin" ||
+    // A portfolio admin a system admin switched on as a company's
+    // admin sets up its transcripts like its company_admin (Jason,
+    // 2026-12-11). Which company is still isAdminForCompany's call,
+    // and that admits them only where they are switched on.
+    profile.role === "portfolio_admin"
   );
 }
 

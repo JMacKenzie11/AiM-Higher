@@ -18,6 +18,7 @@ import type { Profile } from "@/lib/types";
 import styles from "../people.module.css";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { planItemHref } from "@/lib/plan/item-href";
+import { companyMembers } from "@/lib/people/members";
 
 export const metadata = { title: "Scorecard" };
 
@@ -375,10 +376,8 @@ async function loadEditorBundle(
     supabase.rpc("profile_email", { p_profile_id: subjectId }),
     getUserStrengths(subjectId),
     profile.company_id
-      ? supabase
-          .from("profiles")
+      ? companyMembers(supabase, profile.company_id)
           .select("id, full_name")
-          .eq("company_id", profile.company_id)
           .neq("id", subjectId)
           .neq("status", "inactive")
           .order("full_name")

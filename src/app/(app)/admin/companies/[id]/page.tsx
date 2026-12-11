@@ -381,7 +381,7 @@ export default async function CompanyDetailPage({
                             <AssignedAccessList
                               companyId={company.id}
                               people={assignedAccess}
-                              canRemove={isSystemAdmin || isCompanyAdmin}
+                              canRemove={isSystemAdmin || actsAsCompanyAdmin}
                             />
                           </section>
                         ) : null}

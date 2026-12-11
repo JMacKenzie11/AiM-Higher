@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { messagePreviewText } from "./attachments";
+import { companyMembers } from "@/lib/people/members";
 
 // Read-side helpers for the /coach surface. RLS scopes everything to
 // the current admin's created_by; server helpers here just return the
@@ -495,10 +496,8 @@ export async function listShareCandidatesForConversation(
     { data: members },
     { data: assignments },
   ] = await Promise.all([
-    admin
-      .from("profiles")
+    companyMembers(admin, convo.company_id)
       .select("id, full_name, avatar_url, position")
-      .eq("company_id", convo.company_id)
       .eq("status", "active")
       .order("full_name", { ascending: true }),
     admin

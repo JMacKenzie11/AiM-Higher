@@ -7,6 +7,7 @@ import { requireProfile } from "@/lib/auth/current-user";
 import type { ResultsProfile } from "@/lib/strengths/types";
 import type { MissionType } from "@/lib/strengths/team-scoring";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
+import { companyMembers } from "@/lib/people/members";
 
 export const metadata = { title: "Strengths team" };
 
@@ -48,10 +49,8 @@ export default async function TeamDetailPage({
     .order("added_at", { ascending: true });
 
   // All company people (pool for the eligible list)
-  const { data: peopleRaw } = await supabase
-    .from("profiles")
+  const { data: peopleRaw } = await companyMembers(supabase, team.company_id)
     .select("id, first_name, last_name, position")
-    .eq("company_id", team.company_id)
     .order("last_name", { ascending: true });
   const people = (peopleRaw ?? []) as {
     id: string;

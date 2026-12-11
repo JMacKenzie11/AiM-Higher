@@ -13,6 +13,7 @@ import {
   type EmailCommitment,
   type EmailPerson,
 } from "./render";
+import { companyMembers } from "@/lib/people/members";
 
 // Sends the weekly meeting email (2026-11-17) once a team meeting's
 // summary is stored: one email per person, to everyone active at the
@@ -56,10 +57,8 @@ export async function sendWeeklyMeetingEmail(
     const until = addDays(todayIso, WINDOW_DAYS);
 
     const [membersRes, guidesRes, commitmentsRes] = await Promise.all([
-      admin
-        .from("profiles")
+      companyMembers(admin, args.companyId)
         .select("id, full_name, first_name")
-        .eq("company_id", args.companyId)
         .eq("status", "active"),
       admin.from("guide_assignments").select("guide_id").eq("company_id", args.companyId),
       admin

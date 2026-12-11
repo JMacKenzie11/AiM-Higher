@@ -14628,6 +14628,116 @@ select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
   }];
 }
 
+// ---- A switched-on portfolio admin is a member (0348) ------------
+//
+// Jason, 2026-12-11: a portfolio admin a system admin switched on as a
+// company's admin works exactly like its company_admin. Fixtures: a
+// portfolio admin PA switched on for company CO, only assigned (not
+// switched on) for OTHER; a second portfolio admin PEER and the
+// harness guide G assigned to both.
+//   granted   CO's company admin sees PA among CO's people
+//             (company_members); PA ends G's engagement with CO and
+//             takes PEER off CO's Team list
+//   withheld  PA is not among OTHER's people; PA ends neither in
+//             OTHER; the guide G, an assigned guide of CO, cannot take
+//             PEER off CO's Team list
+// Red before 0348: company_members does not exist (42883) and both of
+// PA's removals in CO reach no row.
+async function switchedOnAdminMemberProbes(run: Runner, ids: Identities, pending: string): Promise<GrantProbe[]> {
+  const name = "a switched-on portfolio admin is a member";
+  const ADMIN = ids.companyAdmin, CO = ids.companyAdminCompany, OTHER = ids.otherCompany, G = ids.guide;
+  if (CO === OTHER) {
+    return [{ name, granted: "not run", withheld: "not run", ok: false, detail: "the harness needs two different companies" }];
+  }
+  const PA = randomUUID(), PEER = randomUUID();
+  let row: Record<string, string> | undefined;
+  try {
+    [row] = await run(["begin;", pending, `
+insert into auth.users (id, instance_id, aud, role, email, encrypted_password,
+                        email_confirmed_at, created_at, updated_at)
+values ('${PA}', '00000000-0000-0000-0000-000000000000', 'authenticated',
+        'authenticated', 'harness-pa-0348@example.invalid', '', now(), now(), now()),
+       ('${PEER}', '00000000-0000-0000-0000-000000000000', 'authenticated',
+        'authenticated', 'harness-peer-0348@example.invalid', '', now(), now(), now());
+insert into public.profiles (id, company_id, full_name, role, status) values
+  ('${PA}', null, 'Harness Portfolio 0348', 'portfolio_admin', 'active'),
+  ('${PEER}', null, 'Harness Peer 0348', 'portfolio_admin', 'active');
+insert into public.portfolio_assignments (portfolio_admin_id, company_id, acts_as_company_admin) values
+  ('${PA}', '${CO}', true), ('${PA}', '${OTHER}', false),
+  ('${PEER}', '${CO}', false), ('${PEER}', '${OTHER}', false);
+insert into public.guide_assignments (guide_id, company_id) values
+  ('${G}', '${CO}'), ('${G}', '${OTHER}')
+on conflict do nothing;
+create temp table _p (k text, v text) on commit drop;
+grant all on _p to authenticated;
+set local role authenticated;
+do $$
+declare n int;
+begin
+  perform set_config('request.jwt.claims', '{"sub":"${ADMIN}","role":"authenticated"}', true);
+  begin
+    insert into _p values ('member_in_co', (select count(*)::text from public.company_members('${CO}') where id = '${PA}'));
+  exception when others then insert into _p values ('member_in_co', 'error ' || sqlstate); end;
+  begin
+    insert into _p values ('member_in_other', (select count(*)::text from public.company_members('${OTHER}') where id = '${PA}'));
+  exception when others then insert into _p values ('member_in_other', 'error ' || sqlstate); end;
+  perform set_config('request.jwt.claims', '{"sub":"${PA}","role":"authenticated"}', true);
+  begin
+    delete from public.guide_assignments where guide_id = '${G}' and company_id = '${CO}';
+    get diagnostics n = row_count;
+    raise exception using errcode = 'P0001';
+  exception when sqlstate 'P0001' then insert into _p values ('ends_coach_co', n::text);
+    when others then insert into _p values ('ends_coach_co', 'error ' || sqlstate); end;
+  begin
+    delete from public.portfolio_assignments where portfolio_admin_id = '${PEER}' and company_id = '${CO}';
+    get diagnostics n = row_count;
+    raise exception using errcode = 'P0001';
+  exception when sqlstate 'P0001' then insert into _p values ('removes_peer_co', n::text);
+    when others then insert into _p values ('removes_peer_co', 'error ' || sqlstate); end;
+  begin
+    delete from public.guide_assignments where guide_id = '${G}' and company_id = '${OTHER}';
+    get diagnostics n = row_count;
+    raise exception using errcode = 'P0001';
+  exception when sqlstate 'P0001' then insert into _p values ('ends_coach_other', n::text);
+    when others then insert into _p values ('ends_coach_other', 'error ' || sqlstate); end;
+  begin
+    delete from public.portfolio_assignments where portfolio_admin_id = '${PEER}' and company_id = '${OTHER}';
+    get diagnostics n = row_count;
+    raise exception using errcode = 'P0001';
+  exception when sqlstate 'P0001' then insert into _p values ('removes_peer_other', n::text);
+    when others then insert into _p values ('removes_peer_other', 'error ' || sqlstate); end;
+  perform set_config('request.jwt.claims', '{"sub":"${G}","role":"authenticated"}', true);
+  begin
+    delete from public.portfolio_assignments where portfolio_admin_id = '${PEER}' and company_id = '${CO}';
+    get diagnostics n = row_count;
+    raise exception using errcode = 'P0001';
+  exception when sqlstate 'P0001' then insert into _p values ('guide_removes_peer', n::text);
+    when others then insert into _p values ('guide_removes_peer', 'error ' || sqlstate); end;
+end $$;
+reset role;
+select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
+  } catch (err) {
+    const msg = unwrapDbError(err instanceof Error ? err.message : String(err)).replace(/\s+/g, " ").slice(0, 120);
+    return [{ name, granted: `ERROR: ${msg}`, withheld: "not run", ok: false, detail: "the probe could not run" }];
+  }
+  const r = JSON.parse(row?.r ?? "{}") as Record<string, string>;
+  const ok =
+    r.member_in_co === "1" && r.ends_coach_co === "1" && r.removes_peer_co === "1" &&
+    r.member_in_other === "0" && r.ends_coach_other === "0" && r.removes_peer_other === "0" &&
+    r.guide_removes_peer === "0";
+  return [{
+    name,
+    granted: `among its people ${r.member_in_co}, ends a coach's engagement ${r.ends_coach_co}, takes a portfolio admin off the Team list ${r.removes_peer_co} (want 1 each)`,
+    withheld: `where only assigned: among its people ${r.member_in_other}, ends a coach ${r.ends_coach_other}, removes a portfolio admin ${r.removes_peer_other}; an assigned guide removing a portfolio admin ${r.guide_removes_peer} (want 0 each)`,
+    ok,
+    detail: ok
+      ? "switched on, a portfolio admin is one of the company's people and holds its admin's two removals; only assigned, neither"
+      : r.member_in_co !== "1"
+        ? "A SWITCHED-ON PORTFOLIO ADMIN IS NOT AMONG THE COMPANY'S PEOPLE (is 0348 applied?)"
+        : "a switched-on portfolio admin's removals are missing, or reach a company where it is only assigned, or a guide holds them",
+  }];
+}
+
 // ---- Check-in notes are one company's own (0299) ----------------
 //
 // meeting_checkins holds the weekly meeting's check-in notes for a
@@ -18145,6 +18255,7 @@ async function main(): Promise<void> {
   const headlines = await meetingHeadlinesProbes(run, ids, pendingSql);
   const headlinesSource = await meetingHeadlinesSourceProbes(run, ids, pendingSql);
   const otherHeadlines = await otherHeadlinesProbes(run, ids, pendingSql);
+  const switchedOnMember = await switchedOnAdminMemberProbes(run, ids, pendingSql);
   const checkins = await meetingCheckinsProbes(run, ids, pendingSql);
   const guideOwn = await guideOwnCompanyProbes(run, ids, pendingSql);
   const sysadminOwn = await sysadminOwnCompanyProbes(run, ids, pendingSql);
@@ -18192,7 +18303,7 @@ async function main(): Promise<void> {
     ...(await aimeePageContextProbes(run, ids)),
     ...(await meetingSummaryProbes(run, ids)),
   ];
-  console.log(grantSummaryLines([...probes, ...portfolio, ...openers, ...fromAimee, ...vaultProbes, ...plaintextProbes, ...coachProbes, ...contractProbes, ...hubspotProbes, ...timeouts, ...authorStamps, ...rewording, ...companyStays, ...guideFeatures, ...classroomOn, ...notes, ...headlines, ...headlinesSource, ...otherHeadlines, ...checkins, ...guideOwn, ...sysadminOwn, ...portfolioOwn, ...forColleague, ...diagnostics, ...diagnosticClient, ...diagnosticBots, ...diagnosticProposals, ...portalPreview, ...automationAccounts, ...attendance, ...valueChanges, ...conversations, ...companyContent, ...strengthsAnswers, ...strengthsPersonOnly, ...leadOnly, ...assistant, ...contactChange, ...panelEvents, ...coachingCalls]).join("\n"));
+  console.log(grantSummaryLines([...probes, ...portfolio, ...openers, ...fromAimee, ...vaultProbes, ...plaintextProbes, ...coachProbes, ...contractProbes, ...hubspotProbes, ...timeouts, ...authorStamps, ...rewording, ...companyStays, ...guideFeatures, ...classroomOn, ...notes, ...headlines, ...headlinesSource, ...otherHeadlines, ...switchedOnMember, ...checkins, ...guideOwn, ...sysadminOwn, ...portfolioOwn, ...forColleague, ...diagnostics, ...diagnosticClient, ...diagnosticBots, ...diagnosticProposals, ...portalPreview, ...automationAccounts, ...attendance, ...valueChanges, ...conversations, ...companyContent, ...strengthsAnswers, ...strengthsPersonOnly, ...leadOnly, ...assistant, ...contactChange, ...panelEvents, ...coachingCalls]).join("\n"));
 
   let batchOk = true;
   if (batch && lag.behind.length > 0) {

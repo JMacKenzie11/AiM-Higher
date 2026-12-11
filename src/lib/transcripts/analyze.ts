@@ -52,6 +52,7 @@ import { withThisMeeting } from "@/lib/leadership/rubric/this-meeting";
 import { toStoredRubric, type StoredRubric } from "@/lib/leadership/rubric/stored";
 import type { Reading } from "@/lib/leadership/rubric/observe";
 import { summarizeForPage, type PageSummary } from "./page-summary";
+import { companyMembers as peopleOf } from "@/lib/people/members";
 
 // Two-call analysis pipeline. Call 1 uses the AiMS meeting-analyzer
 // prompt verbatim (prompts/meeting-analyzer.md) plus a company
@@ -885,10 +886,8 @@ export async function loadCompanyContext(
         .select("*")
         .eq("company_id", companyId)
         .eq("kind", "core_value"),
-      admin
-        .from("profiles")
+      peopleOf(admin, companyId)
         .select("id, full_name, position, status")
-        .eq("company_id", companyId)
         .neq("status", "inactive"),
       // System admins are candidate owners too — they show up as the
       // AiMS coach in a client meeting and often walk out of it with

@@ -8,6 +8,15 @@ const mocks = vi.hoisted(() => ({
   lastFilters: [] as string[][],
 }));
 
+// company_members (0348) stands in for the profiles read: the fake
+// serves it from the profiles table, filtered to the company as before.
+vi.mock("@/lib/people/members", () => ({
+  companyMembers: (db: { from: (t: string) => { eq?: (c: string, v: string) => unknown } }, companyId: string) => {
+    const q = db.from("profiles");
+    return typeof q.eq === "function" ? q.eq("company_id", companyId) : q;
+  },
+}));
+
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/instances/current", () => ({
   getCurrentInstanceConfig: async () => ({ subdomain: "t" }),

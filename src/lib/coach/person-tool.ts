@@ -5,6 +5,7 @@ import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { todayInTimezone } from "@/lib/dates";
 import { loadPersonRecord } from "./context";
 import type { CoachTool } from "./tools";
+import { companyMembers } from "@/lib/people/members";
 
 // AIMEE LOOKS AT A NAMED PERSON (open data, phase F; Jason, 2026-10-01
 // and 2026-10-03).
@@ -108,7 +109,7 @@ export function makePersonRecordTool(args: { companyId: string }): CoachTool {
 
       const db = await createSupabaseServerClient(getCurrentInstanceConfig());
       const [{ data: roster }, { data: company }] = await Promise.all([
-        db.from("profiles").select("id, full_name, position, status").eq("company_id", args.companyId),
+        companyMembers(db, args.companyId).select("id, full_name, position, status"),
         db.from("companies").select("timezone").eq("id", args.companyId).maybeSingle<{ timezone: string | null }>(),
       ]);
       const match = matchName(name, (roster ?? []) as RosterPerson[]);
