@@ -15085,146 +15085,79 @@ select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
   }];
 }
 
-// ---- A portfolio admin's own company (0330) ----------------------
+// ---- A portfolio admin has no company of its own (0349) ----------
 //
-// Jason, 2026-11-24: Promise One's portfolio admins run it, so a system
-// admin gives them it as their own company. Seeded inside the
-// transaction on the company admin's company: a portfolio admin and a
-// team member.
-//   setup     their company_id is refused with no assignment behind
-//             it, and accepted once one exists
-//   reads     the portfolio admin sees at least as many rows in every
-//             public table with a company of their own as without
-//   granted   they read the team member and add a commitment for them;
-//             a system admin can still delete their account
-//   withheld  the company's admin demotes them, deletes them, or ends
-//             their own company's assignment; they end it themselves;
-//             they clear their own company
-// Red before 0330: the assigned company_id is refused (0190's check).
-async function portfolioAdminOwnCompanyProbes(run: Runner, ids: Identities, pending: string): Promise<GrantProbe[]> {
-  const name = "a portfolio admin's own company";
+// Jason, 2026-12-11: Company admin on the Portfolio page makes a
+// portfolio admin one of a company's people (0348), so 0330's own
+// company is retired. Seeded inside the transaction: a portfolio admin
+// switched on as the company admin's company's admin.
+//   granted   they are among that company's people (company_members)
+//   withheld  their company_id is refused, set on an existing profile
+//             or given to a new one, even for a company they are
+//             switched on for
+// Red before 0349: 0330 accepts a company_id their assignment backs.
+async function portfolioAdminNoCompanyProbes(run: Runner, ids: Identities, pending: string): Promise<GrantProbe[]> {
+  const name = "a portfolio admin has no company of its own";
   const ADMIN = ids.companyAdmin, CO = ids.companyAdminCompany;
-  const PA = randomUUID(), PEER = randomUUID();
-  const claims = (sub: string) => `'{"sub":"${sub}","role":"authenticated"}'`;
-  const countAll = (column: "before" | "after") => `
-set local role authenticated;
-do $$
-declare v_t text; n bigint;
-begin
-  perform set_config('request.jwt.claims', ${claims(PA)}, true);
-  for v_t in select tablename from pg_tables where schemaname = 'public' order by 1 loop
-    if has_table_privilege('authenticated', format('public.%I', v_t), 'select') then
-      begin
-        execute format('select count(*) from public.%I', v_t) into n;
-      exception when others then n := -1;
-      end;
-      ${column === "before"
-        ? "insert into _d (t, before) values (v_t, n);"
-        : "update _d set after = n where _d.t = v_t;"}
-    end if;
-  end loop;
-end $$;
-reset role;`;
-  const attempt = (key: string, sql: string) => `
-  begin
-    ${sql}
-    get diagnostics n = row_count;
-    raise exception using errcode = 'P0001';
-  exception when sqlstate 'P0001' then insert into _p values ('${key}', n::text);
-    when others then insert into _p values ('${key}', 'error ' || sqlstate); end;`;
+  const PA = randomUUID(), NEWPA = randomUUID();
   let row: Record<string, string> | undefined;
   try {
     [row] = await run(["begin;", pending, `
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password,
                         email_confirmed_at, created_at, updated_at)
 values ('${PA}', '00000000-0000-0000-0000-000000000000', 'authenticated',
-        'authenticated', 'harness-pa-own-0330@example.invalid', '', now(), now(), now()),
-       ('${PEER}', '00000000-0000-0000-0000-000000000000', 'authenticated',
-        'authenticated', 'harness-peer-0330@example.invalid', '', now(), now(), now());
+        'authenticated', 'harness-pa-0349@example.invalid', '', now(), now(), now()),
+       ('${NEWPA}', '00000000-0000-0000-0000-000000000000', 'authenticated',
+        'authenticated', 'harness-newpa-0349@example.invalid', '', now(), now(), now());
 insert into public.profiles (id, company_id, full_name, role, status) values
-  ('${PA}', null, 'Harness PA Own 0330', 'portfolio_admin', 'active'),
-  ('${PEER}', '${CO}', 'Harness Peer 0330', 'team_member', 'active');
-create temp table _d (t text, before bigint, after bigint) on commit drop;
-grant all on _d to authenticated;
+  ('${PA}', null, 'Harness Portfolio 0349', 'portfolio_admin', 'active');
+insert into public.portfolio_assignments (portfolio_admin_id, company_id, acts_as_company_admin) values
+  ('${PA}', '${CO}', true);
 create temp table _p (k text, v text) on commit drop;
 grant all on _p to authenticated;
-${countAll("before")}
-select set_config('request.jwt.claims', '{}', true);
 do $$
 declare n int;
 begin
-${attempt("unassigned_company", `update public.profiles set company_id = '${CO}' where id = '${PA}';`)}
-  insert into public.portfolio_assignments (portfolio_admin_id, company_id, acts_as_company_admin)
-  values ('${PA}', '${CO}', true);
   begin
     update public.profiles set company_id = '${CO}' where id = '${PA}';
     get diagnostics n = row_count;
-    insert into _p values ('assigned_company', n::text);
-  exception when others then insert into _p values ('assigned_company', 'error ' || sqlstate); end;
+    raise exception using errcode = 'P0001';
+  exception when sqlstate 'P0001' then insert into _p values ('set_company', n::text);
+    when others then insert into _p values ('set_company', 'error ' || sqlstate); end;
+  begin
+    insert into public.profiles (id, company_id, full_name, role, status)
+    values ('${NEWPA}', '${CO}', 'Harness New Portfolio 0349', 'portfolio_admin', 'active');
+    get diagnostics n = row_count;
+    raise exception using errcode = 'P0001';
+  exception when sqlstate 'P0001' then insert into _p values ('new_with_company', n::text);
+    when others then insert into _p values ('new_with_company', 'error ' || sqlstate); end;
 end $$;
-${countAll("after")}
 set local role authenticated;
 do $$
-declare n int;
 begin
-  perform set_config('request.jwt.claims', ${claims(ADMIN)}, true);
-${attempt("admin_demotes_pa", `update public.profiles set role = 'team_member' where id = '${PA}';`)}
-${attempt("admin_deletes_pa", `delete from public.profiles where id = '${PA}';`)}
-${attempt("admin_ends_own_assignment", `delete from public.portfolio_assignments where portfolio_admin_id = '${PA}' and company_id = '${CO}';`)}
-  perform set_config('request.jwt.claims', ${claims(PA)}, true);
-${attempt("pa_reads_peer", `perform 1 from public.profiles where id = '${PEER}';`)}
-${attempt("pa_commits_for_peer", `insert into public.commitments (company_id, owner_id, description, due_date, week_ending) values ('${CO}', '${PEER}', 'harness 0330', '2026-11-06', '2026-11-06');`)}
-${attempt("pa_ends_own_assignment", `delete from public.portfolio_assignments where portfolio_admin_id = '${PA}' and company_id = '${CO}';`)}
-${attempt("pa_clears_own_company", `update public.profiles set company_id = null where id = '${PA}';`)}
+  perform set_config('request.jwt.claims', '{"sub":"${ADMIN}","role":"authenticated"}', true);
+  begin
+    insert into _p values ('member', (select count(*)::text from public.company_members('${CO}') where id = '${PA}'));
+  exception when others then insert into _p values ('member', 'error ' || sqlstate); end;
 end $$;
 reset role;
-select set_config('request.jwt.claims', '{}', true);
-insert into _p select 'pa_company', coalesce(company_id::text, 'null') from public.profiles where id = '${PA}';
-insert into _p select 'pa_role', role from public.profiles where id = '${PA}';
-insert into _p select 'tables', count(*)::text from _d;
-insert into _p select 'narrowed', coalesce(string_agg(t || ' ' || before || '>' || coalesce(after::text, '?'), ', ' order by t), '')
-  from _d where coalesce(after, -1) < before;
-do $$
-declare n int;
-begin
-  begin
-    delete from public.profiles where id = '${PA}';
-    get diagnostics n = row_count;
-    insert into _p values ('root_deletes_pa', n::text);
-  exception when others then insert into _p values ('root_deletes_pa', 'error ' || sqlstate); end;
-end $$;
 select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
   } catch (err) {
     const msg = unwrapDbError(err instanceof Error ? err.message : String(err)).replace(/\s+/g, " ").slice(0, 120);
     return [{ name, granted: `ERROR: ${msg}`, withheld: "not run", ok: false, detail: "the probe could not run" }];
   }
   const r = JSON.parse(row?.r ?? "{}") as Record<string, string>;
-  const refused = (v: string | undefined) => v === "0" || (v ?? "").startsWith("error");
-  const granted = ["assigned_company", "pa_reads_peer", "pa_commits_for_peer", "root_deletes_pa"];
-  const withheld = ["admin_demotes_pa", "admin_deletes_pa", "pa_clears_own_company"];
-  const blocked = ["unassigned_company", "admin_ends_own_assignment", "pa_ends_own_assignment"];
-  const readsOk = r.narrowed === "" && Number(r.tables) > 0;
-  const ok =
-    readsOk &&
-    granted.every((k) => r[k] === "1") &&
-    withheld.every((k) => refused(r[k])) &&
-    blocked.every((k) => r[k] === "error 23514") &&
-    r.pa_role === "portfolio_admin" &&
-    r.pa_company === CO;
+  const ok = r.member === "1" && r.set_company === "error 23514" && r.new_with_company === "error 23514";
   return [{
     name,
-    granted: granted.map((k) => `${k} ${r[k]}`).join(", ") + ` (want 1 each); ${r.tables} tables read the same or wider`,
-    withheld:
-      withheld.map((k) => `${k} ${r[k]}`).join(", ") + " (want 0 or refused), " +
-      blocked.map((k) => `${k} ${r[k]}`).join(", ") + ` (want error 23514); still ${r.pa_role} in ${r.pa_company === CO ? "their company" : r.pa_company}; narrowed: ${r.narrowed || "none"}`,
+    granted: `switched on, among the company's people ${r.member} (want 1)`,
+    withheld: `a company_id on their profile ${r.set_company}, on a new portfolio admin ${r.new_with_company} (want error 23514 each)`,
     ok,
     detail: ok
-      ? "a portfolio admin belongs to a company only where assigned, reads nothing less, works with its team, and only a system admin manages the account or ends that assignment"
-      : r.assigned_company !== "1"
-        ? "A PORTFOLIO ADMIN CANNOT HAVE A COMPANY OF THEIR OWN (is 0330 applied?)"
-        : !readsOk
-          ? `A COMPANY_ID NARROWS WHAT A PORTFOLIO ADMIN READS: ${r.narrowed}`
-          : "an own company without an assignment, or a write against the portfolio admin's account, got through",
+      ? "a portfolio admin belongs to a company by being switched on as its admin, never by a company of its own"
+      : r.member !== "1"
+        ? "A SWITCHED-ON PORTFOLIO ADMIN IS NOT AMONG THE COMPANY'S PEOPLE (is 0348 applied?)"
+        : "A PORTFOLIO ADMIN CAN HOLD A COMPANY OF ITS OWN (is 0349 applied?)",
   }];
 }
 
@@ -18259,7 +18192,7 @@ async function main(): Promise<void> {
   const checkins = await meetingCheckinsProbes(run, ids, pendingSql);
   const guideOwn = await guideOwnCompanyProbes(run, ids, pendingSql);
   const sysadminOwn = await sysadminOwnCompanyProbes(run, ids, pendingSql);
-  const portfolioOwn = await portfolioAdminOwnCompanyProbes(run, ids, pendingSql);
+  const portfolioOwn = await portfolioAdminNoCompanyProbes(run, ids, pendingSql);
   const forColleague = await commitmentsForColleagueProbes(run, ids, pendingSql);
   const diagnostics = await diagnosticsSystemAdminOnlyProbes(run, ids, pendingSql);
   const diagnosticClient = await diagnosticClientOwnClientProbes(run, ids, pendingSql);

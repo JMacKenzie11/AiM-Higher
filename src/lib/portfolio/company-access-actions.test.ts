@@ -139,16 +139,6 @@ describe("setPortfolioCompanyAccessAction", () => {
     expect(mocks.released).toEqual(["co_a"]);
   });
 
-  it("refuses to untick their own company, and releases nothing first", async () => {
-    // 0330: the database refuses that delete, so the action must ask
-    // before it releases anybody's work.
-    mocks.current = [{ company_id: "co_own" }, { company_id: "co_b" }];
-    mocks.ownCompany = "co_own";
-    const result = await setAccess("pa_1", []);
-    expect(result).toMatchObject({ ok: false });
-    expect(mocks.calls).toEqual([]);
-  });
-
   it("only releases in the companies being removed", async () => {
     mocks.current = [{ company_id: "co_a" }, { company_id: "co_b" }];
     await setAccess("pa_1", ["co_b"]);
