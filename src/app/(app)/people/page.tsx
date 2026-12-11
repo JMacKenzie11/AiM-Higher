@@ -125,12 +125,15 @@ export default async function PeoplePage() {
   // portfolio admin a system admin switched on as its admin, who does
   // what its company_admin does (Jason, 2026-11-09). The actions ask
   // the same question (canManageProfileIn, setProfileStatusAction).
-  // Ending somebody's assigned access is the company's own admins' and
-  // a system admin's: portfolio_assignments_delete (0205) admits those
-  // two, and a portfolio admin only for its own row.
+  // Ending somebody's assigned access is the company's admins' and a
+  // system admin's: portfolio_assignments_delete (0205) admits its
+  // company_admin, and 0348 a portfolio admin switched on as its admin.
+  // Any other portfolio admin removes only its own row.
   const canRemoveAssignments =
     session.profile.role === "system_admin" ||
-    session.profile.role === "company_admin";
+    session.profile.role === "company_admin" ||
+    (session.profile.role === "portfolio_admin" &&
+      isAdminForCompany(session.profile, companyId));
   // Inviting people into company roles is item 3 of portfolio_admin's
   // closed list (migration 0192), so the Add a person card is every
   // portfolio admin's, switched on or not.

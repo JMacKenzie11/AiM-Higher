@@ -35,6 +35,7 @@ import styles from "./plan.module.css";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
+import { companyMembers } from "@/lib/people/members";
 
 // Goals & Priorities' working part (Section 8.3): everything under the
 // page header. /plan renders it in its PageShell and the weekly
@@ -93,10 +94,8 @@ export async function PlanView({
   // only the company.
   const [cascade, { data: people }] = await Promise.all([
     getCascade(companyId, selectedQuarter ? selectedQuarter.id : null),
-    supabase
-      .from("profiles")
+    companyMembers(supabase, companyId)
       .select("id, full_name")
-      .eq("company_id", companyId)
       .order("full_name"),
   ]);
   const roster = (people ?? []) as Pick<Profile, "id" | "full_name">[];

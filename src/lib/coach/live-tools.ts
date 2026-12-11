@@ -11,6 +11,7 @@ import { groupTargetHistory } from "@/lib/measures/target-history";
 import { judgeWeek } from "@/lib/measures/judge";
 import type { CoachTool } from "./tools";
 import { COMMITMENTS_KEPT } from "@/lib/facts/plan-progress";
+import { companyMembers } from "@/lib/people/members";
 
 // WHAT THE COMPANY IS WORKING ON NOW (Jason, 2026-10-03).
 //
@@ -162,7 +163,7 @@ function makeOpenIssuesTool(args: { companyId: string }): CoachTool {
           )
           .is("deleted_at", null)
           .order("created_at", { ascending: false }),
-        db.from("profiles").select("id, full_name").eq("company_id", args.companyId),
+        companyMembers(db, args.companyId).select("id, full_name"),
       ]);
       const nameOf = new Map(((people ?? []) as Array<{ id: string; full_name: string }>).map((p) => [p.id, p.full_name]));
       const byIssue = new Map<string, Array<{ description: string; status: string; due_date: string | null; owner_id: string | null; notes?: unknown }>>();

@@ -7,6 +7,7 @@ import { requireProfile } from "@/lib/auth/current-user";
 import { getEffectiveCompanyId } from "@/lib/admin/scope";
 import type { ResultsProfile } from "@/lib/strengths/types";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
+import { companyMembers } from "@/lib/people/members";
 
 export const metadata = { title: "Recommend a team" };
 
@@ -77,10 +78,8 @@ async function loadEligible(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
   companyId: string,
 ) {
-  const { data: people } = await supabase
-    .from("profiles")
+  const { data: people } = await companyMembers(supabase, companyId)
     .select("id, first_name, last_name, position")
-    .eq("company_id", companyId)
     .order("last_name", { ascending: true });
 
   const list =

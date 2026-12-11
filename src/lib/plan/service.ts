@@ -13,6 +13,7 @@ import type {
 } from "@/lib/types";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { bucketCascadeChildren } from "./cascade-shape";
+import { companyMembers } from "@/lib/people/members";
 
 // Cascade read model for /plan. A focus area, goal or priority opens
 // in the work drawer from this same cascade (2026-12-05); the detail
@@ -87,10 +88,7 @@ export async function getCascade(
           .order("sort_order")
           .order("created_at")
       : Promise.resolve({ data: [] as Priority[], error: null }),
-    supabase
-      .from("profiles")
-      .select("id, full_name")
-      .eq("company_id", companyId),
+    companyMembers(supabase, companyId).select("id, full_name"),
   ]);
 
   const sfas = (sfaRes.data ?? []) as StrategicFocusArea[];

@@ -9,6 +9,7 @@ import type {
   ScorecardMetric,
 } from "@/lib/types";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
+import { companyMembers } from "@/lib/people/members";
 
 // /scorecard read model — Section 8.5. The grid is:
 //   sticky first 3 cols   → Area, Metric, Target
@@ -70,10 +71,8 @@ export async function getScorecardData(
         .eq("archived", false)
         .order("sort_order")
         .order("created_at"),
-      supabase
-        .from("profiles")
+      companyMembers(supabase, companyId)
         .select("id, full_name")
-        .eq("company_id", companyId)
         .order("full_name"),
     ]);
 

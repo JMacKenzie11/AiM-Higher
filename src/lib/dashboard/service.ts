@@ -20,6 +20,7 @@ import type {
 } from "@/lib/types";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { summarizePriorityHealth } from "@/lib/plan/priority-health";
+import { companyMembers } from "@/lib/people/members";
 
 // Data shape rendered on /dashboard (Section 8.2).
 
@@ -131,10 +132,8 @@ export async function getDashboardData(
     // People — per-owner counts in the OPEN QUARTER (Section 8.2).
     // Pending users included so they surface on the dashboard as soon
     // as they're added, even before they accept the invite.
-    supabase
-      .from("profiles")
+    companyMembers(supabase, companyId)
       .select("id, full_name, position, reports_to")
-      .eq("company_id", companyId)
       .neq("status", "inactive")
       .order("full_name"),
     supabase

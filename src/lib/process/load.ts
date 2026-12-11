@@ -1,5 +1,6 @@
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
 import { processStatus, type ProcessFacts, type ProcessStatus } from "./status";
+import { companyMembers } from "@/lib/people/members";
 
 type Db = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
@@ -18,7 +19,7 @@ export async function loadProcessStatus(supabase: Db, companyId: string, now = n
   const today = now.toISOString().slice(0, 10);
   const count = (r: { count: number | null }) => r.count ?? 0;
   const [people, functions, meetings, focusAreas, goals, quarters, due] = await Promise.all([
-    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("company_id", companyId).eq("status", "active"),
+    companyMembers(supabase, companyId, { count: "exact", head: true }).select("id").eq("status", "active"),
     supabase.from("functions").select("id", { count: "exact", head: true }).eq("company_id", companyId).eq("archived", false),
     // meetings-kind: team meetings only; a coaching call is not the weekly rhythm.
     supabase

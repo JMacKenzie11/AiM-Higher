@@ -12,6 +12,7 @@ import type {
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import type { TargetHistoryRow } from "@/lib/measures/target-history";
 import type { MeasureScale } from "./value-format";
+import { companyMembers } from "@/lib/people/members";
 
 // The rows /measures reads, fetched once.
 //
@@ -193,10 +194,7 @@ export async function loadMeasuresSpine(
       .eq("company_id", companyId)
       .eq("archived", false)
       .order("sort_order"),
-    supabase
-      .from("profiles")
-      .select("id, full_name")
-      .eq("company_id", companyId),
+    companyMembers(supabase, companyId).select("id, full_name"),
   ]);
 
   const functions = (functionRows ?? []) as SpineFunction[];

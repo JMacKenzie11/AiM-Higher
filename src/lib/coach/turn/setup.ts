@@ -89,8 +89,14 @@ export async function prepareTurn(args: {
       subjectProfileId: convo.subject_profile_id,
       currentAdminName: session.profile.full_name,
       currentAdminProfileId: session.profile.id,
-      currentAdminRole: session.profile.role,
-      currentAdminCompanyId: session.profile.company_id,
+      // A portfolio admin switched on as this company's admin stands
+      // in it as its company_admin does (Jason, 2026-12-11), so the
+      // relationship line says "one of the company's admins", not
+      // "an AiMS advisor". Data for the existing line, no new wording.
+      ...(session.profile.role === "portfolio_admin" &&
+      (session.profile.portfolio_admin_company_ids ?? []).includes(convo.company_id)
+        ? { currentAdminRole: "company_admin" as const, currentAdminCompanyId: convo.company_id }
+        : { currentAdminRole: session.profile.role, currentAdminCompanyId: session.profile.company_id }),
       currentAdminReportsTo: session.profile.reports_to ?? null,
       contextKind: convo.context_kind,
       practiceId: convo.practice_id,

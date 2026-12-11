@@ -9,6 +9,7 @@ import type { Profile } from "@/lib/types";
 import { EditUserForm } from "./EditUserForm";
 import styles from "../../people.module.css";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
+import { companyMembers } from "@/lib/people/members";
 
 export const metadata = { title: "Edit person" };
 
@@ -59,10 +60,8 @@ export default async function EditPersonPage({ params }: PageProps) {
   // excluding the subject themselves.
   const roster: Array<Pick<Profile, "id" | "full_name">> = [];
   if (subject.company_id) {
-    const { data: rows } = await supabase
-      .from("profiles")
+    const { data: rows } = await companyMembers(supabase, subject.company_id)
       .select("id, full_name")
-      .eq("company_id", subject.company_id)
       .neq("id", subject.id)
       .neq("status", "inactive")
       .order("full_name");

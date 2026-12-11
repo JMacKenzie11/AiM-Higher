@@ -17,6 +17,7 @@ import type {
   SuccessMeasureEntry,
 } from "@/lib/types";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
+import { companyMembers } from "@/lib/people/members";
 
 // Read model for /chart. Loads the entire company's functional tree
 // in a small handful of queries and stitches in memory. Every branch
@@ -66,10 +67,8 @@ export async function getChartTree(companyId: string): Promise<ChartTree> {
       .eq("company_id", companyId)
       .eq("archived", false)
       .order("sort_order"),
-    supabase
-      .from("profiles")
+    companyMembers(supabase, companyId)
       .select("id, full_name")
-      .eq("company_id", companyId)
       .neq("status", "inactive")
       .order("full_name"),
   ]);
@@ -237,10 +236,8 @@ export async function getChartFunctionDetail(functionId: string): Promise<{
       .select("*")
       .eq("function_id", fn.id)
       .order("sort_order"),
-    supabase
-      .from("profiles")
+    companyMembers(supabase, fn.company_id)
       .select("id, full_name")
-      .eq("company_id", fn.company_id)
       .neq("status", "inactive")
       .order("full_name"),
   ]);
