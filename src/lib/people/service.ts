@@ -193,8 +193,13 @@ export type PersonScorecard = {
   todayIso: string; // for "past due" comparisons
 };
 
+// viewerCompanyId: the company the page is being viewed in. It scores
+// someone with no company of their own, a portfolio admin on the Team
+// list through an assignment (0348, 0349), in that company, where
+// they own their work. Anyone with a company is scored in it.
 export async function getPersonScorecard(
-  personId: string
+  personId: string,
+  viewerCompanyId: string | null = null
 ): Promise<PersonScorecard | null> {
   const supabase = await createSupabaseServerClient(getCurrentInstanceConfig());
 
@@ -203,16 +208,18 @@ export async function getPersonScorecard(
     .select("*")
     .eq("id", personId)
     .maybeSingle<Profile>();
-  if (!profile || !profile.company_id) return null;
+  if (!profile) return null;
+  const companyId = profile.company_id ?? viewerCompanyId;
+  if (!companyId) return null;
 
   const { data: companyRow } = await supabase
     .from("companies")
     .select("id, name, timezone")
-    .eq("id", profile.company_id)
+    .eq("id", companyId)
     .maybeSingle<{ id: string; name: string; timezone: string }>();
   if (!companyRow) return null;
 
-  const openQuarter = await getCurrentQuarter(profile.company_id);
+  const openQuarter = await getCurrentQuarter(companyId);
   const timezone = companyRow.timezone ?? "America/Anchorage";
   const today = todayInTimezone(timezone).iso;
   const thisFri = thisFriday(timezone);
@@ -230,13 +237,13 @@ export async function getPersonScorecard(
   const [quarterRows, trendRows] = await Promise.all([
     openQuarter
       ? loadCommitmentFacts(supabase, {
-          companyId: profile.company_id,
+          companyId,
           window: { from: openQuarter.start_date, to: openQuarter.end_date },
           ownerIds: [personId],
         })
       : Promise.resolve([]),
     loadCommitmentFacts(supabase, {
-      companyId: profile.company_id,
+      companyId,
       window: { from: oldestWeek, to: thisFri },
       ownerIds: [personId],
     }),
@@ -255,10 +262,13 @@ export async function getPersonScorecard(
     isCurrentWeek: week === thisFri,
   }));
 
-  // Open commitments (all-time, still open).
+  // Open commitments (all-time, still open), in this company only: a
+  // portfolio admin owns work in each company it is switched on for,
+  // and this page is one company's (the facts above say the same).
   const { data: openRows } = await supabase
     .from("commitments")
     .select("*")
+    .eq("company_id", companyId)
     .eq("owner_id", personId)
     .eq("status", "open")
     .is("deleted_at", null)
@@ -273,6 +283,7 @@ export async function getPersonScorecard(
   const { data: historyRows } = await supabase
     .from("commitments")
     .select("*")
+    .eq("company_id", companyId)
     .eq("owner_id", personId)
     .neq("status", "open")
     .is("deleted_at", null)
