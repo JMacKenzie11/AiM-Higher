@@ -112,9 +112,10 @@ function fitToText(el: HTMLTextAreaElement | null) {
   if (!el) return;
   const borders = el.offsetHeight - el.clientHeight;
   // Collapsing it to measure shortens the page for an instant, which
-  // can pull the window up near the foot of the page: hold it still.
+  // can pull the window up near the foot of the page: hold it still,
+  // instantly, or the page's smooth scrolling animates the jump back.
   const y = window.scrollY;
   el.style.height = "auto";
   el.style.height = `${el.scrollHeight + borders}px`;
-  if (window.scrollY !== y) window.scrollTo({ top: y });
+  if (window.scrollY !== y) window.scrollTo({ top: y, behavior: "instant" });
 }
