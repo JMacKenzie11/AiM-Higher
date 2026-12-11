@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/auth/current-user";
 import { canCoachAbout, isAdminForCompany } from "@/lib/auth/permissions";
 import { getPersonScorecard } from "@/lib/people/service";
+import { getEffectiveCompanyId } from "@/lib/admin/scope";
 import { KeepRateBarChart } from "@/components/charts/KeepRateBarChart";
 import { CommitmentResolutionChip } from "@/components/plan/CommitmentResolutionChip";
 import { PrivacyNote } from "@/components/ui/PrivacyNote";
@@ -30,7 +31,9 @@ export default async function PersonScorecardPage({ params }: PageProps) {
   const session = await requireProfile();
   const { id } = await params;
 
-  const data = await getPersonScorecard(id);
+  // The company being viewed scores someone with no company of their
+  // own: a portfolio admin on its Team list (0348, 0349).
+  const data = await getPersonScorecard(id, await getEffectiveCompanyId(session));
   if (!data) notFound();
 
   const isSelf = session.profile.id === id;
@@ -40,8 +43,7 @@ export default async function PersonScorecardPage({ params }: PageProps) {
   // same.
   const isAdmin =
     session.profile.role === "system_admin" ||
-    (data.profile.company_id !== null &&
-      isAdminForCompany(session.profile, data.profile.company_id));
+    isAdminForCompany(session.profile, data.company.id);
   // Coach: anyone in the company, or an admin for it (canCoachAbout;
   // 0261). Never on your own page.
   const canCoach = canCoachAbout(session.profile, { id, company_id: data.profile.company_id });
@@ -50,7 +52,7 @@ export default async function PersonScorecardPage({ params }: PageProps) {
   // Admins get editable inputs + a Save button; team members and
   // managers see the same fields in read-only mode. Self-serve
   // basic edits still route through /profile for non-admins.
-  const editorBundle = await loadEditorBundle(id, data.profile);
+  const editorBundle = await loadEditorBundle(id, { company_id: data.company.id });
   // A guide who belongs to this company (their own coaching business)
   // is edited by a system admin only: their account reaches every
   // client they coach. updateUserAction and 0300 say the same.

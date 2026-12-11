@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth/current-user";
 import { isAdminForCompany } from "@/lib/auth/permissions";
+import { getEffectiveCompanyId } from "@/lib/admin/scope";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getUserStrengths } from "@/lib/strengths/user-strengths";
 import { companyHasFeature } from "@/lib/subscriptions/service";
@@ -33,13 +34,16 @@ export default async function PersonStrengthsPage({ params }: PageProps) {
   if (!subject) notFound();
 
   const isSelf = session.profile.id === subject.id;
+  // Someone with no company of their own, a portfolio admin on the
+  // Team list (0348, 0349), is read in the company being viewed.
+  const subjectCompanyId = subject.company_id ?? (await getEffectiveCompanyId(session));
   const isSystemAdmin = session.profile.role === "system_admin";
   // The subject's company's admins: its company_admin, an assigned
   // guide, a portfolio admin switched on as its admin (Jason,
   // 2026-11-09; RLS since 0322).
   const isCompanyAdmin =
-    subject.company_id !== null &&
-    isAdminForCompany(session.profile, subject.company_id);
+    subjectCompanyId !== null &&
+    isAdminForCompany(session.profile, subjectCompanyId);
   // Everyone in the company reads a person's strengths (0253, phase D
   // of docs/investigations/open-data.md): their colleagues, its
   // assigned guides and portfolio admins. Editing the manual list stays
@@ -47,17 +51,17 @@ export default async function PersonStrengthsPage({ params }: PageProps) {
   const canView =
     isSelf ||
     isSystemAdmin ||
-    (subject.company_id !== null &&
-      (session.profile.company_id === subject.company_id ||
-        isAdminForCompany(session.profile, subject.company_id) ||
+    (subjectCompanyId !== null &&
+      (session.profile.company_id === subjectCompanyId ||
+        isAdminForCompany(session.profile, subjectCompanyId) ||
         session.profile.role === "portfolio_admin"));
   if (!canView) redirect("/people");
   const canEdit = isSelf || isSystemAdmin || isCompanyAdmin;
 
   const [strengths, assessmentCompleted] = await Promise.all([
     getUserStrengths(subject.id),
-    subject.company_id
-      ? checkAssessmentCompleted(supabase, subject.id, subject.company_id)
+    subjectCompanyId
+      ? checkAssessmentCompleted(supabase, subject.id, subjectCompanyId)
       : Promise.resolve(false),
   ]);
   const firstName = subject.first_name ?? subject.full_name.split(" ")[0] ?? "";
