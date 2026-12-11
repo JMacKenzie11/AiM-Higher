@@ -36,7 +36,7 @@ describe("launchScreenHtml", () => {
     const head = html.slice(0, html.indexOf("</head>"));
     expect(head).not.toContain("location.replace");
     expect(html).toMatch(/requestAnimationFrame\(function\(\)\{requestAnimationFrame\(function\(\)\{location\.replace/);
-    expect(html.indexOf("location.replace")).toBeGreaterThan(html.indexOf("</svg>"));
+    expect(html.indexOf("location.replace")).toBeGreaterThan(html.indexOf('class="logo"'));
     expect(html).toContain(`url=/?source=app&amp;launched=1`);
   });
 
@@ -53,6 +53,14 @@ describe("launchScreenHtml", () => {
   it("shows no text, only the animated logo (Jason, 2026-12-09)", () => {
     const body = html.slice(html.indexOf("<body>"), html.indexOf("<script>", html.indexOf("<body>")));
     expect(body.replace(/<[^>]+>/g, "").trim()).toBe("");
+  });
+
+  it("never freezes on flat bars: Safari keeps the first frame while the app loads (Jason, 2026-12-11)", () => {
+    // HTML blocks the compositor can animate, not SVG rects...
+    expect(html).not.toMatch(/<svg\b/);
+    expect(html).toContain("will-change:transform");
+    // ...and the cycle starts half way, where every bar stands full.
+    expect(html).toMatch(/animation:b1 2\.2s -1\.1s infinite/);
   });
 
   it("keeps still for anyone who asks for reduced motion", () => {
