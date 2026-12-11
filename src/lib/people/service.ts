@@ -262,10 +262,13 @@ export async function getPersonScorecard(
     isCurrentWeek: week === thisFri,
   }));
 
-  // Open commitments (all-time, still open).
+  // Open commitments (all-time, still open), in this company only: a
+  // portfolio admin owns work in each company it is switched on for,
+  // and this page is one company's (the facts above say the same).
   const { data: openRows } = await supabase
     .from("commitments")
     .select("*")
+    .eq("company_id", companyId)
     .eq("owner_id", personId)
     .eq("status", "open")
     .is("deleted_at", null)
@@ -280,6 +283,7 @@ export async function getPersonScorecard(
   const { data: historyRows } = await supabase
     .from("commitments")
     .select("*")
+    .eq("company_id", companyId)
     .eq("owner_id", personId)
     .neq("status", "open")
     .is("deleted_at", null)

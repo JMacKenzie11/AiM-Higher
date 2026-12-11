@@ -101,8 +101,10 @@ describe("company admin pages ask isAdminForCompany", () => {
   });
 
   it("the strengths editor follows isAdminForCompany", () => {
+    // subjectCompanyId: the subject's company, or the company being
+    // viewed for a portfolio admin with none of its own (0349).
     expect(read("src/app/(app)/people/[id]/strengths/page.tsx")).toContain(
-      "isAdminForCompany(session.profile, subject.company_id)"
+      "isAdminForCompany(session.profile, subjectCompanyId)"
     );
     expect(read("src/lib/strengths/user-strengths.ts")).toContain(
       "isAdminForCompany(session.profile, target.company_id)"
