@@ -36,6 +36,8 @@ test.describe("meeting mode", () => {
         const blocks = page.getByRole("region", { name: /headline/i });
         await expect(blocks.first()).toBeVisible({ timeout: 30_000 });
         await expect(page.getByRole("textbox", { name: /^This week, E2E Led Function/ })).toBeVisible();
+        // And the company's Other headlines, under the areas (0347).
+        await expect(page.getByRole("textbox", { name: "This week, Other headlines" })).toBeVisible();
       }
       if (next === "Numbers") {
         // The Critical Success Factors page's own grid.

@@ -21,9 +21,10 @@ export type HeadlineResult = { ok: true } | { ok: false; message: string };
 // company (the same people who may add a commitment there); RLS on
 // meeting_headlines (0288) says the same, so the app check is a
 // courtesy. Only this week's headline is written here: last week's
-// is read beside it and is not for changing after the fact.
+// is read beside it and is not for changing after the fact. A null
+// functionId is the company's Other headline for the week (0347).
 export async function saveMeetingHeadlineAction(
-  functionId: string,
+  functionId: string | null,
   weekEnding: string,
   body: string
 ): Promise<HeadlineResult> {
@@ -51,6 +52,13 @@ export async function saveMeetingHeadlineAction(
     return { ok: false, message: "Only this week's headline can be changed." };
   }
 
+  if (functionId === null) {
+    const error = await saveOtherHeadline(supabase, companyId, week, text);
+    if (error) return { ok: false, message: error };
+    revalidatePath("/meeting");
+    return { ok: true };
+  }
+
   const { data: fn } = await supabase
     .from("functions")
     .select("id")
@@ -70,6 +78,34 @@ export async function saveMeetingHeadlineAction(
 
   revalidatePath("/meeting");
   return { ok: true };
+}
+
+type ServerClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
+
+// The week's Other headline: one row per company per week with no
+// function (meeting_headlines_other_once, 0347). That index is partial,
+// so an upsert cannot name it: update the row if there is one, else
+// insert, and if someone else inserted it in between (23505), update
+// theirs. Returns an error message, or null when saved.
+async function saveOtherHeadline(supabase: ServerClient, companyId: string, week: string, text: string): Promise<string | null> {
+  const update = () =>
+    supabase
+      .from("meeting_headlines")
+      .update({ body: text })
+      .eq("company_id", companyId)
+      .eq("week_ending", week)
+      .is("function_id", null)
+      .select("id");
+  const first = await update();
+  if (first.error) return first.error.message;
+  if ((first.data ?? []).length > 0) return null;
+  const inserted = await supabase
+    .from("meeting_headlines")
+    .insert({ company_id: companyId, function_id: null, week_ending: week, body: text });
+  if (!inserted.error) return null;
+  if (inserted.error.code !== "23505") return inserted.error.message;
+  const again = await update();
+  return again.error ? again.error.message : null;
 }
 
 // Mark someone present at this week's meeting, or take the mark off

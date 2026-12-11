@@ -9,13 +9,13 @@ The weekly leadership meeting in one view, for the screen everyone is looking at
 
 ## The steps
 
-- **Check-in.** First, mark who's here: click the circle beside each person's name and it fills with a tick. Click it again to take the mark off. It saves as you go, and the count underneath shows how many are here. Then start with what went well. Under *Suggested positive check-in questions* are two simple ones to go round the room, and they change every week. Write down what people share under *Check-in notes*. It's one page for the whole meeting, with buttons for bold, italic and lists, and it saves when you click away.
-- **Headlines, for this past week.** Each functional area gives its update: what happened, what worked well, and anything exciting coming this next week. The leadership seats, like the Visionary and Integrator (or CEO and COO), don't give one. Keep commitments and numbers for their own steps. Every area has a block showing last week's headline beside this week's. Type this week's in the box; it saves when you click away.
+- **Check-in.** First, mark who's here: click a person's tile and a green check fills in beside their name. Click it again to take the mark off. It saves as you go, and the count and bar at the top of the card show how many are here. Then start with what went well. Under *Suggested positive check-in questions* are two simple ones to go round the room, and they change every week. Write down what people share under *Check-in notes*. It's one page for the whole meeting, with buttons for bold, italic and lists, and it saves when you click away.
+- **Headlines, for this past week.** Each functional area gives its update: what happened, what worked well, and anything exciting coming this next week. The leadership seats, like the Visionary and Integrator (or CEO and COO), don't give one. Keep commitments and numbers for their own steps. Every area has a card with its Lead's initials, last week's headline, and a box for this week's. Type this week's in the box; it saves when you click away, and a green check appears on the card. The count at the top of the card (*2 of 4*) shows how many areas have their headline in. Under the areas, *Other headlines* is for company news, wins and shout-outs that don't belong to one area. It has one box a week, and anyone can write in it.
 - **Numbers.** The whole Critical Success Factors grid, just as it is on its own page. Log or change a number right here.
 - **Strategy.** The whole Goals & Priorities page: every focus area, goal and priority, with the quarter switcher and the add buttons. Click a priority, goal or focus area and it opens in a panel on the right, over this step, so you never leave the meeting. Click *3 open commitments* under a priority to walk through its Action Plan together.
 - **Commitments.** The whole Commitments page: needs attention, this week, future weeks, prior weeks with the closed ones, and the parking lot, with the same filters. Close one out with its circle, or add a new one.
 - **Solve.** Open with the question at the top: what do you need support on, and what haven't you been able to solve on your own? Under it is the whole Issues page, with open and resolved issues and the same filters. *Add an issue* puts each one on the list. Drag the list into the order you want to talk them through; the Issues page keeps that order. Click one to open it in the panel, talk it through, and add the next commitment there.
-- **Close.** A reminder that commitments live here and get marked complete as you go, then how many people were here and what changed while the meeting ran: commitments kept and added, issues resolved and raised.
+- **Close.** How many people were here and what changed while the meeting ran, one number each: commitments kept and added, issues resolved and raised. Commitments kept and issues resolved light up green when there are any. Under them, a reminder that commitments live here and get marked complete as you go.
 
 Press *Next* at the foot of the card to move on (under Numbers, Strategy, Commitments and Solve it's on its own card below the page), or *Back* to go back. You can also click any step in the agenda row to jump to it. Whatever you change here is the same as changing it on its own page.
 
@@ -25,7 +25,7 @@ Press *Next* at the foot of the card to move on (under Numbers, Strategy, Commit
 
 **Is attendance kept from week to week?** Yes, one meeting a week. If you open the meeting again later that week, the ticks you made are still there. Next week starts with nobody marked.
 
-**Can I change last week's headline?** No. Last week's is there to read against this week's. Only this week's box is open.
+**Can I change last week's headline?** No. Last week's is there to read against this week's. Only this week's box is open. The same goes for Other headlines.
 
 **Are the check-in notes kept?** Yes, one page a week. Open the meeting again later that week and they're still there. Next week starts with a fresh page.
 
