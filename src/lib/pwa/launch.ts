@@ -43,9 +43,26 @@ export const LAUNCH_NEXT = `/?${APP_START_PARAM}=${APP_START_VALUE}&${LAUNCH_DON
 
 export function launchScreenHtml(): string {
   const { navy } = APP_COLOURS.aims;
-  // The three bars of src/app/icon.svg, rising in turn. The keyframes
-  // match components/loading/AppLoading.module.css. Reduced motion keeps
+  // The three bars of src/app/icon.svg, rising in turn, as in
+  // components/loading/AppLoading.module.css. Reduced motion keeps
   // them still.
+  //
+  // WHY NOT THE SVG (Jason, 2026-12-11: "the bars aren't animated, it
+  // just shows them all really small and the same size"). Safari stops
+  // updating a page once it has started navigating away from it, and
+  // keeps its last frame on screen until the next page arrives. This
+  // page navigates two frames after it paints, so the installed Mac
+  // app showed the animation's first frame, every bar squashed flat,
+  // for the whole load. Two changes:
+  //   - The bars are three HTML blocks, not SVG rects. A transform on
+  //     an HTML box can be handed to the compositor (will-change), which
+  //     WebKit keeps animating while the page itself is no longer
+  //     updated; an SVG rect's transform cannot.
+  //   - The cycle starts half way (a negative delay), where all three
+  //     bars stand at full height: whatever frame a browser freezes on
+  //     first is the whole logo, never flat bars.
+  // Geometry: the icon's 64-unit box drawn at 96px (x1.5), bars 16.5px
+  // wide and rounded, standing on a line 12px above the box's foot.
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -56,23 +73,20 @@ export function launchScreenHtml(): string {
 <style>
 html,body{margin:0;height:100%;background:${navy}}
 body{display:flex;align-items:center;justify-content:center}
-svg{width:96px;height:96px;overflow:visible}
-rect{transform-box:fill-box;transform-origin:50% 100%;animation:b1 2.2s infinite}
-rect:nth-child(2){animation-name:b2}
-rect:nth-child(3){animation-name:b3}
+.logo{position:relative;width:96px;height:96px}
+.logo i{position:absolute;bottom:12px;width:16.5px;border-radius:8.25px;transform-origin:50% 100%;will-change:transform;animation:b1 2.2s -1.1s infinite}
+.logo i:nth-child(1){left:15px;height:36px;background:#8CC4DF}
+.logo i:nth-child(2){left:40.5px;height:55.5px;background:#3551A4;animation-name:b2}
+.logo i:nth-child(3){left:66px;height:75px;background:#D6E264;animation-name:b3}
 @keyframes b1{0%{transform:scaleY(.08);animation-timing-function:cubic-bezier(.3,0,.3,1)}14%{transform:scaleY(1.12)}20%{transform:scaleY(.95)}25%,80%{transform:scaleY(1)}92%,100%{transform:scaleY(.08)}}
 @keyframes b2{0%,11%{transform:scaleY(.08);animation-timing-function:cubic-bezier(.3,0,.3,1)}25%{transform:scaleY(1.12)}31%{transform:scaleY(.95)}36%,80%{transform:scaleY(1)}92%,100%{transform:scaleY(.08)}}
 @keyframes b3{0%,22%{transform:scaleY(.08);animation-timing-function:cubic-bezier(.3,0,.3,1)}36%{transform:scaleY(1.12)}42%{transform:scaleY(.95)}47%,80%{transform:scaleY(1)}92%,100%{transform:scaleY(.08)}}
-@media (prefers-reduced-motion:reduce){rect{animation:none}}
+@media (prefers-reduced-motion:reduce){.logo i{animation:none}}
 </style>
 <noscript><meta http-equiv="refresh" content="0;url=${LAUNCH_NEXT.replace(/&/g, "&amp;")}"></noscript>
 </head>
 <body>
-<svg viewBox="0 0 64 64" role="img" aria-label="AiMS-HQ is opening">
-<rect x="10" y="32" width="11" height="24" rx="5.5" fill="#8CC4DF"/>
-<rect x="27" y="19" width="11" height="37" rx="5.5" fill="#3551A4"/>
-<rect x="44" y="6" width="11" height="50" rx="5.5" fill="#D6E264"/>
-</svg>
+<div class="logo" role="img" aria-label="AiMS-HQ is opening"><i></i><i></i><i></i></div>
 <script>requestAnimationFrame(function(){requestAnimationFrame(function(){location.replace(${JSON.stringify(LAUNCH_NEXT)});});});</script>
 </body>
 </html>`;
