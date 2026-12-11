@@ -396,7 +396,7 @@ async function Headlines({ companyId, timezone, footer }: { companyId: string; t
                     </div>
                     <div className={styles.headlineLastWeek}>
                       <h4 className={styles.headlineLabel}>{lastLabel}</h4>
-                      {last ? <p className={styles.headlineLast}>{last}</p> : <p className={styles.headlineNone}>Nothing written.</p>}
+                      {last ? <p className={styles.headlineLast}>{last}</p> : <p className={styles.headlineNone}>No headline.</p>}
                       {last && fromTranscript(lastRow) ? <p className={styles.headlineSource}>From the meeting&rsquo;s transcript.</p> : null}
                     </div>
                     <div>
@@ -431,7 +431,7 @@ async function Headlines({ companyId, timezone, footer }: { companyId: string; t
             </div>
             <div>
               <h4 className={styles.otherLabel}>{lastLabel}</h4>
-              {otherLast ? <p className={styles.otherLast}>{otherLast}</p> : <p className={styles.otherNone}>Nothing written.</p>}
+              {otherLast ? <p className={styles.otherLast}>{otherLast}</p> : <p className={styles.otherNone}>No headline.</p>}
             </div>
             <div>
               <h4 className={`${styles.otherLabel} ${styles.otherLabelNow}`} aria-hidden>
