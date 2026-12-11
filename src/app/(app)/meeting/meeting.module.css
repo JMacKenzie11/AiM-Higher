@@ -241,7 +241,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
   gap: var(--space-2);
 }
 
@@ -442,7 +442,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: var(--space-3);
 }
 
@@ -479,7 +479,7 @@
 /* ---- Headlines: a card per area ---- */
 .headlineCards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
   gap: var(--space-4);
 }
 
@@ -656,7 +656,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
   gap: var(--space-3);
 }
 
@@ -690,4 +690,15 @@
 .closeTile[data-win="true"] .closeNum,
 .closeTile[data-win="true"] .closeLabel {
   color: var(--aims-midnight);
+}
+
+@media (max-width: 600px) {
+  .board {
+    padding: var(--space-3);
+  }
+
+  .headlineCard,
+  .otherBand {
+    padding: var(--space-4);
+  }
 }

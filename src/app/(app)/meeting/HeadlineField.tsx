@@ -12,8 +12,8 @@ import styles from "./meeting.module.css";
 // Save button to find on a shared screen. One filled in from the
 // meeting's transcript says so until it is changed: saving makes it
 // the person's (0292). With no functionId it is the week's Other
-// headline (0347), news that belongs to no one area. Each save tells
-// the step's tally whether the box now holds anything.
+// headline (0347), news that belongs to no one area. Each area's save
+// tells the step's tally whether its box now holds anything.
 export function HeadlineField({
   functionId,
   functionTitle,
@@ -45,7 +45,8 @@ export function HeadlineField({
       if (result.ok) {
         setSaved(next);
         setMarked(false);
-        tally?.mark(functionId ?? "other", next !== "");
+        // The tally counts areas; Other headlines is optional and not one.
+        if (functionId) tally?.mark(functionId, next !== "");
         setState({ ok: true, text: "Saved" });
       } else {
         setState({ ok: false, text: result.message });
