@@ -15085,6 +15085,101 @@ select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
   }];
 }
 
+// ---- A coach deletes a coaching call (0350) ----------------------
+//
+// Jason, 2026-12-14: a coach can delete a sensitive call their folder
+// brought in. delete_coaching_call() is the write. Seeded inside the
+// transaction: an assigned coach of the company admin's company, a
+// coach of another company, an unassigned system admin, a member, a
+// coaching call with its summary, a team meeting, and a call from the
+// coach's own folder not yet filed.
+//   granted   the assigned coach deletes the call (its words, title and
+//             summary gone, off the company) and their own unfiled call
+//   withheld  the company admin, a member, a coach of another company
+//             and an unassigned system admin are refused (42501); the
+//             coach is refused a team meeting; the analysis job,
+//             finishing late, cannot put back the summary or mark the
+//             call complete (0351)
+// Red before 0350: there is no function, so the coach's delete errors.
+// Red before 0351: the late summary and "complete" land.
+async function coachingCallDeleteProbes(run: Runner, ids: Identities, pending: string): Promise<GrantProbe[]> {
+  const name = "a coach deletes a coaching call";
+  const ADMIN = ids.companyAdmin, CO = ids.companyAdminCompany, OTHER = ids.otherCompany;
+  const COACH = randomUUID(), OTHERCOACH = randomUUID(), SYSADMIN = randomUUID(), MEMBER = randomUUID();
+  const CALL = randomUUID(), TEAM = randomUUID(), UNFILED = randomUUID(), SRC = randomUUID();
+  const person = (id: string, company: string | null, role: string) => `
+insert into auth.users (id, instance_id, aud, role, email, encrypted_password,
+                        email_confirmed_at, created_at, updated_at)
+values ('${id}', '00000000-0000-0000-0000-000000000000', 'authenticated',
+        'authenticated', '${id}@example.invalid', '', now(), now(), now());
+insert into public.profiles (id, company_id, full_name, role, status)
+values ('${id}', ${company ? `'${company}'` : "null"}, 'Harness 0350 ${role}', '${role}', 'active');`;
+  const tryAs = (key: string, sub: string, meeting: string) => `
+  perform set_config('request.jwt.claims', '{"sub":"${sub}","role":"authenticated"}', true);
+  begin
+    perform public.delete_coaching_call('${meeting}');
+    insert into _p values ('${key}', 'deleted');
+  exception when others then insert into _p values ('${key}', 'error ' || sqlstate); end;`;
+  let row: Record<string, string> | undefined;
+  try {
+    [row] = await run(["begin;", pending,
+      person(COACH, null, "aims_guide"),
+      person(OTHERCOACH, null, "aims_guide"),
+      person(SYSADMIN, null, "system_admin"),
+      person(MEMBER, CO, "team_member"), `
+insert into public.guide_assignments (guide_id, company_id) values ('${COACH}', '${CO}'), ('${OTHERCOACH}', '${OTHER}');
+insert into public.transcript_sources (id, scope, provider, folder_id, folder_name, kind, owner_profile_id)
+values ('${SRC}', 'coach', 'google_drive', 'harness-0350-src', 'Meet Recordings', 'coaching', '${COACH}');
+insert into public.meetings (id, company_id, source_id, provider_file_id, file_name, content_hash, transcript_text, meeting_title, status, kind) values
+  ('${CALL}', '${CO}', '${SRC}', 'harness-0350-call', 'Harness 0350 sensitive.txt', 'harness-0350-${CALL}', 'Speaker 1: private', 'Harness 0350 sensitive', 'complete', 'coaching'),
+  ('${TEAM}', '${CO}', null, 'harness-0350-team', 'Harness 0350 team.txt', 'harness-0350-${TEAM}', 'Speaker 1: team', 'Harness 0350 team', 'complete', 'team'),
+  ('${UNFILED}', null, '${SRC}', 'harness-0350-unfiled', 'Harness 0350 unfiled.txt', 'harness-0350-${UNFILED}', 'Speaker 1: unfiled', null, 'unrouted', 'coaching');
+insert into public.meeting_analyses (meeting_id, analysis_markdown, model) values ('${CALL}', '## private', 'harness');
+create temp table _p (k text, v text) on commit drop;
+grant all on _p to authenticated;
+set local role authenticated;
+do $$
+begin
+${tryAs("admin", ADMIN, CALL)}
+${tryAs("member", MEMBER, CALL)}
+${tryAs("other_coach", OTHERCOACH, CALL)}
+${tryAs("sysadmin", SYSADMIN, CALL)}
+${tryAs("team", COACH, TEAM)}
+${tryAs("coach", COACH, CALL)}
+${tryAs("unfiled", COACH, UNFILED)}
+end $$;
+reset role;
+-- The analysis job, finishing late as the service role (0351): its
+-- summary and its "complete" must not land on a deleted call.
+insert into public.meeting_analyses (meeting_id, analysis_markdown, model) values ('${CALL}', '## back', 'harness');
+update public.meetings set status = 'complete', error = null, meeting_title = 'Harness 0350 back', company_id = '${CO}' where id = '${CALL}';
+insert into _p select 'after', concat_ws(',',
+  coalesce(m.company_id::text, 'no company'), nullif(m.transcript_text, ''), m.meeting_title, m.file_name, m.error,
+  (select count(*) || ' summaries' from public.meeting_analyses a where a.meeting_id = m.id))
+  from public.meetings m where m.id = '${CALL}';
+insert into _p select 'team_after', length(transcript_text)::text from public.meetings where id = '${TEAM}';
+select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
+  } catch (err) {
+    const msg = unwrapDbError(err instanceof Error ? err.message : String(err)).replace(/\s+/g, " ").slice(0, 120);
+    return [{ name, granted: `ERROR: ${msg}`, withheld: "not run", ok: false, detail: "the probe could not run" }];
+  }
+  const r = JSON.parse(row?.r ?? "{}") as Record<string, string>;
+  const refused = ["admin", "member", "other_coach", "sysadmin", "team"];
+  const granted = r.coach === "deleted" && r.unfiled === "deleted" && r.after === "no company,Deleted call,deleted,0 summaries";
+  const withheld = refused.every((k) => r[k] === "error 42501") && r.team_after !== "0";
+  return [{
+    name,
+    granted: `assigned coach ${r.coach}, own unfiled call ${r.unfiled}; after: ${r.after} (want no company,Deleted call,deleted,0 summaries)`,
+    withheld: refused.map((k) => `${k} ${r[k]}`).join(", ") + " (want error 42501 each)",
+    ok: granted && withheld,
+    detail: granted && withheld
+      ? "a coaching call's own coaches delete it, words and summary, and nobody else can"
+      : !granted
+        ? "AN ASSIGNED COACH CANNOT DELETE A COACHING CALL, OR IT DOES NOT STAY EMPTIED (are 0350 and 0351 applied?)"
+        : "SOMEONE OTHER THAN THE CALL'S COACH CAN DELETE IT, OR A TEAM MEETING CAN BE DELETED",
+  }];
+}
+
 // ---- A portfolio admin has no company of its own (0349) ----------
 //
 // Jason, 2026-12-11: Company admin on the Portfolio page makes a
@@ -18193,6 +18288,7 @@ async function main(): Promise<void> {
   const guideOwn = await guideOwnCompanyProbes(run, ids, pendingSql);
   const sysadminOwn = await sysadminOwnCompanyProbes(run, ids, pendingSql);
   const portfolioOwn = await portfolioAdminNoCompanyProbes(run, ids, pendingSql);
+  const coachDeletes = await coachingCallDeleteProbes(run, ids, pendingSql);
   const forColleague = await commitmentsForColleagueProbes(run, ids, pendingSql);
   const diagnostics = await diagnosticsSystemAdminOnlyProbes(run, ids, pendingSql);
   const diagnosticClient = await diagnosticClientOwnClientProbes(run, ids, pendingSql);
@@ -18236,7 +18332,7 @@ async function main(): Promise<void> {
     ...(await aimeePageContextProbes(run, ids)),
     ...(await meetingSummaryProbes(run, ids)),
   ];
-  console.log(grantSummaryLines([...probes, ...portfolio, ...openers, ...fromAimee, ...vaultProbes, ...plaintextProbes, ...coachProbes, ...contractProbes, ...hubspotProbes, ...timeouts, ...authorStamps, ...rewording, ...companyStays, ...guideFeatures, ...classroomOn, ...notes, ...headlines, ...headlinesSource, ...otherHeadlines, ...switchedOnMember, ...checkins, ...guideOwn, ...sysadminOwn, ...portfolioOwn, ...forColleague, ...diagnostics, ...diagnosticClient, ...diagnosticBots, ...diagnosticProposals, ...portalPreview, ...automationAccounts, ...attendance, ...valueChanges, ...conversations, ...companyContent, ...strengthsAnswers, ...strengthsPersonOnly, ...leadOnly, ...assistant, ...contactChange, ...panelEvents, ...coachingCalls]).join("\n"));
+  console.log(grantSummaryLines([...probes, ...portfolio, ...openers, ...fromAimee, ...vaultProbes, ...plaintextProbes, ...coachProbes, ...contractProbes, ...hubspotProbes, ...timeouts, ...authorStamps, ...rewording, ...companyStays, ...guideFeatures, ...classroomOn, ...notes, ...headlines, ...headlinesSource, ...otherHeadlines, ...switchedOnMember, ...checkins, ...guideOwn, ...sysadminOwn, ...portfolioOwn, ...coachDeletes, ...forColleague, ...diagnostics, ...diagnosticClient, ...diagnosticBots, ...diagnosticProposals, ...portalPreview, ...automationAccounts, ...attendance, ...valueChanges, ...conversations, ...companyContent, ...strengthsAnswers, ...strengthsPersonOnly, ...leadOnly, ...assistant, ...contactChange, ...panelEvents, ...coachingCalls]).join("\n"));
 
   let batchOk = true;
   if (batch && lag.behind.length > 0) {

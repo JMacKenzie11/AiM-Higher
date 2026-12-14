@@ -58,6 +58,7 @@ A *Coaching calls* tab, with a lock, sits beside *Team meetings*. It holds your 
 - **Add a call.** Under *Add a coaching call*, choose the transcript (.docx, .txt or .vtt), set *Held on* to the day of the call, and click *Add call*. It's ready in a few minutes. Anyone who can see the calls can add one.
 - **Read a call.** Click *View*. The page is laid out like a meeting's: the summary, what the call drew out, and coaching notes.
 - **Run a failed call again** with *Try again*, as for a meeting.
+- **Delete a call (coaches only).** Click *Delete* at the end of its row, then *Delete call*. Its words and summary are gone for good, for everyone, and it won't come back from your recordings folder. *Keep it* changes nothing. To bring it back, upload the file again.
 
 A coaching call stays on this tab. It never appears under *Team meetings*, Aimee never reads it, and nothing from it goes on the company's lists by itself. Its page lists the commitments and issues it drew out, and the company's admins and coaches can add each one with the button beside it.
 

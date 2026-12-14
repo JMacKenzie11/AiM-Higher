@@ -24,7 +24,9 @@ import {
   canManageCoachingCallAccess,
   canReadCoachingCalls,
   coachingCallReaders,
+  isAssignedCoach,
 } from "@/lib/coaching-calls/access";
+import { DeleteCall } from "../hq/CoachingCallsControls";
 import { CoachingCallAccess } from "./CoachingCallAccess";
 import { coachingReadersLine } from "@/lib/transcripts/coaching";
 import { AnalysisTabs } from "./meetings/[id]/AnalysisTabs";
@@ -303,7 +305,7 @@ async function coachingCallsTab({
   canRetry: boolean;
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>;
 }): Promise<ReactNode> {
-  const [{ data: rows }, readers, canManage] = await Promise.all([
+  const [{ data: rows }, readers, canManage, canDelete] = await Promise.all([
     supabase
       .from("meetings")
       .select("id, meeting_title, file_name, status, error, created_at")
@@ -313,6 +315,9 @@ async function coachingCallsTab({
       .limit(100),
     coachingCallReaders(companyId),
     canManageCoachingCallAccess(companyId),
+    // Delete (0350): the company's assigned coaches, as
+    // delete_coaching_call() decides.
+    isAssignedCoach(companyId),
   ]);
   const calls = (rows ?? []) as MeetingListRow[];
   // Who a coach or admin can add: the company's active people who don't
@@ -364,6 +369,7 @@ async function coachingCallsTab({
                 <th>Held on</th>
                 <th>Status</th>
                 <th className={styles.actionHead}>Analysis</th>
+                {canDelete ? <th className={styles.actionHead} aria-label="Delete" /> : null}
               </tr>
             </thead>
             <tbody>
@@ -397,6 +403,11 @@ async function coachingCallsTab({
                       <span className={styles.mutedCell}>Not ready</span>
                     )}
                   </td>
+                  {canDelete ? (
+                    <td>
+                      <DeleteCall meetingId={m.id} title={m.meeting_title ?? m.file_name} />
+                    </td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>

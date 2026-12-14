@@ -78,6 +78,8 @@ Each call shows its date, how long it ran when the transcript says, and who was 
 
 *Filed automatically this week* lists the calls that found their company on their own, and why. If one went to the wrong company, click *Move*, choose the right one and click *Move* again. It's summarised again for that company.
 
+To remove a call you don't want in AiMS-HQ at all, such as a sensitive one, click *Delete* beside it, then *Delete call*. Its words and summary are gone for good, and it won't come back from your folder, even if the file changes. Older calls are deleted the same way, from the company's *Coaching calls* tab on Meeting Summaries.
+
 ## How to work inside a company
 
 Click the company's name in *Your companies*, or *Work inside {company}* on the session card. The sidebar then shows that company's pages.

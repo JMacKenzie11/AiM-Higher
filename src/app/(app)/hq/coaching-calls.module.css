@@ -231,3 +231,20 @@
   flex: 0 1 280px;
   min-width: 0;
 }
+
+/* Delete's one question, beside the call it is about (0350). */
+.deleteConfirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--text-body-sm);
+}
+
+/* Move and Delete side by side on a filed call. */
+.callActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
