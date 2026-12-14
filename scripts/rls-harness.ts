@@ -15097,8 +15097,11 @@ select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
 //             summary gone, off the company) and their own unfiled call
 //   withheld  the company admin, a member, a coach of another company
 //             and an unassigned system admin are refused (42501); the
-//             coach is refused a team meeting
+//             coach is refused a team meeting; the analysis job,
+//             finishing late, cannot put back the summary or mark the
+//             call complete (0351)
 // Red before 0350: there is no function, so the coach's delete errors.
+// Red before 0351: the late summary and "complete" land.
 async function coachingCallDeleteProbes(run: Runner, ids: Identities, pending: string): Promise<GrantProbe[]> {
   const name = "a coach deletes a coaching call";
   const ADMIN = ids.companyAdmin, CO = ids.companyAdminCompany, OTHER = ids.otherCompany;
@@ -15146,6 +15149,10 @@ ${tryAs("coach", COACH, CALL)}
 ${tryAs("unfiled", COACH, UNFILED)}
 end $$;
 reset role;
+-- The analysis job, finishing late as the service role (0351): its
+-- summary and its "complete" must not land on a deleted call.
+insert into public.meeting_analyses (meeting_id, analysis_markdown, model) values ('${CALL}', '## back', 'harness');
+update public.meetings set status = 'complete', error = null, meeting_title = 'Harness 0350 back', company_id = '${CO}' where id = '${CALL}';
 insert into _p select 'after', concat_ws(',',
   coalesce(m.company_id::text, 'no company'), nullif(m.transcript_text, ''), m.meeting_title, m.file_name, m.error,
   (select count(*) || ' summaries' from public.meeting_analyses a where a.meeting_id = m.id))
@@ -15168,7 +15175,7 @@ select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
     detail: granted && withheld
       ? "a coaching call's own coaches delete it, words and summary, and nobody else can"
       : !granted
-        ? "AN ASSIGNED COACH CANNOT DELETE A COACHING CALL, OR IT IS NOT EMPTIED (is 0350 applied?)"
+        ? "AN ASSIGNED COACH CANNOT DELETE A COACHING CALL, OR IT DOES NOT STAY EMPTIED (are 0350 and 0351 applied?)"
         : "SOMEONE OTHER THAN THE CALL'S COACH CAN DELETE IT, OR A TEAM MEETING CAN BE DELETED",
   }];
 }
