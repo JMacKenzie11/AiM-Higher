@@ -243,6 +243,27 @@ export async function setAsideCoachingCallAction(meetingId: string): Promise<Coa
   return { ok: true };
 }
 
+// Delete a coaching call (0350): its words, title, summary and anything
+// made from it go, and it leaves every list. A blank row stays so the
+// coach's folder never brings it back. delete_coaching_call() decides
+// who: an assigned coach of the call's company, or for a call not yet
+// filed the coach whose folder it came from. Run on the caller's own
+// client, so auth.uid() is the coach.
+export async function deleteCoachingCallAction(meetingId: string): Promise<CoachActionResult> {
+  await requireRole([...COACH_ROLES]);
+  if (!meetingId) return { ok: false, message: "That call isn't one of yours to delete." };
+  const supabase = await db();
+  const { error } = await supabase.rpc("delete_coaching_call", { p_meeting_id: meetingId });
+  if (error) {
+    return error.code === "42501"
+      ? { ok: false, message: "Only a coach of this company can delete its calls." }
+      : { ok: false, message: "Couldn't delete that call. Try again." };
+  }
+  revalidatePath("/hq");
+  revalidatePath("/leadership");
+  return { ok: true, message: "Deleted." };
+}
+
 export async function moveCoachingCallAction(formData: FormData): Promise<CoachActionResult> {
   const session = await requireRole([...COACH_ROLES]);
   const meetingId = String(formData.get("meeting_id") ?? "");

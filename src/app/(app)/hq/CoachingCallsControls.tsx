@@ -3,6 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import {
   checkCoachFolderNowAction,
+  deleteCoachingCallAction,
   connectCoachFolderAction,
   disconnectCoachGoogleAction,
   fileCoachingCallAction,
@@ -266,6 +267,63 @@ export function AnalyseCall({
         </p>
       ) : null}
     </div>
+  );
+}
+
+// Delete a coaching call, for its coaches (0350). Asks once before it
+// goes: there is no undo. On success the parent's list is refreshed by
+// the action's revalidate; the line here says so in the meantime.
+export function DeleteCall({ meetingId, title }: { meetingId: string; title: string }) {
+  const [pending, start] = useTransition();
+  const [asking, setAsking] = useState(false);
+  const [result, setResult] = useState<CoachActionResult | null>(null);
+  if (result?.ok) {
+    return (
+      <p role="status" className={cc.ok}>
+        Deleted.
+      </p>
+    );
+  }
+  if (!asking) {
+    return (
+      <button
+        type="button"
+        className={`${ui.btn} ${ui.btnGhost} ${ui.btnSm}`}
+        aria-label={`Delete ${title}`}
+        onClick={() => setAsking(true)}
+      >
+        Delete
+      </button>
+    );
+  }
+  return (
+    <span className={cc.deleteConfirm}>
+      <span>Delete this call and its summary? This can&apos;t be undone.</span>
+      <button
+        type="button"
+        className={`${ui.btn} ${ui.btnSecondary} ${ui.btnDanger} ${ui.btnSm}`}
+        disabled={pending}
+        onClick={() => start(async () => setResult(await deleteCoachingCallAction(meetingId)))}
+      >
+        {pending ? "Deleting..." : "Delete call"}
+      </button>
+      <button
+        type="button"
+        className={`${ui.btn} ${ui.btnGhost} ${ui.btnSm}`}
+        disabled={pending}
+        onClick={() => {
+          setAsking(false);
+          setResult(null);
+        }}
+      >
+        Keep it
+      </button>
+      {result && !result.ok ? (
+        <span role="alert" className={cc.error}>
+          {result.message}
+        </span>
+      ) : null}
+    </span>
   );
 }
 

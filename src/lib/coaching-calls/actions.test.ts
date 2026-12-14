@@ -11,6 +11,8 @@ const m = vi.hoisted(() => ({
   updates: [] as Array<{ table: string; patch: unknown }>,
   inserts: [] as Array<{ table: string; row: unknown }>,
   processed: [] as string[],
+  rpcs: [] as Array<{ fn: string; args: unknown }>,
+  rpcError: null as { code: string; message: string } | null,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -34,6 +36,10 @@ vi.mock("@/lib/supabase/admin", () => ({
 }));
 vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: async () => ({
+    rpc: async (fn: string, args: unknown) => {
+      m.rpcs.push({ fn, args });
+      return { data: null, error: m.rpcError };
+    },
     from(table: string) {
       const b: Record<string, unknown> = {};
       for (const k of ["select", "eq", "is", "not", "order", "limit"]) b[k] = () => b;
@@ -51,7 +57,12 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 
-import { fileCoachingCallAction, moveCoachingCallAction, setAsideCoachingCallAction } from "./actions";
+import {
+  deleteCoachingCallAction,
+  fileCoachingCallAction,
+  moveCoachingCallAction,
+  setAsideCoachingCallAction,
+} from "./actions";
 
 const form = (o: Record<string, string>) => {
   const f = new FormData();
@@ -66,6 +77,8 @@ beforeEach(() => {
   m.updates = [];
   m.inserts = [];
   m.processed = [];
+  m.rpcs = [];
+  m.rpcError = null;
 });
 
 describe("filing a call from Calls to sort", () => {
@@ -126,5 +139,29 @@ describe("moving an auto-filed call", () => {
     const res = await moveCoachingCallAction(form({ meeting_id: "call-1", company_id: "co-elsewhere" }));
     expect(res.ok).toBe(false);
     expect(m.updates).toEqual([]);
+  });
+});
+
+// Delete (0350): the database decides who, through delete_coaching_call()
+// on the coach's own client; the action only says what happened.
+describe("deleting a coaching call", () => {
+  it("asks delete_coaching_call() on the coach's own client", async () => {
+    const res = await deleteCoachingCallAction("call-1");
+    expect(res).toEqual({ ok: true, message: "Deleted." });
+    expect(m.rpcs).toEqual([{ fn: "delete_coaching_call", args: { p_meeting_id: "call-1" } }]);
+    expect(m.updates).toEqual([]);
+  });
+
+  it("says only a coach can delete when the database refuses", async () => {
+    m.rpcError = { code: "42501", message: "not allowed" };
+    expect(await deleteCoachingCallAction("call-1")).toEqual({
+      ok: false,
+      message: "Only a coach of this company can delete its calls.",
+    });
+  });
+
+  it("asks for nothing without a call", async () => {
+    expect((await deleteCoachingCallAction("")).ok).toBe(false);
+    expect(m.rpcs).toEqual([]);
   });
 });

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { CoachingCallsHq } from "@/lib/coaching-calls/hq";
 import { shortDay } from "@/lib/hq/derive";
-import { AnalyseCall, MoveCall } from "./CoachingCallsControls";
+import { AnalyseCall, DeleteCall, MoveCall } from "./CoachingCallsControls";
 import { UploadTranscriptForm } from "../leadership/UploadTranscriptForm";
 import ui from "@/components/ui/ui.module.css";
 import styles from "./hq.module.css";
@@ -16,7 +16,7 @@ import t from "./hq-tabs.module.css";
 // AiMS's best guess with why, already chosen in the picker. Analyse
 // files it and starts the analysis; the line that replaces it says so.
 // No Undo: a filed call moves between companies with Move (below), and
-// nothing puts one back in the queue.
+// nothing puts one back in the queue. Delete (below, 0350) removes one.
 
 const NUMBER_WORDS = ["", "one", "two", "three", "four", "five"];
 
@@ -138,7 +138,10 @@ export function WaitingSection({
                   <strong>{f.companyName}</strong> · {f.title}
                   {f.because ? ` · ${f.because}` : ""}
                 </span>
-                <MoveCall meetingId={f.id} currentCompanyId={f.companyId} companies={companies} />
+                <span className={cc.callActions}>
+                  <MoveCall meetingId={f.id} currentCompanyId={f.companyId} companies={companies} />
+                  <DeleteCall meetingId={f.id} title={f.title} />
+                </span>
               </li>
             ))}
           </ul>
