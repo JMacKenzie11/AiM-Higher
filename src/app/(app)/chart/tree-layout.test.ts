@@ -21,6 +21,24 @@ describe("fanDepth", () => {
     expect(fanDepth([node(leaf())])).toBe(1);
   });
 
+  it("skips a side seat with nothing under it, beside a chain", () => {
+    // CEO → Integrator → five functions, with VP Technology beside CEO
+    const chart = [
+      node(node(leaf(), leaf(), leaf(), leaf(), leaf())),
+      leaf(),
+    ];
+    expect(fanDepth(chart)).toBe(2);
+    expect(fanDepth([leaf(), chart[0], leaf()])).toBe(2);
+  });
+
+  it("still fans at 0 when several top-level cards head branches", () => {
+    expect(fanDepth([node(node(leaf(), leaf())), node(leaf())])).toBe(0);
+  });
+
+  it("still fans at 0 when four functions start the chart, one with sub-functions", () => {
+    expect(fanDepth([node(leaf(), leaf()), leaf(), leaf(), leaf()])).toBe(0);
+  });
+
   it("is 0 for an empty chart", () => {
     expect(fanDepth([])).toBe(0);
   });

@@ -15,7 +15,7 @@ Your company's structure in one view: every function, who's in the seat, and wha
 
 ## Reading the chart
 
-- **The top functions sit side by side. Everything under them is listed down the page**, joined by a line on the left. Scroll down to see a long list.
+- **The top functions sit side by side. Everything under them is listed down the page**, joined by a line on the left. Scroll down to see a long list. A card at the very top with nothing under it, such as an advisor seat beside the Visionary, sits off to the side and doesn't change this.
 - **Full screen.** Click *Full screen* beside the zoom buttons to fill the window with the chart. Press Escape or click *Exit full screen* to go back.
 - **Zoom.** Use the + and − buttons, or hold Ctrl (⌘ on a Mac) and scroll. The four-arrow button fits the chart back to the page.
 
