@@ -15669,7 +15669,9 @@ select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
 //             in it.
 // Red before 0307: the role does not exist (profiles_role_check). Red
 // before 0310: portal_dashboard() does not exist. Red before 0311: no
-// 'diagnostic' in the dashboard.
+// 'diagnostic' in the dashboard. Red before 0352: the bot has no name
+// or first run day in it (the Bot health card shows both; the day is
+// filled by the run the probe records).
 async function diagnosticClientOwnClientProbes(run: Runner, ids: Identities, pending: string): Promise<GrantProbe[]> {
   const name = "diagnostic client · own client only";
   const CL = randomUUID(), CL2 = randomUUID(), DX = randomUUID(), DX2 = randomUUID(), AU = randomUUID(), AU2 = randomUUID();
@@ -15729,6 +15731,8 @@ begin
   select count(*) into n from public.profiles where id <> '${P}'; insert into _p values ('profiles', n::text);
   select jsonb_array_length(public.portal_dashboard() -> 'bots') into n; insert into _p values ('dash_bots', n::text);
   insert into _p select 'dash_runs', jsonb_array_length(public.portal_dashboard() -> 'bots' -> 0 -> 'runs')::text;
+  insert into _p select 'dash_bot_name', coalesce(public.portal_dashboard() -> 'bots' -> 0 ->> 'name', 'none');
+  insert into _p select 'dash_first_run', coalesce(((public.portal_dashboard() -> 'bots' -> 0 ->> 'first_ran_on') = ((now() at time zone 'UTC')::date)::text)::text, 'none');
   insert into _p select 'dash_tasks', (public.portal_dashboard() -> 'tasks' -> 0 ->> 'name') || ' ' || jsonb_array_length(public.portal_dashboard() -> 'tasks') || ' ' || (public.portal_dashboard() -> 'tasks' -> 0 -> 'bot_ids' ->> 0 = '${BT}');
   insert into _p select 'dash_leak', (public.portal_dashboard()::text ~ 'Harness secret failure reason|harness-own-|harness-other-|"note"')::text;
   insert into _p select 'dash_readout', (public.portal_dashboard() ->> 'readout_published_at' is not null)::text;
@@ -15776,7 +15780,7 @@ select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
   }
   const r = JSON.parse(row?.r ?? "{}") as Record<string, string>;
   const dashOk =
-    r.dash_bots === "1" && r.dash_runs === "2" && r.dash_tasks === "Harness own task 1 true" && r.dash_other_task === "false" && r.dash_leak === "false" && r.dash_readout === "true" &&
+    r.dash_bots === "1" && r.dash_runs === "2" && r.dash_bot_name === "Harness own bot" && r.dash_first_run === "true" && r.dash_tasks === "Harness own task 1 true" && r.dash_other_task === "false" && r.dash_leak === "false" && r.dash_readout === "true" &&
     r.readout === "Harness 0310" && r.pending_dash === "none" && r.admin_dash === "none / none";
   const grantedOk = r.own_auto === "1" && r.own_member === "1" && r.portal === "1 Harness 0307 client" && dashOk;
   const withheldOk =
@@ -15789,7 +15793,7 @@ select jsonb_object_agg(k, v)::text as r from _p;`, "rollback;"].join("\n"));
     name,
     granted:
       `reads its own automation ${r.own_auto}, its membership ${r.own_member}, portal_client ${r.portal} (want 1, 1, "1 Harness 0307 client") | ` +
-      `dashboard: bots ${r.dash_bots}, runs ${r.dash_runs}, task ${r.dash_tasks}, the other client's task in it ${r.dash_other_task}, note or code in it ${r.dash_leak}, readout date ${r.dash_readout}; readout ${r.readout} (want 1, 2, "Harness own task 1 true", false, false, true; "Harness 0310") | ` +
+      `dashboard: bots ${r.dash_bots}, runs ${r.dash_runs}, bot name ${r.dash_bot_name}, first run day is the recorded run's ${r.dash_first_run}, task ${r.dash_tasks}, the other client's task in it ${r.dash_other_task}, note or code in it ${r.dash_leak}, readout date ${r.dash_readout}; readout ${r.readout} (want 1, 2, "Harness own bot", true, "Harness own task 1 true", false, false, true; "Harness 0310") | ` +
       `pending person's dashboard ${r.pending_dash}, a system admin's dashboard and readout ${r.admin_dash} (want none, none / none)`,
     withheld:
       `the other client's automation ${r.other_auto}, another member ${r.other_member}, client rows ${r.clients}, diagnostics ${r.diagnostics}, companies ${r.companies}, other profiles ${r.profiles} (want 0 each) | ` +

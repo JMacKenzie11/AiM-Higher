@@ -7,7 +7,8 @@ import { test, expect, signIn, users } from "./fixtures";
 // The invite email is not followed here: the person's password is set
 // on the dev clone with the service key, as the invite link would.
 // Signed in, the person lands on /portal and sees the hours their
-// deployed task has saved; every other page sends them back there. Then the admin
+// deployed task has saved, and how its bot is running (Bot health,
+// 0352); every other page sends them back there. Then the admin
 // removes their access, which deletes the account, and archives the
 // client. Nothing here runs against anything but the dev clone.
 
@@ -117,6 +118,15 @@ test.describe("Diagnostic client portal", () => {
     await expect(client.getByRole("region", { name: "Where the time comes from" }).getByText("Order entry")).toBeVisible();
     await expect(client.getByRole("region", { name: "Coming next" }).getByText("Invoice matching")).toBeVisible();
     await expect(client.getByText("7 hours a week saved right now")).toBeVisible({ timeout: 15_000 });
+    // Bot health (0352): the bot by its name, how it is running (its
+    // newest run worked), its task, and when it first and last ran.
+    const health = client.getByRole("region", { name: "Bot health" });
+    await expect(health.getByText("1 of 1 running well")).toBeVisible();
+    await expect(health.getByText(`E2E portal bot ${stamp}`)).toBeVisible();
+    await expect(health.getByText("Running well", { exact: true })).toBeVisible();
+    await expect(health.getByText("Order entry")).toBeVisible();
+    await expect(health.getByText("First ran")).toBeVisible();
+    await expect(health.getByText(/less than an hour ago/)).toBeVisible();
     await expect(client.getByText("E2E secret reason")).toHaveCount(0);
     await expect(client.getByText(`e2e-portal-${stamp}`)).toHaveCount(0);
     await expect(client.getByRole("img", { name: "AiMS HQ" })).toBeVisible();

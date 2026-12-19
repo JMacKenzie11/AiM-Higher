@@ -57,6 +57,8 @@ The people at a client can sign in and see their own dashboard: the hours saved 
 
 On the client's page, select **See their portal**. It opens their dashboard as their logins see it, with a strip across the top saying it's a preview. Proposal links open your own pages, so nothing there signs or changes anything for them. **Back to the client** returns you to their page.
 
+Below their time saved, **Bot health** lists each of their bots, the ones needing a look first: its status, the tasks it does, when it first ran, when it last ran and its runs this week. It never says why a run failed. **First ran** is the day of its first recorded run, or an earlier day set for a bot that was running before it reported to AiMS HQ.
+
 ## Proposals
 
 On the client's page, under **Proposals**, select **New proposal**. It starts a Capacity Unlocking Engagement from the template, with the client's owner and your name filled in, and the plan's three stages (The work, Deployment, Support) already written. Each section has its own editor and saves when you click away. Fill in every bracketed placeholder, such as the investment and the term: until they are gone, the proposal can't be published.
