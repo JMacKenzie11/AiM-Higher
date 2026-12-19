@@ -123,7 +123,7 @@ test.describe("Diagnostic client portal", () => {
     const health = client.getByRole("region", { name: "Bot health" });
     await expect(health.getByText("1 of 1 running well")).toBeVisible();
     await expect(health.getByText(`E2E portal bot ${stamp}`)).toBeVisible();
-    await expect(health.getByText("Running well")).toBeVisible();
+    await expect(health.getByText("Running well", { exact: true })).toBeVisible();
     await expect(health.getByText("Order entry")).toBeVisible();
     await expect(health.getByText("First ran")).toBeVisible();
     await expect(health.getByText(/less than an hour ago/)).toBeVisible();
