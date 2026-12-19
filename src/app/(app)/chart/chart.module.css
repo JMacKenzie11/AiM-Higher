@@ -378,6 +378,13 @@
   align-items: flex-start;
 }
 
+/* The same for the top row once anything branches beneath it: a side
+   seat beside CEO & Visionary (tree-layout.ts) would otherwise grow to
+   the height of the whole branch next to it. */
+.treeBranchRoot:has(.treeBranch) {
+  align-items: flex-start;
+}
+
 /* ---- Full screen ---------------------------------------------
    The chart over the whole window, sidebar and page header hidden.
    Above the sidebar (30, its mobile drawer 40) and below the
