@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { PortalProposalListItem, PortalView } from "@/lib/diagnostics/service";
 import { portalModel } from "@/lib/diagnostics/portal";
 import { shortDate } from "../(app)/diagnostics/format";
+import { BotHealth } from "./BotHealth";
 import { SavingsDashboard } from "./SavingsDashboard";
 import styles from "./portal.module.css";
 
@@ -11,6 +12,7 @@ import styles from "./portal.module.css";
 // Where the links go is the caller's: the client's own proposal pages,
 // or the admin's. Since 0334 the body is the time saved
 // (SavingsDashboard): the tasks being automated and what they save.
+// Since 0352 the bots doing them, and how each is running (BotHealth).
 
 export type PortalLinks = {
   proposal: (id: string) => string;
@@ -18,7 +20,8 @@ export type PortalLinks = {
 };
 
 export function PortalDashboard({ view, proposals, links }: { view: PortalView; proposals: PortalProposalListItem[]; links: PortalLinks }) {
-  const model = portalModel(view.tasks, view.bots, new Date());
+  const now = new Date();
+  const model = portalModel(view.tasks, view.bots, now);
 
   return (
     <>
@@ -49,6 +52,8 @@ export function PortalDashboard({ view, proposals, links }: { view: PortalView; 
           ))}
 
         <SavingsDashboard model={model} clientName={view.client.name} />
+
+        <BotHealth bots={model.bots} now={now} />
 
         {proposals
           .filter((p) => p.client_signed_at)
