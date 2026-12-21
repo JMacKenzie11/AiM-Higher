@@ -727,10 +727,6 @@
   gap: var(--space-2);
 }
 
-.recordStart {
-  composes: btnPrimary from "../../../components/ui/ui.module.css";
-}
-
 .recordButton {
   composes: btnSecondary btnSm from "../../../components/ui/ui.module.css";
 }
@@ -804,36 +800,6 @@
   background: var(--aims-danger);
   transform-origin: left center;
   transition: transform 0.15s linear;
-}
-
-.recordPanel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  max-width: 420px;
-  padding: var(--space-4);
-  border-radius: var(--radius-lg, 12px);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-
-.recordNote {
-  margin: 0;
-  color: var(--text);
-}
-
-.recordAgree {
-  display: flex;
-  gap: var(--space-2);
-  align-items: flex-start;
-  font-weight: 600;
-  color: var(--text-heading);
-}
-
-.recordButtons {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
 }
 
 .recordInfo {

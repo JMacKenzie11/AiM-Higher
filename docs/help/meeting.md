@@ -23,7 +23,7 @@ Press *Next* at the foot of the card to move on (under Numbers, Strategy, Commit
 
 Your company's admin and coach see **Record** beside the timer. Recording uses the microphone of the computer running the meeting, so put it where it can hear the room. A conference speakerphone helps in a big room.
 
-1. Click **Record**. Tell everyone in the room that the meeting will be recorded and transcribed, tick *Everyone here knows this meeting is being recorded*, then click **Start recording**. The first time, your browser asks to use the microphone: allow it.
+1. Click **Record**. It starts recording straight away. The first time, your browser asks to use the microphone: allow it.
 2. A red bar shows while it records, with the time and a meter that moves when people speak. If the meter doesn't move, the microphone isn't hearing the room. Move between the steps as usual; the recording keeps going. **Pause** stops it for a moment and **Resume** carries on.
 3. Click **Stop** when you finish, or just click *End the meeting*, which stops it for you. **Discard** deletes the recording instead, and nothing is transcribed.
 

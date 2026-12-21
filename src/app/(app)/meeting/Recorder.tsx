@@ -26,7 +26,7 @@ import styles from "./meeting.module.css";
 // first (EndMeetingLink). Shown only to the people who may upload a
 // transcript, and only when AssemblyAI is set up (layout.tsx).
 
-type Phase = "idle" | "confirm" | "starting" | "recording" | "paused" | "stopping" | "transcribing" | "done" | "failed";
+type Phase = "idle" | "starting" | "recording" | "paused" | "stopping" | "transcribing" | "done" | "failed";
 
 type Recorder = {
   canRecord: boolean;
@@ -35,8 +35,6 @@ type Recorder = {
   elapsed: number;
   level: number;
   meetingId: string | null;
-  ask: () => void;
-  cancel: () => void;
   start: () => Promise<void>;
   pause: () => void;
   resume: () => void;
@@ -199,11 +197,6 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
     };
   }, [phase]);
 
-  const ask = useCallback(() => {
-    setMessage(null);
-    setPhase("confirm");
-  }, []);
-  const cancel = useCallback(() => setPhase("idle"), []);
 
   const start = useCallback(async () => {
     const mime = pickMime();
@@ -372,8 +365,6 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
     elapsed,
     level,
     meetingId,
-    ask,
-    cancel,
     start,
     pause,
     resume,
@@ -400,34 +391,15 @@ function mmss(ms: number): string {
 // while it records.
 export function RecordControl() {
   const r = useRecorder();
-  const [agreed, setAgreed] = useState(false);
   if (!r || !r.canRecord) return null;
 
-  if (r.phase === "confirm" || r.phase === "starting") {
+  // No confirmation step: everyone at the meeting knows it is recorded
+  // (Jason, 2026-12-21). Record starts it at once.
+  if (r.phase === "starting") {
     return (
-      <div className={styles.recordPanel} role="group" aria-label="Record this meeting">
-        <p className={styles.recordNote}>
-          Tell everyone in the room that the meeting will be recorded and transcribed. AiMS HQ keeps the
-          transcript and deletes the audio.
-        </p>
-        <label className={styles.recordAgree}>
-          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-          Everyone here knows this meeting is being recorded
-        </label>
-        <div className={styles.recordButtons}>
-          <button type="button" className={styles.navButton} onClick={r.cancel}>
-            Cancel
-          </button>
-          <button
-            type="button"
-            className={styles.recordStart}
-            disabled={!agreed || r.phase === "starting"}
-            onClick={() => void r.start()}
-          >
-            {r.phase === "starting" ? "Starting…" : "Start recording"}
-          </button>
-        </div>
-      </div>
+      <span className={styles.recordInfo} role="status">
+        Starting…
+      </span>
     );
   }
 
@@ -490,7 +462,7 @@ export function RecordControl() {
   return (
     <span className={styles.recordIdle}>
       {r.message ? <span className={styles.recordInfo} role="status">{r.message}</span> : null}
-      <button type="button" className={styles.recordStartQuiet} onClick={r.ask}>
+      <button type="button" className={styles.recordStartQuiet} onClick={() => void r.start()}>
         <span className={styles.recordDot} aria-hidden="true" />
         Record
       </button>
