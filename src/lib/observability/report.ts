@@ -1,11 +1,8 @@
-import * as Sentry from "@sentry/nextjs";
-
-// Thin wrapper around Sentry.captureException for server-side
-// infrastructure failures (Supabase queries, external API calls,
-// email dispatch). Use it in the "!ok" branch of a server action
-// only when the failure is caused by a downstream system — not for
-// user-input validation errors (those are expected and shouldn't
-// page us).
+// Server-side infrastructure failures (Supabase queries, external API
+// calls, email dispatch), written to the server log, where Vercel's
+// runtime logs keep them. Use it in the "!ok" branch of a server action
+// only when the failure is caused by a downstream system, not for
+// user-input validation errors (those are expected).
 //
 //   const { error } = await admin.from("...").insert(...);
 //   if (error) {
@@ -13,23 +10,22 @@ import * as Sentry from "@sentry/nextjs";
 //     return { ok: false, message: error.message };
 //   }
 //
-// The `scope` string becomes a Sentry tag so alert rules and
-// dashboards can group by action + failure point.
+// The `scope` string leads the line, so the logs can be searched by
+// action and failure point.
 
 export function reportError(
   scope: string,
   error: unknown,
   context?: Record<string, unknown>
 ): void {
-  Sentry.withScope((s) => {
-    s.setTag("scope", scope);
-    if (context) s.setContext("action", context);
-    if (error instanceof Error) {
-      s.captureException(error);
-    } else if (typeof error === "object" && error !== null) {
-      s.captureException(new Error(JSON.stringify(error)));
-    } else {
-      s.captureException(new Error(String(error)));
-    }
-  });
+  const err =
+    error instanceof Error
+      ? error
+      : new Error(
+          typeof error === "object" && error !== null
+            ? JSON.stringify(error)
+            : String(error)
+        );
+  if (context) console.error(`[${scope}]`, err, context);
+  else console.error(`[${scope}]`, err);
 }

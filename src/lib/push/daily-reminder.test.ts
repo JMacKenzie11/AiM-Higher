@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-vi.mock("@sentry/nextjs", () => ({ addBreadcrumb: vi.fn() }));
 vi.mock("web-push", () => ({ sendNotification: vi.fn() }));
 
 import { runDailyReminders, isReminderHour, localClock } from "./daily-reminder";

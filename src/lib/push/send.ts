@@ -1,6 +1,5 @@
 import "server-only";
 
-import * as Sentry from "@sentry/nextjs";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendNotification, type PushSubscription, type SendResult } from "web-push";
 
@@ -20,8 +19,7 @@ import { isPushServiceEndpoint } from "./endpoint";
 //   * 404 or 410: the device is no longer subscribed (the app was
 //     removed, the permission withdrawn); its row is deleted;
 //   * a timeout or a 5xx: tried once more, then counted as a failure.
-// Each send is logged by outcome only, never its text: a Sentry
-// breadcrumb and a push_log row.
+// Each send is logged by outcome only, never its text: a push_log row.
 //
 // Built for more kinds of message later; today there are two: the
 // daily reminder and the person's own test.
@@ -129,7 +127,6 @@ export async function sendPush(
       await admin.from("push_subscriptions").update({ failure_count: sub.failure_count + 1 }).eq("id", sub.id);
     }
 
-    Sentry.addBreadcrumb({ category: "push", level: result === "failed" ? "warning" : "info", data: { kind, outcome: result, status } });
     const { error: logError } = await admin
       .from("push_log")
       .insert({ profile_id: profileId, kind, outcome: result, status_code: status });

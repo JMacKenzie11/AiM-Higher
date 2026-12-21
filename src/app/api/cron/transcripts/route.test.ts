@@ -17,11 +17,6 @@ const mocks = vi.hoisted(() => ({
   ingestSource: vi.fn(),
 }));
 
-vi.mock("@sentry/nextjs", () => ({
-  withIsolationScope: <T>(fn: (scope: { setTag: () => void }) => T) =>
-    fn({ setTag: () => {} }),
-  captureException: () => {},
-}));
 
 vi.mock("@/lib/instances/registry", () => ({
   listActiveInstances: mocks.listActiveInstances,

@@ -1,6 +1,5 @@
 import "server-only";
 
-import * as Sentry from "@sentry/nextjs";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import type { InstanceConfig, InstanceStatus } from "./types";
@@ -99,24 +98,16 @@ type InstanceRow = {
 // offline is a phone call, an instance wrongly served on the strength
 // of a value we do not understand is a data question.
 //
-// Reported to Sentry rather than only logged. This is a silent
-// condition by nature — the instance stops serving and nothing else
-// changes — so without an event the first signal is a customer
-// asking why their site shows a suspension notice.
+// Logged as a warning. This is a silent condition by nature: the
+// instance stops serving and nothing else changes, so the log line is
+// where to look when a customer asks why their site shows a
+// suspension notice.
 //
 // See the status contract in ./types.ts.
 function toStatus(value: string, subdomain: string): InstanceStatus {
   if (value === "active") return "active";
   if (value === "suspended") return "suspended";
 
-  Sentry.captureMessage(
-    `[instances] "${subdomain}" has unrecognized status "${value}"; ` +
-      "treating it as suspended",
-    {
-      level: "warning",
-      tags: { instance: subdomain, instance_status: value },
-    },
-  );
   console.warn(
     `[instances] "${subdomain}" has unrecognized status "${value}". ` +
       "Treating it as suspended. Expected \"active\" or \"suspended\" " +

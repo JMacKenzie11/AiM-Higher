@@ -204,32 +204,22 @@ second copy further down the file silently overrides the first.
 
 ## Error monitoring
 
-**Sentry runs on Vercel deployments only, labelled by environment.**
-Production events carry `environment: production`, preview events
-`environment: preview`, so the two never mix in one view.
+**There is no error-monitoring service** (Jason, 2026-12-20: Sentry
+removed). Errors go to the logs:
 
-It is **off** for local dev, local production builds (`next build` then
-`next start`), and e2e runs. All of those talk to the dev database,
-which holds copies of client data, and every Sentry event can carry
-that data: error messages, stack traces, URLs, traces and logs. Off
-means nothing is sent at all.
+- **Server and cron.** `reportError(scope, error, context)`
+  (`src/lib/observability/report.ts`) writes one `console.error` line
+  led by `[scope]`; the fleet runner logs each failed instance as
+  `[job] subdomain: FAILED` with its stack. Read them in Vercel's
+  runtime logs for the deployment, filtered by level or by the scope
+  text. A failed cron run is still red in Vercel's cron history.
+- **Browser.** The error boundaries (`src/app/error.tsx`,
+  `src/app/global-error.tsx`) log to the browser console. The screen
+  shows the error's digest; search the runtime logs for it to find the
+  server side of the same failure.
 
-How each runtime decides, in `src/lib/observability/sentry-enabled.ts`:
-
-| Runtime | On when | `environment` |
-|---|---|---|
-| Server, Edge | `VERCEL=1` and `VERCEL_ENV` is not `development` | `VERCEL_ENV` |
-| Browser | the page's hostname is not localhost, `127.x`, `::1`, `*.local`, or a private LAN address (`10.x`, `172.16-31.x`, `192.168.x`) | `NEXT_PUBLIC_VERCEL_ENV`, else `production` |
-
-The browser cannot see `VERCEL`, hence the hostname rule. The LAN
-ranges are there because the dev server is opened from phones on the
-same network (`192.168.x.x:3200`).
-
-A `vercel env pull` writes `VERCEL_ENV=development` into a local file;
-that is refused explicitly, so a pulled file cannot switch Sentry on.
-
-To see a Sentry event from a change, deploy a preview and look under
-the `preview` environment. There is no local switch, on purpose.
+Nothing alerts. Vercel keeps runtime logs for a limited window, so an
+error has to be looked for while it is recent.
 
 ## Instance-prefixed variables belong to the provisioning tool
 
@@ -473,8 +463,8 @@ lasting consequence for a temporary state. 503 is the only status that
 says "come back later", and it is what a billing pause or a migration
 window actually means.
 
-**Any other value is treated as `suspended`,** and reported to Sentry
-as a warning naming the instance and the value. Migration 0169
+**Any other value is treated as `suspended`,** and logged as a
+warning naming the instance and the value. Migration 0169
 constrains the column to those two, so a third one means the
 constraint was dropped or something wrote past it. Of the two possible
 mistakes, an instance wrongly offline is a phone call; an instance
@@ -708,7 +698,9 @@ the row returned the next run to `3 instances: 3 ok, 0 failed` with no
 lingering state.
 
 Sentry received one event for it, carrying the tag `instance =
-phase4bogus`. That tag is the reason `forEachActiveInstance` wraps each
+phase4bogus`. (Sentry has since been removed, 2026-12-20; the same
+failure is now an error-level log line naming the instance.) That tag
+was the reason `forEachActiveInstance` wraps each
 instance's work in `Sentry.withIsolationScope` rather than a plain
 scope: the tag has to apply to anything captured anywhere inside that
 instance's turn, including from code several awaits deep that has no
@@ -752,8 +744,8 @@ none.
 fails at RESOLUTION, before the job starts — the helper never gets a
 client. A failure INSIDE an instance's work (a valid-looking but wrong
 key, a query error mid-pass) takes a different branch, the generic
-`catch` around the job body. Both produce a red run and a tagged Sentry
-event, and the second is covered by unit tests, but it has not been
+`catch` around the job body. Both produce a red run and an error-level
+log line naming the instance, and the second is covered by unit tests, but it has not been
 driven live. If a future run wants it, a second bogus row pointing at a
 syntactically valid but wrong Supabase URL is the cheapest way.
 
@@ -804,69 +796,6 @@ The disposable instance matters. Every destructive step in that list
 ran against `phase4test` and never against `promiseone`, which is a
 client. A test that has to be careful about which instance it breaks is
 a test that will eventually break the wrong one.
-
-## Sentry: what we send, and what we never send
-
-Sentry runs in three places: the browser (`src/instrumentation-client.ts`),
-the Node server (`sentry.server.config.ts`) and the Edge runtime
-(`sentry.edge.config.ts`). All three take their data rules from one
-module, `src/lib/observability/scrub-event.ts`.
-
-**Never sent, on any runtime:** IP addresses, cookies (including the
-Supabase `sb-<ref>-auth-token` session cookie), request or response
-headers, URL query strings and fragments, and request or response
-bodies (form posts, server action arguments, `/api/coach` conversation
-text). Also off: local variable values in stack frames, database query
-values, and AI prompt and response text.
-
-**Sent:** the error and its stack trace (with five lines of our own
-source around each frame), the page path without its query string,
-breadcrumbs of
-clicks, navigation and network calls (method, path, status code and
-body *size*, never content), and sampled performance traces (10%).
-
-**No Session Replay** (Jason, 2026-12-09: never needed). It was
-attached to every browser session, in buffer mode for replays on
-error, and its recorder (rrweb) took a page snapshot every 60 seconds,
-each time adding a blank hidden iframe to borrow untouched browser
-functions and removing it again. In Safari 26.5 that teardown crashed
-the page: Safari reloaded it with "This web app was reloaded because a
-problem occurred", usually just after a click to another page. On
-Jason's Mac, macOS's log (`log show`, the AiMS-HQ web app's
-`WebPageProxy::processDidTerminate: reason=Crash`) showed four crashes
-in eight minutes, each about 25 ms after a blank subframe was created,
-and the live page creating one every 60 seconds to the millisecond.
-Do not add `replayIntegration` back without checking Safari first.
-
-**How it is enforced.** Two layers, because either alone has a hole:
-
-1. `dataCollection` is set with every key explicit. In `@sentry/core`
-   10.69, passing any `dataCollection` object, even `{}`, makes every
-   category default to ON (`resolveDataCollectionOptions.js`,
-   `DEFAULTS`). That is what the browser config did until
-   2026-09-29. The type is `Required<…>`, so an SDK upgrade that adds
-   a category fails to compile until someone decides about it.
-2. `scrubEvent` runs on the way out, as `beforeSend`,
-   `beforeSendTransaction` and an event processor. Some capture paths ignore `dataCollection`: the Node
-   HTTP integration buffers incoming request bodies up to 10 KB unless
-   told `maxIncomingRequestBodySize: "none"` (the server config now
-   does), and outgoing-request breadcrumbs always carry `http.query`.
-
-**Checking it.** `npx vitest run src/lib/observability` asserts the
-SDK's resolved options are all off, and pushes a request-shaped event
-through a real client with an in-memory transport. To see the browser's
-actual envelopes on a dev server, with nothing sent:
-
-```sh
-node --experimental-strip-types scripts/sentry-envelope-check.ts http://localhost:3000
-```
-
-It signs in as the e2e team member, makes a fetch with a marked query
-string and body, throws an error, and captures every request to
-`/monitoring` and `*.sentry.io`, aborting each one. It prints what each
-category contained and ends `PASS` only if an error event was captured
-and none of them appear. It does not see server or edge events, which
-leave Node directly.
 
 ## Save to Google Docs: its own Google app (0318)
 

@@ -1,6 +1,5 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 import styles from "./boundary.module.css";
 
@@ -8,10 +7,8 @@ import styles from "./boundary.module.css";
 // component throws. Non-blaming copy per Section 3; Try again resets
 // the segment via `reset()` from Next.js.
 //
-// Must call Sentry.captureException so intermittent errors surface —
-// otherwise the boundary catches them silently and the only evidence
-// is the digest on the screen. global-error.tsx already does this for
-// the root-layout crash case; this covers everything below.
+// Logs the error to the browser console. The server side of the same
+// failure is in Vercel's runtime logs under the digest shown on screen.
 
 export default function GlobalError({
   error,
@@ -21,7 +18,6 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
     console.error(error);
   }, [error]);
 

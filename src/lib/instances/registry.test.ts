@@ -10,12 +10,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 // environment, so the tests assert which env names are read, not
 // just that a config appears.
 
-const sentry = vi.hoisted(() => ({ captureMessage: vi.fn() }));
-
-vi.mock("@sentry/nextjs", () => ({
-  captureMessage: sentry.captureMessage,
-}));
-
 const mocks = vi.hoisted(() => {
   const maybeSingle = vi.fn();
   // listActiveInstances ends the chain at .order() instead of
@@ -292,7 +286,7 @@ describe("an unrecognized status", () => {
   // one means the constraint was dropped or something wrote past it.
   // Refusing to serve is the recoverable mistake; serving a
   // customer's data on a value we cannot interpret is not.
-  it("is treated as suspended and reported to Sentry", async () => {
+  it("is treated as suspended and logged as a warning", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     rowFound({ ...ACME_ROW, status: "pending-teardown" });
     const { lookupInstance } = await importRegistry();
@@ -300,18 +294,15 @@ describe("an unrecognized status", () => {
     const config = await lookupInstance("acme");
 
     expect(config?.status).toBe("suspended");
-    expect(sentry.captureMessage).toHaveBeenCalledTimes(1);
-    const [message, options] = sentry.captureMessage.mock.calls[0];
+    expect(warn).toHaveBeenCalledTimes(1);
+    const [message] = warn.mock.calls[0];
     expect(message).toContain("acme");
     expect(message).toContain("pending-teardown");
-    expect(options).toMatchObject({
-      level: "warning",
-      tags: { instance: "acme", instance_status: "pending-teardown" },
-    });
     warn.mockRestore();
   });
 
   it("does not warn for either recognized value", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     rowFound({ ...ACME_ROW, status: "suspended" });
     const { lookupInstance, clearInstanceCache } = await importRegistry();
     expect((await lookupInstance("acme"))?.status).toBe("suspended");
@@ -320,6 +311,7 @@ describe("an unrecognized status", () => {
     rowFound(ACME_ROW);
     expect((await lookupInstance("acme"))?.status).toBe("active");
 
-    expect(sentry.captureMessage).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 });
