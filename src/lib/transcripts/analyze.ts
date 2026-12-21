@@ -20,6 +20,7 @@ import {
   type SpeakerMap,
 } from "./speakers";
 import { attendeesFromSummary, presentOwnerIds } from "./attendees";
+import { checkedInPeople, isRecordedMeeting } from "./check-in";
 import { settleSummary } from "./summary";
 import { mapStrings, redactAnalysis, redactionCount, rewordProse } from "./redact";
 import { rewordWithModel } from "./reword";
@@ -194,6 +195,22 @@ export async function analyzeMeeting(
     const analyzerPrompt = await loadAnalyzerPrompt();
     const companyBlock = formatCompanyContext(context);
 
+    // The company's day, not the server's. An evening meeting on a
+    // western timezone is already tomorrow in UTC, and every
+    // same-day commitment would land a day early for the whole team.
+    const meetingDateIso = meetingDateIn(
+      meetingRow.created_at,
+      context.timezone ?? "UTC"
+    );
+
+    // A meeting recorded on Run meeting: the people ticked present in
+    // that week's Check-in were in this meeting (Jason, 2026-12-21;
+    // check-in.ts). They narrow the speaker mapping, and they count as
+    // present for owning a commitment, as the assigned guides do.
+    const checkedIn = isRecordedMeeting(meetingRow)
+      ? await checkedInPeople(admin, meetingRow.company_id, fridayOf(meetingDateIso))
+      : [];
+
     // ---- Call 0: WHO WAS SPEAKING -----------------------------
     //
     // Runs before everything, and everything after it uses the
@@ -210,6 +227,7 @@ export async function analyzeMeeting(
       model,
       transcript: meetingRow.transcript_text,
       companyContextBlock: companyBlock,
+      checkedIn: checkedIn.map((p) => p.full_name),
       onMessage: usageLogger({ companyId: meetingRow.company_id, purpose: "speakers", model }),
     });
     const speakerBlock = formatSpeakerMap(speakerMap);
@@ -220,13 +238,6 @@ export async function analyzeMeeting(
       );
     }
 
-    // The company's day, not the server's. An evening meeting on a
-    // western timezone is already tomorrow in UTC, and every
-    // same-day commitment would land a day early for the whole team.
-    const meetingDateIso = meetingDateIn(
-      meetingRow.created_at,
-      context.timezone ?? "UTC"
-    );
 
     // ---- THREE CALLS AT ONCE ----------------------------------
     //
@@ -528,7 +539,7 @@ export async function analyzeMeeting(
           context.roster,
           identifiedSpeakers(speakerMap),
           attendeesFromSummary(analysisMarkdown),
-          context.assignedGuideIds
+          [...context.assignedGuideIds, ...checkedIn.map((p) => p.id)]
         ),
         meetingId
       );
@@ -582,6 +593,8 @@ export async function analyzeMeeting(
               ...identifiedSpeakers(speakerMap),
               // Names already, bullets or prose (attendees.ts).
               ...attendeesFromSummary(analysisMarkdown),
+              // Ticked present at Check-in, for a recorded meeting.
+              ...checkedIn.map((p) => p.full_name),
             ].filter((a) => a.length > 0)
           ),
         ],
