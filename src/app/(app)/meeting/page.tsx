@@ -17,7 +17,7 @@ import { Attendance } from "./Attendance";
 import issueStyles from "../issues/issues.module.css";
 import { MEETING_STEPS, checkInQuestions, stepAfter, stepBefore, type MeetingStep } from "./steps";
 import { MeetingTimer } from "./MeetingTimer";
-import { EndMeetingLink, RecordControl } from "./Recorder";
+import { EndMeetingLink, RecordControl, TimerUnlessRecordable } from "./Recorder";
 import { MeasuresView, loadMeasuresView } from "../measures/MeasuresView";
 import { PlanView } from "../plan/PlanView";
 import { CommitmentsView, commitmentFiltersFrom } from "../commitments/CommitmentsView";
@@ -147,7 +147,9 @@ export default async function MeetingPage({ searchParams }: PageProps) {
         </nav>
         <span className={styles.agendaRight}>
           <RecordControl />
-          <MeetingTimer started={started} />
+          <TimerUnlessRecordable>
+            <MeetingTimer started={started} />
+          </TimerUnlessRecordable>
         </span>
       </div>
       {step === "checkin" ? (

@@ -470,6 +470,16 @@ export function RecordControl() {
   );
 }
 
+// The meeting timer, for people who cannot record. For those who can,
+// the recording bar's clock is the counter instead: it starts when
+// recording starts (Jason, 2026-12-21), and a second clock beside it
+// counting from when the page opened only confused.
+export function TimerUnlessRecordable({ children }: { children: ReactNode }) {
+  const r = useRecorder();
+  if (r?.canRecord) return null;
+  return <>{children}</>;
+}
+
 // End the meeting: a recording is stopped and sent first, so it is not
 // cut off by leaving the page.
 export function EndMeetingLink({ href, className, children }: { href: string; className: string; children: ReactNode }) {
