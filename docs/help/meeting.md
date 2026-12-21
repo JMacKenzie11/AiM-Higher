@@ -5,7 +5,7 @@ title: Weekly meeting
 # Weekly meeting
 
 ::: feature ui_meeting_mode
-The weekly leadership meeting in one view, for the screen everyone is looking at. It walks the agenda in order. The agenda is the row under the header, with a tick beside each step you've finished, and the timer at its right shows how long you've been going.
+The weekly leadership meeting in one view, for the screen everyone is looking at. It walks the agenda in order. The agenda is the row under the header, with a tick beside each step you've finished. If you can record the meeting, **Record** is at its right, and the recording bar's clock counts from when you start recording. Otherwise a timer there shows how long since the meeting opened.
 
 ## The steps
 
@@ -21,7 +21,7 @@ Press *Next* at the foot of the card to move on (under Numbers, Strategy, Commit
 
 ## Recording the meeting
 
-Your company's admin and coach see **Record** beside the timer. Recording uses the microphone of the computer running the meeting, so put it where it can hear the room. A conference speakerphone helps in a big room.
+Your company's admin and coach see **Record** at the right of the agenda. Recording uses the microphone of the computer running the meeting, so put it where it can hear the room. A conference speakerphone helps in a big room.
 
 1. Click **Record**. It starts recording straight away. The first time, your browser asks to use the microphone: allow it.
 2. A red bar shows while it records, with the time and a meter that moves when people speak. If the meter doesn't move, the microphone isn't hearing the room. Move between the steps as usual; the recording keeps going. **Pause** stops it for a moment and **Resume** carries on.
