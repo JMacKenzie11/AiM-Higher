@@ -103,6 +103,9 @@
 .vid {
   grid-column: span 4;
   grid-row: span 2;
+  /* Ends where the video ends. Stretched to its two rows, a tall honor
+     roll beside it left a black band under the player (Jason, 2026-12-21). */
+  align-self: start;
   padding: 14px;
   background: var(--aims-midnight);
   display: flex;
