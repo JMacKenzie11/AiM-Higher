@@ -59,6 +59,9 @@ export type SubmitOptions = {
   audioUrl: string;
   // Names and words the company uses, so they are heard right.
   keyterms: string[];
+  // How many voices to expect, from Check-in's attendance. Absent:
+  // AssemblyAI decides.
+  speakers?: { min: number; max: number } | null;
   webhook?: { url: string; headerName: string; headerValue: string };
 };
 
@@ -73,6 +76,9 @@ export async function submitTranscript(opts: SubmitOptions): Promise<string> {
       punctuate: true,
       format_text: true,
       speaker_labels: true,
+      ...(opts.speakers
+        ? { speaker_options: { min_speakers_expected: opts.speakers.min, max_speakers_expected: opts.speakers.max } }
+        : {}),
       ...(opts.keyterms.length ? { keyterms_prompt: opts.keyterms } : {}),
       ...(opts.webhook
         ? {

@@ -3,6 +3,9 @@ import "server-only";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { saveTranscriptText } from "@/lib/transcripts/save-text";
+import { checkedInPeople, expectedSpeakers } from "@/lib/transcripts/check-in";
+import { ymdIn } from "@/lib/transcripts/upload";
+import { fridayOf } from "@/lib/dates";
 import { deleteTranscript, getTranscript, submitTranscript, uploadAudio } from "./assemblyai";
 import { MAX_SUBMIT_ATTEMPTS, chunkPath, keyterms, sweepAction, transcriptText, type SweepRow } from "./format";
 
@@ -152,6 +155,9 @@ export async function submitRecording(admin: SupabaseClient, id: string): Promis
     }
 
     const terms = await companyKeyterms(admin, rec.company_id);
+    // The people ticked at Check-in that week (Jason, 2026-12-21): how
+    // many voices AssemblyAI should listen for.
+    const speakers = expectedSpeakers((await checkedInPeople(admin, rec.company_id, await weekOf(admin, rec))).length);
     const audioUrl = await uploadAudio(audio);
 
     // A fresh one-off value for AssemblyAI's call back, when this
@@ -166,13 +172,24 @@ export async function submitRecording(admin: SupabaseClient, id: string): Promis
       };
       await setFields(admin, id, { webhook_token_hash: hashToken(token) });
     }
-    const providerId = await submitTranscript({ audioUrl, keyterms: terms, webhook });
+    const providerId = await submitTranscript({ audioUrl, keyterms: terms, speakers, webhook });
     await setFields(admin, id, { provider_id: providerId, error: null });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error(`[recordings] submit failed for ${id}:`, err);
     await setFields(admin, id, { error: message.slice(0, 500) });
   }
+}
+
+// The Friday ending the week the recording started in, in the
+// company's timezone: the week Check-in's ticks are kept under.
+async function weekOf(admin: SupabaseClient, rec: RecordingRow): Promise<string> {
+  const { data } = await admin
+    .from("companies")
+    .select("timezone")
+    .eq("id", rec.company_id)
+    .maybeSingle<{ timezone: string | null }>();
+  return fridayOf(ymdIn(new Date(rec.started_at), data?.timezone || "UTC"));
 }
 
 async function companyKeyterms(admin: SupabaseClient, companyId: string): Promise<string[]> {

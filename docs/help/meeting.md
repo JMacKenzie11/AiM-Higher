@@ -27,6 +27,8 @@ Your company's admin and coach see **Record** beside the timer. Recording uses t
 2. A red bar shows while it records, with the time and a meter that moves when people speak. If the meter doesn't move, the microphone isn't hearing the room. Move between the steps as usual; the recording keeps going. **Pause** stops it for a moment and **Resume** carries on.
 3. Click **Stop** when you finish, or just click *End the meeting*, which stops it for you. **Discard** deletes the recording instead, and nothing is transcribed.
 
+Mark who's here at Check-in before or while you record. The transcript uses those ticks to tell how many voices to listen for and to match each voice to a name, so the summary's names and commitment owners come out more accurately.
+
 After you stop, it says *Transcribing…*. You can leave the page. A few minutes later the meeting shows on *Meeting Summaries*, with its summary and commitments, just like a transcript you uploaded. Keep the computer awake and online while you record. If the connection drops, at most a minute is lost.
 
 ## Common questions

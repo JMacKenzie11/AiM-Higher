@@ -185,6 +185,21 @@ function normalise(input: unknown): SpeakerMap | null {
   return null;
 }
 
+// Who was ticked present, as a block before the transcript. Start from
+// these people: a speaker who could be one of them most likely is.
+// Someone else can still be there (a guest, the coach), so the list
+// narrows the search and never limits it.
+export function checkedInBlock(names: readonly string[] | undefined): string {
+  const list = [...new Set((names ?? []).map((n) => n.trim()).filter(Boolean))];
+  if (!list.length) return "";
+  return (
+    `<checked_in>\nMarked present in this meeting's Check-in, by the person running it:\n` +
+    list.map((n) => `- ${n}`).join("\n") +
+    `\nStart from these people. A speaker who could be one of them most likely is. ` +
+    `Someone not on this list can still have been there (a guest, the coach): name them only on evidence in the transcript.\n</checked_in>\n\n`
+  );
+}
+
 export async function mapSpeakers(
   client: Anthropic,
   input: {
@@ -194,6 +209,10 @@ export async function mapSpeakers(
     // any company glossary, so spellings resolve here rather than
     // three times downstream.
     companyContextBlock: string;
+    // The people ticked present in the meeting's Check-in, for a
+    // meeting recorded on Run meeting (transcripts/check-in.ts). Empty
+    // or absent: the whole people list, as before.
+    checkedIn?: readonly string[];
     // Logged under its own purpose by the caller (0285).
     onMessage?: (message: Anthropic.Message) => void;
   }
@@ -214,7 +233,7 @@ export async function mapSpeakers(
       messages: [
         {
           role: "user",
-          content: `${input.companyContextBlock}\n\n<transcript>\n${input.transcript}\n</transcript>`,
+          content: `${input.companyContextBlock}\n\n${checkedInBlock(input.checkedIn)}<transcript>\n${input.transcript}\n</transcript>`,
         },
       ],
     });
