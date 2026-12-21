@@ -9,7 +9,7 @@ import styles from "./latest-meeting.module.css";
 // The latest meeting's score video as a cover you click (Jason,
 // 2026-11-29). The card's slot is narrow, too small to watch in, so the
 // click opens the video at phone height over the page, in the weekly
-// recap's player (it goes back to the first frame when it ends). Close
+// recap's player (Vimeo's own, with its end card). Close
 // with the button, Escape or a click outside; focus returns here.
 export function ScoreVideoButton({
   embedUrl,
@@ -66,7 +66,7 @@ export function ScoreVideoButton({
                 </svg>
               </button>
               <div className={styles.player}>
-                <RecapPlayer src={embedUrl} poster={poster} />
+                <RecapPlayer src={embedUrl} title={label} />
               </div>
             </div>,
             document.body

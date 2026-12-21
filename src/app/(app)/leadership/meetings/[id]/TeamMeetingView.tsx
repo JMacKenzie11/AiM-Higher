@@ -524,7 +524,7 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
             <section className={`${styles.card} ${styles.videoCard}`} aria-labelledby="score-video">
               <h3 id="score-video">Score video</h3>
               <div className={styles.videoFrame}>
-                <RecapPlayer src={props.video.embedUrl} poster={props.video.poster} />
+                <RecapPlayer src={props.video.embedUrl} title="Meeting score video" />
               </div>
             </section>
             <div className={styles.topSide}>
