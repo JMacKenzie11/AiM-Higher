@@ -107,7 +107,7 @@ export function FolderControls({
             </div>
             {/* The time is formatted in the reader's locale and zone, which the server
                 cannot know: the text differs between the two renders by design
-                (Sentry JAVASCRIPT-NEXTJS-6, en-CA in America/Chicago). */}
+                (seen with en-CA in America/Chicago). */}
             <div className={cc.meta} suppressHydrationWarning>
               {folder.lastCheckedAt
                 ? `Checked ${new Date(folder.lastCheckedAt).toLocaleString()}`

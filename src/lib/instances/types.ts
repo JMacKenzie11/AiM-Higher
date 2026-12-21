@@ -33,7 +33,7 @@
 //     "active" restores service with no other step.
 //
 // anything else
-//   Treated exactly as "suspended", and reported to Sentry as a
+//   Treated exactly as "suspended", and logged as a
 //   warning naming the instance and the value. An unrecognized
 //   status means the CHECK constraint from migration 0169 was
 //   dropped or something wrote past it, and of the two possible

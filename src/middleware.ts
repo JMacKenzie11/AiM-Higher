@@ -249,19 +249,11 @@ export async function middleware(request: NextRequest) {
 export const config = {
   // Skip static and image assets; only run for real routes.
   //
-  // `monitoring` is the Sentry tunnel (tunnelRoute in next.config.ts):
-  // the browser posts error reports and traces there
-  // and Next forwards them to Sentry. It is not a page and reads
-  // nothing from a database, but without this it went through the
-  // whole of the above, so every report cost a hostname lookup, a call
-  // to the auth server and a profiles read. Sentry's own setup notes
-  // ask for the tunnel to be kept out of middleware.
-  //
-  // The installed app's public files (lib/pwa) are out for the same
-  // reasons and one more: a browser fetches them with no session, and
-  // the service worker must load for everyone or it never installs.
+  // The installed app's public files (lib/pwa) are out: they read
+  // nothing from a database, a browser fetches them with no session,
+  // and the service worker must load for everyone or it never installs.
   // The manifest is NOT out: it needs the instance resolved (above).
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|monitoring(?:$|[/?])|sw\\.js$|icons/.*\\.png$|brand/.*\\.(?:png|jpg|jpeg|svg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw\\.js$|icons/.*\\.png$|brand/.*\\.(?:png|jpg|jpeg|svg|gif|webp)$).*)",
   ],
 };

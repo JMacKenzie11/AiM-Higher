@@ -17,8 +17,6 @@ const mocks = vi.hoisted(() => ({
   listActiveInstances: vi.fn(),
   lookupInstance: vi.fn(),
   createSupabaseAdminClient: vi.fn(),
-  setTag: vi.fn(),
-  captureException: vi.fn(),
 }));
 
 vi.mock("./registry", () => ({
@@ -30,14 +28,6 @@ vi.mock("@/lib/supabase/admin", () => ({
   createSupabaseAdminClient: mocks.createSupabaseAdminClient,
 }));
 
-vi.mock("@sentry/nextjs", () => ({
-  // withIsolationScope runs the callback with a forked scope and
-  // returns whatever it returns; the real one is async-aware, and so
-  // is this.
-  withIsolationScope: <T>(fn: (scope: { setTag: typeof mocks.setTag }) => T) =>
-    fn({ setTag: mocks.setTag }),
-  captureException: mocks.captureException,
-}));
 
 import { forEachActiveInstance } from "./for-each";
 import { instanceFromContext } from "./context";
@@ -72,10 +62,12 @@ function clientFor(row: typeof ACME_ROW) {
 }
 
 let logSpy: ReturnType<typeof vi.spyOn>;
+let errorSpy: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   vi.clearAllMocks();
   logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+  errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
   mocks.lookupInstance.mockImplementation(async (subdomain: string) => {
     const row = [ACME_ROW, BETA_ROW].find((r) => r.subdomain === subdomain);
     return row ? configFor(row) : null;
@@ -186,22 +178,7 @@ describe("forEachActiveInstance: isolation", () => {
     expect(summary.lines).toContain(
       "[transcripts] acme: FAILED: drive token expired",
     );
-    expect(mocks.captureException).toHaveBeenCalledTimes(1);
-  });
-
-  it("tags every instance's captured events with its subdomain", async () => {
-    mocks.listActiveInstances.mockResolvedValue([ACME_ROW, BETA_ROW]);
-
-    await forEachActiveInstance({
-      job: "transcripts",
-      run: async () => ({}),
-      line: () => "done",
-    });
-
-    expect(mocks.setTag).toHaveBeenCalledWith("instance", "acme");
-    expect(mocks.setTag).toHaveBeenCalledWith("instance", "beta");
-    expect(mocks.setTag).toHaveBeenCalledWith("instance_env_prefix", "ACME");
-    expect(mocks.setTag).toHaveBeenCalledWith("cron_job", "transcripts");
+    expect(errorSpy).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -231,7 +208,7 @@ describe("forEachActiveInstance: missing environment variables", () => {
     expect(summary.outcomes[0].error).toContain('env_prefix "ACME"');
     expect(summary.outcomes[0].error).toContain("ACME_SUPABASE_URL");
     expect(summary.lines.some((l) => l.includes("acme: FAILED:"))).toBe(true);
-    expect(mocks.captureException).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -251,7 +228,7 @@ describe("forEachActiveInstance: registry problems", () => {
     expect(summary.instances).toBe(0);
     expect(summary.error).toContain("no active instances");
     expect(summary.lines).toContain("[transcripts] 0 instances: 0 ok, 0 failed");
-    expect(mocks.captureException).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalledTimes(1);
   });
 
   it("reports a failed registry lookup without running anything", async () => {
@@ -272,7 +249,7 @@ describe("forEachActiveInstance: registry problems", () => {
     expect(summary.lines).toContain(
       "[performance] registry lookup failed: control plane unreachable",
     );
-    expect(mocks.captureException).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalledTimes(1);
   });
 
   it("runs one env_prefix once even if two rows name it", async () => {
@@ -383,7 +360,7 @@ describe("forEachActiveInstance: suspended instances", () => {
     expect(summary.lines).toContain(
       "[transcripts] 1 instances: 1 ok, 0 failed",
     );
-    expect(mocks.captureException).not.toHaveBeenCalled();
+    expect(errorSpy).not.toHaveBeenCalled();
   });
 
   it("goes red when every instance was skipped, rather than green", async () => {

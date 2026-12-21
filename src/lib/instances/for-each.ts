@@ -1,6 +1,5 @@
 import "server-only";
 
-import * as Sentry from "@sentry/nextjs";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -29,7 +28,7 @@ import { isServable, type InstanceConfig } from "./types";
 // LOUDNESS. The counterpart to isolation: a caught failure must
 // still make the whole run red. A cron that swallows one instance's
 // error and returns 200 looks healthy in Vercel's cron history
-// forever. Failures are collected, logged, sent to Sentry, and
+// forever. Failures are collected, logged at error level, and
 // turned into a non-2xx by the caller.
 //
 // LEGIBILITY. The log lines are the only routine evidence that a run
@@ -109,7 +108,7 @@ export async function forEachActiveInstance<T>(
     const message = errorMessage(err);
     log(`[${job}] registry lookup failed: ${message}`);
     log(`[${job}] 0 instances: 0 ok, 0 failed`);
-    Sentry.captureException(err, { tags: { cron_job: job } });
+    console.error(`[${job}] registry lookup failed`, err);
     return empty(job, lines, message);
   }
 
@@ -125,9 +124,7 @@ export async function forEachActiveInstance<T>(
       "the registry returned no active instances, which should be impossible";
     log(`[${job}] ${message}`);
     log(`[${job}] 0 instances: 0 ok, 0 failed`);
-    Sentry.captureException(new Error(`[${job}] ${message}`), {
-      tags: { cron_job: job },
-    });
+    console.error(`[${job}] ${message}`);
     return empty(job, lines, message);
   }
 
@@ -181,16 +178,7 @@ async function runOneInstance<T>(
 ): Promise<InstanceOutcome<T> | typeof SKIPPED> {
   const { job } = spec;
 
-  // An isolation scope rather than a plain scope: the tags have to
-  // apply to everything captured anywhere inside this instance's
-  // work, including from code several awaits deep that has no idea
-  // the fan-out exists. Without this an error in the Drive provider
-  // arrives at Sentry with no way to tell whose Drive it was.
-  return Sentry.withIsolationScope(async (scope) => {
-    scope.setTag("instance", row.subdomain);
-    scope.setTag("instance_env_prefix", row.envPrefix);
-    scope.setTag("cron_job", job);
-
+  return (async () => {
     try {
       const instance = await lookupInstance(row.subdomain);
       if (!instance) {
@@ -245,11 +233,10 @@ async function runOneInstance<T>(
     } catch (err) {
       const message = errorMessage(err);
       log(`[${job}] ${row.subdomain}: FAILED: ${message}`);
-      // Captured explicitly. The caller turns this into a 500, but
-      // returning a 500 is not throwing, so nothing else would send
-      // it to Sentry, and the tags above only help if an event
-      // actually gets made.
-      Sentry.captureException(err);
+      // Logged at error level with its stack. The caller turns this
+      // into a 500, but returning a 500 is not throwing, so nothing
+      // else would record the error itself.
+      console.error(`[${job}] ${row.subdomain}: FAILED`, err);
       return {
         subdomain: row.subdomain,
         displayName: row.displayName,
@@ -259,7 +246,7 @@ async function runOneInstance<T>(
         error: message,
       };
     }
-  });
+  })();
 }
 
 // Two registry rows can name the same env_prefix, and that means one
