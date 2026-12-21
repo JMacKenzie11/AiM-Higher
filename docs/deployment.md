@@ -66,6 +66,7 @@ the environment named in each section.
 | `MEETING_READY_WEBHOOK_URL` | Optional. Where the "meeting ready" webhook posts after a team meeting is analysed (a Cursor automation today). Unset means off |
 | `MEETING_READY_WEBHOOK_HEADER` | Optional. The header name that receiver checks |
 | `MEETING_READY_WEBHOOK_KEY` | Optional, mark Sensitive. That header's value |
+| `ASSEMBLYAI_API_KEY` | Optional, mark Sensitive. AssemblyAI's API key, for recording the weekly meeting on Run meeting (0353; below). Unset means Record is not shown. Set it for Preview too |
 | `KIT_API_KEY` | Optional, mark Sensitive. A Kit v4 API key, for the Hours Back scorecard (`/hours`, spec §11c). Unset means the scorecard saves leads and sends Kit nothing |
 | `KIT_HOURS_BACK_STARTED_TAG_ID` | Optional. The Kit tag added when someone starts the scorecard (the number in the tag's address in Kit) |
 | `KIT_HOURS_BACK_FINISHED_TAG_ID` | Optional. The Kit tag added when they reach their plan; the Kit automation that sends the results starts from it |
@@ -1213,3 +1214,17 @@ production build, which does not resolve hostnames at all and therefore
 cannot hit this. Then fix the variables and re-merge. Nothing in this
 change writes to a database on a failed resolution, so there is no data
 to clean up.
+
+## Meeting recording: AssemblyAI (0353)
+
+Run meeting's **Record** sends the room's audio to AssemblyAI for a transcript with the speakers marked (spec §11, *Record the meeting in the room*). One AssemblyAI account serves every instance. Set up 2026-12-21:
+
+1. An AssemblyAI account with billing on. About $0.15–0.50 per hour of meeting, depending on the plan and features.
+2. **Settings → Data Controls**: opt out of data sharing for model improvement, and set the shortest retention it offers. AiMS HQ deletes each transcript and its audio at AssemblyAI as soon as the transcript is saved (`DELETE /v2/transcript`); the retention setting covers anything that call misses.
+3. Copy the API key. Set `ASSEMBLYAI_API_KEY` in Vercel (**Production** and **Preview**, Sensitive) and in `.env.local`, then redeploy. Never paste it into a chat.
+
+**The callback.** AssemblyAI posts to `https://<instance>/api/recordings/assemblyai?r=<recording id>` when a transcript is done, with a one-off value in `X-AiMS-Recording-Token`. A recording made on `localhost` has no callback; the page asks AssemblyAI every 15 seconds instead, and the transcripts cron asks for any recording still waiting.
+
+**What it leaves behind.** A recording's audio sits in the private bucket `meeting-recordings` only while it records and transcribes. The cron deletes any that should be gone; a failed recording's audio after seven days. `meeting_recordings` keeps one row per recording, with no audio and no text.
+
+**If a recording never shows up**, read its row: `status` and `error` say where it stopped. `transcribing` with no `provider_id` means sending to AssemblyAI failed (`attempts` counts tries, three then `failed`); `failed` with AssemblyAI's own error means it could not transcribe the audio.
