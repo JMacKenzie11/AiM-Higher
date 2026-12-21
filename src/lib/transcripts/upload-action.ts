@@ -1,6 +1,5 @@
 "use server";
 
-import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requireProfile, requireRole } from "@/lib/auth/current-user";
 import { getEffectiveCompanyId } from "@/lib/admin/scope";
@@ -8,8 +7,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 import { canReadCoachingCalls, isAssignedCoach } from "@/lib/coaching-calls/access";
 import { extractTranscript } from "./extract";
-import { contentHash } from "./route";
-import { processPendingMeetings } from "./ingest";
+import { saveTranscriptText } from "./save-text";
 import { canManageCompanyMeetings } from "./retry";
 import { meetingInstant, uploadFileId, uploadTitle, ymdIn } from "./upload";
 
@@ -155,17 +153,6 @@ async function saveTranscript(
   const heldAt = meetingInstant(meetingDate, timeZone);
   if (!heldAt) return { ok: false, message: "Pick the day the meeting was held. It can't be in the future." };
 
-  const hash = contentHash(text);
-  // meetings-kind: the duplicate guard spans both kinds, as the unique
-  // index (company_id, content_hash) does. Only the id is read.
-  const { data: existing } = await admin
-    .from("meetings")
-    .select("id")
-    .eq("company_id", companyId)
-    .eq("content_hash", hash)
-    .maybeSingle();
-  if (existing) return { ok: false, message: already };
-
   const title = uploadTitle({
     typed: field("meeting_title"),
     firstLine: text.split("\n").find((l) => l.trim()) ?? null,
@@ -173,45 +160,19 @@ async function saveTranscript(
     meetingDate,
   });
 
-  // meetings-kind: a write, of the kind the form asked for.
-  const { data: row, error } = await admin
-    .from("meetings")
-    .insert({
-      company_id: companyId,
-      source_id: null,
-      provider_file_id: uploadFileId(hash),
-      file_name: fileName,
-      content_hash: hash,
-      routed_by_alias: null,
-      transcript_text: text,
-      meeting_title: title,
-      status: "pending",
-      created_at: heldAt,
-      kind,
-    })
-    .select("id")
-    .single<{ id: string }>();
-  if (error || !row) {
-    if (error?.code === "23505") {
-      return { ok: false, message: already };
-    }
-    console.error("[upload-transcript] insert failed:", error?.message);
+  const saved = await saveTranscriptText(admin, {
+    companyId,
+    kind,
+    text,
+    title,
+    fileName,
+    providerFileId: uploadFileId,
+    heldAt,
+  });
+  if (!saved.ok) {
+    if (saved.reason === "duplicate") return { ok: false, message: already };
+    console.error("[upload-transcript] insert failed:", saved.message);
     return { ok: false, message: "Couldn't save this transcript. Try again." };
-  }
-
-  // After the response, as Try again does. If after() is unavailable
-  // the transcripts cron picks the pending meeting up within 15 minutes.
-  const run = async () => {
-    try {
-      await processPendingMeetings({ meetingId: row.id });
-    } catch (err) {
-      console.error(`[upload-transcript] analysis failed for ${row.id}:`, err);
-    }
-  };
-  try {
-    after(run);
-  } catch {
-    void run();
   }
 
   return { ok: true, title };

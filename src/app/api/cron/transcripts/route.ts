@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import { ingestSource, processPendingMeetings } from "@/lib/transcripts/ingest";
 import type { TranscriptSource } from "@/lib/types";
 import { forEachActiveInstance } from "@/lib/instances/for-each";
+import { sweepRecordings } from "@/lib/recordings/pipeline";
 
 // Vercel Cron target — configured in vercel.json to run every 15 min.
 // Authenticated with a bearer token so a random public request can't
@@ -64,6 +65,12 @@ export async function POST(req: NextRequest): Promise<Response> {
         });
       }
 
+      // Meetings recorded on Run meeting (0353): finish any whose page
+      // went away, ask AssemblyAI about any it has not called back
+      // for, delete audio that should be gone. Before the analysis, so
+      // a recording saved here is analysed in this same run.
+      const recordings = await sweepRecordings(admin);
+
       // After ingest, process everything that's now pending across
       // all routed companies. A source-scoped analysis would miss
       // cross-company routing from shared folders.
@@ -73,11 +80,12 @@ export async function POST(req: NextRequest): Promise<Response> {
         sources: perSource,
         ingested: perSource.reduce((n, s) => n + s.ingested, 0),
         analyzed: analysis.processed,
+        recordings: recordings.moved,
       };
     },
     line: (r) =>
       `checked ${r.sources.length} sources, ingested ${r.ingested}, ` +
-      `analyzed ${r.analyzed}`,
+      `analyzed ${r.analyzed}, moved ${r.recordings} recordings`,
   });
 
   // Any instance failing makes the whole run red, so it shows in

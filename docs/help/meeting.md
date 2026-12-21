@@ -19,9 +19,23 @@ The weekly leadership meeting in one view, for the screen everyone is looking at
 
 Press *Next* at the foot of the card to move on (under Numbers, Strategy, Commitments and Solve it's on its own card below the page), or *Back* to go back. You can also click any step in the agenda row to jump to it. Whatever you change here is the same as changing it on its own page.
 
+## Recording the meeting
+
+Your company's admin and coach see **Record** beside the timer. Recording uses the microphone of the computer running the meeting, so put it where it can hear the room. A conference speakerphone helps in a big room.
+
+1. Click **Record**. Tell everyone in the room that the meeting will be recorded and transcribed, tick *Everyone here knows this meeting is being recorded*, then click **Start recording**. The first time, your browser asks to use the microphone: allow it.
+2. A red bar shows while it records, with the time and a meter that moves when people speak. If the meter doesn't move, the microphone isn't hearing the room. Move between the steps as usual; the recording keeps going. **Pause** stops it for a moment and **Resume** carries on.
+3. Click **Stop** when you finish, or just click *End the meeting*, which stops it for you. **Discard** deletes the recording instead, and nothing is transcribed.
+
+After you stop, it says *Transcribing…*. You can leave the page. A few minutes later the meeting shows on *Meeting Summaries*, with its summary and commitments, just like a transcript you uploaded. Keep the computer awake and online while you record. If the connection drops, at most a minute is lost.
+
 ## Common questions
 
-**Does this record the meeting?** No. It shows your company's work and lets you act on it. To get a summary, save the meeting's transcript into your company's connected Google Drive folder. Once it is analysed, it shows on *Meeting Summaries*.
+**Can it record the meeting?** Yes, if your company's admin or coach starts it. See *Recording the meeting* above. Otherwise, save the meeting's transcript into your company's connected Google Drive folder, or upload it on *Meeting Summaries*. Once it is analysed, it shows on *Meeting Summaries*.
+
+**Is the audio kept?** No. Only the transcript is kept. The audio is deleted as soon as the transcript is saved.
+
+**Can I record a video call?** Recording uses the microphone of the computer running the meeting, so it is for a meeting held in one room. For a Teams meeting, connect it on your company's page instead, and its transcripts come in by themselves.
 
 **Is attendance kept from week to week?** Yes, one meeting a week. If you open the meeting again later that week, the ticks you made are still there. Next week starts with nobody marked.
 

@@ -49,6 +49,10 @@ vi.mock("@/lib/transcripts/ingest", () => ({
   processPendingMeetings: async () => ({ processed: 0 }),
 }));
 
+vi.mock("@/lib/recordings/pipeline", () => ({
+  sweepRecordings: async () => ({ looked: 0, moved: 0 }),
+}));
+
 const ONE_INSTANCE = [
   { subdomain: "acme", displayName: "Acme Industries", envPrefix: "ACME" },
 ];

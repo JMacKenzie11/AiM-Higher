@@ -17,6 +17,7 @@ import { Attendance } from "./Attendance";
 import issueStyles from "../issues/issues.module.css";
 import { MEETING_STEPS, checkInQuestions, stepAfter, stepBefore, type MeetingStep } from "./steps";
 import { MeetingTimer } from "./MeetingTimer";
+import { EndMeetingLink, RecordControl } from "./Recorder";
 import { MeasuresView, loadMeasuresView } from "../measures/MeasuresView";
 import { PlanView } from "../plan/PlanView";
 import { CommitmentsView, commitmentFiltersFrom } from "../commitments/CommitmentsView";
@@ -57,6 +58,10 @@ import styles from "./meeting.module.css";
 // `started` (in the URL, set when the meeting opens) is what the close
 // counts from: what was kept, added and resolved since. No table is
 // written to say a meeting happened.
+
+// Saving a recorded meeting's transcript starts its analysis after the
+// response, as uploading one does on Meeting Summaries.
+export const maxDuration = 300;
 
 type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -105,9 +110,9 @@ export default async function MeetingPage({ searchParams }: PageProps) {
           Next: {MEETING_STEPS.find((s) => s.key === next)!.label}
         </Link>
       ) : (
-        <Link href="/dashboard" className={styles.navButton}>
+        <EndMeetingLink href="/dashboard" className={styles.navButton}>
           End the meeting
-        </Link>
+        </EndMeetingLink>
       )}
     </>
   );
@@ -140,7 +145,10 @@ export default async function MeetingPage({ searchParams }: PageProps) {
             </Link>
           ))}
         </nav>
-        <MeetingTimer started={started} />
+        <span className={styles.agendaRight}>
+          <RecordControl />
+          <MeetingTimer started={started} />
+        </span>
       </div>
       {step === "checkin" ? (
         <CheckIn

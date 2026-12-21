@@ -38,6 +38,9 @@ export default function PrivacyPolicyPage() {
             <strong>Connected services:</strong> what a company chooses to connect, such as a shared Google Drive folder of meeting transcripts or a Teams meeting, and the information those services return.
           </li>
           <li>
+            <strong>Recorded meetings:</strong> if your company records its weekly meeting in AiMS HQ, the audio is sent to AssemblyAI to be transcribed. We keep the transcript and delete the audio, here and at AssemblyAI, as soon as the transcript is saved.
+          </li>
+          <li>
             <strong>How the app is used:</strong> pages visited and features used, and error reports, so we can keep it working and improve it.
           </li>
         </ul>
@@ -52,7 +55,7 @@ export default function PrivacyPolicyPage() {
           Your company&rsquo;s information is visible to people in your company according to their role, and to the AiMS coach or administrators your company works with. Your conversations with Aimee are private to you unless you share them.
         </p>
         <p>
-          We use service providers to run the app: hosting and database (Vercel, Supabase), email delivery (Resend), and the language models behind Aimee (Anthropic). They process information only to provide their service to us.
+          We use service providers to run the app: hosting and database (Vercel, Supabase), email delivery (Resend), the language models behind Aimee (Anthropic), and transcription of recorded meetings (AssemblyAI). They process information only to provide their service to us.
         </p>
 
         <h2>Google</h2>
