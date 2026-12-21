@@ -117,28 +117,32 @@ export async function submitRecording(admin: SupabaseClient, id: string): Promis
   // Count the attempt first, so a crash part-way still counts.
   await setFields(admin, id, { attempts: rec.attempts + 1 });
   try {
-    const pieces: Uint8Array[] = [];
-    let first = false;
-    // A few at a time: an hour is sixty pieces of about 250 KB.
-    for (let start = 0; start < rec.chunk_count; start += 8) {
-      const batch = await Promise.all(
-        Array.from({ length: Math.min(8, rec.chunk_count - start) }, async (_, i) => {
-          const { data, error } = await admin.storage.from(BUCKET).download(chunkPath(rec.company_id, rec.id, start + i));
-          // A missing minute (a failed upload the browser gave up on)
-          // is skipped rather than failing the whole meeting.
-          if (error || !data) return null;
-          return { seq: start + i, bytes: new Uint8Array(await data.arrayBuffer()) };
-        })
-      );
-      for (const b of batch) {
-        if (!b) continue;
-        if (b.seq === 0) first = true;
-        pieces.push(b.bytes);
-      }
-    }
+    // The minutes that arrived. A minute the browser never managed to
+    // upload is not listed, and is skipped rather than failing the
+    // meeting. Any error reading one that IS there fails this attempt,
+    // so the sweep tries again and nothing said is dropped.
+    const folder = `${rec.company_id}/${rec.id}`;
+    const { data: listed, error: listError } = await admin.storage.from(BUCKET).list(folder, { limit: 1000 });
+    if (listError) throw new Error(`storage list: ${listError.message}`);
+    const present = new Set((listed ?? []).map((o) => o.name));
+    const seqs = Array.from({ length: rec.chunk_count }, (_, i) => i).filter((i) =>
+      present.has(chunkPath(rec.company_id, rec.id, i).slice(folder.length + 1))
+    );
     // The first minute carries the file's header; without it the rest
     // cannot be played.
-    if (!first) throw new Error("the first minute of audio is missing");
+    if (!seqs.includes(0)) throw new Error("the first minute of audio is missing");
+    const pieces: Uint8Array[] = [];
+    // A few at a time: an hour is sixty pieces of about 250 KB.
+    for (let start = 0; start < seqs.length; start += 8) {
+      const batch = await Promise.all(
+        seqs.slice(start, start + 8).map(async (seq) => {
+          const { data, error } = await admin.storage.from(BUCKET).download(chunkPath(rec.company_id, rec.id, seq));
+          if (error || !data) throw new Error(`storage download ${seq}: ${error?.message ?? "empty"}`);
+          return new Uint8Array(await data.arrayBuffer());
+        })
+      );
+      pieces.push(...batch);
+    }
     const total = pieces.reduce((n, p) => n + p.length, 0);
     const audio = new Uint8Array(total);
     let at = 0;

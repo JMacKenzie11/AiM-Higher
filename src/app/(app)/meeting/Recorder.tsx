@@ -7,6 +7,7 @@ import {
   discardRecording,
   finishRecording,
   recordingChunkUrl,
+  recordingHeartbeat,
   recordingStatus,
   startRecording,
 } from "@/lib/recordings/actions";
@@ -78,6 +79,16 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
 
   const busy = phase === "recording" || phase === "paused" || phase === "stopping";
 
+  const releaseDevices = useCallback(() => {
+    stream.current?.getTracks().forEach((t) => t.stop());
+    stream.current = null;
+    void audioCtx.current?.close().catch(() => {});
+    audioCtx.current = null;
+    void wake.current?.release().catch(() => {});
+    wake.current = null;
+    setLevel(0);
+  }, []);
+
   // ---- Uploading, one minute at a time, in order ----------------
   const pump = useCallback(() => {
     if (pumping.current) return pumping.current;
@@ -89,8 +100,24 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
           const got = await recordingChunkUrl(id.current, item.seq);
           if (!got.ok) {
             // Stopped elsewhere, or not allowed: nothing more will save.
+            // Say so and let go of the microphone, rather than record
+            // into nothing.
             if (/stopped|not found|too long/i.test(got.message)) {
               queue.current = [];
+              const mr = rec.current;
+              if (mr && mr.state !== "inactive") {
+                mr.ondataavailable = null;
+                mr.stop();
+              }
+              rec.current = null;
+              id.current = null;
+              releaseDevices();
+              setMessage(
+                /too long/i.test(got.message)
+                  ? "The recording reached its ten-hour limit and was sent to be transcribed."
+                  : "This recording was stopped and sent to be transcribed. Record again to capture the rest."
+              );
+              setPhase("idle");
               break;
             }
             throw new Error(got.message);
@@ -112,17 +139,8 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
       pumping.current = null;
     });
     return pumping.current;
-  }, []);
+  }, [releaseDevices]);
 
-  const releaseDevices = useCallback(() => {
-    stream.current?.getTracks().forEach((t) => t.stop());
-    stream.current = null;
-    void audioCtx.current?.close().catch(() => {});
-    audioCtx.current = null;
-    void wake.current?.release().catch(() => {});
-    wake.current = null;
-    setLevel(0);
-  }, []);
 
   // ---- The clock and the level meter ------------------------------
   useEffect(() => {
@@ -131,6 +149,14 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
       const c = clock.current;
       setElapsed(c.ran + (c.since ? Date.now() - c.since : 0));
     }, 1_000);
+    return () => clearInterval(t);
+  }, [phase]);
+
+  // ---- A pause sends no audio, so say it is still here -----------
+  useEffect(() => {
+    if (phase !== "paused" || !id.current) return;
+    const rid = id.current;
+    const t = setInterval(() => void recordingHeartbeat(rid).catch(() => null), 60_000);
     return () => clearInterval(t);
   }, [phase]);
 
@@ -315,7 +341,22 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
     }
     rec.current = null;
     releaseDevices();
-    await discardRecording(rid).catch(() => null);
+    setPhase("stopping");
+    // A minute already on its way lands before the delete, so the
+    // delete takes it too.
+    if (pumping.current) await pumping.current.catch(() => {});
+    const out = await discardRecording(rid).catch(() => null);
+    if (!out || !out.ok) {
+      // Not deleted: say so plainly. It is then sent to be transcribed
+      // (by the sweep, if not now), so it is never left half-kept.
+      setMessage(
+        `Couldn't delete the recording${out && !out.ok ? `: ${out.message}` : "."} It will be transcribed instead.`
+      );
+      await finishRecording(rid, seq.current).catch(() => null);
+      id.current = null;
+      setPhase("idle");
+      return;
+    }
     id.current = null;
     setMessage("The recording was deleted.");
     setPhase("idle");

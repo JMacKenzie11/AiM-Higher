@@ -140,6 +140,23 @@ export async function recordingChunkUrl(id: string, seq: number): Promise<{ ok: 
   return { ok: true, url: data.signedUrl };
 }
 
+// Still here, while paused: no minute of audio arrives during a pause,
+// so this keeps the sweep and another screen from taking it for a
+// recording whose page went away.
+export async function recordingHeartbeat(id: string): Promise<{ ok: true; status: string } | Fail> {
+  const got = await ownRecording(id);
+  if ("ok" in got) return got;
+  const { rec, admin } = got;
+  if (rec.status === "recording") {
+    await admin
+      .from("meeting_recordings")
+      .update({ updated_at: new Date().toISOString() })
+      .eq("id", rec.id)
+      .eq("status", "recording");
+  }
+  return { ok: true, status: rec.status };
+}
+
 // Stopped: transcribe it. `chunks` is how many minutes the browser
 // made, in case the last one's URL was never asked for.
 export async function finishRecording(id: string, chunks: number): Promise<{ ok: true; status: string } | Fail> {
