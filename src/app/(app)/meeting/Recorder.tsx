@@ -11,6 +11,7 @@ import {
   recordingStatus,
   startRecording,
 } from "@/lib/recordings/actions";
+import { RecordingTips } from "./RecordingTips";
 import styles from "./meeting.module.css";
 
 // RECORD THIS MEETING (Jason, 2026-12-21; migration 0353).
@@ -462,6 +463,7 @@ export function RecordControl() {
   return (
     <span className={styles.recordIdle}>
       {r.message ? <span className={styles.recordInfo} role="status">{r.message}</span> : null}
+      <RecordingTips />
       <button type="button" className={styles.recordStartQuiet} onClick={() => void r.start()}>
         <span className={styles.recordDot} aria-hidden="true" />
         Record

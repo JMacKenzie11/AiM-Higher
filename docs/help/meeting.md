@@ -21,7 +21,7 @@ Press *Next* at the foot of the card to move on (under Numbers, Strategy, Commit
 
 ## Recording the meeting
 
-Your company's admin and coach see **Record** at the right of the agenda. Recording uses the microphone of the computer running the meeting, so put it where it can hear the room. A conference speakerphone helps in a big room.
+Your company's admin and coach see **Record** at the right of the agenda. Recording uses the microphone of the computer running the meeting, so put it where it can hear the room. The **ⓘ** beside Record opens tips for a good recording, set out below.
 
 1. Click **Record**. It starts recording straight away. The first time, your browser asks to use the microphone: allow it.
 2. A red bar shows while it records, with the time and a meter that moves when people speak. If the meter doesn't move, the microphone isn't hearing the room. Move between the steps as usual; the recording keeps going. **Pause** stops it for a moment and **Resume** carries on.
@@ -30,6 +30,29 @@ Your company's admin and coach see **Record** at the right of the agenda. Record
 Mark who's here at Check-in before or while you record. The transcript uses those ticks to tell how many voices to listen for and to match each voice to a name, so the summary's names and commitment owners come out more accurately.
 
 After you stop, it says *Transcribing…*. You can leave the page. A few minutes later the meeting shows on *Meeting Summaries*, with its summary and commitments, just like a transcript you uploaded. Keep the computer awake and online while you record. If the connection drops, at most a minute is lost.
+
+### Getting a good recording
+
+A few small things make the transcript, and the summary built from it, much better. The ⓘ beside Record shows them too.
+
+**Before you start**
+
+- Do Check-in first. The transcript uses the people checked in to work out how many voices to expect and to put names on who said what.
+- Put the laptop (or your mic) in the middle of the table, within earshot of everyone.
+- Got a USB conference mic? Use it. Plug it in and check it's the input your computer is using (on a Mac: System Settings, Sound, Input). It makes a clear difference in bigger rooms.
+- Plug in, and pick a quiet room. Shut the door and silence phones. Fans and music near the mic make speech harder to pick out.
+
+**During the meeting**
+
+- Take turns. People talking over each other is what most often muddles who said what.
+- Use names. "Darlene, is that done?" helps match voices to names.
+- Say commitments out loud, in full: who, what, and by when.
+- Pause for anything off the record. Press Pause, and Resume when you're back.
+- Keep this page open until you end the meeting. Closing the tab cuts the recording off.
+
+**When you finish**
+
+Press Stop, or End the meeting. You can leave the page once it says it's transcribing. The transcript is usually ready in a few minutes, and the summary follows once it's in. The audio isn't kept.
 
 ## Common questions
 
