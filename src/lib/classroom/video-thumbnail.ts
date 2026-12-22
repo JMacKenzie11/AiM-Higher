@@ -36,6 +36,25 @@ import { parseVideoUrl } from "./video-url";
 // The 24 hour revalidate means a lesson page pays for this once a
 // day at most, per video, across every reader.
 
+// ---- WHY IT SENDS A REFERER ------------------------------------
+//
+// A Vimeo video that is set to embed only on named domains (the
+// Privacy setting on a paid plan) answers a server's oEmbed request
+// with `domain_status_code: 403` and NO thumbnail_url, because the
+// request names no site. The player still works, since it loads
+// inside our page and the browser says where it is. So the poster
+// went missing while the video played: the score video's cover on
+// Meeting Summaries was the bare dark button (2026-12-22, Benson
+// Seafood's 12-22 score video, 1257332792).
+//
+// Measured against that video: no Referer 403, aims-hq.com and
+// promiseone.aims-hq.com 200 with a 1280x2276 thumbnail, example.com
+// and localhost 403. So the request says it comes from the primary
+// instance, which is on every video's list. One fixed address rather
+// than the instance's own: the list is Vimeo's account setting, not a
+// per-instance one, and a fixed one also works from a preview.
+const EMBED_REFERER = "https://aims-hq.com/";
+
 export async function resolveVideoThumbnail(
   url: string
 ): Promise<string | null> {
@@ -64,16 +83,25 @@ export async function resolveVideoThumbnail(
     // second before pressing play.
     oembed.searchParams.set("width", "1280");
     const res = await fetch(oembed, {
+      headers: { Referer: EMBED_REFERER },
       // The poster for a given video does not change, and a training
       // is edited rarely. A day is generous and keeps a burst of
       // inserts to one request.
       next: { revalidate: 86_400 },
       signal: AbortSignal.timeout(5_000),
     });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { thumbnail_url?: unknown };
+    if (!res.ok) {
+      console.warn(`[video-thumbnail] Vimeo oEmbed answered ${res.status}`);
+      return null;
+    }
+    const data = (await res.json()) as { thumbnail_url?: unknown; domain_status_code?: unknown };
     const thumb = data.thumbnail_url;
-    if (typeof thumb !== "string") return null;
+    if (typeof thumb !== "string") {
+      // Said out loud: a cover that is quietly missing is how this
+      // went unnoticed.
+      console.warn(`[video-thumbnail] Vimeo gave no thumbnail (domain_status_code ${String(data.domain_status_code ?? "none")})`);
+      return null;
+    }
     // Only ever a Vimeo CDN URL. This value is written into a node
     // and rendered as an <img src>, so it does not get to be
     // whatever a redirected response says it is.
