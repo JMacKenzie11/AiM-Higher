@@ -434,7 +434,7 @@
 }
 
 .briefPrimary {
-  composes: btnSecondary from "../../../components/ui/ui.module.css";
+  composes: btnPrimary from "../../../components/ui/ui.module.css";
 }
 
 .briefPrimary:disabled {

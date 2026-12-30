@@ -120,7 +120,7 @@ function InviteForm({ clientId }: { clientId: string }) {
     >
       <input className={`${styles.cellInput} ${styles.cellWide}`} aria-label="Name of the person to invite" placeholder="Full name" value={f.name} onChange={set("name")} maxLength={200} />
       <input className={`${styles.cellInput} ${styles.cellWide}`} type="email" aria-label="Email of the person to invite" placeholder="name@company.com" value={f.email} onChange={set("email")} maxLength={320} />
-      <button type="submit" className={`${styles.secondary} ${styles.small}`} disabled={pending || !f.name.trim() || !f.email.trim()}>
+      <button type="submit" className={`${styles.primary} ${styles.small}`} disabled={pending || !f.name.trim() || !f.email.trim()}>
         Send invite
       </button>
       {error ? <span className={styles.error} role="alert">{error}</span> : null}
