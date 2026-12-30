@@ -588,18 +588,31 @@
 .fromMeetingChip {
   display: inline-flex;
   align-items: center;
-  margin-left: var(--space-2);
   padding: 1px var(--space-2);
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  border-left: 4px solid currentColor; /* brand v2 status-chip cue */
-  background: transparent;
-  color: var(--text-muted);
+  border: 1px solid var(--aims-cobalt-tint);
+  background: var(--aims-cobalt-tint);
+  color: var(--aims-cobalt);
   font: var(--text-caption);
   font-weight: 600;
   letter-spacing: normal;
   text-decoration: none;
   cursor: default;
+  border-left: 4px solid currentColor; /* brand v2 status-chip cue; last, so the border shorthand above cannot cancel it */
+}
+
+/* The chips sit on their own line under the description, flush with its
+   left edge, rather than trailing it with a margin that indents them
+   when they wrap. */
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.chipRow:empty {
+  display: none;
 }
 
 a.fromMeetingChip {
