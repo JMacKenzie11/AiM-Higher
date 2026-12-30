@@ -163,7 +163,9 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
   // drops. The clock keeps counting through all of that, so say so.
   // Checked every second, and the moment the tab is looked at again.
   const check = useCallback(() => {
-    if (phase !== "recording") {
+    // The live phase, not the one this was made in: the microphone's
+    // own events call it from `start`, before the phase has changed.
+    if (phaseRef.current !== "recording") {
       setWarning(null);
       return;
     }
@@ -180,7 +182,7 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
       next = "The recording isn't saving. Check the internet connection and keep this page open.";
     }
     setWarning(next);
-  }, [phase]);
+  }, []);
 
   // ---- The clock and the level meter ------------------------------
   useEffect(() => {
@@ -421,9 +423,11 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
   const stop = useCallback(async () => {
     if (!id.current) return;
     setPhase("stopping");
-    await flush();
+    // The meeting's length is read now, before the last piece and the
+    // upload drain, which can take up to a minute and a half.
     const c = clock.current;
     const elapsedMs = c.ran + (c.since ? Date.now() - c.since : 0);
+    await flush();
     const done = await finishRecording(id.current, seq.current, elapsedMs).catch(() => null);
     if (!done || !done.ok) {
       // The cron finishes a recording left running, so it is not lost.
@@ -444,6 +448,8 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
   const discard = useCallback(async () => {
     if (!id.current) return;
     const rid = id.current;
+    const c = clock.current;
+    const elapsedMs = c.ran + (c.since ? Date.now() - c.since : 0);
     queue.current = [];
     const mr = rec.current;
     if (mr && mr.state !== "inactive") {
@@ -463,8 +469,7 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
       setMessage(
         `Couldn't delete the recording${out && !out.ok ? `: ${out.message}` : "."} It will be transcribed instead.`
       );
-      const c = clock.current;
-      await finishRecording(rid, seq.current, c.ran + (c.since ? Date.now() - c.since : 0)).catch(() => null);
+      await finishRecording(rid, seq.current, elapsedMs).catch(() => null);
       id.current = null;
       setPhase("idle");
       return;
