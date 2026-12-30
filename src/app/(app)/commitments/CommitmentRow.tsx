@@ -28,7 +28,10 @@ import { ClarityDrawer } from "./ClarityDrawer";
 import styles from "./commitments.module.css";
 import { NeedsRewordingTag } from "@/components/ui/NeedsRewordingTag";
 import { useMenuButton } from "@/components/ui/useMenuButton";
-import { useRegisterCommitment, useWorkDrawer } from "@/components/work-drawer/context";
+import {
+  useRegisterCommitment,
+  useWorkDrawer,
+} from "@/components/work-drawer/context";
 
 // A single commitment row.
 //
@@ -152,7 +155,7 @@ export function CommitmentRow({
   const [error, setError] = useState<string | null>(null);
   const [editingDescription, setEditingDescription] = useState(false);
   const [descriptionDraft, setDescriptionDraft] = useState(
-    commitment.description
+    commitment.description,
   );
 
   const [justResolved, setJustResolved] = useState<
@@ -186,7 +189,7 @@ export function CommitmentRow({
   // ---- Server calls ----
   function markKept(
     reasonInput?: string | null,
-    resolveAs?: "on_time" | "late"
+    resolveAs?: "on_time" | "late",
   ) {
     setError(null);
     startTransition(async () => {
@@ -203,7 +206,9 @@ export function CommitmentRow({
         setShowLateReason(false);
         setLateReason("");
         setJustResolved(
-          result.commitment.status === "kept_late" ? "kept_late" : "kept_on_time"
+          result.commitment.status === "kept_late"
+            ? "kept_late"
+            : "kept_on_time",
         );
       }
     });
@@ -232,7 +237,7 @@ export function CommitmentRow({
     startTransition(async () => {
       const result = await markMissedAction(
         commitment.id,
-        reason.trim() || null
+        reason.trim() || null,
       );
       if (!result.ok) {
         setError(result.message);
@@ -250,7 +255,7 @@ export function CommitmentRow({
       const result = await rescheduleCommitmentAction(
         commitment.id,
         rescheduleDate,
-        rescheduleReason.trim() || null
+        rescheduleReason.trim() || null,
       );
       if (!result.ok) {
         setError(result.message);
@@ -297,8 +302,7 @@ export function CommitmentRow({
   }
 
   const canDelete =
-    !readOnly &&
-    (isAdmin || (commitment.owner_id === currentUserId && isOpen));
+    !readOnly && (isAdmin || (commitment.owner_id === currentUserId && isOpen));
 
   const canEditDescription =
     !readOnly && (isAdmin || commitment.owner_id === currentUserId);
@@ -336,7 +340,7 @@ export function CommitmentRow({
     startTransition(async () => {
       const result = await updateCommitmentDescriptionAction(
         commitment.id,
-        next
+        next,
       );
       if (!result.ok) {
         setError(result.message);
@@ -365,7 +369,7 @@ export function CommitmentRow({
       | "park"
       | "stop_repeating"
       | "unpark"
-      | "reopen"
+      | "reopen",
   ) {
     setShowActionMenu(false);
     setError(null);
@@ -428,7 +432,7 @@ export function CommitmentRow({
           isKeptOnTime,
           isKeptLate,
           isMissed,
-          isOverdue
+          isOverdue,
         )}
         {...actionMenu.triggerProps}
         onClick={onCircleClick}
@@ -443,8 +447,8 @@ export function CommitmentRow({
                 : isClosedWithIssue
                   ? "closed_with_issue"
                   : isParked
-                  ? "parked"
-                  : "open"
+                    ? "parked"
+                    : "open"
         }
         title={
           isKeptOnTime
@@ -456,21 +460,21 @@ export function CommitmentRow({
                 : isClosedWithIssue
                   ? "Closed with the issue"
                   : isParked
-                  ? "Parked - open actions"
-                  : isOverdue
-                    ? "Overdue - open actions"
-                    : "Open actions"
+                    ? "Parked - open actions"
+                    : isOverdue
+                      ? "Overdue - open actions"
+                      : "Open actions"
         }
-        aria-label={isClosedWithIssue ? "Closed with the issue" : "Open actions"}
+        aria-label={
+          isClosedWithIssue ? "Closed with the issue" : "Open actions"
+        }
         aria-pressed={isKept || isMissed}
       >
         <span
           className={styles.checkmark}
           aria-hidden
           style={
-            isKept || isMissed
-              ? undefined
-              : { color: "var(--text-muted)" }
+            isKept || isMissed ? undefined : { color: "var(--text-muted)" }
           }
         >
           {isMissed ? "✕" : isClosedWithIssue ? "-" : "✓"}
@@ -555,7 +559,9 @@ export function CommitmentRow({
               <button
                 type="button"
                 className={styles.descriptionOpen}
-                onClick={(e) => workDrawer.openCommitment(commitment.id, e.currentTarget)}
+                onClick={(e) =>
+                  workDrawer.openCommitment(commitment.id, e.currentTarget)
+                }
                 title="Open"
               >
                 {commitment.description}
@@ -573,58 +579,64 @@ export function CommitmentRow({
               commitment.description
             )}
             {/* For whoever can reword it (0250). */}
-            {commitment.needs_rewording && canEditDescription ? <NeedsRewordingTag /> : null}
-            {companyLabel ? (
-              <span
-                className={styles.fromMeetingChip}
-                title={`Commitment on ${companyLabel}`}
-              >
-                {companyLabel}
-              </span>
+            {commitment.needs_rewording && canEditDescription ? (
+              <NeedsRewordingTag />
             ) : null}
-            {isOngoing ? (
-              canResolve ? (
-                <button
-                  type="button"
-                  className={styles.fromMeetingChip}
-                  onClick={stopRepeating}
-                  disabled={pending}
-                  title="Repeats weekly - click to stop repeating"
-                  style={{ cursor: "pointer" }}
-                >
-                  Ongoing (weekly) - click to stop
-                </button>
-              ) : (
+            <span className={styles.chipRow}>
+              {companyLabel ? (
                 <span
                   className={styles.fromMeetingChip}
-                  title="Repeats weekly - resolving rolls the due date forward"
+                  title={`Commitment on ${companyLabel}`}
                 >
-                  Ongoing (weekly)
+                  {companyLabel}
                 </span>
-              )
-            ) : null}
-            {commitment.source_meeting_id ? (
-              isAdmin ? (
-                <Link
-                  href={`/leadership/meetings/${commitment.source_meeting_id}`}
-                  className={styles.fromMeetingChip}
-                  title="From a meeting transcript - click to view analysis"
-                >
-                  From meeting
-                </Link>
-              ) : (
-                <span
-                  className={styles.fromMeetingChip}
-                  title="Created from a meeting transcript"
-                >
-                  From meeting
-                </span>
-              )
-            ) : null}
+              ) : null}
+              {isOngoing ? (
+                canResolve ? (
+                  <button
+                    type="button"
+                    className={styles.fromMeetingChip}
+                    onClick={stopRepeating}
+                    disabled={pending}
+                    title="Repeats weekly - click to stop repeating"
+                    style={{ cursor: "pointer" }}
+                  >
+                    Ongoing (weekly) - click to stop
+                  </button>
+                ) : (
+                  <span
+                    className={styles.fromMeetingChip}
+                    title="Repeats weekly - resolving rolls the due date forward"
+                  >
+                    Ongoing (weekly)
+                  </span>
+                )
+              ) : null}
+              {commitment.source_meeting_id ? (
+                isAdmin ? (
+                  <Link
+                    href={`/leadership/meetings/${commitment.source_meeting_id}`}
+                    className={styles.fromMeetingChip}
+                    title="From a meeting transcript - click to view analysis"
+                  >
+                    From meeting
+                  </Link>
+                ) : (
+                  <span
+                    className={styles.fromMeetingChip}
+                    title="Created from a meeting transcript"
+                  >
+                    From meeting
+                  </span>
+                )
+              ) : null}
+            </span>
           </p>
         )}
         {commitment.missed_reason ? (
-          <p className={styles.reasonNote}>Reason: {commitment.missed_reason}</p>
+          <p className={styles.reasonNote}>
+            Reason: {commitment.missed_reason}
+          </p>
         ) : null}
         {justResolved ? (
           <span
@@ -649,9 +661,7 @@ export function CommitmentRow({
               <button
                 type="button"
                 className={styles.undoLink}
-                onClick={
-                  justResolved === "missed" ? unmarkMissed : unmarkKept
-                }
+                onClick={justResolved === "missed" ? unmarkMissed : unmarkKept}
                 disabled={pending}
               >
                 Undo
@@ -1080,7 +1090,6 @@ export function CommitmentRow({
           )}
         </div>
       ) : null}
-
     </li>
   );
 }
@@ -1089,7 +1098,7 @@ function buildCircleClass(
   isKeptOnTime: boolean,
   isKeptLate: boolean,
   isMissed: boolean,
-  isOverdue: boolean
+  isOverdue: boolean,
 ): string {
   const parts = [styles.resolveCircle];
   if (isKeptOnTime || isKeptLate) parts.push(styles.resolveCircleChecked);
@@ -1131,15 +1140,14 @@ function OwnerCell({
   // owner's initials before the name: the navy tiles (2026-12-05).
   withAvatar?: boolean;
 }) {
-  const avatar = withAvatar ? <OwnerAvatar name={commitment.owner?.full_name} size="xs" /> : null;
+  const avatar = withAvatar ? (
+    <OwnerAvatar name={commitment.owner?.full_name} size="xs" />
+  ) : null;
   const canClaim =
     commitment.owner_id === null && !isAdmin && !canReassign && !readOnly;
   const pickerRoster = useMemo(
-    () =>
-      canReassign
-        ? roster
-        : roster.filter((p) => p.id === currentUserId),
-    [canReassign, roster, currentUserId]
+    () => (canReassign ? roster : roster.filter((p) => p.id === currentUserId)),
+    [canReassign, roster, currentUserId],
   );
 
   if (pickingOwner && (canReassign || canClaim)) {
