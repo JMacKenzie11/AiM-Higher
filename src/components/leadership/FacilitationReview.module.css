@@ -121,12 +121,11 @@
   gap: var(--space-2);
   padding: 6px 12px;
   border-radius: var(--radius-pill);
-  /* status chip (brand v2): flat tint, 4px bar in the text colour; a label, not a button */
-  border-left: 4px solid currentColor;
   background: var(--aims-navy-tint);
   border: 1px solid var(--border);
   font: var(--text-body-sm);
   color: var(--text);
+  border-left: 4px solid currentColor;
 }
 
 .chip[data-tone="high"] {
@@ -404,14 +403,13 @@
   gap: 6px;
   padding: 2px 10px;
   border-radius: var(--radius-pill);
-  /* status chip (brand v2): flat tint, 4px bar in the text colour; a label, not a button */
-  border-left: 4px solid currentColor;
   font: var(--text-caption);
   color: var(--text-heading);
   background: var(--aims-navy-tint);
   border: 1px solid var(--border);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  border-left: 4px solid currentColor;
 }
 
 .listChip[data-tone="high"] {
