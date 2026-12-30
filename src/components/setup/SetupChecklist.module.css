@@ -38,12 +38,13 @@
 .progressBadge {
   padding: 4px 12px;
   border-radius: var(--radius-pill);
+  /* status chip (brand v2): flat tint, 4px bar in the text colour; a label, not a button */
+  border-left: 4px solid currentColor;
   background: var(--aims-cobalt-tint);
   color: var(--aims-cobalt);
   font: var(--text-caption);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   white-space: nowrap;
 }
 
@@ -77,7 +78,7 @@
 .badge {
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: step dot */
   background: var(--aims-navy-tint);
   color: var(--text-heading);
   display: inline-flex;
@@ -118,6 +119,5 @@
   font: var(--text-caption);
   color: var(--aims-success);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
 }

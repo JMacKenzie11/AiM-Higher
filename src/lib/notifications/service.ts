@@ -225,7 +225,7 @@ export async function getHeaderNotifications({
         eyebrow: isRich ? "Log this week's number" : undefined,
         title: isRich
           ? (pending.firstDescription as string)
-          : `Log this week's numbers — ${pending.count} left`,
+          : `Log this week's numbers - ${pending.count} left`,
         href: "/measures",
         createdAt: null,
       });

@@ -82,7 +82,7 @@ export function RoleDescriptionView({ doc }: { doc: RoleDescriptionDoc }) {
       ) : null}
 
       {hasRights ? (
-        <Section heading="Decision Rights">
+        <Section heading="Decision rights">
           {rights.map(([label, list]) =>
             list.length === 0 ? null : (
               <div key={label} className={styles.subBlock}>

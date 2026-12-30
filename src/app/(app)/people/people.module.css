@@ -25,7 +25,7 @@
   isolation: isolate;
   background: var(--panel-bg);
   color: var(--aims-white);
-  border-radius: 24px;
+  border-radius: 0;
   box-shadow: var(--panel-shadow);
   padding: var(--space-6);
 }
@@ -38,7 +38,7 @@
   height: 420px;
   bottom: -260px;
   right: -160px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: decorative curved shape */
   background: var(--aims-chartreuse);
   filter: blur(90px);
   opacity: 0.1;
@@ -88,8 +88,7 @@
   color: var(--aims-white);
   opacity: 0.8;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 .h1 {
@@ -221,8 +220,7 @@
   margin-top: var(--space-1);
   color: var(--text-muted);
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 .trendWrap {
@@ -241,8 +239,7 @@
 
 .table th {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
   text-align: left;
   padding: var(--space-2) var(--space-3);
@@ -325,6 +322,7 @@
   color: var(--primary);
   font: var(--text-caption);
   font-weight: 600;
+  border-left: 4px solid currentColor; /* status chip cue (Brand v2): reads as a label */
 }
 
 .dimensionMiniRow {
@@ -343,8 +341,7 @@
 .dimensionMiniLabel {
   font: var(--text-caption);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
 }
 
 .dimensionMiniTrack {
@@ -369,7 +366,6 @@
 
 .capCell {
   color: var(--text);
-  text-transform: capitalize;
 }
 
 .numHead {
@@ -411,7 +407,7 @@
   background: transparent;
   color: var(--text-muted);
   border: 1px solid var(--border);
-  border-radius: 50%;
+  border-radius: 0;
   font-family: var(--font-sans);
   font-weight: 600;
   font-size: 16px;
@@ -543,8 +539,7 @@
   border-radius: var(--radius-sm);
   color: var(--text-muted);
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   align-self: flex-start;
 }
 
@@ -606,7 +601,6 @@
    role shown as "Company Admin" is capitalised on purpose, so it gets
    its capitals back. The id and the doubled class outrank that rule. */
 :root[data-simplify~="calm-visuals"] :global(#content) .capCell.capCell {
-  text-transform: capitalize;
 }
 
 .cardHead .rosterHead {

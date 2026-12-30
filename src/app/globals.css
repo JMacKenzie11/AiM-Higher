@@ -21,11 +21,10 @@
     radial-gradient(560px 260px at 60px 0, rgba(140, 196, 223, 0.2), transparent 70%),
     linear-gradient(135deg, var(--aims-cobalt-hover) 0, var(--aims-navy) 560px);
   --panel-frame: 10px;
-  --panel-radius: 18px;
+  --panel-radius: 0;
   --panel-shadow: 0 10px 24px rgba(31, 51, 82, 0.18);
   --font-sans: var(--next-font-inter), -apple-system, "Segoe UI", sans-serif;
-  --font-body: var(--next-font-figtree), var(--next-font-inter), -apple-system,
-    sans-serif;
+  --font-body: var(--next-font-inter), -apple-system, "Segoe UI", sans-serif;
 }
 
 *,
@@ -71,6 +70,9 @@ body {
   background: var(--bg);
   color: var(--text);
   font: var(--text-body);
+  /* Brand Guidelines v2: body copy is Light with loose tracking.
+     Headlines, labels and buttons are Inter and keep standard tracking. */
+  letter-spacing: var(--tracking-body);
 }
 
 h1,
@@ -83,6 +85,7 @@ h6 {
   color: var(--text-heading);
   font-family: var(--font-sans);
   line-height: 1.3;
+  letter-spacing: normal;
 }
 
 p {
@@ -99,6 +102,7 @@ a:hover {
 }
 
 button {
+  letter-spacing: normal;
   font-family: var(--font-sans);
   cursor: pointer;
 }
@@ -128,11 +132,10 @@ select {
   margin-top: var(--space-3);
 }
 
-/* Utility: subhead label style (ALL CAPS, tracked). */
+/* Utility: subhead label style (Bold, sentence case, standard tracking). */
 .aims-subhead {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 /* Tabular numbers wherever we display stats or table numerics. */

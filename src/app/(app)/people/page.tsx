@@ -40,7 +40,7 @@ function statusPill(
     return {
       className: styles.chipActive,
       label: "Active",
-      title: "Active — accepted the invite",
+      title: "Active - accepted the invite",
     };
   }
   if (status === "inactive") {
@@ -198,7 +198,7 @@ export default async function PeoplePage() {
                       </Link>
                     </td>
                     <td className={styles.mutedCell}>
-                      {person.position ?? "—"}
+                      {person.position ?? "-"}
                     </td>
                     <td className={styles.capCell}>
                       {/* An assigned portfolio admin IS a company

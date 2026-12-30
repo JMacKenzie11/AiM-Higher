@@ -78,10 +78,10 @@ export function GuideRowActions({
       }
       try {
         await navigator.clipboard.writeText(r.link);
-        setMsg("Link copied — expires in 24h.");
+        setMsg("Link copied - expires in 24h.");
       } catch {
         setManualCopyLink(r.link);
-        setMsg("Copy this link — expires in 24h.");
+        setMsg("Copy this link - expires in 24h.");
       }
     });
   }
@@ -151,7 +151,7 @@ export function GuideRowActions({
           className={styles.manualLinkField}
           onFocus={(e) => e.currentTarget.select()}
           onClick={(e) => e.currentTarget.select()}
-          aria-label="Invite link — select and copy"
+          aria-label="Invite link - select and copy"
         />
       ) : null}
 

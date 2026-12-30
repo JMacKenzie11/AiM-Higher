@@ -406,7 +406,6 @@ export default function RecommendPage({
           <div
             style={{
               background: "var(--aims-sand)",
-              borderRadius: 12,
               padding: 16,
               display: "flex",
               flexDirection: "column",
@@ -473,7 +472,6 @@ export default function RecommendPage({
           <div
             style={{
               background: "var(--aims-sand)",
-              borderRadius: 12,
               padding: 16,
               display: "flex",
               flexDirection: "column",
@@ -722,7 +720,7 @@ function SwapPicker({
     );
   });
   return (
-    <div className="stack-2" style={{ background: "var(--aims-navy-tint)", padding: 12, borderRadius: 10 }}>
+    <div className="stack-2" style={{ background: "var(--aims-navy-tint)", padding: 12 }}>
       <input
         className="input"
         type="text"
@@ -751,7 +749,6 @@ function SwapPicker({
                 padding: 8,
                 background: complete ? "var(--surface)" : "transparent",
                 opacity: complete ? 1 : 0.6,
-                borderRadius: 8,
                 flexWrap: "wrap",
               }}
             >
@@ -879,7 +876,7 @@ function EvaluationSection({
         signals.orientation_note !== "balanced" ||
         signals.duplications.length > 0) && (
         <div className="stack-3">
-          <div className="subhead">Important Signals</div>
+          <div className="subhead">Important signals</div>
           <div className="stack-2">
             {soleHolders.length > 0 && (
               <ChipRow
@@ -931,7 +928,7 @@ function EvaluationSection({
 
       <div className="stack-3">
         <div className="spread" style={{ flexWrap: "wrap", gap: 8 }}>
-          <div className="subhead">Team Insights</div>
+          <div className="subhead">Team insights</div>
           <div className="row" style={{ gap: 8, alignItems: "center" }}>
             {narrativeStale && (
               <span className="caption">

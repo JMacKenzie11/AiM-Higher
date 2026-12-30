@@ -220,7 +220,7 @@ function OverallDial({ score }: { score: number | null }) {
   if (score === null) {
     return (
       <div className={`${styles.overallDial} ${styles.overallDialMuted}`}>
-        <span className={styles.overallDialNumber}>—</span>
+        <span className={styles.overallDialNumber}>-</span>
       </div>
     );
   }
@@ -379,12 +379,12 @@ function evidenceLines(
           ];
     case "planning":
       if (!bool("openQuarter")) {
-        return ["No open quarter — open one to begin scoring this discipline"];
+        return ["No open quarter - open one to begin scoring this discipline"];
       }
       if (!bool("cascadePopulated")) {
         return [
           `${n("sfas")} focus areas, ${n("goals")} goals, ${n("priorities")} priorities in the open quarter`,
-          "Cascade not yet populated — add focus areas, goals, and quarterly priorities to begin scoring",
+          "Cascade not yet populated - add focus areas, goals, and quarterly priorities to begin scoring",
         ];
       }
       return [
@@ -423,7 +423,7 @@ function evidenceLines(
     case "solution_seeking":
       if (n("issuesSurfaced") === 0) {
         return [
-          `No issues surfaced in the last ${n("windowWeeks")} weeks — nothing to score yet`,
+          `No issues surfaced in the last ${n("windowWeeks")} weeks - nothing to score yet`,
         ];
       }
       return [
@@ -434,7 +434,7 @@ function evidenceLines(
     case "positive_framing": {
       if (n("reviewsWithFraming") === 0) {
         return [
-          `No positive-framing scores in the last ${n("windowWeeks")} weeks — the review pipeline needs to re-run against the v2 prompt`,
+          `No positive-framing scores in the last ${n("windowWeeks")} weeks - the review pipeline needs to re-run against the v2 prompt`,
         ];
       }
       const lines = [
@@ -445,11 +445,11 @@ function evidenceLines(
         n("appreciationCount") + n("generativeCount") + n("reframeCount");
       if (totalMoments === 0) {
         lines.push(
-          "Score capped at 3 — the model gave a read but flagged no concrete moments"
+          "Score capped at 3 - the model gave a read but flagged no concrete moments"
         );
       } else if (totalMoments < 3) {
         lines.push(
-          "Score capped at 6 — limited moments to point to; strengthens as the team names more appreciations, generative questions, and reframes"
+          "Score capped at 6 - limited moments to point to; strengthens as the team names more appreciations, generative questions, and reframes"
         );
       }
       return lines;

@@ -33,7 +33,7 @@ export async function createCategoryAction(
     .select("id")
     .single<{ id: string }>();
   if (error || !data) {
-    return { ok: false, message: "Couldn't create that category — slug may already exist." };
+    return { ok: false, message: "Couldn't create that category - slug may already exist." };
   }
   revalidatePath("/admin/classroom");
   revalidatePath("/classroom", "layout");
@@ -111,7 +111,7 @@ export async function createLessonAction(
     .select("id")
     .single<{ id: string }>();
   if (error || !data) {
-    return { ok: false, message: "Couldn't create that lesson — slug may already exist." };
+    return { ok: false, message: "Couldn't create that lesson - slug may already exist." };
   }
   revalidatePath("/admin/classroom");
   revalidatePath("/classroom", "layout");
@@ -250,7 +250,7 @@ export async function createTrainingAction(
       // The same section title CAN exist in a different lesson —
       // the collision is only within this one.
       message:
-        "Couldn't create that section — a section with the same slug already exists in this lesson.",
+        "Couldn't create that section - a section with the same slug already exists in this lesson.",
     };
   }
   revalidatePath("/admin/classroom");
@@ -305,7 +305,7 @@ export async function updateTrainingAction(
     return {
       ok: false,
       message: isSlugCollision
-        ? "Couldn't save — another section in this lesson already has the same slug."
+        ? "Couldn't save - another section in this lesson already has the same slug."
         : "Couldn't save the section.",
     };
   }
@@ -414,7 +414,7 @@ export async function uploadAttachmentAction(
       upsert: false,
     });
   if (uploadErr) {
-    return { ok: false, message: "Upload failed — try again." };
+    return { ok: false, message: "Upload failed - try again." };
   }
 
   const { data: last } = await admin
@@ -511,7 +511,7 @@ export async function uploadClassroomImageAction(
       upsert: false,
     });
   if (uploadErr) {
-    return { ok: false, message: "Upload failed — try again." };
+    return { ok: false, message: "Upload failed - try again." };
   }
   const { data } = admin.storage.from("classroom-images").getPublicUrl(path);
   if (!data?.publicUrl) {

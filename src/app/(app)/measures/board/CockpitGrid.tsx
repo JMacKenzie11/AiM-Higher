@@ -132,7 +132,7 @@ function MetricSparklineRow({
                     : "Nothing logged this week"
                 }
               >
-                now {currentCell?.displayValue ?? "—"}
+                now {currentCell?.displayValue ?? "-"}
               </span>
             </>
           ) : (

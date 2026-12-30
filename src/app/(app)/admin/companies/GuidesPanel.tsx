@@ -26,7 +26,7 @@ function statusPill(
     return {
       className: styles.chipActive,
       label: "Active",
-      title: "Active — accepted the invite",
+      title: "Active - accepted the invite",
     };
   }
   if (status === "inactive") {
@@ -161,7 +161,7 @@ export function GuidesPanel({
       <div style={{ marginTop: "var(--space-4)" }}>
         <h3 className={styles.h3}>Give a system admin a coaching caseload</h3>
         <p className={styles.subtitleInline}>
-          Existing system-admin accounts only. No invite is sent —
+          Existing system-admin accounts only. No invite is sent -
           they already have platform access. Removing an assignment
           later never reduces the sysadmin&rsquo;s access to that
           company; it&rsquo;s just a caseload marker.

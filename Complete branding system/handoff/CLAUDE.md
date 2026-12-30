@@ -1,3 +1,5 @@
+> **SUPERSEDED in part by AiMS Brand Guidelines v2 (December 2026): Inter is the only typeface (Figtree is retired; body is Inter Light 300), all corners are square (radius 0; only the logo mark, avatars, dots, rings and the Share disc stay round), small labels are sentence case (no ALL CAPS), asides use " - " never an em dash. brand/tokens.css here now matches the repo copy. Where this page disagrees, Brand v2 wins.**
+
 # AiMS Institute — Brand & UI System
 
 Instructions for building any page of the AiMS assessment platform. Follow these on every screen: dashboards, forms, tables, admin views, course content, and PDF reports.

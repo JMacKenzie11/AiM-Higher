@@ -51,8 +51,7 @@
   margin: var(--space-4) 0 var(--space-1);
   font: var(--text-caption);
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -74,7 +73,7 @@
   flex: none;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: avatar */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -122,6 +121,7 @@
   color: var(--aims-navy);
   font: var(--text-caption);
   font-weight: 600;
+  border-left: 4px solid currentColor; /* status chip cue (Brand v2): reads as a label */
 }
 
 .remove {

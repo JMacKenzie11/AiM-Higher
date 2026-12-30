@@ -46,7 +46,7 @@ export async function createConversationAction(
     return {
       ok: false,
       message:
-        "Use Ask Aimee for general reflection — this flow is for coaching about someone else.",
+        "Use Ask Aimee for general reflection - this flow is for coaching about someone else.",
     };
   }
 
@@ -201,7 +201,7 @@ export async function setConversationAgentAction(
   if ((userTurns ?? 0) > 0) {
     return {
       ok: false,
-      message: "This conversation is already underway — the agent is locked.",
+      message: "This conversation is already underway - the agent is locked.",
     };
   }
 

@@ -24,6 +24,7 @@
   background: transparent;
   border: none;
   font: inherit;
+  font-weight: 500; /* UI text, not Light body copy */
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -62,8 +63,7 @@
 
 .version {
   font: var(--text-label);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--primary);
 }
 

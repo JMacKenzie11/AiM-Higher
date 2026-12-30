@@ -26,8 +26,7 @@
 .companiesLabel {
   margin: 0 0 var(--space-2);
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -108,7 +107,7 @@
 .adminBadge {
   margin-left: var(--space-2);
   font: var(--text-label);
-  letter-spacing: 0.04em;
+  letter-spacing: normal;
   color: var(--primary);
 }
 

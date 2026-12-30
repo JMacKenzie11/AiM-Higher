@@ -57,8 +57,8 @@ export default async function TrainingEditPage({ params }: PageProps) {
           <span className={styles.rule} aria-hidden="true" />
           <p className={styles.subtitle}>
             {training.published
-              ? "Published — visible to every company."
-              : "Draft — invisible to consumers until you publish."}
+              ? "Published - visible to every company."
+              : "Draft - invisible to consumers until you publish."}
           </p>
         </div>
       </section>

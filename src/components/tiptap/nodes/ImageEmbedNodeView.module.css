@@ -49,7 +49,7 @@
   bottom: -6px;
   width: 14px;
   height: 14px;
-  border-radius: 3px;
+  border-radius: 0;
   background: var(--primary);
   border: 2px solid var(--surface);
   cursor: nwse-resize;

@@ -250,7 +250,7 @@ function SuggestionCard({
               value={target}
               onChange={(e) => setTarget(e.target.value)}
               disabled={saving}
-              placeholder="Target — e.g. 90%"
+              placeholder="Target - e.g. 90%"
               aria-label="Edit target"
             />
           ) : null}

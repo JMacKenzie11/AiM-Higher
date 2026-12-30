@@ -16,7 +16,6 @@
 .revisionPreambleLabel {
   margin: 0;
   font: var(--text-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--text-muted);
 }

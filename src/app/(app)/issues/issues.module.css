@@ -67,8 +67,7 @@
   gap: var(--space-3);
   padding: var(--space-2) var(--space-4);
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   color: var(--text-muted);
   border-bottom: 1px solid var(--border-strong);
 }
@@ -630,8 +629,7 @@
   .cellDue::before {
     display: block;
     font: var(--text-caption);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: normal;
     color: var(--text-muted);
     margin-bottom: 2px;
     width: 100%;
@@ -680,8 +678,7 @@
   padding: var(--space-2) 0;
   color: var(--text-muted);
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   cursor: pointer;
   display: inline-flex;
   align-items: center;

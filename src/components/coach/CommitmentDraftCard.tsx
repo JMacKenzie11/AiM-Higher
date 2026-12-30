@@ -85,7 +85,7 @@ export function CommitmentDraftCard({
           <p>{state.saved.description}</p>
           <p>Due: {state.saved.due}</p>
           <p>
-            <Link href="/commitments">Open Commitments</Link>
+            <Link href="/commitments">Open commitments</Link>
           </p>
         </div>
       </article>

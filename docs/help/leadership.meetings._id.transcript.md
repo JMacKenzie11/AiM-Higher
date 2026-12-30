@@ -8,7 +8,7 @@ Everything that was said in one meeting, as it was recorded, for everyone at you
 
 ## Reading it
 
-Each line starts with who was speaking, as the recording named them. Where the recording only knew a speaker by a label, like "Speaker 2", the line shows that label; the Meeting Analysis tab of the meeting page has worked out who it was where it could.
+Each line starts with who was speaking, as the recording named them. Where the recording only knew a speaker by a label, like "Speaker 2", the line shows that label; the Meeting analysis tab of the meeting page has worked out who it was where it could.
 
 The transcript is the recording's own words, so it can include mistakes the recording made in names and places. The meeting's write-up uses your company's own spellings.
 

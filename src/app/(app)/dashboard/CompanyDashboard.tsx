@@ -142,7 +142,7 @@ export async function CompanyDashboard({
                 tooltip="Of all commitments resolved this quarter, the share that closed on time. Both strategic and operational commitments count."
                 value={
                   data.headline.keepRatePercent === null ? (
-                    "—"
+                    "-"
                   ) : (
                     <>
                       <AnimatedNumber value={data.headline.keepRatePercent} />%
@@ -154,12 +154,12 @@ export async function CompanyDashboard({
 
             <div className={styles.statRow}>
               <HeroStat
-                label="Strategic Progress"
+                label="Strategic progress"
                 caption="Commitments kept across Focus Areas"
                 tooltip={`${COMMITMENTS_KEPT.company}.`}
                 value={
                   data.headline.executionPercent === null ? (
-                    "—"
+                    "-"
                   ) : (
                     <>
                       <AnimatedNumber value={data.headline.executionPercent} />%
@@ -168,11 +168,11 @@ export async function CompanyDashboard({
                 }
               />
               <HeroStat
-                label="On Track"
+                label="On track"
                 caption="Priorities pacing to hit target"
                 value={
                   data.headline.onTrack.total === 0 ? (
-                    "—"
+                    "-"
                   ) : (
                     <>
                       <AnimatedNumber value={data.headline.onTrack.good} /> /{" "}
@@ -182,7 +182,7 @@ export async function CompanyDashboard({
                 }
               />
               <HeroStat
-                label="Open This Week"
+                label="Open this week"
                 caption="Commitments due by Friday"
                 value={<AnimatedNumber value={data.headline.thisWeekOpen} />}
               />
@@ -369,7 +369,7 @@ export async function CompanyDashboard({
                         {person.full_name}
                       </Link>
                     </td>
-                    <td className={styles.mutedCell}>{person.position ?? "—"}</td>
+                    <td className={styles.mutedCell}>{person.position ?? "-"}</td>
                     <td className={`${styles.numCell} aims-tabular`}>
                       {person.openCount}
                     </td>

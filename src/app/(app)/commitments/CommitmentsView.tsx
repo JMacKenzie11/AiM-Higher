@@ -86,7 +86,7 @@ export async function CommitmentsView({
         <span className={styles.statPill}>
           <span className={`${styles.statPillValue} aims-tabular`}>
             {data.headerStats.keepRateThisQuarter === null
-              ? "—"
+              ? "-"
               : `${data.headerStats.keepRateThisQuarter}%`}
           </span>
           <span className={styles.statPillLabel}>
@@ -384,7 +384,7 @@ export async function CommitmentsView({
             <span className={styles.groupMeta}>
               {data.parkedList.length}{" "}
               {data.parkedList.length === 1 ? "commitment" : "commitments"}
-              {" — excluded from all counts"}
+              {" - excluded from all counts"}
             </span>
           </div>
           <CommitmentColumnHeader />

@@ -28,7 +28,9 @@
   flex: none;
   font-size: 12px;
   font-weight: 700;
-  border-radius: 999px;
+  border-radius: 0;
+  /* status chip (brand v2): flat tint, 4px bar in the text colour; a label, not a button */
+  border-left: 4px solid currentColor;
   padding: 2px 8px;
   white-space: nowrap;
 }
@@ -51,7 +53,7 @@
   background: var(--surface);
   color: var(--primary);
   border: 1px solid var(--aims-cobalt-tint);
-  border-radius: 999px;
+  border-radius: 0;
   padding: 6px 12px;
   cursor: pointer;
   animation: rise-in 0.35s ease both;

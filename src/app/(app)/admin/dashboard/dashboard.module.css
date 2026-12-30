@@ -63,7 +63,7 @@
   font: var(--text-h3);
   color: var(--text-heading);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: normal;
 }
 
 .cardMeta {
@@ -157,7 +157,7 @@
 .atRiskDot {
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: status dot */
   background: var(--aims-danger);
   box-shadow: 0 0 0 4px
     color-mix(in srgb, var(--aims-danger) 15%, transparent);
@@ -204,6 +204,7 @@
   border: none;
   cursor: pointer;
   font: inherit;
+  font-weight: 500; /* UI text, not Light body copy */
   text-align: left;
   width: 100%;
   display: flex;
@@ -429,8 +430,8 @@
 
 .practiceStatLabel {
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -456,8 +457,8 @@
 
 .costTotalLabel {
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -494,8 +495,7 @@
 
 .subCardTitle {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--text-muted);
   font-weight: 600;
 }
@@ -570,8 +570,7 @@
   text-align: left;
   color: var(--text-muted);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: normal;
   font-size: 11px;
   border-bottom: 1px solid var(--border);
 }
@@ -590,6 +589,7 @@
   border: none;
   color: inherit;
   font: inherit;
+  font-weight: 500; /* UI text, not Light body copy */
   text-transform: inherit;
   letter-spacing: inherit;
   cursor: pointer;
@@ -676,7 +676,7 @@
   height: 16px;
   padding: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: icon drawn as a circle */
   background: transparent;
   color: currentColor;
   opacity: 0.5;

@@ -145,7 +145,7 @@ export function AddFunctionForm({
       </label>
 
       <div className={`${styles.formField} ${styles.formFieldFull}`}>
-        <span className={styles.formLabel}>Roles &amp; Responsibilities</span>
+        <span className={styles.formLabel}>Roles &amp; responsibilities</span>
         {/* The list, as one field. Repeated inputs would have been
             simpler to submit and impossible to reorder or remove
             without a name-index scheme; this is the shape the list

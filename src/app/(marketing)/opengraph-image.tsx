@@ -46,8 +46,6 @@ export default function OpenGraphImage() {
             display: "flex",
             fontSize: 22,
             fontWeight: 700,
-            letterSpacing: "0.18em",
-            textTransform: "uppercase",
             opacity: 0.8,
           }}
         >
@@ -64,8 +62,7 @@ export default function OpenGraphImage() {
           <div
             style={{
               fontSize: 76,
-              fontWeight: 800,
-              letterSpacing: "-0.02em",
+              fontWeight: 700,
               lineHeight: 1.05,
               maxWidth: 900,
             }}
@@ -76,7 +73,7 @@ export default function OpenGraphImage() {
             style={{
               width: 120,
               height: 4,
-              borderRadius: 4,
+              borderRadius: 0,
               background:
                 "linear-gradient(90deg, #D6E264 0%, #D6E264 60%, rgba(214,226,100,0.3) 100%)",
             }}
@@ -84,7 +81,7 @@ export default function OpenGraphImage() {
           <div
             style={{
               fontSize: 26,
-              fontWeight: 400,
+              fontWeight: 300,
               opacity: 0.85,
               maxWidth: 900,
               lineHeight: 1.4,

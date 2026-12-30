@@ -127,7 +127,7 @@ export function ChartProposalCard({
       <header className={styles.header}>
         <div className={styles.headerMain}>
           <p className={styles.eyebrow}>Chart proposal</p>
-          <h3 className={styles.title}>Your Functional Chart</h3>
+          <h3 className={styles.title}>Your functional chart</h3>
           <span className={styles.rule} aria-hidden="true" />
           {fullSizeHref ? (
             <Link href={fullSizeHref} className={styles.fullSize}>
@@ -300,11 +300,11 @@ function ApplySummaryLine({ summary }: { summary: ApplySummary }) {
     const kept = summary.keptTopSeats.join(", ");
     const proposed = summary.proposedTopSeats.join(", ");
     parts.push(
-      `Kept your existing top seats: ${kept}. The proposal called them ${proposed} — rename yours if you prefer.`
+      `Kept your existing top seats: ${kept}. The proposal called them ${proposed} - rename yours if you prefer.`
     );
   }
   if (parts.length === 0) {
-    parts.push("Nothing new to add — your chart already covered everything in the proposal.");
+    parts.push("Nothing new to add - your chart already covered everything in the proposal.");
   }
   return (
     <div className={styles.summaryLine} role="status">

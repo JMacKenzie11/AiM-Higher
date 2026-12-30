@@ -36,7 +36,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: play icon drawn as a circle */
   background: var(--aims-chartreuse);
   color: var(--aims-navy);
   padding-left: 2px;
@@ -50,10 +50,9 @@
 }
 
 .eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--aims-chartreuse);
 }
 
@@ -117,7 +116,7 @@
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.12);
   color: var(--aims-white);
   cursor: pointer;

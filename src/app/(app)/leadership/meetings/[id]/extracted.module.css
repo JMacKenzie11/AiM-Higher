@@ -99,6 +99,7 @@
   font: var(--text-caption);
   margin-top: 2px;
   white-space: nowrap;
+  border-left: 4px solid currentColor; /* status chip cue (Brand v2): reads as a label */
 }
 
 .error {
@@ -253,8 +254,7 @@
 .badgePopoverLabel {
   font: var(--text-caption);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   margin: 0;
 }
 
@@ -302,7 +302,7 @@
 .processingDot {
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: status dot */
   background: var(--primary);
   animation: aimsProcessingPulse 1.4s ease-in-out infinite;
   flex-shrink: 0;

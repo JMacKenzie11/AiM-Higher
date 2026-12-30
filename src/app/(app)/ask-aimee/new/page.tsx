@@ -95,7 +95,7 @@ export default async function AskAimeeNewLaunchPage({ searchParams }: PageProps)
   const companyId = await getEffectiveCompanyId(session);
   if (!companyId) {
     return notAvailable(
-      "Scope into a company first — agents run against a company's context."
+      "Scope into a company first - agents run against a company's context."
     );
   }
 

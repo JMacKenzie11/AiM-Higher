@@ -109,7 +109,7 @@ export function InlineAddRow({
           type="text"
           name="description"
           className={styles.addField}
-          placeholder="Add a commitment — a specific, verifiable step."
+          placeholder="Add a commitment - a specific, verifiable step."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           onKeyDown={(e) => {
@@ -178,7 +178,7 @@ export function InlineAddRow({
             cursor: "pointer",
             whiteSpace: "nowrap",
           }}
-          title="Repeats every week — resolving rolls the due date forward"
+          title="Repeats every week - resolving rolls the due date forward"
         >
           <input
             type="checkbox"

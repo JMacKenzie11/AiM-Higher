@@ -73,8 +73,6 @@
 
 .label {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   color: var(--text-muted);
 }
 
@@ -112,8 +110,6 @@
   border: none;
   color: var(--primary);
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   border-radius: var(--radius-sm);
   cursor: pointer;
 }

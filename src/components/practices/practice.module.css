@@ -20,8 +20,7 @@
 .sectionHeader {
   margin: 0;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -39,8 +38,7 @@
 .categoryHeader {
   margin: 0;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
   font-weight: 600;
 }
@@ -109,7 +107,6 @@
   font: var(--text-h3);
   color: var(--text-heading);
   font-weight: 700;
-  letter-spacing: -0.01em;
 }
 
 .rowDescription {
@@ -177,8 +174,7 @@
 
 .scriptEyebrow {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--aims-white);
   opacity: 0.75;
   margin: 0;
@@ -238,8 +234,7 @@
 .scriptSectionLabel {
   margin: 0;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -269,8 +264,7 @@
 
 .scriptSpeaker {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 

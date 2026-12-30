@@ -30,7 +30,7 @@ export default function GlobalError({
         </h1>
         <span className={styles.rule} aria-hidden="true" />
         <p className={styles.body}>
-          Try again — most of the time it&rsquo;s a hiccup. If it keeps
+          Try again - most of the time it&rsquo;s a hiccup. If it keeps
           happening, your admin can check the logs.
         </p>
         {error.digest ? (

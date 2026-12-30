@@ -38,7 +38,7 @@ export default async function ResultsPage() {
       <ResultsEmptyState
         firstName={profile?.first_name ?? ""}
         title="No results yet"
-        body="You haven't taken the strengths assessment. It's a ten-to-twelve minute read of where your energy sits — start it and your results will land here."
+        body="You haven't taken the strengths assessment. It's a ten-to-twelve minute read of where your energy sits - start it and your results will land here."
         ctaHref="/strengths/welcome"
         ctaLabel="Start the assessment"
       />

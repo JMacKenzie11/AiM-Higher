@@ -5,9 +5,10 @@
   display: inline-block;
   padding: 3px var(--space-3);
   border-radius: var(--radius-pill);
+  /* status chip (brand v2): flat tint, 4px bar in the text colour; a label, not a button */
+  border-left: 4px solid currentColor;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   font-weight: 700;
   color: var(--text);
   white-space: nowrap;

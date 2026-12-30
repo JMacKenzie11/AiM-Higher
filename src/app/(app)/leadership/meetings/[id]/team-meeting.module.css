@@ -16,7 +16,7 @@
   isolation: isolate;
   background: var(--panel-bg);
   color: var(--aims-white);
-  border-radius: 24px;
+  border-radius: 0;
   box-shadow: var(--panel-shadow);
   padding: var(--space-6);
 }
@@ -35,8 +35,7 @@
 }
 .eyebrow {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--aims-sky);
   margin: var(--space-5) 0 0;
 }
@@ -53,7 +52,7 @@
   display: block;
   width: 64px;
   height: 4px;
-  border-radius: 4px 2px 2px 4px;
+  border-radius: 0;
   background: var(--aims-chartreuse);
   margin-top: 14px;
 }
@@ -82,13 +81,12 @@
   --band-pad-x: 24px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 0;
   box-shadow: var(--shadow-sm);
 }
 .caps {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -123,8 +121,7 @@
 .heroLabel {
   margin: 0 0 6px;
   font: 800 11px var(--font-sans);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--aims-chartreuse);
 }
 
@@ -162,7 +159,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  border-radius: 14px;
+  border-radius: 0;
   padding: 12px 14px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -203,8 +200,7 @@
 .tryLabel {
   margin: 0;
   font: 800 11px var(--font-sans);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--aims-navy);
   opacity: 0.75;
 }
@@ -227,7 +223,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 9 / 16;
-  border-radius: 10px;
+  border-radius: 0;
   overflow: hidden;
   background: radial-gradient(110% 70% at 50% 30%, #22355a 0%, #0b1220 70%);
 }
@@ -327,7 +323,7 @@
 .accent {
   width: 40px;
   height: 3px;
-  border-radius: 3px;
+  border-radius: 0;
   background: var(--aims-chartreuse);
 }
 .tryBody {
@@ -394,7 +390,7 @@
   background: var(--aims-navy);
   width: 24px;
   height: 24px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-round); /* brand-exempt: step dot */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -419,6 +415,7 @@
   background: var(--aims-cobalt-tint);
   color: var(--primary);
   white-space: nowrap;
+  border-left: 4px solid currentColor; /* status chip cue (Brand v2): reads as a label */
 }
 .points {
   margin: 12px 0 0;
@@ -441,7 +438,7 @@
   align-items: center;
   gap: 8px 12px;
   background: var(--bg);
-  border-radius: 10px;
+  border-radius: 0;
   padding: 10px 14px;
 }
 .issueTitle {
@@ -571,7 +568,7 @@
   align-items: center;
   gap: 16px;
   padding: 16px 20px;
-  border-radius: 12px;
+  border-radius: 0;
 }
 .partHead::-webkit-details-marker {
   display: none;
@@ -607,7 +604,7 @@
 .dot {
   width: 18px;
   height: 8px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-round); /* brand-exempt: step dot */
   background: var(--border);
 }
 .dot[data-on="true"] {
@@ -667,7 +664,7 @@
 .keep {
   margin-top: 10px;
   background: var(--aims-chartreuse-tint);
-  border-radius: 10px;
+  border-radius: 0;
   padding: 12px 14px;
   font-size: 14px;
 }
@@ -839,7 +836,7 @@
   align-items: flex-start;
   margin: 14px 0 0;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--aims-cobalt-tint);
   font-size: 14px;
   line-height: 1.55;
@@ -866,7 +863,7 @@
   line-height: 1.35;
   padding: 10px 14px;
   min-height: 44px;
-  border-radius: 14px;
+  border-radius: 0;
   border: 0;
   background: var(--surface);
   color: var(--text-heading);
@@ -887,7 +884,7 @@
   font: inherit;
   font-size: 14px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 0;
   border: 1.5px solid var(--border);
 }
 .askRow button {
@@ -896,7 +893,7 @@
   font-size: 14px;
   padding: 0 16px;
   min-height: 44px;
-  border-radius: 12px;
+  border-radius: 0;
   border: 0;
   background: var(--aims-navy);
   color: var(--aims-white);

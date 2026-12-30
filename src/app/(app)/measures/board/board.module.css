@@ -83,8 +83,7 @@
 
 .headlineChipLabel {
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -252,8 +251,7 @@
 
 .cockpitCardHealthLabel {
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--text-muted);
   margin-top: 4px;
 }
@@ -294,12 +292,12 @@
   white-space: nowrap;
   margin-right: 0.4rem;
   padding: 0.05rem 0.32rem;
-  border-radius: 3px;
+  border-radius: 0;
   background: var(--aims-sky-tint);
   color: var(--aims-navy);
   font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: normal;
   vertical-align: 0.05em;
 }
 
@@ -349,6 +347,7 @@
   font-weight: 700;
   background: var(--aims-navy-tint);
   color: var(--text-muted);
+  border-left: 4px solid currentColor; /* status chip cue (Brand v2): reads as a label */
 }
 
 .sparkNowChip_good {
@@ -395,8 +394,7 @@
   font-family: var(--font-sans);
   font-size: 7px;
   fill: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   opacity: 0.7;
 }
 
@@ -511,8 +509,7 @@
 
 .timelineHeaderNow {
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--primary);
   font-weight: 700;
 }
@@ -619,7 +616,7 @@
 .timelineLegendSwatch {
   width: 14px;
   height: 14px;
-  border-radius: 3px;
+  border-radius: 0;
   background: var(--border);
 }
 

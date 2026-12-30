@@ -14,7 +14,7 @@ export function AimeeIcon({ size = 44 }: IconProps) {
       style={{
         width: size,
         height: size,
-        borderRadius: "50%",
+        borderRadius: "50%", // brand-exempt: Aimee avatar mark
         background: "var(--primary)",
         display: "inline-flex",
         alignItems: "center",

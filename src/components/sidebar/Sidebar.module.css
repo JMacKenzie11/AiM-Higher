@@ -130,15 +130,14 @@
   flex-shrink: 0;
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: dot */
   background: var(--aims-chartreuse);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--aims-chartreuse) 25%, transparent);
 }
 
 .contextText {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   opacity: 0.95;
   white-space: nowrap;
   overflow: hidden;
@@ -208,8 +207,7 @@
      brightness through its own color property. */
   color: rgb(255 255 255 / 0.55);
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -320,7 +318,7 @@
   left: 0;
   width: 3px;
   background: var(--aims-chartreuse);
-  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  border-radius: 0;
   transform: translateX(-100%);
   transition: transform var(--duration-normal) var(--ease-out),
     opacity var(--duration-normal) var(--ease-out);
@@ -470,9 +468,9 @@
   height: 32px;
   background: color-mix(in srgb, var(--aims-chartreuse) 25%, transparent);
   color: var(--aims-white);
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: avatar */
   font: var(--text-button-sm);
-  letter-spacing: 0.05em;
+  letter-spacing: normal;
   overflow: hidden;
 }
 
@@ -672,7 +670,7 @@
   height: 260px;
   top: -120px;
   left: -80px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: decorative blurred circle */
   background: var(--aims-cobalt);
   filter: blur(80px);
   opacity: 0.45;
@@ -690,19 +688,19 @@
     left: calc(12px + var(--safe-left));
     bottom: calc(12px + var(--safe-bottom));
     width: 236px;
-    border-radius: 28px;
+    border-radius: 0;
     box-shadow: 0 18px 50px -24px rgb(17 21 26 / 0.55);
   }
   .sidebar[data-skin="scoreboard"][data-collapsed="true"] {
     left: calc(6px + var(--safe-left));
     width: 56px;
-    border-radius: 20px;
+    border-radius: 0;
   }
 }
 
 .sidebar[data-skin="scoreboard"] .collapseToggle {
   border: 0;
-  border-radius: 12px;
+  border-radius: 0;
   width: 36px;
   height: 36px;
   background: rgb(255 255 255 / 0.08);
@@ -715,15 +713,15 @@
 
 .sidebar[data-skin="scoreboard"] .contextPill {
   border: 0;
-  border-radius: 16px;
+  border-radius: 0;
   background: rgb(255 255 255 / 0.07);
 }
 
 .sidebar[data-skin="scoreboard"] .sectionLabel {
   color: var(--aims-sky);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: normal;
   padding: 14px 10px 6px;
 }
 
@@ -740,13 +738,13 @@
   width: 24px;
   height: 2px;
   margin: 10px auto 6px;
-  border-radius: 2px;
+  border-radius: 0;
   background: #2c4165;
 }
 
 .sidebar[data-skin="scoreboard"] .navRow {
   height: 44px;
-  border-radius: 14px;
+  border-radius: 0;
   color: var(--aims-navy-tint);
   opacity: 1;
   font-weight: 600;
@@ -789,7 +787,7 @@
 }
 
 .sidebar[data-skin="scoreboard"] .userButton {
-  border-radius: 16px;
+  border-radius: 0;
   background: rgb(255 255 255 / 0.07);
   border-color: transparent;
 }
@@ -818,7 +816,7 @@
   padding: 0 7px;
   display: inline-grid;
   place-items: center;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--aims-chartreuse);
   color: var(--aims-navy);
   font-size: 12px;

@@ -94,7 +94,7 @@ export function ReadinessChecklist({
                 Open →
               </a>
             ) : (
-              <span className={styles.rdItemDoneLabel}>—</span>
+              <span className={styles.rdItemDoneLabel}>-</span>
             )}
           </li>
         ))}

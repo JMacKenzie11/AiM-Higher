@@ -35,8 +35,8 @@ import type { RoleDescriptionDoc } from "./parse-document";
 // the user's Normal.dotm says a Heading 1 looks like, which on a
 // customer's machine is not a decision we made.
 //
-// Calibri, matching the generator's builder. Inter and Figtree are
-// the brand faces and neither is installed on a typical machine, so
+// Calibri, matching the generator's builder. Inter is
+// the brand face and it is not installed on a typical machine, so
 // asking for them means Word substitutes something arbitrary. A
 // clean sans everybody actually has beats a brand face half the
 // readers do not.
@@ -88,20 +88,17 @@ export async function buildRoleDescriptionDocxFromDoc(input: {
 
   // ---- Builders -----------------------------------------------
 
-  // Uppercase and letter-spaced, which is what the card does with
-  // its section labels. `characterSpacing` is in twentieths of a
-  // point; 20 is the visual equivalent of the card's 0.08em.
+  // Sentence case, bold, normal tracking (Brand v2: no ALL CAPS labels).
   const heading = (text: string) =>
     paragraphs.push(
       new Paragraph({
         spacing: { before: 360, after: 140 },
         children: [
           new TextRun({
-            text: text.toUpperCase(),
+            text,
             bold: true,
             size: 20,
             color: COBALT,
-            characterSpacing: 20,
           }),
         ],
       })
@@ -253,7 +250,7 @@ export async function buildRoleDescriptionDocxFromDoc(input: {
 
   const document = new Document({
     creator: "AiMHigher",
-    title: `Role Description — ${doc.title}`,
+    title: `Role Description - ${doc.title}`,
     description: companyName
       ? `Role description for ${doc.title} at ${companyName}`
       : `Role description for ${doc.title}`,

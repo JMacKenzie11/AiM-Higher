@@ -16,8 +16,7 @@
 
 .label {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--aims-white);
 }
 
@@ -64,8 +63,7 @@
   border: none;
   color: var(--primary);
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   border-radius: var(--radius-sm);
   cursor: pointer;
 }
@@ -135,7 +133,6 @@
   font-family: var(--font-sans);
   font-weight: 700;
   font-size: 14px;
-  letter-spacing: 0.02em;
   box-shadow: var(--shadow-cta);
   cursor: pointer;
   transition: transform var(--duration-fast) var(--ease-out),

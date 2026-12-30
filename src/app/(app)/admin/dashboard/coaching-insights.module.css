@@ -30,7 +30,7 @@
   font: var(--text-h3);
   color: var(--text-heading);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: normal;
 }
 
 .subtitle {
@@ -63,8 +63,7 @@
 .filterLabel {
   font: var(--text-body-sm);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   font-weight: 600;
 }
 
@@ -266,8 +265,7 @@
 
 .statLabel {
   font: var(--text-body-sm);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -434,7 +432,7 @@
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: status dot */
 }
 
 .freshnessDotOk {
@@ -563,6 +561,7 @@
   display: inline-block;
   padding: 2px 10px;
   border-radius: var(--radius-pill);
+  border-left: 4px solid currentColor; /* brand v2 status-chip cue */
   font: var(--text-body-sm);
   font-weight: 600;
   white-space: nowrap;
@@ -687,8 +686,7 @@
   padding: var(--space-2);
   font: var(--text-body-sm);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   font-weight: 600;
   background: transparent;
 }

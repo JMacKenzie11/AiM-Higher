@@ -13,7 +13,7 @@ import styles from "./access.module.css";
 // own who hold rights in a list of companies; both lose their only
 // write path when a company comes off that list. Two tables that
 // resemble each other is how the guides panel ended up with a chip
-// list, a separate "Assign To" picker, and two columns that render a
+// list, a separate "Assign to" picker, and two columns that render a
 // dash — three controls for one idea.
 //
 // NO "PICK A PERSON" DROPDOWN. The row IS the person. For portfolio

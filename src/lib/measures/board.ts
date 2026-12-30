@@ -200,7 +200,7 @@ export function buildBoardData(spine: MeasuresSpine): BoardData {
                 m.value_type,
                 parseScale(m.value_scale),
                 entry,
-                "—"
+                "-"
               ),
               numericValue: extractNumericValue(m, entry),
             };

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { plexSerif } from "@/lib/fonts";
 import { currentLead, publicContext } from "@/lib/hours-back/store";
 import { findSubscriber } from "@/lib/hours-back/kit";
 import { HoursBack } from "./HoursBack";
@@ -32,8 +31,6 @@ export default async function HoursPage({ searchParams }: { searchParams: Promis
     if (hit) kit = { email: e.trim().toLowerCase(), firstName: hit.firstName };
   }
   return (
-    <div className={plexSerif.variable}>
-      <HoursBack lead={lead} kit={kit} />
-    </div>
+    <HoursBack lead={lead} kit={kit} />
   );
 }

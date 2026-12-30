@@ -74,7 +74,7 @@ export const SECTIONS: readonly Section[] = [
     feature: "execution",
     tabs: [
       { label: "Run the meeting", href: "/meeting", icon: "meeting", requires: "meeting-mode" },
-      { label: "Meeting Summaries", href: "/leadership", icon: "meeting" },
+      { label: "Meeting summaries", href: "/leadership", icon: "meeting" },
     ],
   },
   {
@@ -94,7 +94,7 @@ export const SECTIONS: readonly Section[] = [
     icon: "calendar",
     feature: "execution",
     tabs: [
-      { label: "Goals & Priorities", href: "/plan", icon: "calendar" },
+      { label: "Goals & priorities", href: "/plan", icon: "calendar" },
       { label: "One-Page Plan", href: "/foundation", icon: "doc" },
       { label: "Functional Chart", href: "/chart", icon: "chart" },
     ],

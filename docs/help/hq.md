@@ -78,7 +78,7 @@ Each call shows its date, how long it ran when the transcript says, and who was 
 
 *Filed automatically this week* lists the calls that found their company on their own, and why. If one went to the wrong company, click *Move*, choose the right one and click *Move* again. It's summarised again for that company.
 
-To remove a call you don't want in AiMS-HQ at all, such as a sensitive one, click *Delete* beside it, then *Delete call*. Its words and summary are gone for good, and it won't come back from your folder, even if the file changes. Older calls are deleted the same way, from the company's *Coaching calls* tab on Meeting Summaries.
+To remove a call you don't want in AiMS-HQ at all, such as a sensitive one, click *Delete* beside it, then *Delete call*. Its words and summary are gone for good, and it won't come back from your folder, even if the file changes. Older calls are deleted the same way, from the company's *Coaching calls* tab on Meeting summaries.
 
 ## How to work inside a company
 
@@ -96,7 +96,7 @@ To step back out, use *Exit {company}* in the user menu.
 
 **Who else can see my coaching calls?** The company's other coaches, its admins, and anyone you or an admin add with *Manage access* on the company's *Coaching calls* tab. Not a system admin unless they coach the company too.
 
-**Can I use a company's own folder instead?** No. Folders and Teams meetings on a company's Connections tab bring in team meetings. Coaching calls come in through your folder here, by *Upload a call* on *Coaching calls*, or by uploading one on the company's *Coaching calls* tab of Meeting Summaries.
+**Can I use a company's own folder instead?** No. Folders and Teams meetings on a company's Connections tab bring in team meetings. Coaching calls come in through your folder here, by *Upload a call* on *Coaching calls*, or by uploading one on the company's *Coaching calls* tab of Meeting summaries.
 
 **Where does "In a sentence" come from?** It's the first sentence of the call's own summary. Open the call to read the rest.
 

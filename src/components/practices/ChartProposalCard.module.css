@@ -29,8 +29,7 @@
   margin: 0;
   font: var(--text-eyebrow);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 .title {
@@ -160,7 +159,7 @@
   top: 8px;
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: dot */
   background: var(--border);
 }
 
@@ -210,8 +209,7 @@
   font-weight: 600;
   font-size: 13px;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: normal;
 }
 
 .pending {

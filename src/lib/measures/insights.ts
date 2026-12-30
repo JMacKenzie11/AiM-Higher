@@ -155,7 +155,7 @@ export async function getMeasureInsights(
           : v <= targetValue;
 
     const functionTitle =
-      functionTitleById.get(m.function_id ?? "") ?? "—";
+      functionTitleById.get(m.function_id ?? "") ?? "-";
 
     const base = {
       measureId: m.id,
@@ -176,7 +176,7 @@ export async function getMeasureInsights(
     if (latest.week === weekEnding && meetsTarget(latest.value)) {
       winsThisWeek.push({
         ...base,
-        storyLine: `Hit target of ${m.target} this week — ${latest.value}.`,
+        storyLine: `Hit target of ${m.target} this week - ${latest.value}.`,
       });
     }
 
@@ -219,7 +219,7 @@ export async function getMeasureInsights(
       if (allWorse && tail[0].value !== tail[2].value) {
         worthAConversation.push({
           ...base,
-          storyLine: `Slipped over the last 3 weeks — worth exploring what changed.`,
+          storyLine: `Slipped over the last 3 weeks - worth exploring what changed.`,
         });
       }
     }

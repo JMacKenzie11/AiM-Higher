@@ -167,7 +167,7 @@ export default async function AdminCompaniesPage({ searchParams }: PageProps) {
                       {company.peopleCount}
                     </td>
                     <td className={styles.mutedCell}>
-                      {company.openQuarterLabel ?? "—"}
+                      {company.openQuarterLabel ?? "-"}
                     </td>
                     <td className={styles.keepRateCell}>
                       <ProgressBar

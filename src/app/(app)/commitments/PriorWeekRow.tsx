@@ -50,7 +50,7 @@ export function PriorWeekRow({
             ? ` (+${week.keptLateCount} late)`
             : ""}{" "}
           · {week.missedCount} missed ·{" "}
-          {week.keepRate === null ? "—" : `${week.keepRate}%`}
+          {week.keepRate === null ? "-" : `${week.keepRate}%`}
         </span>
         <span className={styles.summaryBar} aria-hidden>
           <span

@@ -47,8 +47,7 @@
 
 .facts dt {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
   margin-bottom: var(--space-1);
 }

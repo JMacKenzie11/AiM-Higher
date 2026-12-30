@@ -74,6 +74,7 @@ export function launchScreenHtml(): string {
 html,body{margin:0;height:100%;background:${navy}}
 body{display:flex;align-items:center;justify-content:center}
 .logo{position:relative;width:96px;height:96px}
+/* brand-exempt: logo mark (rounded bars) */
 .logo i{position:absolute;bottom:12px;width:16.5px;border-radius:8.25px;transform-origin:50% 100%;will-change:transform;animation:b1 2.2s -1.1s infinite}
 .logo i:nth-child(1){left:15px;height:36px;background:#8CC4DF}
 .logo i:nth-child(2){left:40.5px;height:55.5px;background:#3551A4;animation-name:b2}

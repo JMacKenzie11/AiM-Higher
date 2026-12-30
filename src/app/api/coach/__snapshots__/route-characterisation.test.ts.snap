@@ -45,7 +45,7 @@ exports[`what each kind of conversation is sent > an agent 1`] = `
 
 exports[`what each kind of conversation is sent > plain Aimee in the panel 1`] = `
 {
-  "system": "d96996d129bb1126",
+  "system": "1282dee149e139a2",
   "systemChars": 41587,
   "tools": [
     "search_help",
@@ -68,7 +68,7 @@ exports[`what each kind of conversation is sent > plain Aimee in the panel 1`] =
 
 exports[`what each kind of conversation is sent > plain Aimee on the page 1`] = `
 {
-  "system": "5ed7fbbfb249327f",
+  "system": "24dd41d199fcad3a",
   "systemChars": 41406,
   "tools": [
     "search_help",

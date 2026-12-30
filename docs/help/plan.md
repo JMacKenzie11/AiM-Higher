@@ -1,8 +1,8 @@
 ---
-title: Goals & Priorities
+title: Goals & priorities
 ---
 
-# Goals & Priorities
+# Goals & priorities
 
 Your company's plan for the quarter: Focus Areas at the top, Goals under them, and Quarterly Priorities under those. Each priority carries the commitments that move it forward.
 

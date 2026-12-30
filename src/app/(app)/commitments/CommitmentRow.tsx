@@ -448,17 +448,17 @@ export function CommitmentRow({
         }
         title={
           isKeptOnTime
-            ? "Kept on time — open actions"
+            ? "Kept on time - open actions"
             : isKeptLate
-              ? "Kept, late — open actions"
+              ? "Kept, late - open actions"
               : isMissed
-                ? "Missed — open actions"
+                ? "Missed - open actions"
                 : isClosedWithIssue
                   ? "Closed with the issue"
                   : isParked
-                  ? "Parked — open actions"
+                  ? "Parked - open actions"
                   : isOverdue
-                    ? "Overdue — open actions"
+                    ? "Overdue - open actions"
                     : "Open actions"
         }
         aria-label={isClosedWithIssue ? "Closed with the issue" : "Open actions"}
@@ -473,7 +473,7 @@ export function CommitmentRow({
               : { color: "var(--text-muted)" }
           }
         >
-          {isMissed ? "✕" : isClosedWithIssue ? "–" : "✓"}
+          {isMissed ? "✕" : isClosedWithIssue ? "-" : "✓"}
         </span>
         {isKeptLate ? (
           <span
@@ -486,7 +486,7 @@ export function CommitmentRow({
               fontSize: 10,
               lineHeight: 1,
               background: "var(--aims-white)",
-              borderRadius: "50%",
+              borderRadius: "var(--radius-round)", // brand-exempt: status dot overlay
               padding: "1px 2px",
             }}
           >
@@ -589,15 +589,15 @@ export function CommitmentRow({
                   className={styles.fromMeetingChip}
                   onClick={stopRepeating}
                   disabled={pending}
-                  title="Repeats weekly — click to stop repeating"
+                  title="Repeats weekly - click to stop repeating"
                   style={{ cursor: "pointer" }}
                 >
-                  Ongoing (weekly) — click to stop
+                  Ongoing (weekly) - click to stop
                 </button>
               ) : (
                 <span
                   className={styles.fromMeetingChip}
-                  title="Repeats weekly — resolving rolls the due date forward"
+                  title="Repeats weekly - resolving rolls the due date forward"
                 >
                   Ongoing (weekly)
                 </span>
@@ -608,7 +608,7 @@ export function CommitmentRow({
                 <Link
                   href={`/leadership/meetings/${commitment.source_meeting_id}`}
                   className={styles.fromMeetingChip}
-                  title="From a meeting transcript — click to view analysis"
+                  title="From a meeting transcript - click to view analysis"
                 >
                   From meeting
                 </Link>
@@ -734,14 +734,14 @@ export function CommitmentRow({
         const assignedTitle = commitment.due_date_defaulted
           ? BY_NEXT_MEETING_TITLE
           : dueAssigned
-            ? "No deadline was agreed in the meeting — this date is a placeholder. Reschedule to lock in a real one."
+            ? "No deadline was agreed in the meeting - this date is a placeholder. Reschedule to lock in a real one."
             : undefined;
 
         if (isParked) {
           return (
             <span
               className={styles.rowDue}
-              title="Parked — no scheduled date"
+              title="Parked - no scheduled date"
               style={{ color: "var(--text-muted)" }}
             >
               Parked
@@ -854,7 +854,7 @@ export function CommitmentRow({
             onChange={(e) => setLateReason(e.target.value)}
             rows={2}
             disabled={pending}
-            placeholder="Anything worth remembering — or leave blank and skip."
+            placeholder="Anything worth remembering - or leave blank and skip."
             autoFocus
           />
           <div className={styles.stripSubmitRow}>
@@ -1185,7 +1185,7 @@ function OwnerCell({
         aria-label={`Reassign owner from ${commitment.owner?.full_name ?? "owner"}`}
       >
         {avatar}
-        {commitment.owner?.full_name ?? "—"}
+        {commitment.owner?.full_name ?? "-"}
       </button>
     );
   }
@@ -1193,7 +1193,7 @@ function OwnerCell({
   return (
     <span className={styles.rowOwner}>
       {avatar}
-      {commitment.owner?.full_name ?? "—"}
+      {commitment.owner?.full_name ?? "-"}
     </span>
   );
 }

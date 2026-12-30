@@ -16,8 +16,7 @@
   margin: 0;
   font: var(--text-eyebrow);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 .field {

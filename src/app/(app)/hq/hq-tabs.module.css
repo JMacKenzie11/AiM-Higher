@@ -170,8 +170,7 @@
 .table th {
   font: var(--text-subhead);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
 }
 
 .table tbody tr:last-child td {
@@ -281,7 +280,7 @@
   flex: none;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: status dot */
   background: var(--aims-success);
 }
 
@@ -334,8 +333,7 @@
 .chipsLabel {
   font: var(--text-caption);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 .chip,
@@ -404,8 +402,7 @@
   margin: 0;
   font: var(--text-subhead);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
 }
 
 .columnText {

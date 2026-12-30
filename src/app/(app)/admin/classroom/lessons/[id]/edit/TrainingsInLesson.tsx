@@ -121,7 +121,7 @@ export function TrainingsInLesson({
       ) : null}
 
       {trainings.length === 0 ? (
-        <p className={styles.emptyLine}>No sections yet — add the first one above.</p>
+        <p className={styles.emptyLine}>No sections yet - add the first one above.</p>
       ) : (
         <ul className={styles.list}>
           {trainings.map((t, i) => (

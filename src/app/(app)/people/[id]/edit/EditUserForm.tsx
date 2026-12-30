@@ -174,7 +174,7 @@ export function EditUserForm({
           className={styles.select}
           disabled={disabled}
         >
-          <option value="">— No manager on file —</option>
+          <option value="">- No manager on file -</option>
           {roster.map((p) => (
             <option key={p.id} value={p.id}>
               {p.full_name}

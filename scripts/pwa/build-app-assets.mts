@@ -6,7 +6,7 @@
 // commit what it writes. Everything it writes is generated: change this
 // script, never the outputs.
 //
-//   public/icons/<brand>-192.png, -512.png    the icon, corners rounded
+//   public/icons/<brand>-192.png, -512.png    the icon, square (Brand v2)
 //                                             (computers show it as-is)
 //   public/icons/<brand>-maskable-512.png     full bleed, the bars inside
 //                                             Android's safe circle
@@ -65,8 +65,8 @@ function icon(p: Palette, size: number, fill: number, corner: number): string {
 mkdirSync(`${ROOT}public/icons`, { recursive: true });
 for (const [brand, p] of Object.entries(PALETTES)) {
   const png = (svg: string, file: string) => sharp(Buffer.from(svg)).png().toFile(`${ROOT}public/icons/${file}`);
-  await png(icon(p, 192, 0.62, 0.2), `${brand}-192.png`);
-  await png(icon(p, 512, 0.62, 0.2), `${brand}-512.png`);
+  await png(icon(p, 192, 0.62, 0), `${brand}-192.png`);
+  await png(icon(p, 512, 0.62, 0), `${brand}-512.png`);
   // Android crops to as little as a circle of 80% of the width; bars
   // at 46% keep their corners well inside it.
   await png(icon(p, 512, 0.46, 0), `${brand}-maskable-512.png`);

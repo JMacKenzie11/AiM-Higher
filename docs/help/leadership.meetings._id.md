@@ -35,7 +35,7 @@ Meetings summarised before 3 December 2026 read in the third person and have no 
 ::: role team_member,company_admin,aims_guide,system_admin
 ## A coaching call
 
-A coaching call's page has *Coaching call analysis* above its name and a line saying who can see it: the company's coaches, its admins and anyone they've added. *Meeting Analysis* holds the analysis. *Issues and commitments* lists what the call drew out. Nothing goes on the company's lists by itself: as the company's admin or coach, click *Add* beside a commitment, or *Add to open issues* or *Resolved in meeting* beside an issue, and it's added like one from a team meeting. *Coaching notes* is hidden on a call for now. *← Coaching calls* takes you back to the tab.
+A coaching call's page has *Coaching call analysis* above its name and a line saying who can see it: the company's coaches, its admins and anyone they've added. *Meeting analysis* holds the analysis. *Issues and commitments* lists what the call drew out. Nothing goes on the company's lists by itself: as the company's admin or coach, click *Add* beside a commitment, or *Add to open issues* or *Resolved in meeting* beside an issue, and it's added like one from a team meeting. *Coaching notes* is hidden on a call for now. *← Coaching calls* takes you back to the tab.
 :::
 
 ::: role team_member

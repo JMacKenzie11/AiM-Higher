@@ -117,7 +117,7 @@ describe("uploadTranscriptAction", () => {
     m.profile = { id: "p1", role: "company_admin", company_id: "co1" };
     m.existing = { id: "old" };
     const res = await uploadTranscriptAction(null, form({ transcript_file: txt("hello") }));
-    expect(res).toEqual({ ok: false, message: "This transcript is already in Meeting Summaries." });
+    expect(res).toEqual({ ok: false, message: "This transcript is already in Meeting summaries." });
     expect(m.inserted).toHaveLength(0);
   });
 

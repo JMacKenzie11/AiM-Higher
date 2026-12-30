@@ -38,14 +38,14 @@
 .seg {
   width: 16px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: 0;
   background: var(--aims-navy-tint);
 }
 .seg[data-n="1"] {
-  border-radius: 999px 3px 3px 999px;
+  border-radius: 0;
 }
 .seg[data-n="5"] {
-  border-radius: 3px 999px 999px 3px;
+  border-radius: 0;
 }
 .seg[data-n="1"] { --seg: var(--aims-sky); }
 .seg[data-n="2"] { --seg: #5e93cb; }
@@ -79,6 +79,8 @@
   min-width: 22px;
   height: 22px;
   border-radius: var(--radius-pill);
+  /* status chip (brand v2): flat tint, 4px bar in the text colour; a label, not a button */
+  border-left: 4px solid currentColor;
   display: inline-flex;
   align-items: center;
   justify-content: center;

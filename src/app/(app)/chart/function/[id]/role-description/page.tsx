@@ -303,7 +303,7 @@ async function AssembledDocument({
 
       {/* 2 · Position Summary — generated, editable */}
       {doc?.positionSummary ? (
-        <Section id="rd-summary" title="Position Summary">
+        <Section id="rd-summary" title="Position summary">
           <EditableProseSection
             functionId={detail.fn.id}
             field="positionSummary"
@@ -317,7 +317,7 @@ async function AssembledDocument({
 
       {/* 3 · Core Success Outcomes — from chart + editable enrichment */}
       {detail.outcomes.length > 0 ? (
-        <Section id="rd-outcomes" title="Core Success Outcomes">
+        <Section id="rd-outcomes" title="Core success outcomes">
           <ol className={styles.rdOutcomeList}>
             {detail.outcomes.map((o) => {
               const enrichment = enrichmentByOutcome.get(o.title);
@@ -370,7 +370,7 @@ async function AssembledDocument({
           page instead). Sub-areas body isn't shown here; it lives
           on the inline R&R list on the chart page. */}
       {responsibilities.length > 0 ? (
-        <Section id="rd-responsibilities" title="Key Responsibilities">
+        <Section id="rd-responsibilities" title="Key responsibilities">
           <ol className={styles.rdSimpleList}>
             {responsibilities.map((r) => {
               const context = enrichmentByResponsibility.get(r.title);
@@ -391,7 +391,7 @@ async function AssembledDocument({
 
       {/* 6 · Decision Rights — from chart */}
       {detail.decisionRights.length > 0 ? (
-        <Section id="rd-decisions" title="Decision Rights">
+        <Section id="rd-decisions" title="Decision rights">
           <ol className={styles.rdSimpleList}>
             {detail.decisionRights.map((d) => (
               <li key={d.id} className={styles.rdSimpleItem}>
@@ -411,7 +411,7 @@ async function AssembledDocument({
           a single string. Edits survive regeneration via user
           overrides. */}
       {doc && (hasStrengths(doc) || canRegenerate) ? (
-        <Section id="rd-strengths" title="Strengths & Expertise">
+        <Section id="rd-strengths" title="Strengths & expertise">
           <StrengthsBlock
             doc={doc}
             coreValues={coreValues}
@@ -423,7 +423,7 @@ async function AssembledDocument({
       ) : null}
 
       {/* 8 · What excellence looks like — from chart.
-          Renamed from "Competency Indicators" when the Role
+          Renamed from "Competency indicators" when the Role
           Description Builder landed: the section ties each core
           value to observable behaviour in this seat, and
           "competency indicator" named the column rather than the
@@ -464,7 +464,7 @@ async function AssembledDocument({
 
       {/* 10 · Why This Role Matters — generated, editable */}
       {doc?.whyThisRoleMatters ? (
-        <Section id="rd-why" title="Why This Role Matters">
+        <Section id="rd-why" title="Why this role matters">
           <EditableProseSection
             functionId={detail.fn.id}
             field="whyThisRoleMatters"
@@ -493,8 +493,8 @@ function GeneratingSkeleton() {
         <p className={styles.generatingHint}>
           Pulling in the seat&rsquo;s outcomes, measures, responsibilities,
           decision rights, and competency indicators, then drafting the
-          Position Summary, Strengths &amp; Expertise, and Why This Role
-          Matters sections.
+          position summary, strengths &amp; expertise, and why this role
+          matters sections.
         </p>
       </div>
     </div>

@@ -42,7 +42,7 @@ test("someone on the list sees Coaching calls beside Team meetings, and adds a c
   test.setTimeout(3 * 60_000);
   await signIn(page, users.member());
   await page.goto("/leadership");
-  const tabs = page.getByRole("tablist", { name: "Meeting Summaries" });
+  const tabs = page.getByRole("tablist", { name: "Meeting summaries" });
   await expect(tabs.getByRole("tab", { name: "Team meetings" })).toBeVisible({ timeout: 30_000 });
   const callsTab = tabs.getByRole("tab", { name: "Coaching calls" });
   await expect(callsTab).toBeVisible();

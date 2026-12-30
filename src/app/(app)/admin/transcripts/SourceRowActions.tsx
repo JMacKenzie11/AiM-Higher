@@ -70,7 +70,7 @@ export function SourceRowActions({
         return;
       }
       report(
-        `Found ${ingest.filesIngested} new transcript${ingest.filesIngested === 1 ? "" : "s"} — analyzing…`,
+        `Found ${ingest.filesIngested} new transcript${ingest.filesIngested === 1 ? "" : "s"} - analyzing…`,
         "info"
       );
       const analysis = await analyzePendingForCompanyAction(companyId);
@@ -153,7 +153,7 @@ export function SourceRowActions({
             preview.files.length === 0 ? (
               <p style={{ margin: 0 }}>
                 Drive returned 0 files for this folder. The connected account
-                can&rsquo;t see anything here — usually a sharing quirk.
+                can&rsquo;t see anything here - usually a sharing quirk.
               </p>
             ) : (
               <>
@@ -177,7 +177,7 @@ export function SourceRowActions({
                         <td>{f.name}</td>
                         <td style={{ fontFamily: "monospace" }}>{f.mimeType}</td>
                         <td>{f.modifiedTime}</td>
-                        <td>{f.ownerEmail ?? "—"}</td>
+                        <td>{f.ownerEmail ?? "-"}</td>
                       </tr>
                     ))}
                   </tbody>

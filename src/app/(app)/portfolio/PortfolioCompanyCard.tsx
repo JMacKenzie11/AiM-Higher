@@ -30,7 +30,7 @@ import styles from "./portfolio.module.css";
 // to two lines and collided with the value beside it.
 
 function scoreValue(card: PortfolioCard): { whole: string; suffix: string } {
-  if (card.scorecardOverall === null) return { whole: "—", suffix: "" };
+  if (card.scorecardOverall === null) return { whole: "-", suffix: "" };
   return { whole: String(card.scorecardOverall), suffix: "/10" };
 }
 

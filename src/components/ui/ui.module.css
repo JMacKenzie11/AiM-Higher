@@ -157,6 +157,17 @@
  * button, it is gone on purpose. */
 .btnPrimary {
   composes: btnSecondary;
+  /* brand v2: the primary variant alone carries a 2px bottom edge */
+  box-shadow: 0 2px 0 var(--aims-navy);
+}
+
+.btnPrimary:hover:not(:disabled) {
+  box-shadow: 0 2px 0 var(--aims-navy);
+}
+
+.btnPrimary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--aims-navy);
+  transform: translateY(1px);
 }
 
 /* ---- Variant: ghost ---- */
@@ -208,7 +219,7 @@
   content: "";
   width: 14px;
   height: 14px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: spinner ring */
   border: 2px solid currentColor;
   border-top-color: transparent;
   animation: btnSpin 600ms linear infinite;
@@ -247,9 +258,10 @@
   align-items: center;
   padding: 2px var(--space-3);
   border-radius: var(--radius-pill);
+  /* status chip (brand v2): flat tint, 4px bar in the text colour; a label, not a button */
+  border-left: 4px solid currentColor;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   white-space: nowrap;
 }
 
@@ -289,8 +301,7 @@
   text-align: left;
   padding: var(--space-2) var(--space-3);
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
   border-bottom: 1px solid var(--border);
   background: transparent;

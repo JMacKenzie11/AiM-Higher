@@ -48,9 +48,9 @@ const ICONS: Record<"team" | "muscle" | "plan", ReactNode> = {
   muscle: (
     <>
       <path d="M4 19h16" />
-      <rect x="5.5" y="12" width="3" height="5" rx="1" />
-      <rect x="10.5" y="8.5" width="3" height="8.5" rx="1" />
-      <rect x="15.5" y="5" width="3" height="12" rx="1" />
+      <rect x="5.5" y="12" width="3" height="5" />
+      <rect x="10.5" y="8.5" width="3" height="8.5" />
+      <rect x="15.5" y="5" width="3" height="12" />
     </>
   ),
   plan: (
@@ -141,7 +141,7 @@ function BulbIcon() {
 function CheckBoxIcon() {
   return (
     <svg {...svgProps}>
-      <rect x="3" y="4" width="18" height="17" rx="3" />
+      <rect x="3" y="4" width="18" height="17" />
       <path d="M8 12l3 3 5-6" />
     </svg>
   );
@@ -200,15 +200,15 @@ function RhythmLoop() {
       ))}
       {loopLabels().map((l) => (
         <g key={`${l.text}-${l.x}`} className={l.annual ? styles.annual : undefined}>
-          <rect x={l.x - l.width / 2} y={l.y - 12} width={l.width} height={24} rx={12} className={styles.pillBg} />
+          <rect x={l.x - l.width / 2} y={l.y - 12} width={l.width} height={24} className={styles.pillBg} />
           <text x={l.x} y={l.y + 4} textAnchor="middle" className={styles.pillText}>
             {l.text}
           </text>
         </g>
       ))}
-      <rect x={LOOP.cx - 66} y={LOOP.cy - 36} width={132} height={72} rx={14} fill="url(#process-box)" filter="url(#process-shadow)" />
+      <rect x={LOOP.cx - 66} y={LOOP.cy - 36} width={132} height={72} fill="url(#process-box)" filter="url(#process-shadow)" />
       <text x={LOOP.cx} y={LOOP.cy - 14} textAnchor="middle" className={styles.boxNum}>
-        STEP 4
+        Step 4
       </text>
       {/* Two lines to fit the box (Jeff, 2026-12-04: "implement the
           rhythms, quarterly and annual"). */}

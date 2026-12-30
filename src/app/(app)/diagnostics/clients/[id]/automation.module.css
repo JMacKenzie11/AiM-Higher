@@ -116,6 +116,7 @@
   padding: 0;
   text-align: left;
   font: inherit;
+  font-weight: 500; /* UI text, not Light body copy */
   color: inherit;
   cursor: pointer;
   grid-column: 2;
@@ -171,7 +172,7 @@
   gap: 6px;
   max-width: 100%;
   padding: 2px 8px;
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   font: var(--text-caption);
@@ -186,7 +187,7 @@
 .linkChip {
   font: var(--text-caption);
   padding: 2px 8px;
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface-inset);
 }
 
@@ -200,7 +201,7 @@
 .dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: status dot */
   flex: none;
 }
 

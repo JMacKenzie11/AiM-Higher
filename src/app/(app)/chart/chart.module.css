@@ -469,8 +469,7 @@
 
 .companyRootLabel {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   opacity: 0.8;
 }
 
@@ -601,7 +600,7 @@
   font-weight: 700;
   font-size: 15px;
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: normal;
   overflow-wrap: anywhere;
   word-break: normal;
   hyphens: manual;
@@ -622,8 +621,7 @@
 
 .fnSeatLabel {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -654,8 +652,7 @@
 
 .outcomeLabel {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
   margin: 0 0 var(--space-2);
 }
@@ -685,7 +682,7 @@
   width: 6px;
   height: 6px;
   background: var(--primary);
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: status dot */
 }
 
 .emptyOutcomeLine {
@@ -727,8 +724,7 @@
 
 .formLabel {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -791,6 +787,7 @@
   border: 1px dashed transparent;
   color: inherit;
   font: inherit;
+  font-weight: 500; /* UI text, not Light body copy */
   cursor: text;
   text-align: left;
   border-radius: var(--radius-sm);
@@ -895,15 +892,14 @@
   color: var(--aims-white);
   opacity: 0.8;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 .detailH1 {
   margin: 0;
   color: var(--aims-white);
   font: var(--text-display);
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
 }
 
 .detailHeroRule {
@@ -1179,6 +1175,7 @@
   border: none;
   cursor: pointer;
   font: inherit;
+  font-weight: 500; /* UI text, not Light body copy */
   position: relative;
   transition: filter var(--duration-fast) var(--ease-out);
 }
@@ -1290,8 +1287,7 @@
   display: inline-block;
   min-width: 52px;
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--aims-warning);
   font-weight: 700;
   margin-right: var(--space-2);
@@ -1452,8 +1448,8 @@
 
 .roleBadge {
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  font-weight: 600;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -1619,12 +1615,12 @@
 .rdProgressBadge {
   padding: 4px 12px;
   border-radius: var(--radius-pill);
+  border-left: 4px solid currentColor; /* brand v2 status-chip cue */
   background: var(--aims-cobalt-tint);
   color: var(--aims-cobalt);
   font: var(--text-caption);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   white-space: nowrap;
 }
 
@@ -1658,7 +1654,7 @@
 .rdItemBadge {
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: icon drawn as a circle */
   background: var(--aims-navy-tint);
   color: var(--text-heading);
   display: inline-flex;
@@ -1699,8 +1695,7 @@
   font: var(--text-caption);
   color: var(--aims-success);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
 }
 
 .rdReadinessFooter {
@@ -1768,8 +1763,7 @@
 .suggestPanelLabel {
   font-size: 12px;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   font-weight: 700;
 }
 
@@ -1836,8 +1830,7 @@
 .suggestCardTargetLabel {
   font-size: 12px;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   font-weight: 700;
 }
 
@@ -2031,8 +2024,8 @@
 
 .seatEditHint {
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  font-weight: 600;
+  letter-spacing: normal;
   color: var(--primary);
 }
 
@@ -2110,6 +2103,7 @@
   border: none;
   padding: 0;
   font: inherit;
+  font-weight: 500; /* UI text, not Light body copy */
   color: var(--primary);
   cursor: pointer;
   text-align: left;
@@ -2165,6 +2159,7 @@
   background: none;
   border: none;
   font: inherit;
+  font-weight: 500; /* UI text, not Light body copy */
   color: inherit;
   text-align: inherit;
   cursor: pointer;
@@ -2229,8 +2224,7 @@
 
 .fnFactLabel {
   font: var(--text-button);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--text-muted);
   min-width: 96px;
 }

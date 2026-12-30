@@ -125,7 +125,7 @@ export function AdminClassroomActions({
       {realGroups.length === 0 && !orphans ? (
         <section className={styles.card}>
           <p className={styles.emptyLine}>
-            No categories yet — add one above, then drop lessons into it.
+            No categories yet - add one above, then drop lessons into it.
           </p>
         </section>
       ) : null}

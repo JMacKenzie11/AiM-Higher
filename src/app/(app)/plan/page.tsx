@@ -4,7 +4,7 @@ import { getEffectiveCompanyId } from "@/lib/admin/scope";
 import { PageShell } from "@/components/ui/PageShell";
 import { PlanView } from "./PlanView";
 
-export const metadata = { title: "Goals & Priorities" };
+export const metadata = { title: "Goals & priorities" };
 
 // Plan workspace — Section 8.3. The page is its header and PlanView,
 // which the weekly meeting's Strategy step renders too.
@@ -23,7 +23,7 @@ export default async function PlanPage({ searchParams }: PageProps) {
   return (
     <PageShell
       eyebrow="Company"
-      title="Goals & Priorities"
+      title="Goals & priorities"
       subtitle="The cascade for your company, one quarter at a time."
     >
       <PlanView

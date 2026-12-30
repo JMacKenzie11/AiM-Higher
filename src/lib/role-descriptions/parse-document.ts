@@ -354,7 +354,7 @@ export function roleDescriptionToPlainText(doc: RoleDescriptionDoc): string {
 
   const section = (heading: string, body: string[]) => {
     if (body.length === 0) return;
-    lines.push("", heading.toUpperCase(), ...body);
+    lines.push("", heading, ...body);
   };
 
   section("Why this role exists", doc.why_this_role_exists ? [doc.why_this_role_exists] : []);

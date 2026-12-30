@@ -22,10 +22,15 @@
   --aims-navy-tint: #E9ECF1;       /* hairline fills on sand */
   --aims-chartreuse-tint: #F5F8DC;
 
-  /* ---- Functional colors (brand extension — keep muted) ---- */
-  --aims-success: #4C8A4F;
+  /* ---- Functional colors (brand extension — keep muted) ----
+     Success and warning are text colours as often as fills: the
+     status chips put them on their own tint at 11px. #4C8A4F was
+     3.64:1 on #EAF2EA and #B07A2A was 3.25:1 on #F7EFE0, under
+     WCAG 1.4.3's 4.5:1. Same hues, darker: 5.05:1 and 4.71:1 on
+     the tints, 5.76:1 and 5.38:1 on white. */
+  --aims-success: #3E7141;
   --aims-success-tint: #EAF2EA;
-  --aims-warning: #B07A2A;
+  --aims-warning: #8D6222;
   --aims-warning-tint: #F7EFE0;
   --aims-danger: #A94441;
   --aims-danger-tint: #F6E9E9;
@@ -34,20 +39,59 @@
   --bg: var(--aims-sand);
   --surface: var(--aims-white);
   --surface-raised: var(--aims-white);
+  /* A fill that sits INSIDE a white card and must read as distinct
+     from it: a chat reply, the box you type into. Sand is the page
+     behind cards and too close to white to hold a shape on one. */
+  --surface-inset: var(--aims-sky-tint);
   --text: var(--aims-midnight);
   --text-heading: var(--aims-navy);
   --text-muted: #5B6472;
-  --text-faint: #8A93A0;
+  /* The quietest text that is still text. #8A93A0 was 3.11:1 on
+     white and 2.89:1 on sand. #606A77 is 5.49:1 on white, 5.11:1 on
+     sand, and at least 4.6:1 on every tint it sits on (navy, success,
+     danger, warning, sky). */
+  --text-faint: #606A77;
   --border: #E2E4DE;
   --border-strong: #C9CCC4;
+  /* The boundary of an interactive control, as opposed to the quiet
+     hairline between rows of content.
+     
+     Cobalt at 70%. Scoped to controls deliberately: --border at
+     1.28:1 on white is below WCAG 1.4.11's 3:1 for a component
+     boundary, and a secondary button is now the DEFAULT button. With
+     an invisible border, secondary cobalt text is indistinguishable
+     from a link — and ghost, which is borderless cobalt text, is the
+     variant that is supposed to look like one. Three variants
+     collapse into two.
+     
+     70% is the first mix that clears 3:1 on BOTH grounds the app
+     uses (3.61 on white, 3.36 on sand); 65% is 3.00 on sand, which
+     is the boundary itself. Still far quieter than the 7.33:1 label,
+     so the box stays subordinate to the words inside it. */
+  --border-interactive: #7285BF;
+  /* The Scoreboard button's edge (2026-11-23): a white tile on the light
+     navy page, with a shadow. The label carries the contrast; this is
+     the quiet frame around it. */
+  --border-control: #C9D0DC;
+  /* A button being pressed. */
+  --control-pressed: var(--aims-cobalt-tint);
   --primary: var(--aims-cobalt);
   --primary-hover: var(--aims-cobalt-hover);
   --on-primary: var(--aims-white);
   --accent: var(--aims-chartreuse);
-  --focus-ring: rgba(53, 81, 164, 0.35);
+  --focus-ring: rgba(53, 81, 164, 0.5); /* opaque enough to survive dark input borders + 200% zoom */
+  --focus-ring-width: 3px; /* width of the box-shadow ring; centralized so a single tweak re-rings the whole app */
 
   /* ---- Surfaces & depth (1c "Bold Expressive" direction) ---- */
   --grad-brand: linear-gradient(135deg, #1F3352 0%, #2A4478 55%, #3551A4 100%); /* heroes, nav bands, report covers */
+  --grad-secondary: linear-gradient(135deg, var(--surface) 0%, var(--aims-sky-tint) 100%); /* light-surface AI/insight cards */
+  --grad-rule: linear-gradient(
+    to right,
+    var(--aims-chartreuse) 0%,
+    var(--aims-chartreuse) 60%,
+    color-mix(in srgb, var(--aims-chartreuse) 30%, transparent) 100%
+  ); /* the signature tapered rule under key headings — always this */
+  --grad-accent-card: linear-gradient(115deg, #E8F08E, #C8D648); /* the chartreuse "one step to take" card */
   --glass-bg: rgba(255, 255, 255, 0.08);        /* glass cards on dark/gradient surfaces */
   --glass-border: rgba(255, 255, 255, 0.14);
   --glass-blur: 14px;                            /* backdrop-filter: blur(var(--glass-blur)) */
@@ -55,20 +99,38 @@
 
   /* ---- Typography ---- */
   --font-sans: "Inter", -apple-system, "Segoe UI", sans-serif;      /* headings, labels, buttons, numbers */
-  --font-body: "Figtree", "Inter", -apple-system, sans-serif;       /* body & reading text */
+  --font-body: "Inter", -apple-system, "Segoe UI", sans-serif;      /* body & reading text: Inter only (Brand Guidelines v2, Dec 2026) */
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace; /* code snippets, tabular ids, secrets */
   /* Display: Extra Bold (800), tight tracking — hero statements on gradient bands */
   --text-display: 800 34px/1.15 var(--font-sans); /* + letter-spacing: -0.02em; white on gradient */
   --text-stat: 800 40px/1.1 var(--font-sans);     /* big stat numbers; + letter-spacing: -0.03em; tabular-nums */
-  /* Headline: Bold (700), Title Case, standard tracking, breathable line height, navy on light */
+  /* Headline: Bold (700), sentence case, standard tracking, breathable line height, navy on light */
   --text-h1: 700 28px/1.3 var(--font-sans);
   --text-h2: 700 22px/1.3 var(--font-sans);
   --text-h3: 700 17px/1.4 var(--font-sans);
-  /* Subhead / small callout: Bold, ALL CAPS, letter-spacing .15em, tight line height */
-  --text-subhead: 700 11px/1.2 var(--font-sans);   /* + text-transform: uppercase; letter-spacing: .15em */
-  /* Body: Figtree (400; 300 for large display body), sentence case, breathable line height */
-  --text-body: 400 14px/1.6 var(--font-body);
-  --text-body-sm: 400 13px/1.5 var(--font-body);
-  --text-caption: 400 12px/1.4 var(--font-body);
+  /* Subhead / small callout: Bold, sentence case, standard tracking, tight line height. Small labels are NOT all caps (Brand Guidelines v2). */
+  --text-subhead: 700 13px/1.2 var(--font-sans);
+  /* Body: Inter Light (300), sentence case, loose tracking (--tracking-body), breathable line height */
+  --text-body: 300 14px/1.6 var(--font-body);
+  --tracking-body: 0.012em;
+  /* Subtitle: the descriptive line that sits under a page's H1. Same
+     size + rhythm as body but bold so it reads as a heading
+     accessory rather than more body text. Weight 700 (not 600) so
+     the difference against 400 body copy stays obvious even in the
+     muted-grey color subtitles typically use. */
+  --text-subtitle: 700 14px/1.6 var(--font-body);
+  --text-body-sm: 300 13px/1.5 var(--font-body);
+  --text-caption: 300 12px/1.4 var(--font-body);
+  /* Buttons: Inter, MEDIUM, tabular. Reference from every button
+     instead of restating font-size/weight inline. line-height:1 keeps
+     labels centered inside fixed-height controls.
+
+     600 since the Scoreboard button (Jason, 2026-11-23): a white tile
+     with a navy label needs the weight to hold its own on the light
+     navy page. It was 500 while buttons were clear and outlined, when
+     600 made a row of them read as a row of headings. */
+  --text-button: 600 14px/1 var(--font-sans);
+  --text-button-sm: 600 13px/1 var(--font-sans);
 
   /* ---- Spacing (4px base, compact app density) ---- */
   --space-1: 4px;
@@ -80,11 +142,20 @@
   --space-7: 48px;
   --space-8: 64px;
 
-  /* ---- Radius (brand is round & friendly) ---- */
-  --radius-sm: 6px;    /* inputs, table cells */
-  --radius-md: 10px;   /* cards, panels */
-  --radius-lg: 16px;   /* modals, hero panels */
-  --radius-pill: 999px;/* buttons, badges, chips */
+  /* ---- Radius (Brand Guidelines v2, December 2026: crisp square corners) ----
+     Cards, boxes, buttons, inputs, tables, tags, banners, panels, image and
+     photo frames are square: border-radius 0. The names stay so every
+     existing rule follows, but they are all 0 now. What stays round is
+     named --radius-round and is used ONLY for the exemptions: the logo
+     mark and glyph, avatar and headshot circles, icons and dots drawn as
+     circles, chart dots and rings, decorative curved shapes, the Aimee
+     launcher, and the Share disc. */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-pill: 0;   /* status chips and badges are square; see .chip cue in the status-chip rule */
+  --radius-btn: 0;
+  --radius-round: 999px; /* exemptions only */
 
   /* ---- Elevation ---- */
   --shadow-sm: 0 1px 2px rgba(17, 21, 26, 0.06);
@@ -95,12 +166,24 @@
   /* ---- Motion ---- */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 150ms;   /* hovers */
+  --duration-normal: 200ms; /* short state transitions */
   --duration-slow: 1000ms;  /* bar/ring fills on load */
 
   /* ---- Controls (compact) ---- */
   --control-h-sm: 28px;
   --control-h-md: 34px;
   --control-h-lg: 42px;
+
+  /* Buttons have their own height. --control-h-md is shared with
+     inputs and selects, so growing buttons through it would grow
+     every form field on the platform too. */
+  --control-h-btn: 42px;
+  --control-h-btn-sm: 34px;
+
+  /* The minimum comfortable touch target. Applied as hit-area on
+     coarse pointers rather than visual height, so a button stays
+     42px to the eye and 44px to a thumb. */
+  --tap-min: 44px;
 
   /* ---- Charts (use in order) ---- */
   --chart-1: var(--aims-cobalt);
@@ -114,12 +197,17 @@
   --bg: var(--aims-midnight);
   --surface: var(--aims-navy);
   --surface-raised: #263D5F;
+  --surface-inset: #263D5F;
   --text: var(--aims-sand);
   --text-heading: var(--aims-white);
   --text-muted: #A8B4C4;
   --text-faint: #76839A;
   --border: #2C4165;
   --border-strong: #3A5378;
+  /* Lighter than the surface here, for the same 3:1 reason. */
+  --border-interactive: #6B82C4;
+  --border-control: #3A5378;
+  --control-pressed: #263D5F;
   --primary: var(--aims-sky);
   --primary-hover: #A5D2E7;
   --on-primary: var(--aims-navy);

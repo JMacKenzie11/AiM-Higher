@@ -5,7 +5,7 @@ import { weekLabel } from "@/lib/measures/months";
 import { PageShell } from "@/components/ui/PageShell";
 import { MeasuresView, loadMeasuresView } from "./MeasuresView";
 
-export const metadata = { title: "Critical Success Factors" };
+export const metadata = { title: "Critical success factors" };
 
 // Critical Success Factors: the spreadsheet, in the app. The page is
 // its header and MeasuresView, which the weekly meeting's Numbers step
@@ -25,7 +25,7 @@ export default async function MeasuresPage() {
   return (
     <PageShell
       eyebrow="Company"
-      title="Critical Success Factors"
+      title="Critical success factors"
       subtitle={
         <>
           Every function&rsquo;s critical success factors. Log{" "}

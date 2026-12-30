@@ -164,7 +164,7 @@ export async function resendGuideInviteAction(
   if (profile.status === "active") {
     return {
       ok: false,
-      message: "That coach is already active — they don't need an invite.",
+      message: "That coach is already active - they don't need an invite.",
     };
   }
   if (profile.status === "inactive") {

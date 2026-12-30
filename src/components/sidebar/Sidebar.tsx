@@ -134,12 +134,12 @@ const APP_ITEMS: readonly NavItem[] = [
       // things the Saturday sweep creates, and none of those is a
       // reason to hide a column.
       { kind: "link", label: "Critical Success Factors", href: "/measures", icon: "measure" },
-      { kind: "link", label: "Goals & Priorities", href: "/plan", icon: "calendar" },
+      { kind: "link", label: "Goals & priorities", href: "/plan", icon: "calendar" },
       { kind: "link", label: "Issues", href: "/issues", icon: "lightbulb" },
       { kind: "link", label: "Commitments", href: "/commitments", icon: "check" },
       {
         kind: "link",
-        label: "Meeting Summaries",
+        label: "Meeting summaries",
         href: "/leadership",
         icon: "meeting",
       },
@@ -318,7 +318,7 @@ const SYSTEM_ADMIN_BOTTOM_ITEMS: readonly NavItem[] = [
       // the company itself uses.
       {
         kind: "link",
-        label: "Agent Hub",
+        label: "Agent hub",
         href: "/admin/agents",
         icon: "hub",
       },
@@ -1088,10 +1088,10 @@ function Icon({ name }: { name: IconName }): ReactNode {
     case "dashboard":
       return (
         <Stroke>
-          <rect x="3" y="3" width="7" height="9" rx="1.5" />
-          <rect x="14" y="3" width="7" height="5" rx="1.5" />
-          <rect x="14" y="12" width="7" height="9" rx="1.5" />
-          <rect x="3" y="16" width="7" height="5" rx="1.5" />
+          <rect x="3" y="3" width="7" height="9" />
+          <rect x="14" y="3" width="7" height="5" />
+          <rect x="14" y="12" width="7" height="9" />
+          <rect x="3" y="16" width="7" height="5" />
         </Stroke>
       );
     case "doc":
@@ -1129,14 +1129,14 @@ function Icon({ name }: { name: IconName }): ReactNode {
     case "calendar":
       return (
         <Stroke>
-          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <rect x="3" y="5" width="18" height="16" />
           <path d="M3 10h18M8 3v4M16 3v4" />
         </Stroke>
       );
     case "check":
       return (
         <Stroke>
-          <rect x="3" y="4" width="18" height="17" rx="2" />
+          <rect x="3" y="4" width="18" height="17" />
           <path d="M8 12l3 3 5-6" />
         </Stroke>
       );

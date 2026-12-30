@@ -79,7 +79,7 @@ export async function createPracticeConversation(
     return {
       ok: false,
       message:
-        "Scope into a company first — practices run against a company's context.",
+        "Scope into a company first - practices run against a company's context.",
     };
   }
 

@@ -246,7 +246,7 @@ export default async function PersonScorecardPage({ params }: PageProps) {
                             {commitment.priority.title}
                           </Link>
                         ) : (
-                          "—"
+                          "-"
                         )}
                       </td>
                       <td className={`${styles.mutedCell} aims-tabular`}>
@@ -314,7 +314,7 @@ export default async function PersonScorecardPage({ params }: PageProps) {
                               {commitment.priority.title}
                             </Link>
                           ) : (
-                            "—"
+                            "-"
                           )}
                         </td>
                         <td className={`${styles.mutedCell} aims-tabular`}>

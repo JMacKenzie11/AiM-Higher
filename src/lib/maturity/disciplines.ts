@@ -57,7 +57,7 @@ export const DISCIPLINES: readonly DisciplineConfig[] = [
   {
     key: "foundation",
     label: "Foundation",
-    blurb: "Purpose, vision, values, differentiators — the strategic anchor everything else lines up to.",
+    blurb: "Purpose, vision, values, differentiators - the strategic anchor everything else lines up to.",
     weight: 1,
     href: "/foundation",
     hrefLabel: "Open the One-Page Plan",
@@ -96,7 +96,7 @@ export const DISCIPLINES: readonly DisciplineConfig[] = [
     hrefLabel: "Open commitments",
     showsTrend: true,
     scoringNote:
-      "Work done: commitments kept on time or late ÷ kept and missed, over the last 30 days = up to 7 pts (not Follow-Through Rate, which counts only on-time keeps). Aging opens (>14 days past due) cost 0.5 pt each, up to 3 pts of penalty. Priority linkage is deliberately not scored — operational floaters are by design.",
+      "Work done: commitments kept on time or late ÷ kept and missed, over the last 30 days = up to 7 pts (not Follow-Through Rate, which counts only on-time keeps). Aging opens (>14 days past due) cost 0.5 pt each, up to 3 pts of penalty. Priority linkage is deliberately not scored - operational floaters are by design.",
   },
   {
     key: "measures",
@@ -124,7 +124,7 @@ export const DISCIPLINES: readonly DisciplineConfig[] = [
   {
     key: "solution_seeking",
     label: "Solution seeking",
-    blurb: "Issues raised in leadership meetings work through the AiMS 4Ws — clear what, want, way forward, and who by when.",
+    blurb: "Issues raised in leadership meetings work through the AiMS 4Ws - clear what, want, way forward, and who by when.",
     weight: 1,
     feature: "meeting_facilitation_review",
     href: "/leadership",
@@ -136,7 +136,7 @@ export const DISCIPLINES: readonly DisciplineConfig[] = [
   {
     key: "positive_framing",
     label: "Appreciative practice",
-    blurb: "Meetings celebrate wins, reframe problems as opportunities, and ask generative questions — the appreciative-inquiry stance AiMS is built on.",
+    blurb: "Meetings celebrate wins, reframe problems as opportunities, and ask generative questions - the appreciative-inquiry stance AiMS is built on.",
     weight: 1,
     feature: "meeting_facilitation_review",
     href: "/leadership",

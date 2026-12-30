@@ -59,7 +59,7 @@ export async function createGeneralConversation(
     return {
       ok: false,
       message:
-        "Scope into a company first — coaching runs against a company's context.",
+        "Scope into a company first - coaching runs against a company's context.",
     };
   }
 

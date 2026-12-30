@@ -81,7 +81,7 @@ export function FeaturesForm({
         </ul>
         <p className={styles.fieldHint}>
           Disabling a module hides it in the nav and stops it from feeding
-          coaching guidance. Existing data is kept — re-enable later and
+          coaching guidance. Existing data is kept - re-enable later and
           everything is still there.
         </p>
       </div>

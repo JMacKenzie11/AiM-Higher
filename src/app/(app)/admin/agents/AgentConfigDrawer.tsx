@@ -237,7 +237,7 @@ export function AgentConfigDrawer({
         // against: no live version and no code entry. The panel
         // renders the whole config instead of a diff, which is the
         // honest thing to show somebody about to publish it.
-        "nothing yet — this is the first version";
+        "nothing yet - this is the first version";
 
   const sourceLine = !config
     ? "Loading…"
@@ -528,10 +528,10 @@ export function AgentConfigDrawer({
                 onChange={(e) => set("basePromptMode", e.target.value)}
               >
                 <option value="full_coach">
-                  Full coach — coaching approach plus the AiMS voice
+                  Full coach - coaching approach plus the AiMS voice
                 </option>
                 <option value="voice_only">
-                  Voice only — the AiMS voice, nothing else
+                  Voice only - the AiMS voice, nothing else
                 </option>
               </select>
               <p className={admin.fieldHint}>

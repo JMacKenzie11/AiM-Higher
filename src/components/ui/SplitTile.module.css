@@ -4,7 +4,7 @@
   display: grid;
   grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
   background: var(--aims-white);
-  border-radius: 24px;
+  border-radius: 0;
   overflow: hidden;
   min-width: 0;
 }
@@ -39,7 +39,7 @@
   height: 260px;
   bottom: -150px;
   left: -90px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: decorative blurred circle */
   background: var(--aims-cobalt);
   filter: blur(70px);
   opacity: 0.55;
@@ -68,15 +68,14 @@
   margin: 0;
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--aims-sky);
 }
 
 .dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: status dot */
   background: var(--aims-chartreuse);
   animation: ping 2.4s ease-out infinite;
 }
@@ -90,7 +89,6 @@
   margin: 0;
   font-size: clamp(22px, 2.2vw, 28px);
   font-weight: 900;
-  letter-spacing: -0.02em;
   line-height: 1.15;
   color: var(--aims-white);
 }

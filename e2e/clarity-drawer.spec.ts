@@ -42,11 +42,11 @@ test("clarity opens as a drawer, not inside the row", async ({ page }) => {
   expect(new URL(page.url()).pathname).toBe("/commitments");
   expect(dead, "app assets failed to load").toEqual([]);
 
-  const dot = page.locator('button[aria-label*="clarity" i], button[aria-label*="Clear —" i], button[aria-label*="Unclear" i]').first();
+  const dot = page.locator('button[aria-label*="clarity" i], button[aria-label*="Clear" i], button[aria-label*="Unclear" i]').first();
   await expect(dot).toBeVisible({ timeout: 30_000 });
 
   const rowHeightBefore = (await page.evaluate(`(() => {
-    const b = document.querySelector('button[aria-label*="clarity"], button[aria-label*="Clear —"], button[aria-label*="Unclear"]');
+    const b = document.querySelector('button[aria-label*="clarity"], button[aria-label*="Clear"], button[aria-label*="Unclear"]');
     const row = b.closest('[class*="row"]');
     return Math.round(row.getBoundingClientRect().height);
   })()`)) as number;
@@ -75,7 +75,7 @@ test("clarity opens as a drawer, not inside the row", async ({ page }) => {
     // The OPEN dialog: Aimee's panel is kept mounted, hidden, and on a
     // phone it is a dialog too, earlier in the document.
     const p = document.querySelector('[role="dialog"][aria-modal="true"]:not([hidden])');
-    const b = document.querySelector('button[aria-label*="clarity"], button[aria-label*="Clear —"], button[aria-label*="Unclear"]');
+    const b = document.querySelector('button[aria-label*="clarity"], button[aria-label*="Clear"], button[aria-label*="Unclear"]');
     const row = b.closest('[class*="row"]');
     return {
       parentIsBody: p.parentElement === document.body,

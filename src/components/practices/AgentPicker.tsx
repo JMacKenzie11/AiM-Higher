@@ -275,7 +275,7 @@ function AgentGlyph() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <rect x="3" y="8" width="18" height="12" rx="2" />
+      <rect x="3" y="8" width="18" height="12" />
       <path d="M12 8V4" />
       <circle cx="12" cy="4" r="1" />
       <circle cx="9" cy="13" r="1" />

@@ -116,6 +116,7 @@
    it is used in three places and only this one is a heading. */
 .companyName button {
   font: inherit;
+  font-weight: 500; /* UI text, not Light body copy */
   color: var(--aims-navy);
 }
 
@@ -143,8 +144,6 @@
   margin: 0;
   font: var(--text-subhead);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
   color: var(--text-heading);
 }
 

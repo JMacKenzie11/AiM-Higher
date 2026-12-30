@@ -38,7 +38,7 @@ export default async function WelcomePage() {
           <h1 className={styles.h1}>Welcome, {profile.first_name}.</h1>
           <span className={styles.rule} aria-hidden="true" />
           <p className={styles.subtitle}>
-            About ten to twelve minutes. Not a grading exercise — a signal
+            About ten to twelve minutes. Not a grading exercise - a signal
             about where your energy already is.
           </p>
         </div>
@@ -56,7 +56,7 @@ export default async function WelcomePage() {
             Both tell us something useful about how your energy is configured.
           </p>
           <p className={styles.prose}>
-            A low score isn&rsquo;t a weakness — it&rsquo;s a signal about
+            A low score isn&rsquo;t a weakness - it&rsquo;s a signal about
             where your energy is better spent elsewhere. The whole picture is
             what matters, not any single answer.
           </p>

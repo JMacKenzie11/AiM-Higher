@@ -28,8 +28,7 @@
 .label {
   font: var(--text-caption);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -206,6 +205,7 @@
   background: none;
   color: var(--aims-cobalt);
   font: inherit;
+  font-weight: 500; /* UI text, not Light body copy */
   font-size: 15px;
   text-align: left;
   text-decoration: underline;
@@ -242,6 +242,7 @@
   background: transparent;
   color: var(--aims-chartreuse);
   font: inherit;
+  font-weight: 500; /* UI text, not Light body copy */
   cursor: pointer;
 }
 

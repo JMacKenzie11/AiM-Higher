@@ -9,8 +9,8 @@ const html = visionHtml(doc, "Harbour Build", 2036);
 describe("visionHtml", () => {
   it("lays out every part in the PDF's order", () => {
     const at = (s: string) => html.indexOf(s);
-    expect(at("HARBOUR BUILD · VIVID VISION 2036")).toBeGreaterThan(-1);
-    const order = [doc.title, "THE STORY", doc.story[0].headline, "PROOF POINTS", "WHAT WE PROTECT", "STRATEGIC FOCUS THEMES", doc.themes.items[0].name, "Connecting the Team to the Vision"];
+    expect(at("Harbour Build · Vivid Vision 2036")).toBeGreaterThan(-1);
+    const order = [doc.title, "The story", doc.story[0].headline, "Proof points", "What we protect", "Strategic focus themes", doc.themes.items[0].name, "Connecting the Team to the Vision"];
     order.forEach((s) => expect(at(s), s).toBeGreaterThan(-1));
     for (let i = 1; i < order.length; i++) expect(at(order[i]), order[i]).toBeGreaterThan(at(order[i - 1]));
   });

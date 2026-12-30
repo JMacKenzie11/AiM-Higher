@@ -162,7 +162,7 @@ function ExtractedIssueRowItem({
               className={`${uiStyles.btnPrimary} ${uiStyles.btnSm}`}
               onClick={addAsResolved}
               disabled={pending}
-              title="Add to the resolved list right away — no follow-up work needed."
+              title="Add to the resolved list right away - no follow-up work needed."
             >
               {pending ? "…" : "Resolved in meeting"}
             </button>

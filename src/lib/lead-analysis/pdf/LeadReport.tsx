@@ -32,7 +32,7 @@ import type { LeadAnalysisRow } from "../types";
 // AiMS Institute branding, from the brand handoff ("PDF reports"):
 // a --grad-brand cover with the white logo and a chartreuse underline
 // under the title; sand and white body pages on the same type scale,
-// Inter for headings, labels and numbers, Figtree for reading text,
+// Inter throughout (Brand v2: Figtree is retired; no Light TTF is bundled, so body stays Inter 400),
 // nothing under 12px... except page furniture, which is 9pt. Colours
 // are the brand tokens (brand/tokens.css), written out here because a
 // PDF cannot read CSS custom properties.
@@ -45,10 +45,6 @@ function registerFonts() {
   Font.register({
     family: "Inter",
     fonts: [400, 600, 700, 800].map((w) => ({ src: path.join(ASSETS, `Inter-${w}.ttf`), fontWeight: w })),
-  });
-  Font.register({
-    family: "Figtree",
-    fonts: [400, 600, 700].map((w) => ({ src: path.join(ASSETS, `Figtree-${w}.ttf`), fontWeight: w })),
   });
   // Whole words only: a hyphenated name reads as a typo.
   Font.registerHyphenationCallback((word) => [word]);
@@ -83,7 +79,7 @@ const s = StyleSheet.create({
     paddingTop: 72,
     paddingBottom: 64,
     paddingHorizontal: 54,
-    fontFamily: "Figtree",
+    fontFamily: "Inter",
     fontSize: 10.5,
     color: C.midnight,
   },
@@ -109,9 +105,7 @@ const s = StyleSheet.create({
     fontFamily: "Inter",
     fontSize: 8,
     fontWeight: 700,
-    letterSpacing: 1.4,
     color: C.muted,
-    textTransform: "uppercase",
   },
   headerRule: { position: "absolute", top: 56, left: 54, right: 54, height: 1, backgroundColor: C.border },
   footerText: {
@@ -122,24 +116,24 @@ const s = StyleSheet.create({
     fontSize: 8,
     color: C.faint,
   },
-  eyebrow: { fontFamily: "Inter", fontSize: 8.5, fontWeight: 700, letterSpacing: 1.6, textTransform: "uppercase", color: C.cobalt, marginBottom: 6 },
+  eyebrow: { fontFamily: "Inter", fontSize: 9, fontWeight: 700, color: C.cobalt, marginBottom: 6 },
   h1: { fontFamily: "Inter", fontSize: 22, fontWeight: 700, color: C.navy, lineHeight: 1.25 },
-  rule: { width: 56, height: 3, borderRadius: 2, backgroundColor: C.chartreuse, marginTop: 8, marginBottom: 18 },
+  rule: { width: 56, height: 3, backgroundColor: C.chartreuse, marginTop: 8, marginBottom: 18 },
   h2: { fontFamily: "Inter", fontSize: 14, fontWeight: 700, color: C.navy, marginTop: 18, marginBottom: 6 },
   h3: { fontFamily: "Inter", fontSize: 12, fontWeight: 700, color: C.navy, marginTop: 12, marginBottom: 4 },
-  h4: { fontFamily: "Inter", fontSize: 8.5, fontWeight: 700, letterSpacing: 1.2, textTransform: "uppercase", color: C.muted, marginTop: 10, marginBottom: 3 },
+  h4: { fontFamily: "Inter", fontSize: 9, fontWeight: 700, color: C.muted, marginTop: 10, marginBottom: 3 },
   p: { marginBottom: 6 },
   bold: { fontWeight: 700 },
   italic: { color: C.muted },
   listRow: { flexDirection: "row", marginBottom: 3 },
   bullet: { width: 12, color: C.cobalt, fontFamily: "Inter", fontWeight: 700 },
   listText: { flex: 1 },
-  card: { borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 12, marginBottom: 8, backgroundColor: C.white },
-  cardSand: { borderRadius: 8, padding: 12, marginBottom: 8, backgroundColor: C.sand },
+  card: { borderWidth: 1, borderColor: C.border, padding: 12, marginBottom: 8, backgroundColor: C.white },
+  cardSand: { padding: 12, marginBottom: 8, backgroundColor: C.sand },
   cardTitle: { fontFamily: "Inter", fontSize: 10.5, fontWeight: 700, color: C.navy, marginBottom: 3 },
   muted: { color: C.muted },
   small: { fontSize: 9.5 },
-  label: { fontFamily: "Inter", fontSize: 8, fontWeight: 700, letterSpacing: 1.2, textTransform: "uppercase", color: C.muted },
+  label: { fontFamily: "Inter", fontSize: 9, fontWeight: 700, color: C.muted },
 });
 
 // ---------------------------------------------------------------
@@ -245,7 +239,7 @@ function Dot({ on }: { on: boolean }) {
       style={{
         width: 9,
         height: 9,
-        borderRadius: 5,
+        borderRadius: 5, // brand-exempt: status dot drawn as a circle
         borderWidth: 1.5,
         borderColor: on ? C.success : C.warning,
         backgroundColor: on ? C.success : C.white,
@@ -263,7 +257,8 @@ function Check({ on, label }: { on: boolean; label: string }) {
         gap: 5,
         paddingVertical: 3,
         paddingHorizontal: 7,
-        borderRadius: 9,
+        borderLeftWidth: 4,
+        borderLeftColor: on ? C.success : C.warning,
         backgroundColor: on ? C.successTint : C.warningTint,
         marginRight: 6,
       }}
@@ -287,8 +282,8 @@ function ScoreBar({ label, raw, outOf, weight }: { label: string; raw: number; o
           </Text>
         </Text>
       </View>
-      <View style={{ height: 7, borderRadius: 4, backgroundColor: C.navyTint }}>
-        <View style={{ height: 7, borderRadius: 4, width: `${pct * 100}%`, backgroundColor: C.cobalt }} />
+      <View style={{ height: 7, backgroundColor: C.navyTint }}>
+        <View style={{ height: 7, width: `${pct * 100}%`, backgroundColor: C.cobalt }} />
       </View>
     </View>
   );
@@ -310,7 +305,7 @@ function Moments({ title, items }: { title: string; items: FacilitationMoment[] 
       </Text>
       {items.map((m, i) => (
         <View key={i} style={s.cardSand} wrap={false}>
-          <Text style={{ fontFamily: "Figtree", fontWeight: 600, color: C.navy }}>{m.quote}</Text>
+          <Text style={{ fontFamily: "Inter", fontWeight: 600, color: C.navy }}>{m.quote}</Text>
           {m.context ? <Text style={[s.muted, s.small]}>{m.context}</Text> : null}
         </View>
       ))}
@@ -351,7 +346,7 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
 
   return (
     <Document
-      title={`Meeting Analysis: ${row.company_name}`}
+      title={`Meeting analysis: ${row.company_name}`}
       author="The AiMS Institute"
       subject={`Prepared for ${row.full_name}, ${row.company_name}`}
       creator="The AiMS Institute"
@@ -373,17 +368,17 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
           {/* eslint-disable-next-line jsx-a11y/alt-text -- a react-pdf Image, not an <img>: it has no alt prop */}
           <Image src={path.join(ASSETS, "logo-white.png")} style={{ width: 120, height: 120, marginLeft: -6 }} />
           <View>
-            <Text style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2.2, textTransform: "uppercase", color: C.sky, marginBottom: 14 }}>
+            <Text style={{ fontSize: 10, fontWeight: 700, color: C.sky, marginBottom: 14 }}>
               The AiMS Institute
             </Text>
-            <Text style={{ fontSize: 40, fontWeight: 800, letterSpacing: -0.8, lineHeight: 1.12 }}>
-              Leadership Meeting Analysis
+            <Text style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.12 }}>
+              Leadership meeting analysis
             </Text>
-            <View style={{ width: 90, height: 4, borderRadius: 2, backgroundColor: C.chartreuse, marginTop: 18, marginBottom: 22 }} />
-            <Text style={{ fontFamily: "Figtree", fontSize: 15, fontWeight: 600 }}>
+            <View style={{ width: 90, height: 4, backgroundColor: C.chartreuse, marginTop: 18, marginBottom: 22 }} />
+            <Text style={{ fontFamily: "Inter", fontSize: 15, fontWeight: 600 }}>
               Prepared for {row.full_name}, {row.company_name}
             </Text>
-            <Text style={{ fontFamily: "Figtree", fontSize: 11, color: C.sky, marginTop: 6 }}>{dated}</Text>
+            <Text style={{ fontFamily: "Inter", fontSize: 11, color: C.sky, marginTop: 6 }}>{dated}</Text>
           </View>
           <View style={{ flexDirection: "row", gap: 12 }}>
             {overall ? (
@@ -392,16 +387,15 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
                   borderWidth: 1,
                   borderColor: "rgba(255,255,255,0.18)",
                   backgroundColor: "rgba(255,255,255,0.08)",
-                  borderRadius: 14,
                   paddingVertical: 14,
                   paddingHorizontal: 18,
                   width: 170,
                 }}
               >
-                <Text style={{ fontSize: 8, fontWeight: 700, letterSpacing: 1.6, textTransform: "uppercase", color: C.sky }}>
+                <Text style={{ fontSize: 9, fontWeight: 700, color: C.sky }}>
                   Facilitation score
                 </Text>
-                <Text style={{ fontSize: 40, fontWeight: 800, letterSpacing: -1, marginTop: 4 }}>
+                <Text style={{ fontSize: 40, fontWeight: 800, marginTop: 4 }}>
                   {overall.oneDecimal}
                   <Text style={{ fontSize: 14, fontWeight: 600, color: C.sky }}> / 10</Text>
                 </Text>
@@ -413,16 +407,15 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
                   borderWidth: 1,
                   borderColor: "rgba(255,255,255,0.18)",
                   backgroundColor: "rgba(255,255,255,0.08)",
-                  borderRadius: 14,
                   paddingVertical: 14,
                   paddingHorizontal: 18,
                   width: 170,
                 }}
               >
-                <Text style={{ fontSize: 8, fontWeight: 700, letterSpacing: 1.6, textTransform: "uppercase", color: C.sky }}>
+                <Text style={{ fontSize: 9, fontWeight: 700, color: C.sky }}>
                   Clear commitments
                 </Text>
-                <Text style={{ fontSize: 40, fontWeight: 800, letterSpacing: -1, marginTop: 4 }}>
+                <Text style={{ fontSize: 40, fontWeight: 800, marginTop: 4 }}>
                   {quality.clear}
                   <Text style={{ fontSize: 14, fontWeight: 600, color: C.sky }}> of {quality.total}</Text>
                 </Text>
@@ -434,9 +427,9 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
 
       {/* ---- At a glance ---- */}
       <PageFrame row={row} section="At a glance">
-        <SectionTitle eyebrow="At a glance" title="The Meeting in One Page" />
+        <SectionTitle eyebrow="At a glance" title="The meeting in one page" />
         {review?.executive_summary ? (
-          <Text style={{ fontFamily: "Figtree", fontSize: 13, lineHeight: 1.5, color: C.navy, marginBottom: 16 }}>
+          <Text style={{ fontFamily: "Inter", fontSize: 13, lineHeight: 1.5, color: C.navy, marginBottom: 16 }}>
             {review.executive_summary}
           </Text>
         ) : null}
@@ -451,7 +444,7 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
         {overall ? (
           <View style={[s.card, { padding: 16 }]} wrap={false}>
             <View style={{ flexDirection: "row", alignItems: "flex-end", marginBottom: 12 }}>
-              <Text style={{ fontFamily: "Inter", fontSize: 34, fontWeight: 800, color: C.navy, letterSpacing: -1, lineHeight: 1 }}>
+              <Text style={{ fontFamily: "Inter", fontSize: 34, fontWeight: 800, color: C.navy, lineHeight: 1 }}>
                 {overall.oneDecimal}
               </Text>
               <Text style={{ fontFamily: "Inter", fontSize: 12, fontWeight: 600, color: C.faint, marginLeft: 4, marginBottom: 3 }}>
@@ -474,7 +467,7 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
         {scored ? (
           <View>
             <Text style={s.h2} minPresenceAhead={60}>
-              What Each Part Measures
+              What each part measures
             </Text>
             {(
               [
@@ -500,7 +493,7 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
       {/* ---- Meeting analysis ---- */}
       {sections.length > 0 ? (
         <PageFrame row={row} section="Meeting analysis">
-          <SectionTitle eyebrow="Meeting analysis" title="What Happened in the Meeting" />
+          <SectionTitle eyebrow="Meeting analysis" title="What happened in the meeting" />
           {row.truncated ? (
             <View style={s.cardSand}>
               <Text>This summary was cut short before it finished. The scores and coaching notes are complete.</Text>
@@ -521,7 +514,7 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
 
       {/* ---- Commitment quality and open issues ---- */}
       <PageFrame row={row} section="Commitments">
-        <SectionTitle eyebrow="Commitment quality" title="What the Team Committed To" />
+        <SectionTitle eyebrow="Commitment quality" title="What the team committed to" />
         <Text style={{ marginBottom: 12 }}>
           A commitment is clear when it has a deadline and a definition of done: anyone in the room could tell, on the day, whether it happened.
         </Text>
@@ -573,7 +566,7 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
         {row.issues_json.length > 0 ? (
           <View>
             <Text style={s.h2} minPresenceAhead={60}>
-              Left Open
+              Left open
             </Text>
             <Text style={[s.muted, { marginBottom: 8 }]}>
               Problems and questions the team raised and did not resolve in the meeting.
@@ -591,12 +584,12 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
       {/* ---- Coaching notes ---- */}
       {scored ? (
         <PageFrame row={row} section="Coaching notes">
-          <SectionTitle eyebrow="Coaching notes" title="How the Meeting Was Run" />
+          <SectionTitle eyebrow="Coaching notes" title="How the meeting was run" />
 
           {scored.strengths.length > 0 ? (
             <View>
               <Text style={s.h2} minPresenceAhead={60}>
-                What Worked
+                What worked
               </Text>
               {scored.strengths.map((x, i) => (
                 <View key={i} style={[s.card, { borderLeftWidth: 3, borderLeftColor: C.success }]} wrap={false}>
@@ -610,7 +603,7 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
           {scored.growth_edges.length > 0 ? (
             <View>
               <Text style={s.h2} minPresenceAhead={60}>
-                Growth Edges
+                Growth edges
               </Text>
               {scored.growth_edges.map((g, i) => (
                 <View key={i} style={[s.card, { borderLeftWidth: 3, borderLeftColor: C.sky }]} wrap={false}>
@@ -626,7 +619,7 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
           {scored.experiments.length > 0 ? (
             <View>
               <Text style={s.h2} minPresenceAhead={60}>
-                What to Try Next Week
+                What to try next week
               </Text>
               {scored.experiments.map((e, i) => (
                 <View key={i} style={[s.cardSand, { borderLeftWidth: 3, borderLeftColor: C.chartreuse }]} wrap={false}>
@@ -651,14 +644,14 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
           {(scored.next_week_questions ?? []).length > 0 ? (
             <View>
               <Text style={s.h2} minPresenceAhead={60}>
-                Questions Worth Asking Next Week
+                Questions worth asking next week
               </Text>
               <Text style={[s.muted, s.small, { marginBottom: 8 }]}>
                 A generative question starts from something that went well and asks where it could go next. These are that kind.
               </Text>
               {(scored.next_week_questions ?? []).map((q, i) => (
                 <View key={i} style={s.card} wrap={false}>
-                  <Text style={[s.cardTitle, { fontFamily: "Figtree", fontSize: 11.5 }]}>{q.question}</Text>
+                  <Text style={[s.cardTitle, { fontFamily: "Inter", fontSize: 11.5 }]}>{q.question}</Text>
                   {q.moment ? <Text style={[s.muted, s.small]}>From: {q.moment}</Text> : null}
                 </View>
               ))}
@@ -668,7 +661,7 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
           {opened.length > 0 ? (
             <View>
               <Text style={s.h2} minPresenceAhead={60}>
-                Questions That Opened Things Up
+                Questions that opened things up
               </Text>
               {opened.map((q, i) => (
                 <View key={i} style={s.cardSand} wrap={false}>
@@ -681,8 +674,8 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
             </View>
           ) : null}
 
-          <Moments title="Appreciation in the Room" items={scored.appreciation_moments} />
-          <Moments title="Generative Questions Asked" items={scored.generative_questions} />
+          <Moments title="Appreciation in the room" items={scored.appreciation_moments} />
+          <Moments title="Generative questions asked" items={scored.generative_questions} />
           <Moments title="Reframes" items={scored.reframes} />
 
           {scored.fourws_audit.length > 0 ? (
@@ -698,7 +691,7 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
               <View style={{ flexDirection: "row", paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: C.border }}>
                 <Text style={[s.label, { flex: 1 }]}>Issue</Text>
                 {["What", "Want", "Way", "Who/When"].map((h) => (
-                  <Text key={h} style={[s.label, { width: 52, textAlign: "center", letterSpacing: 0.4 }]}>
+                  <Text key={h} style={[s.label, { width: 52, textAlign: "center" }]}>
                     {h}
                   </Text>
                 ))}
@@ -727,7 +720,7 @@ export function LeadReport({ row }: { row: LeadAnalysisRow }) {
 
       {/* ---- About ---- */}
       <PageFrame row={row} section="About this analysis">
-        <SectionTitle eyebrow="About this analysis" title="How This Was Put Together" />
+        <SectionTitle eyebrow="About this analysis" title="How this was put together" />
         <Text style={s.p}>
           This analysis reads the transcript of one leadership team meeting against the AiMS weekly leadership meeting model. It looks at how the meeting was run as much as what it covered: whether the team started from what is working, whether the meeting followed a steady rhythm, whether the discussion connected to where the business is going, and whether the conversation turned into commitments someone owns.
         </Text>

@@ -529,7 +529,7 @@ export async function sendInviteAction(profileId: string): Promise<UserActionRes
   if (profile.status === "active") {
     return {
       ok: false,
-      message: "That user is already active — they don't need an invite.",
+      message: "That user is already active - they don't need an invite.",
     };
   }
   if (profile.status === "inactive") {
@@ -584,7 +584,7 @@ export async function getInviteLinkAction(
   if (profile.status === "active") {
     return {
       ok: false,
-      message: "That user is already active — no invite link needed.",
+      message: "That user is already active - no invite link needed.",
     };
   }
   if (profile.status === "inactive") {
