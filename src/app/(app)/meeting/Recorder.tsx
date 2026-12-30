@@ -393,6 +393,10 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
   const resume = useCallback(() => {
     if (rec.current?.state !== "paused") return;
     rec.current.resume();
+    // A pause hands over no audio, so the health marks restart here:
+    // otherwise a long pause reads as a recorder gone quiet.
+    lastData.current = Date.now();
+    lastUpload.current = Date.now();
     clock.current = { ...clock.current, since: Date.now() };
     setPhase("recording");
   }, []);
