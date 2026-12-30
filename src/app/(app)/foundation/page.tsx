@@ -98,9 +98,6 @@ export default async function OnePagePlanPage() {
           <a href="#sfas" className={`${styles.pageNavLink}`}>
             Focus Areas
           </a>
-          <a href="#metrics" className={`${styles.pageNavLink}`}>
-            Success Metrics
-          </a>
         </nav>
 
         <div className={styles.column}>
