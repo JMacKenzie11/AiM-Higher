@@ -35,6 +35,16 @@ export function AutoTextarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>)
     return () => ro.disconnect();
   }, [fit]);
 
+  // A form reset empties the box without an input event, and the value
+  // is restored after the event fires, so fit on the next frame.
+  useEffect(() => {
+    const form = ref.current?.form;
+    if (!form) return;
+    const onReset = () => requestAnimationFrame(fit);
+    form.addEventListener("reset", onReset);
+    return () => form.removeEventListener("reset", onReset);
+  }, [fit]);
+
   return (
     <textarea
       ref={ref}
