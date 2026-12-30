@@ -67,7 +67,7 @@
 }
 
 .primary {
-  composes: btnSecondary from "../ui/ui.module.css";
+  composes: btnPrimary from "../ui/ui.module.css";
 }
 
 .danger {

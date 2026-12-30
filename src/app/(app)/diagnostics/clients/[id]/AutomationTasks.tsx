@@ -163,7 +163,7 @@ export function AutomationTasks({ clientId, tasks, bots, archived }: { clientId:
                 </option>
               ))}
             </select>
-            <button type="submit" className={styles.secondary} disabled={add.pending || !draft.name.trim()}>
+            <button type="submit" className={styles.primary} disabled={add.pending || !draft.name.trim()}>
               Add
             </button>
             {add.error ? (

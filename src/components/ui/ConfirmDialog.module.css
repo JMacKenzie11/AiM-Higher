@@ -58,9 +58,12 @@
 }
 
 .cancel,
-.confirmDanger,
-.confirmPrimary {
+.confirmDanger {
   composes: btnSecondary from "ui.module.css";
+}
+
+.confirmPrimary {
+  composes: btnPrimary from "ui.module.css";
 }
 
 .cancel {
