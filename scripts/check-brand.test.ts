@@ -27,6 +27,8 @@ describe("check:brand", () => {
     const exempt = ['/* brand-exempt: a primary-looking secondary on purpose */', '.suggestPrimary {', '  composes: btnGhost from "ui.module.css";', '}'].join("\n");
     expect(scanText("x.css", exempt)).toEqual([]);
     expect(scanText("x.tsx", '.primary { composes: btnSecondary; }')).toEqual([]);
+    const after = ['.primaryButton { composes: btnSecondary from "ui.module.css"; }', '/* brand-exempt: avatar */', '.a { color: red; }'].join("\n");
+    expect(scanText("x.css", after)).toHaveLength(1);
   });
 
   it("finds nothing in the repository today", () => {

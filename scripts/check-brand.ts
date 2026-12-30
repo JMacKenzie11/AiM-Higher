@@ -183,8 +183,10 @@ function primaryFindings(file: string, text: string): Finding[] {
     const start = m.index + (selector.length - selector.trimStart().length);
     const line = stripped.slice(0, start).split("\n").length;
     const lines = text.split("\n");
-    const blockEnd = line + body.split("\n").length;
-    const exempt = lines.slice(Math.max(0, line - 4), blockEnd).some((l) => l.includes("brand-exempt:"));
+    // From three lines above the selector to the line of the closing brace,
+    // and no further: a comment after the block belongs to what follows.
+    const endLine = stripped.slice(0, m.index + m[0].length).split("\n").length;
+    const exempt = lines.slice(Math.max(0, line - 4), endLine).some((l) => l.includes("brand-exempt:"));
     if (exempt) continue;
     out.push({ file, line, rule: PRIMARY_RULE, text: selector.trim().replace(/\s+/g, " ").slice(0, 140) });
   }
