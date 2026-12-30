@@ -6,6 +6,7 @@ import {
   type Result,
 } from "@/lib/foundation/actions";
 import type { FoundationItem, FoundationItemKind } from "@/lib/types";
+import guided from "@/components/ui/guided.module.css";
 import styles from "./foundation.module.css";
 
 const INITIAL: Result<FoundationItem> = { ok: false, message: "" };
@@ -34,11 +35,11 @@ export function AddFoundationItemForm({
   return (
     <details className={styles.editDetails}>
       <summary className={styles.editSummary}>+ {addLabel}</summary>
-      <form action={formAction} className={styles.form}>
+      <form action={formAction} className={guided.steps}>
         <input type="hidden" name="kind" value={kind} />
 
-        <div className={styles.fieldWide}>
-          <label className={styles.label}>{titleLabel}</label>
+        <div className={guided.step}>
+          <label className={guided.stepLabel}>{titleLabel}</label>
           <input
             name="title"
             required
@@ -46,8 +47,8 @@ export function AddFoundationItemForm({
             disabled={pending}
           />
         </div>
-        <div className={styles.fieldWide}>
-          <label className={styles.label}>{bodyLabel}</label>
+        <div className={guided.step}>
+          <label className={guided.stepLabel}>{bodyLabel}</label>
           <textarea
             name="body"
             className={styles.textarea}

@@ -5,6 +5,7 @@ import {
   updateProfileAction,
   type ProfileResult,
 } from "@/lib/people/actions";
+import guided from "@/components/ui/guided.module.css";
 import styles from "./profile.module.css";
 import type { Role } from "@/lib/types";
 
@@ -37,14 +38,15 @@ export function ProfileDetailsForm({
   const success = state && "ok" in state && state.ok && !pending;
 
   return (
-    <form action={formAction} className={styles.form}>
+    <form action={formAction} className={guided.steps}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="role" value={role} />
 
-      <div className={styles.field}>
-        <label htmlFor="profile-name" className={styles.label}>
+      <div className={guided.step}>
+        <label htmlFor="profile-name" className={guided.stepLabel}>
           Full name
         </label>
+        <p className={guided.stepHint}>How your name shows to your team.</p>
         <input
           id="profile-name"
           name="full_name"
@@ -55,10 +57,11 @@ export function ProfileDetailsForm({
         />
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor="profile-position" className={styles.label}>
+      <div className={guided.step}>
+        <label htmlFor="profile-position" className={guided.stepLabel}>
           Position
         </label>
+        <p className={guided.stepHint}>Your job title.</p>
         <input
           id="profile-position"
           name="position"

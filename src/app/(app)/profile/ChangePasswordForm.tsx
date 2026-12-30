@@ -5,6 +5,7 @@ import {
   setNewPasswordAction,
   type AuthActionResult,
 } from "@/lib/auth/actions";
+import guided from "@/components/ui/guided.module.css";
 import styles from "./profile.module.css";
 
 export function ChangePasswordForm() {
@@ -18,11 +19,12 @@ export function ChangePasswordForm() {
   const success = state?.ok === true && !pending;
 
   return (
-    <form action={formAction} className={styles.form}>
-      <div className={styles.field}>
-        <label htmlFor="current-password" className={styles.label}>
+    <form action={formAction} className={guided.steps}>
+      <div className={guided.step}>
+        <label htmlFor="current-password" className={guided.stepLabel}>
           Current password
         </label>
+        <p className={guided.stepHint}>To confirm it is you.</p>
         <input
           id="current-password"
           name="current_password"
@@ -34,10 +36,11 @@ export function ChangePasswordForm() {
         />
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor="new-password" className={styles.label}>
+      <div className={guided.step}>
+        <label htmlFor="new-password" className={guided.stepLabel}>
           New password
         </label>
+        <p className={guided.stepHint}>Choose one you do not use anywhere else.</p>
         <div className={styles.passwordWrap}>
           <input
             id="new-password"
@@ -62,10 +65,11 @@ export function ChangePasswordForm() {
         </div>
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor="new-password-confirm" className={styles.label}>
+      <div className={guided.step}>
+        <label htmlFor="new-password-confirm" className={guided.stepLabel}>
           Confirm new password
         </label>
+        <p className={guided.stepHint}>Type it again to be sure.</p>
         <input
           id="new-password-confirm"
           name="confirm"
