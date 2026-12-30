@@ -6,6 +6,7 @@ import {
   type Result,
 } from "@/lib/foundation/actions";
 import type { FoundationItem, FoundationItemKind } from "@/lib/types";
+import { AutoTextarea } from "@/components/ui/AutoTextarea";
 import guided from "@/components/ui/guided.module.css";
 import styles from "./foundation.module.css";
 
@@ -49,7 +50,7 @@ export function AddFoundationItemForm({
         </div>
         <div className={guided.step}>
           <label className={guided.stepLabel}>{bodyLabel}</label>
-          <textarea
+          <AutoTextarea
             name="body"
             className={styles.textarea}
             rows={3}

@@ -6,6 +6,7 @@ import {
   type Result,
 } from "@/lib/foundation/actions";
 import type { CompanyFoundation } from "@/lib/types";
+import { AutoTextarea } from "@/components/ui/AutoTextarea";
 import guided from "@/components/ui/guided.module.css";
 import styles from "./foundation.module.css";
 
@@ -29,7 +30,8 @@ export function PurposeForm({
         <label htmlFor="purpose-statement" className={guided.stepLabel}>
           Purpose statement
         </label>
-        <textarea
+        <p className={guided.stepHint}>One or two sentences on why this company exists.</p>
+        <AutoTextarea
           id="purpose-statement"
           name="purpose_statement"
           className={styles.textarea}
@@ -44,7 +46,8 @@ export function PurposeForm({
         <label htmlFor="purpose-context" className={guided.stepLabel}>
           Context (paragraph above the statement)
         </label>
-        <textarea
+        <p className={guided.stepHint}>What led you to it. It shows above the statement.</p>
+        <AutoTextarea
           id="purpose-context"
           name="purpose_context"
           className={styles.textarea}

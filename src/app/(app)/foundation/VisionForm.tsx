@@ -6,6 +6,7 @@ import {
   type Result,
 } from "@/lib/foundation/actions";
 import type { CompanyFoundation } from "@/lib/types";
+import { AutoTextarea } from "@/components/ui/AutoTextarea";
 import guided from "@/components/ui/guided.module.css";
 import styles from "./foundation.module.css";
 
@@ -32,7 +33,8 @@ export function VisionForm({
         <label htmlFor="vision" className={guided.stepLabel}>
           Vision
         </label>
-        <textarea
+        <p className={guided.stepHint}>Where the company is going, described as if you had arrived.</p>
+        <AutoTextarea
           id="vision"
           name="vision"
           className={styles.textarea}

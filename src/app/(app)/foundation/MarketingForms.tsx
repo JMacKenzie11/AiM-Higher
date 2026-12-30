@@ -15,6 +15,7 @@ import type {
   MarketingStrategy,
   MessagingPillar,
 } from "@/lib/types";
+import { AutoTextarea } from "@/components/ui/AutoTextarea";
 import guided from "@/components/ui/guided.module.css";
 import styles from "./foundation.module.css";
 
@@ -38,7 +39,7 @@ export function MarketingStrategyForm({
     <form action={formAction} className={guided.steps}>
       <div className={guided.step}>
         <label className={guided.stepLabel}>Positioning statement</label>
-        <textarea
+        <AutoTextarea
           name="positioning_statement"
           className={styles.textarea}
           defaultValue={marketing?.positioning_statement ?? ""}
@@ -48,7 +49,7 @@ export function MarketingStrategyForm({
       </div>
       <div className={guided.step}>
         <label className={guided.stepLabel}>Executive summary</label>
-        <textarea
+        <AutoTextarea
           name="executive_summary"
           className={styles.textarea}
           defaultValue={marketing?.executive_summary ?? ""}
@@ -58,7 +59,7 @@ export function MarketingStrategyForm({
       </div>
       <div className={guided.step}>
         <label className={guided.stepLabel}>Anchoring message</label>
-        <textarea
+        <AutoTextarea
           name="anchoring_message"
           className={styles.textarea}
           defaultValue={marketing?.anchoring_message ?? ""}
@@ -111,7 +112,7 @@ export function AddPillarForm() {
         </div>
         <div className={guided.step}>
           <label className={guided.stepLabel}>Core message</label>
-          <textarea
+          <AutoTextarea
             name="message"
             className={styles.textarea}
             rows={3}
@@ -120,7 +121,7 @@ export function AddPillarForm() {
         </div>
         <div className={guided.step}>
           <label className={guided.stepLabel}>Language bank (one phrase per line)</label>
-          <textarea
+          <AutoTextarea
             name="language_bank"
             className={styles.textarea}
             rows={4}
@@ -191,7 +192,7 @@ export function EditPillarForm({ pillar }: { pillar: MessagingPillar }) {
       </div>
       <div className={guided.step}>
         <label className={guided.stepLabel}>Core message</label>
-        <textarea
+        <AutoTextarea
           name="message"
           defaultValue={pillar.message ?? ""}
           className={styles.textarea}
@@ -201,7 +202,7 @@ export function EditPillarForm({ pillar }: { pillar: MessagingPillar }) {
       </div>
       <div className={guided.step}>
         <label className={guided.stepLabel}>Language bank</label>
-        <textarea
+        <AutoTextarea
           name="language_bank"
           defaultValue={(pillar.language_bank ?? []).join("\n")}
           className={styles.textarea}
@@ -260,7 +261,7 @@ export function AddSnippetForm({
         <input type="hidden" name="kind" value={kind} />
         <div className={guided.step}>
           <label className={guided.stepLabel}>{addLabel}</label>
-          <textarea
+          <AutoTextarea
             name="content"
             required
             className={styles.textarea}
