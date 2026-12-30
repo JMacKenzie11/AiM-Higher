@@ -1473,7 +1473,20 @@ function linkTarget(v: string): LinkTarget {
   return { type: "none" };
 }
 
+// One line of help under a field's label, so each box says what it is
+// for. Keyed by label so the issue, commitment and "new" panels agree.
+const FIELD_HINTS: Record<string, string> = {
+  Description: "A problem, tension or unresolved question.",
+  "What do we want": "The outcome you want here.",
+  What: "One clear action someone can finish.",
+  Owner: "The one person doing it.",
+  "Due date": "The date they agree to.",
+  "Linked to": "The issue or priority this moves forward.",
+  Notes: "Context, options and what was decided.",
+};
+
 function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; children: ReactNode }) {
+  const hint = FIELD_HINTS[label];
   return (
     <div className={styles.field}>
       {htmlFor ? (
@@ -1483,6 +1496,7 @@ function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; 
       ) : (
         <span className={styles.label}>{label}</span>
       )}
+      {hint ? <p className={styles.hint}>{hint}</p> : null}
       {children}
     </div>
   );

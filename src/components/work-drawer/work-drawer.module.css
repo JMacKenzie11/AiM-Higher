@@ -6,17 +6,51 @@
   gap: var(--space-5);
 }
 
+/* Guided steps (Brand v2, Jason 2026-12-30): each field is a sand card
+   with a chartreuse left bar and a numbered dot, counted in reading order
+   by the counter below. Square corners; the dot is round (brand-exempt). */
 .fields {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  counter-reset: step;
 }
 
 .field {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
+  padding: var(--space-4) var(--space-4) var(--space-4) 56px;
+  background: var(--aims-sand);
+  border: 1px solid var(--aims-navy-tint);
+  border-left: 4px solid var(--aims-chartreuse);
+  counter-increment: step;
+}
+
+.field::before {
+  content: counter(step);
+  position: absolute;
+  left: var(--space-3);
+  top: var(--space-4);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round); /* brand-exempt: numbered step dot */
+  background: var(--aims-navy);
+  color: var(--aims-white);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+.hint {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .pair {
@@ -26,10 +60,11 @@
 }
 
 .label {
-  font: var(--text-caption);
-  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 700;
   letter-spacing: normal;
-  color: var(--text-muted);
+  color: var(--aims-navy);
 }
 
 .textarea,
@@ -253,6 +288,10 @@
 @media (max-width: 640px) {
   .pair {
     grid-template-columns: 1fr;
+  }
+
+  .field {
+    padding-left: 52px;
   }
 }
 
