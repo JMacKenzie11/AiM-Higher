@@ -175,7 +175,7 @@ function ResolvedRow({
           {issue.desired_outcome ? (
             <span className={styles.wantText}>{issue.desired_outcome}</span>
           ) : (
-            <span className={styles.wantMuted}>—</span>
+            <span className={styles.wantMuted}>-</span>
           )}
         </div>
 
@@ -207,7 +207,7 @@ function ResolvedRow({
               <span className={styles.cellResolvedInMeeting}>
                 Resolved in meeting
               </span>{" "}
-              — the team talked it through and closed it without
+              - the team talked it through and closed it without
               raising a commitment.
             </p>
           ) : (

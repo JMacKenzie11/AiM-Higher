@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { figtree, inter } from "@/lib/fonts";
+import { inter } from "@/lib/fonts";
 import "./globals.css";
 import { simplifyAttr } from "@/lib/ui/simplify";
 import { APP_MANIFEST_PATH, appIdentity } from "@/lib/pwa/manifest";
@@ -50,7 +50,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${figtree.variable}`}
+      className={inter.variable}
       // The simplification switches (lib/ui/simplify.ts), for the CSS
       // that reads them. Absent when every change is off.
       data-simplify={simplifyAttr()}

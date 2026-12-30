@@ -128,8 +128,7 @@
   padding-top: var(--space-5);
   border-top: 1px solid var(--border);
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -160,8 +159,7 @@
 
 .fieldLabel {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 

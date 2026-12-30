@@ -114,7 +114,7 @@ export default async function ChartFunctionDetailPage({ params }: PageProps) {
         <section className={styles.sectionCardAccent} aria-labelledby="roles">
           <CardAccent />
           <h2 id="roles" className={styles.sectionTitle}>
-            Roles & Responsibilities
+            Roles & responsibilities
           </h2>
           <RolesList
             functionId={detail.fn.id}

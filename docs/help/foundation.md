@@ -36,8 +36,8 @@ Read the whole plan. Where a system admin has made you this company's admin, you
 
 ## Focus Areas
 
-Focus Areas show here as a preview. They're managed on Goals & Priorities, alongside the goals and priorities that sit under them. Anything added or changed there shows up here, in the same order.
+Focus Areas show here as a preview. They're managed on Goals & priorities, alongside the goals and priorities that sit under them. Anything added or changed there shows up here, in the same order.
 
 ## Common questions
 
-**Why can't I edit Focus Areas on this page?** They live on Goals & Priorities, so Focus Areas, Goals and Priorities stay together in one place.
+**Why can't I edit Focus Areas on this page?** They live on Goals & priorities, so Focus Areas, Goals and Priorities stay together in one place.

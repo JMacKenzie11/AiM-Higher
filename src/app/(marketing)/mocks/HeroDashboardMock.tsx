@@ -6,10 +6,10 @@ import styles from "../marketing.module.css";
 
 export function HeroDashboardMock() {
   const stats = [
-    { label: "Strategic Progress", value: "72%", caption: "Focus areas this quarter" },
+    { label: "Strategic progress", value: "72%", caption: "Focus areas this quarter" },
     { label: "Follow-Through Rate", value: "84%", caption: "Resolved on time" },
-    { label: "On Track", value: "9/12", caption: "Actions pacing" },
-    { label: "Open This Week", value: "23", caption: "Due by Friday" },
+    { label: "On track", value: "9/12", caption: "Actions pacing" },
+    { label: "Open this week", value: "23", caption: "Due by Friday" },
   ];
   return (
     <div className={styles.heroMock} aria-hidden="true">

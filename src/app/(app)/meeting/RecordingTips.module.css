@@ -6,7 +6,7 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  border-radius: 50%;
+  border-radius: 0;
   border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text-muted);
@@ -79,7 +79,7 @@
   height: 300px;
   left: -100px;
   bottom: -150px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: decorative glow */
   background: var(--aims-cobalt);
   filter: blur(70px);
   opacity: 0.6;
@@ -92,29 +92,28 @@
   gap: 8px;
   margin: 0;
   font: 800 12px/1 var(--font-sans);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--aims-sky);
 }
 
 .dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: step dot */
   background: var(--aims-chartreuse);
 }
 
 .title {
   margin: 0;
   font: 800 28px/1.15 var(--font-sans);
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
   color: var(--aims-white);
 }
 
 .rule {
   width: 44px;
   height: 4px;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--aims-chartreuse);
 }
 
@@ -171,7 +170,7 @@
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 0;
   background: var(--aims-navy-tint);
   color: var(--text-heading);
   display: inline-flex;
@@ -203,7 +202,7 @@
 .num {
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: step dot */
   background: var(--aims-sky-tint);
   color: var(--text-heading);
   font: 800 13px/1 var(--font-sans);
@@ -236,7 +235,7 @@
   top: 9px;
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: bullet dot */
   background: var(--primary);
 }
 
@@ -265,7 +264,7 @@
 .micDisc {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: icon disc */
   background: var(--aims-chartreuse);
   color: var(--text-heading);
   display: inline-flex;

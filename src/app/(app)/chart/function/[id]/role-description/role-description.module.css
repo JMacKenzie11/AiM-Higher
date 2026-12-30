@@ -31,8 +31,7 @@
   margin: 0;
   font-size: 13px;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   font-weight: 700;
 }
 
@@ -64,7 +63,7 @@
   flex-shrink: 0;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: ring spinner */
   border: 3px solid var(--aims-navy-tint);
   border-top-color: var(--primary);
   animation: rdSpinnerRotate 900ms linear infinite;
@@ -128,8 +127,7 @@
 .regenerateMeta {
   font-size: 12px;
   color: var(--aims-sky);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   font-weight: 700;
 }
 
@@ -257,8 +255,7 @@
 .editableEditedLabel {
   font-size: 11px;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   font-weight: 700;
 }
 
@@ -530,7 +527,7 @@
   top: 0;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: status dot */
   background: var(--aims-navy-tint);
   color: var(--text-heading);
   display: inline-flex;
@@ -584,8 +581,7 @@
   font-weight: 700;
   color: var(--text-heading);
   font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: normal;
 }
 
 /* Extra strategic-context paragraph under each responsibility
@@ -615,8 +611,7 @@
   margin: 0;
   font-size: 12px;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   font-weight: 700;
 }
 
@@ -649,8 +644,7 @@
   margin: 0 0 4px;
   font-size: 12px;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   font-weight: 700;
 }
 
@@ -704,7 +698,7 @@
   top: 2px;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: status dot */
   background: var(--aims-navy-tint);
   color: var(--text-heading);
   display: inline-flex;

@@ -37,7 +37,7 @@ export function VisionForm({
           className={styles.textarea}
           defaultValue={foundation?.vision ?? ""}
           rows={12}
-          placeholder="Where this company is going. Title, tagline, milestones — all of it belongs here, in your own words."
+          placeholder="Where this company is going. Title, tagline, milestones - all of it belongs here, in your own words."
           disabled={pending}
         />
       </div>

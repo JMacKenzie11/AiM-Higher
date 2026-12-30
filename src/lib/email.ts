@@ -94,7 +94,7 @@ export async function sendInviteEmail(
   const c = client();
   if (!c) {
     console.warn(
-      "sendInviteEmail skipped — RESEND_API_KEY is not set."
+      "sendInviteEmail skipped - RESEND_API_KEY is not set."
     );
     return { ok: false, message: "Resend not configured." };
   }
@@ -169,19 +169,19 @@ function renderInviteHtml(input: InviteEmailInput): string {
 
   return `<!doctype html>
 <html>
-  <body style="margin:0; padding:0; background: #f5f2e8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <body style="margin:0; padding:0; background: #f5f2e8; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: #f5f2e8; padding: 32px 16px;">
       <tr>
         <td align="center">
-          <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="background:#ffffff; border-radius: 12px; overflow:hidden; max-width: 560px; width: 100%;">
+          <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="background:#ffffff; max-width: 560px; width: 100%;">
             <tr>
               <td style="padding: 28px 32px 8px;">
-                <div style="font-weight: 800; font-size: 20px; letter-spacing: -0.01em; color: #142647;">AiMS<span style="color:#0057ff;">Higher</span></div>
+                <div style="font-weight: 800; font-size: 20px; color: #1F3352;">AiMS<span style="color:#3551A4;">Higher</span></div>
               </td>
             </tr>
             <tr>
               <td style="padding: 8px 32px 4px;">
-                <h1 style="margin: 0; font-size: 22px; line-height: 1.25; color: #142647;">You&rsquo;re invited to AiMS HQ</h1>
+                <h1 style="margin: 0; font-size: 22px; line-height: 1.25; color: #1F3352;">You&rsquo;re invited to AiMS HQ</h1>
               </td>
             </tr>
             <tr>
@@ -191,7 +191,7 @@ function renderInviteHtml(input: InviteEmailInput): string {
             </tr>
             <tr>
               <td style="padding: 20px 32px 8px;">
-                <a href="${escape(input.actionLink)}" style="display:inline-block; background:#0057ff; color:#ffffff; text-decoration:none; padding: 10px 20px; border-radius: 999px; font-weight: 600; font-size: 14px;">Set up your account</a>
+                <a href="${escape(input.actionLink)}" style="display:inline-block; background:#3551A4; color:#ffffff; text-decoration:none; padding: 10px 20px; font-weight: 600; font-size: 14px;">Set up your account</a>
               </td>
             </tr>
             <tr>
@@ -222,19 +222,19 @@ function renderResetHtml(input: ResetEmailInput): string {
 
   return `<!doctype html>
 <html>
-  <body style="margin:0; padding:0; background: #f5f2e8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <body style="margin:0; padding:0; background: #f5f2e8; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: #f5f2e8; padding: 32px 16px;">
       <tr>
         <td align="center">
-          <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="background:#ffffff; border-radius: 12px; overflow:hidden; max-width: 560px; width: 100%;">
+          <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="background:#ffffff; max-width: 560px; width: 100%;">
             <tr>
               <td style="padding: 28px 32px 8px;">
-                <div style="font-weight: 800; font-size: 20px; letter-spacing: -0.01em; color: #142647;">AiMS<span style="color:#0057ff;">Higher</span></div>
+                <div style="font-weight: 800; font-size: 20px; color: #1F3352;">AiMS<span style="color:#3551A4;">Higher</span></div>
               </td>
             </tr>
             <tr>
               <td style="padding: 8px 32px 4px;">
-                <h1 style="margin: 0; font-size: 22px; line-height: 1.25; color: #142647;">Reset your password</h1>
+                <h1 style="margin: 0; font-size: 22px; line-height: 1.25; color: #1F3352;">Reset your password</h1>
               </td>
             </tr>
             <tr>
@@ -244,7 +244,7 @@ function renderResetHtml(input: ResetEmailInput): string {
             </tr>
             <tr>
               <td style="padding: 20px 32px 8px;">
-                <a href="${escape(input.actionLink)}" style="display:inline-block; background:#0057ff; color:#ffffff; text-decoration:none; padding: 10px 20px; border-radius: 999px; font-weight: 600; font-size: 14px;">Set a new password</a>
+                <a href="${escape(input.actionLink)}" style="display:inline-block; background:#3551A4; color:#ffffff; text-decoration:none; padding: 10px 20px; font-weight: 600; font-size: 14px;">Set a new password</a>
               </td>
             </tr>
             <tr>

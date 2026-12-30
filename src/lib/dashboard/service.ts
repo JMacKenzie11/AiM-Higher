@@ -482,7 +482,7 @@ async function loadRecentSuccesses(
     completedAt: c.completed_at,
     weekEnding: c.week_ending,
     ownerId: c.owner_id,
-    ownerName: c.owner_id ? nameById.get(c.owner_id) ?? "—" : "Unassigned",
+    ownerName: c.owner_id ? nameById.get(c.owner_id) ?? "-" : "Unassigned",
     priorityTitle: c.priority_id ? priorityTitleById.get(c.priority_id) ?? null : null,
   }));
 }

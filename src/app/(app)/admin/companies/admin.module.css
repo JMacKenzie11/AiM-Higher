@@ -25,7 +25,7 @@
   isolation: isolate;
   background: var(--panel-bg);
   color: var(--aims-white);
-  border-radius: 24px;
+  border-radius: 0;
   box-shadow: var(--panel-shadow);
   padding: var(--space-6);
 }
@@ -38,7 +38,7 @@
   height: 420px;
   bottom: -260px;
   right: -160px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: decorative curved glow */
   background: var(--aims-chartreuse);
   filter: blur(90px);
   opacity: 0.1;
@@ -73,8 +73,7 @@
   color: var(--aims-white);
   opacity: 0.8;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 .crumbLink {
@@ -96,10 +95,6 @@
   text-underline-offset: 3px;
 }
 
-.capCell {
-  text-transform: capitalize;
-}
-
 .inlineError {
   font: var(--text-caption);
   color: var(--aims-danger);
@@ -116,7 +111,7 @@
   margin: 0;
   color: var(--aims-white);
   font: var(--text-display);
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
 }
 
 .rule {
@@ -254,8 +249,7 @@ fieldset.field > legend {
 
 .label {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -429,8 +423,7 @@ fieldset.field > legend {
 
 .table th {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
   text-align: left;
   padding: var(--space-2) var(--space-3);
@@ -596,7 +589,7 @@ fieldset.field > legend {
   background: transparent;
   color: var(--text-muted);
   border: 1px solid var(--border);
-  border-radius: 50%;
+  border-radius: 0;
   font-family: var(--font-sans);
   font-weight: 600;
   font-size: 16px;
@@ -709,8 +702,8 @@ fieldset.field > legend {
 
 .itemMeta {
   font: var(--text-body-sm);
+  font-weight: 600;
   color: var(--text-muted);
-  text-transform: capitalize;
 }
 
 .actionsCell {
@@ -822,12 +815,12 @@ fieldset.field > legend {
   margin-left: var(--space-2);
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
+  border-left: 4px solid currentColor; /* brand v2 status-chip cue */
   background: var(--aims-navy-tint);
   color: var(--text-muted);
   font: var(--text-caption);
   font-weight: 600;
   letter-spacing: 0.02em;
-  text-transform: uppercase;
   vertical-align: middle;
 }
 
@@ -865,8 +858,7 @@ fieldset.field > legend {
   font: var(--text-caption);
   color: var(--text-muted);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: normal;
 }
 
 .assignSysadminCompanies {
@@ -973,6 +965,7 @@ fieldset.field > legend {
   padding: 0;
   color: var(--primary);
   font: inherit;
+  font-weight: 500; /* UI text, not Light body copy */
   cursor: pointer;
   text-decoration: underline;
 }
@@ -986,14 +979,6 @@ fieldset.field > legend {
 :root[data-simplify~="calm-visuals"] .chipActive,
 :root[data-simplify~="calm-visuals"] .chipAccepted {
   visibility: hidden;
-}
-
-/* The calm-visuals case rule (globals.css) resets text-transform;
-   these are capitalised on purpose, so they get their capitals back.
-   The id and the doubled class outrank that rule. */
-:root[data-simplify~="calm-visuals"] :global(#content) .capCell.capCell,
-:root[data-simplify~="calm-visuals"] :global(#content) .itemMeta.itemMeta {
-  text-transform: capitalize;
 }
 
 /* ---- Company settings, in tabs by job (2026-10-25) ---------

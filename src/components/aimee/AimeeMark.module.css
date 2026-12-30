@@ -9,7 +9,7 @@
 .mark span {
   display: block;
   width: 4px;
-  border-radius: 2px;
+  border-radius: 2px; /* brand-exempt: the bars of Aimee's mark */
   transform-origin: bottom;
 }
 
@@ -32,7 +32,7 @@
   flex: none;
   width: 32px;
   height: 32px;
-  border-radius: 50%;
+  border-radius: 50%; /* brand-exempt: Aimee's mark is a circle */
   background: var(--aims-navy);
   display: grid;
   place-items: center;

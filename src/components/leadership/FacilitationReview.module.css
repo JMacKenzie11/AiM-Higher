@@ -88,8 +88,7 @@
 
 .overallLabel {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--text-muted);
   margin-right: var(--space-2);
   align-self: center;
@@ -126,6 +125,7 @@
   border: 1px solid var(--border);
   font: var(--text-body-sm);
   color: var(--text);
+  border-left: 4px solid currentColor;
 }
 
 .chip[data-tone="high"] {
@@ -187,7 +187,7 @@
 .strengthBadge {
   width: 22px;
   height: 22px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: icon drawn as a circle */
   background: color-mix(in srgb, var(--aims-success) 22%, white);
   color: var(--aims-success);
   display: inline-flex;
@@ -231,8 +231,7 @@
 
 .growthDimLabel {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--aims-warning);
   margin-bottom: var(--space-2);
 }
@@ -317,8 +316,7 @@
   font-weight: 600;
   color: var(--aims-cobalt);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: normal;
   margin-right: 4px;
 }
 
@@ -346,8 +344,7 @@
 
 .auditTable th {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--text-muted);
   text-align: left;
   padding: var(--space-2) var(--space-3);
@@ -412,6 +409,7 @@
   border: 1px solid var(--border);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  border-left: 4px solid currentColor;
 }
 
 .listChip[data-tone="high"] {
@@ -430,7 +428,7 @@
 .listChipDot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: dot */
   background: currentColor;
   opacity: 0.7;
   display: inline-block;
@@ -575,7 +573,7 @@
   font-size: inherit;
   line-height: 1;
   vertical-align: -0.125em;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: info icon drawn as a circle */
   cursor: help;
 }
 

@@ -66,7 +66,7 @@ export function ruleBasedCritique(input: {
   if (d.length > 0) {
     const hit = WEAK_PHRASES.find((phrase) => d.includes(phrase));
     if (hit) {
-      descriptionHint = `"${hit}" isn't countable — try a phrase like "% of projects on time" or "average lead time (days)".`;
+      descriptionHint = `"${hit}" isn't countable - try a phrase like "% of projects on time" or "average lead time (days)".`;
     }
   }
 

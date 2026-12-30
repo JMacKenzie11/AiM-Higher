@@ -11,7 +11,7 @@ test.describe("sidebar sections", () => {
     await page.goto("/issues");
     const nav = page.getByRole("navigation", { name: "Primary" }).first();
     // Every page one click away: the sections are headings, not doors.
-    for (const name of ["Home", "Commitments", "Issues", "Goals & Priorities", "Functional Chart", "People"]) {
+    for (const name of ["Home", "Commitments", "Issues", "Goals & priorities", "Functional Chart", "People"]) {
       await expect(nav.getByRole("link", { name, exact: true })).toBeVisible({ timeout: 30_000 });
     }
     await expect(nav.getByRole("link", { name: "Functional Commitments" })).toHaveCount(0);

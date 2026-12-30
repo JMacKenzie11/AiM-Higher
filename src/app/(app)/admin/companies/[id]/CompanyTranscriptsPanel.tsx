@@ -103,7 +103,7 @@ export function CompanyTranscriptsPanel({
                         <div className={styles.inlineError}>{s.last_error}</div>
                       ) : null}
                     </td>
-                    <td className={styles.capCell}>{s.scope}</td>
+                    <td>{s.scope}</td>
                     <td>
                       <span
                         className={

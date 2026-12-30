@@ -41,7 +41,7 @@ export function ProgressBar({
           aria-valuenow={0}
         />
         <span className={`${styles.progressLabel} ${styles.progressLabelEmpty}`}>
-          —
+          -
         </span>
       </span>
     );

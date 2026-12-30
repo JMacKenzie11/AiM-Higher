@@ -52,7 +52,6 @@ function LockIcon() {
         y={7}
         width={8}
         height={5.5}
-        rx={1.2}
         fill="none"
         stroke="currentColor"
         strokeWidth={1.4}

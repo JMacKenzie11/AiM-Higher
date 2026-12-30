@@ -164,10 +164,10 @@ export function RowActionsMenu({
       // window, non-HTTPS, permissions blocked).
       try {
         await navigator.clipboard.writeText(result.link);
-        setMessage("Link copied — expires in 24h.");
+        setMessage("Link copied - expires in 24h.");
       } catch {
         setManualCopyLink(result.link);
-        setMessage("Copy this link — expires in 24h.");
+        setMessage("Copy this link - expires in 24h.");
       }
     });
   }
@@ -307,7 +307,7 @@ export function RowActionsMenu({
           className={styles.manualLinkField}
           onFocus={(e) => e.currentTarget.select()}
           onClick={(e) => e.currentTarget.select()}
-          aria-label="Invite link — select and copy"
+          aria-label="Invite link - select and copy"
         />
       ) : null}
       <ConfirmDialog

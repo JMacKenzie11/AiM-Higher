@@ -327,7 +327,7 @@ function TargetMeter({
 }
 
 function formatNumber(v: number | null): string {
-  if (v == null) return "—";
+  if (v == null) return "-";
   if (Math.abs(v) >= 100 || Number.isInteger(v)) return v.toLocaleString();
   return v.toFixed(1);
 }

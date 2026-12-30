@@ -103,6 +103,7 @@ const CURSOR = `
     if (document.getElementById("__howto_cursor")) return;
     const c = document.createElement("div");
     c.id = "__howto_cursor";
+    // brand-exempt: pointer dot drawn as a circle
     c.style.cssText = "position:fixed;left:-40px;top:-40px;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;" +
       "background:rgba(206,220,0,.85);border:2px solid #1f3352;box-shadow:0 2px 8px rgba(31,51,82,.35);" +
       "pointer-events:none;z-index:2147483647;transition:transform .12s ease;";

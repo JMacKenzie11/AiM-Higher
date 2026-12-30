@@ -49,11 +49,12 @@
   left: var(--space-2);
   padding: 2px var(--space-2);
   border-radius: var(--radius-pill);
+  /* status chip (brand v2): flat tint, 4px bar in the text colour; a label, not a button */
+  border-left: 4px solid currentColor;
   background: rgba(0, 0, 0, 0.65);
   color: white;
   font: var(--text-caption);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: normal;
 }
 
 .captionInput {

@@ -114,7 +114,7 @@ async function saveTranscript(
     return typeof v === "string" ? v.trim() : "";
   };
   const already =
-    kind === "coaching" ? "This transcript is already in AiMS." : "This transcript is already in Meeting Summaries.";
+    kind === "coaching" ? "This transcript is already in AiMS." : "This transcript is already in Meeting summaries.";
 
   const file = form.get("transcript_file");
   if (!(file instanceof File) || file.size === 0) {

@@ -89,7 +89,7 @@ export function CascadePriorityRow({
           status. The Scoreboard's split tile, small. */}
       <div className={tiles.side} title={priority.percent === null ? undefined : keptTooltip("priority")}>
         <span className={`${tiles.percent} ${priority.percent === null ? tiles.percentNone : ""}`}>
-          {priority.percent === null ? "—" : `${Math.round(priority.percent)}%`}
+          {priority.percent === null ? "-" : `${Math.round(priority.percent)}%`}
         </span>
         <span className={tiles.done}>{priority.percent === null ? "No commitments yet" : COMMITMENTS_KEPT.label}</span>
         <StatusChip status={priority.status} />

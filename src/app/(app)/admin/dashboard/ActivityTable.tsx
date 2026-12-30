@@ -146,7 +146,7 @@ export function ActivityTable({ rows }: { rows: CompanyActivityRow[] }) {
                   </ScopeIntoCompanyButton>
                 </td>
                 <td className={styles.tdRight}>
-                  {r.lastActiveAt ? relativeDay(r.lastActiveAt) : "—"}
+                  {r.lastActiveAt ? relativeDay(r.lastActiveAt) : "-"}
                 </td>
                 <td className={styles.tdRight}>{r.users7d}</td>
                 <td className={styles.tdRight}>{r.users30d}</td>
@@ -155,7 +155,7 @@ export function ActivityTable({ rows }: { rows: CompanyActivityRow[] }) {
                 <td className={styles.tdRight}>{r.practicesStarted30d}</td>
                 <td className={styles.tdRight}>
                   {r.followThrough4w === null
-                    ? "—"
+                    ? "-"
                     : `${r.followThrough4w}%`}
                 </td>
               </tr>
@@ -169,7 +169,7 @@ export function ActivityTable({ rows }: { rows: CompanyActivityRow[] }) {
 
 function relativeDay(iso: string): string {
   const ms = Date.now() - Date.parse(iso);
-  if (Number.isNaN(ms)) return "—";
+  if (Number.isNaN(ms)) return "-";
   const h = Math.floor(ms / (60 * 60 * 1000));
   if (h < 24) return h <= 1 ? "just now" : `${h}h`;
   const d = Math.floor(h / 24);

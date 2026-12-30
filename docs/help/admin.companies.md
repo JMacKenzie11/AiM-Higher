@@ -15,7 +15,7 @@ Each row shows the company's timezone under its name, how many people it has, it
 ## What you can do here
 
 - **See the companies you coach.** Only the ones you're assigned to are listed.
-- **Open a company.** Click its name. The menu then shows that company's pages: Dashboard, Goals & Priorities, Commitments and the rest.
+- **Open a company.** Click its name. The menu then shows that company's pages: Dashboard, Goals & priorities, Commitments and the rest.
 - **Open its settings** with *Settings* on the row.
 :::
 

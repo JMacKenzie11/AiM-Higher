@@ -97,8 +97,6 @@
 
 .label {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   color: var(--text-muted);
 }
 
@@ -246,8 +244,6 @@
 
 .historyTable th {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   color: var(--text-muted);
   text-align: left;
   padding: var(--space-2) var(--space-3);
@@ -268,8 +264,6 @@
   background: var(--aims-navy-tint);
   padding: var(--space-2) var(--space-3);
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   color: var(--text-muted);
   border-radius: var(--radius-sm);
   margin: var(--space-4) 0 var(--space-2);
@@ -306,8 +300,6 @@
 .editSummary::after {
   content: "Open ▾";
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   color: var(--primary);
 }
 
@@ -377,6 +369,7 @@ details[open] > .editSummary::after {
    between the two by clicking. */
 .orphanReasonChip {
   composes: orphanReasonChip from "./plan.module.css";
+  border-left: 4px solid currentColor; /* status chip cue (Brand v2): reads as a label */
 }
 
 /* A card's title with its main action top right (the add-panel

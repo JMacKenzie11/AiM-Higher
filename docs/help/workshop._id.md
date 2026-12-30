@@ -23,6 +23,6 @@ Design your strategic planning workshop with Aimee, one phase at a time. You rea
 
 **Who can see this?** The company's AiMS coach and system admins, for now. Company admins and team members can't see the design or its transcripts.
 
-**What happens to the transcripts?** Their text is kept with this design, and the files themselves aren't. They don't appear in Meeting Summaries, aren't scored, and Aimee doesn't read them.
+**What happens to the transcripts?** Their text is kept with this design, and the files themselves aren't. They don't appear in Meeting summaries, aren't scored, and Aimee doesn't read them.
 
 **Can someone else continue my conversation?** Each person has their own conversation with Aimee. The transcripts and the confirmed brief are shared with everyone who can see the design.

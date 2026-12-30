@@ -149,8 +149,8 @@ export default async function AdminDashboardPage() {
             <InfoTip
               text={
                 useRealCosts
-                  ? "Real invoiced spend from Anthropic's Admin API, scoped to the AiMHigher workspace. Covers every model call the platform makes — coach turns, title generation, meeting analyzer, RD generator, strengths narrative, dashboard brief, themes clustering. Updated nightly at 05:00 UTC."
-                  : "Estimated cost from the local token log. Covers every subsystem that makes a model call — coach turns and titles, meeting analyzer, RD generator, strengths narrative + results + team insights, dashboard brief, themes clustering, commitment clarity, measure critique + target check, facilitation review. Configure ANTHROPIC_ADMIN_KEY and ANTHROPIC_WORKSPACE_ID for real invoiced totals."
+                  ? "Real invoiced spend from Anthropic's Admin API, scoped to the AiMHigher workspace. Covers every model call the platform makes - coach turns, title generation, meeting analyzer, RD generator, strengths narrative, dashboard brief, themes clustering. Updated nightly at 05:00 UTC."
+                  : "Estimated cost from the local token log. Covers every subsystem that makes a model call - coach turns and titles, meeting analyzer, RD generator, strengths narrative + results + team insights, dashboard brief, themes clustering, commitment clarity, measure critique + target check, facilitation review. Configure ANTHROPIC_ADMIN_KEY and ANTHROPIC_WORKSPACE_ID for real invoiced totals."
               }
             />
           </span>
@@ -323,7 +323,7 @@ export default async function AdminDashboardPage() {
                     className={`${styles.practiceStatLabel} ${styles.tipLabel}`}
                   >
                     engaged
-                    <InfoTip text="Practice conversations with 3+ messages — proxy for 'the person actually engaged past the opener.'" />
+                    <InfoTip text="Practice conversations with 3+ messages - proxy for 'the person actually engaged past the opener.'" />
                   </span>
                 </div>
                 <div className={styles.practiceStat}>
@@ -354,8 +354,8 @@ export default async function AdminDashboardPage() {
             <InfoTip
               text={
                 useRealCosts
-                  ? "Totals and daily chart pull real invoiced spend from Anthropic's Admin API, scoped to the AiMHigher workspace. Every model call the platform makes is included — coach, meeting analyzer, RD generator, strengths narrative, dashboard brief, themes clustering. Not attributable per company: Anthropic doesn't segment cost by our companies."
-                  : "Sums the local coach_token_usage table. Every subsystem that makes a model call now logs here — coach turns and titles, meeting analyzer, RD generator, strengths narrative + results + team insights, dashboard brief, themes clustering, commitment clarity, measure critique + target check, facilitation review. Numbers are estimated from local rates; set ANTHROPIC_ADMIN_KEY + ANTHROPIC_WORKSPACE_ID for real invoiced totals."
+                  ? "Totals and daily chart pull real invoiced spend from Anthropic's Admin API, scoped to the AiMHigher workspace. Every model call the platform makes is included - coach, meeting analyzer, RD generator, strengths narrative, dashboard brief, themes clustering. Not attributable per company: Anthropic doesn't segment cost by our companies."
+                  : "Sums the local coach_token_usage table. Every subsystem that makes a model call now logs here - coach turns and titles, meeting analyzer, RD generator, strengths narrative + results + team insights, dashboard brief, themes clustering, commitment clarity, measure critique + target check, facilitation review. Numbers are estimated from local rates; set ANTHROPIC_ADMIN_KEY + ANTHROPIC_WORKSPACE_ID for real invoiced totals."
               }
             />
           </h2>
@@ -409,7 +409,7 @@ export default async function AdminDashboardPage() {
         <header className={styles.cardHeader}>
           <h2 className={`${styles.cardTitle} ${styles.tipLabel}`}>
             Company activity
-            <InfoTip text="One row per company. Users = distinct people who sent a coach message in the window. Conv. = coaching threads started. Practices = practice conversations started (30d). Follow-through = kept on time ÷ (kept on time + kept late + missed + open past due), over the four weeks ending this Friday, the same figure as Coach HQ and the company Dashboard. Model cost is not shown per company because Anthropic doesn't segment API spend by our companies — see the platform total in the Token spend card above." />
+            <InfoTip text="One row per company. Users = distinct people who sent a coach message in the window. Conv. = coaching threads started. Practices = practice conversations started (30d). Follow-through = kept on time ÷ (kept on time + kept late + missed + open past due), over the four weeks ending this Friday, the same figure as Coach HQ and the company Dashboard. Model cost is not shown per company because Anthropic doesn't segment API spend by our companies - see the platform total in the Token spend card above." />
           </h2>
           <span className={styles.cardMeta}>
             Click a header to sort. Click a company to open it.
@@ -485,7 +485,7 @@ function relativeDay(iso: string): string {
 // "4.2¢ (12)": the average, and how many conversations it is over, so
 // an average of one is read as one. A dash when there were none.
 function formatConversationCost(c: { conversations: number; avgCents: number }): string {
-  if (c.conversations === 0) return "–";
+  if (c.conversations === 0) return "-";
   const avg = c.avgCents >= 100 ? `$${(c.avgCents / 100).toFixed(2)}` : `${c.avgCents.toFixed(1)}¢`;
   return `${avg} (${c.conversations})`;
 }

@@ -5,7 +5,7 @@
 .trigger {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: 0;
   border: 1px solid rgba(255, 255, 255, 0.28);
   background: rgba(255, 255, 255, 0.1);
   color: var(--aims-white);
@@ -30,7 +30,7 @@
   min-width: 230px;
   background: var(--surface);
   color: var(--text);
-  border-radius: 12px;
+  border-radius: 0;
   box-shadow: 0 12px 30px rgba(17, 21, 26, 0.18);
   padding: 6px;
   display: flex;
@@ -45,7 +45,7 @@
   width: 100%;
   cursor: pointer;
   padding: 9px 12px;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 14px;
   font-weight: 600;
   display: flex;
@@ -53,7 +53,7 @@
   gap: 2px;
 }
 .item small {
-  font-weight: 400;
+  font-weight: 300;
   font-size: 12px;
   color: var(--text-muted);
 }
@@ -72,7 +72,7 @@
   width: min(320px, 80vw);
   background: var(--surface);
   color: var(--text);
-  border-radius: 12px;
+  border-radius: 0;
   box-shadow: 0 12px 30px rgba(17, 21, 26, 0.18);
   padding: 14px;
   display: flex;
@@ -98,7 +98,7 @@
   font-weight: 600;
   font-size: 13.5px;
   padding: 7px 12px;
-  border-radius: 10px;
+  border-radius: 0;
 }
 .red {
   background: var(--aims-danger);

@@ -39,9 +39,9 @@ export function ClarityChip({
 }) {
   const label =
     state === "clear"
-      ? "Clear — both criteria met (timeline + success)"
+      ? "Clear - both criteria met (timeline + success)"
       : state === "unclear"
-        ? "Unclear — at least one criterion not met. Click to review."
+        ? "Unclear - at least one criterion not met. Click to review."
         : "Not yet assessed for clarity. Click to review.";
   const className =
     state === "clear"

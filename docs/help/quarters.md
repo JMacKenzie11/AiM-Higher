@@ -4,7 +4,7 @@ title: Quarters
 
 # Quarters
 
-Every quarter for your company, with its label (for example "Q1 2026"), its start and end dates, and whether it's open or closed. The open quarter is the one Goals & Priorities and the Dashboard show. A closed quarter is history.
+Every quarter for your company, with its label (for example "Q1 2026"), its start and end dates, and whether it's open or closed. The open quarter is the one Goals & priorities and the Dashboard show. A closed quarter is history.
 
 ::: role team_member
 ## What you can do here
@@ -48,6 +48,6 @@ Where a system admin has made you the company's admin, you run its quarters as a
 
 **What happens to a quarter when it's closed?** It's frozen. Its actions and commitments stay visible in history, but it no longer appears in the current quarter picker.
 
-**Why can only one quarter be open?** Goals & Priorities, the Dashboard and your follow-through numbers all read from the open quarter. Two at once would make them unclear.
+**Why can only one quarter be open?** Goals & priorities, the Dashboard and your follow-through numbers all read from the open quarter. Two at once would make them unclear.
 
 **Does a finished commitment keep its priority?** Yes. A commitment that's been closed out keeps the priority it had, so past progress stays correct.

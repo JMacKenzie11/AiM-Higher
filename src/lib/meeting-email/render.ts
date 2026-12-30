@@ -118,7 +118,7 @@ const SAND = "#F7F7F2";
 
 const PILL =
   `display:inline-block; background:${LIME}; color:${NAVY}; font-size:11px; font-weight:700; ` +
-  `letter-spacing:0.04em; text-transform:uppercase; padding:3px 9px; border-radius:999px;`;
+  `padding:3px 9px; border-left:4px solid ${NAVY};`;
 
 export function renderWeeklyMeetingEmail(input: WeeklyEmailInput, reader: Reader): string {
   const groups = reader.isCoach ? input.groups : orderForReader(input.groups, reader.id);
@@ -200,29 +200,29 @@ export function renderWeeklyMeetingEmail(input: WeeklyEmailInput, reader: Reader
   }
 </style>
 </head>
-<body style="margin:0; padding:0; background:${SAND}; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:${NAVY};">
+<body style="margin:0; padding:0; background:${SAND}; font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:${NAVY};">
 <div style="display:none; max-height:0; overflow:hidden; opacity:0;">${escape(previewText(groups))}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${SAND};">
 <tr><td align="center" style="padding:28px 12px;">
-  <table role="presentation" class="shell" width="600" cellpadding="0" cellspacing="0" style="width:600px; max-width:600px; background:#FFFFFF; border-radius:14px; overflow:hidden; border:1px solid ${LINE};">
+  <table role="presentation" class="shell" width="600" cellpadding="0" cellspacing="0" style="width:600px; max-width:600px; background:#FFFFFF; border:1px solid ${LINE};">
     <tr><td class="pad" style="background:${NAVY}; padding:26px 36px 24px;">
       <img src="${escape(input.origin)}/brand/aims-hq-logo-white.png" width="168" alt="AiMS-HQ" style="display:block; width:168px; height:auto; border:0;">
     </td></tr>
     <tr><td style="height:4px; background:${LIME}; font-size:0; line-height:0;">&nbsp;</td></tr>
     <tr><td class="pad" style="padding:30px 36px 6px;">
-      <div style="font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:${MUTED}; font-weight:600;">${company} &middot; ${longDate(input.meetingDateIso)}</div>
-      <h1 class="h1" style="margin:10px 0 0; font-size:28px; line-height:1.2; color:${NAVY}; font-weight:700; letter-spacing:-0.01em;">${WEEKLY_MEETING_SUBJECT}</h1>
+      <div style="font-size:12px; color:${MUTED}; font-weight:600;">${company} &middot; ${longDate(input.meetingDateIso)}</div>
+      <h1 class="h1" style="margin:10px 0 0; font-size:28px; line-height:1.2; color:${NAVY}; font-weight:700;">${WEEKLY_MEETING_SUBJECT}</h1>
     </td></tr>
     <tr><td class="pad" style="padding:12px 36px 4px; font-size:15px; line-height:1.6; color:${BODY};">${intro}</td></tr>
     ${key}
     ${sections}
     <tr><td class="pad" style="padding:34px 36px 8px;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E8F3F9; border-radius:12px;"><tr>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E8F3F9;"><tr>
         <td style="padding:22px 24px;">
           <div style="font-size:16px; font-weight:700; color:${NAVY};">See the whole meeting</div>
           <div style="padding-top:6px; font-size:14px; line-height:1.55; color:${BODY};">The summary, what went well, the issues you worked on, and everything that was agreed.</div>
           <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:16px;"><tr>
-            <td style="background:${COBALT}; border-radius:8px;">
+            <td style="background:${COBALT};">
               <a href="${escape(summaryUrl)}" style="display:inline-block; padding:12px 22px; font-size:15px; font-weight:600; color:#FFFFFF; text-decoration:none;">Read the meeting summary</a>
             </td>
           </tr></table>

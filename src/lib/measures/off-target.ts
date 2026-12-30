@@ -148,7 +148,7 @@ export async function raiseOffTargetIssue(
 
 
 function formatValue(valueType: MetricValueType, value: MeasureValue): string {
-  if (valueType === "text") return value.text ?? "—";
-  if (value.number == null) return "—";
+  if (valueType === "text") return value.text ?? "-";
+  if (value.number == null) return "-";
   return valueType === "percent" ? `${value.number}%` : String(value.number);
 }

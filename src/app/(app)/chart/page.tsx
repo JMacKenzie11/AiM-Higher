@@ -102,7 +102,7 @@ function flattenForParentPicker(
     for (const n of nodes) {
       out.push({
         id: n.id,
-        title: depth === 0 ? n.title : `${"— ".repeat(depth)}${n.title}`,
+        title: depth === 0 ? n.title : `${"- ".repeat(depth)}${n.title}`,
       });
       if (n.children.length > 0) walk(n.children, depth + 1);
     }
@@ -117,7 +117,7 @@ function EmptyChart({ isAdmin }: { isAdmin: boolean }) {
       <p className={styles.emptyLead}>No functions yet.</p>
       <p className={styles.emptyLine}>
         {isAdmin
-          ? "Start with the three or four functions your business needs — Field Operations, Preconstruction, Safety, Finance — and add the outcomes each one is on the hook for."
+          ? "Start with the three or four functions your business needs - Field Operations, Preconstruction, Safety, Finance - and add the outcomes each one is on the hook for."
           : "Your team's accountability chart will appear here once it's set up."}
       </p>
     </section>

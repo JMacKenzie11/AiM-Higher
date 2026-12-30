@@ -339,7 +339,7 @@ function FunctionCardBody({ fn }: { fn: ChartFunction }) {
       </div>
       {fn.roles.length > 0 ? (
         <div className={styles.outcomeBlock}>
-          <p className={styles.outcomeLabel}>Roles & Responsibilities</p>
+          <p className={styles.outcomeLabel}>Roles & responsibilities</p>
           <ul className={styles.outcomeList}>
             {fn.roles.map((r) => (
               <li key={r.id} className={styles.outcomeItem}>

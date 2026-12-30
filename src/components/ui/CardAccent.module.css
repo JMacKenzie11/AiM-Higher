@@ -5,7 +5,7 @@
   width: 200px;
   height: 200px;
   background: var(--aims-sky-tint);
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: decorative circle */
   opacity: 0.7;
   pointer-events: none;
   z-index: -1;
@@ -18,7 +18,7 @@
   width: 60px;
   height: 60px;
   background: var(--aims-sky);
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: decorative circle */
   opacity: 0.15;
   pointer-events: none;
   z-index: -1;

@@ -548,7 +548,7 @@ export default async function MeetingAnalysisPage({ params }: PageProps) {
   // ---- Tab 3: Meeting Analysis --------------------------------
   const fullRecord = (
     // The Scoreboard split tile, stacked: the read needs the full width.
-    <SplitTile id="analysis" title="Meeting Analysis" stacked>
+    <SplitTile id="analysis" title="Meeting analysis" stacked>
       {analysis?.analysis_markdown ? (
         <>
           {/* SAY SO WHEN IT IS CUT OFF, from the recorded flag
@@ -713,6 +713,7 @@ export default async function MeetingAnalysisPage({ params }: PageProps) {
             <span className={tabStyles.stripLabel}>Date</span>
             <span className={tabStyles.stripDate}>
               <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
+                {/* brand-exempt: icon glyph, drawn shape of a lock, copy or microphone */}
                 <rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
                 <path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
@@ -769,7 +770,7 @@ export default async function MeetingAnalysisPage({ params }: PageProps) {
             tabs={[
               {
                 hash: "meeting-analysis",
-                label: "Meeting Analysis",
+                label: "Meeting analysis",
                 content: fullRecord,
               },
               // A coaching call has the Issues and commitments tab while

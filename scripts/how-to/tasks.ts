@@ -578,7 +578,7 @@ export const TASKS: Task[] = [
         await pause(1500);
       });
       await say("Strategic Progress, On Track and Open This Week sit under it.", async () => {
-        await hover(page.getByText("On Track").first());
+        await hover(page.getByText("On track").first());
       });
       await say("Further down, every function's numbers for the last thirteen weeks, against target.", async () => {
         await hover(page.getByRole("tablist", { name: "Board view" }));

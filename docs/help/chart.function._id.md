@@ -4,7 +4,7 @@ title: Function
 
 # Function
 
-Everything one function owns, on its own page: its name, where it sits on the chart, who's in the seat, and its responsibilities. When Role Descriptions is on for your company, it also has Decision Rights and Competency Indicators.
+Everything one function owns, on its own page: its name, where it sits on the chart, who's in the seat, and its responsibilities. When Role Descriptions is on for your company, it also has Decision rights and Competency indicators.
 
 *Back to chart* at the top returns you to the Functional Chart. *Part of* under the name opens the function this one sits under, and *Sub-functions* lists the ones under it.
 

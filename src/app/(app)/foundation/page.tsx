@@ -17,7 +17,7 @@ import type { StrategicFocusArea } from "@/lib/types";
 import styles from "./foundation.module.css";
 import { getCurrentInstanceConfig } from "@/lib/instances/current";
 
-export const metadata = { title: "One-Page Plan" };
+export const metadata = { title: "One-page plan" };
 
 // One-Page Plan — the single-page AiMS one-pager. Full-width single
 // column: sections stack in the AiMS narrative order (identity →
@@ -67,7 +67,7 @@ export default async function OnePagePlanPage() {
   return (
     <PageShell
       eyebrow="Plan"
-      title="One-Page Plan"
+      title="One-page plan"
       subtitle={
         <>
           Who {companyName} is, where you&rsquo;re going, and what

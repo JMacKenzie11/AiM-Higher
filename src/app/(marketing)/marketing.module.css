@@ -120,6 +120,7 @@
   display: inline-flex;
   align-items: center;
   transition: background var(--duration-fast) var(--ease-out);
+  box-shadow: 0 2px 0 var(--aims-navy); /* primary button bottom edge */
 }
 
 .headerDemoCta:hover {
@@ -190,6 +191,7 @@
   text-align: center;
   border-radius: var(--radius-pill);
   text-decoration: none;
+  box-shadow: 0 2px 0 var(--aims-navy); /* primary button bottom edge */
 }
 
 /* ---- Shared section shell ---- */
@@ -205,7 +207,6 @@
   margin: 0;
   font: var(--text-h1);
   color: var(--text-heading);
-  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -272,8 +273,6 @@
   color: var(--aims-white);
   opacity: 0.75;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
 }
 
 /* Tagline is the hero H1 — poetic brand statement, bigger than the
@@ -286,7 +285,6 @@
   font-weight: 800;
   font-size: clamp(40px, 6vw, 66px);
   line-height: 1.05;
-  letter-spacing: -0.02em;
   max-width: 18ch;
 }
 
@@ -361,7 +359,7 @@
 
 .heroMock {
   background: var(--surface);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   padding: var(--space-4);
   color: var(--text);
   display: flex;
@@ -378,8 +376,6 @@
 
 .heroMockEyebrow {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
 }
 
 .heroMockStats {
@@ -401,7 +397,6 @@
   font-weight: 800;
   font-size: 28px;
   line-height: 1;
-  letter-spacing: -0.02em;
   color: var(--text-heading);
   font-variant-numeric: tabular-nums;
 }
@@ -409,8 +404,6 @@
 .heroMockLabel {
   margin-top: 6px;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   color: var(--text-muted);
 }
 
@@ -429,8 +422,6 @@
 .heroMockTrendLabel {
   font: var(--text-caption);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
 }
 
 .heroMockBars {
@@ -448,7 +439,7 @@
     var(--aims-cobalt),
     color-mix(in srgb, var(--aims-cobalt) 60%, var(--aims-sky))
   );
-  border-radius: 3px 3px 0 0;
+  border-radius: 0;
 }
 
 /* ---- Problem section ---- */
@@ -461,7 +452,6 @@
   margin: 0;
   font: var(--text-h1);
   color: var(--text-heading);
-  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -494,7 +484,7 @@
   padding: var(--space-5);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   box-shadow: var(--shadow-sm);
   /* Flex + height:100% so each card fills its stretched grid cell
      and rows of cards read as equal height regardless of body
@@ -563,8 +553,6 @@
   margin: 0;
   color: var(--primary);
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
 }
 
 .featureHeadline {
@@ -574,7 +562,6 @@
   font-size: clamp(24px, 3vw, 32px);
   line-height: 1.2;
   color: var(--text-heading);
-  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -606,7 +593,7 @@
   max-width: 560px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   box-shadow: var(--shadow-md);
   overflow: hidden;
 }
@@ -628,8 +615,6 @@
 .commitMockMeta {
   font: var(--text-caption);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
 }
 
 .commitMockList {
@@ -684,7 +669,7 @@
 .mockCircleMissed {
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: status dot */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -709,7 +694,7 @@
   display: inline-block;
   width: 14px;
   height: 14px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: status dot */
   border: 1.5px solid;
 }
 
@@ -733,10 +718,9 @@
   display: inline-flex;
   padding: 2px 10px;
   border-radius: var(--radius-pill);
+  border-left: 4px solid currentColor; /* status-chip cue */
   font: var(--text-caption);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -768,7 +752,7 @@
   align-items: center;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   box-shadow: var(--shadow-md);
   padding: var(--space-5);
 }
@@ -780,7 +764,7 @@
   gap: var(--space-2);
   padding: var(--space-4);
   background: var(--aims-navy-tint);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   color: var(--aims-navy);
   min-width: 140px;
 }
@@ -856,7 +840,7 @@
   max-width: 560px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   box-shadow: var(--shadow-md);
   padding: var(--space-5);
   display: flex;
@@ -873,7 +857,7 @@
 .coachMockAvatar {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: avatar */
   background: var(--grad-brand);
   color: var(--aims-white);
   display: inline-flex;
@@ -906,7 +890,7 @@
   padding: var(--space-3) var(--space-4);
   background: var(--aims-cobalt);
   color: var(--aims-white);
-  border-radius: var(--radius-md) var(--radius-md) var(--radius-sm) var(--radius-md);
+  border-radius: 0;
   font: var(--text-body);
   font-size: 14px;
   line-height: 1.55;
@@ -918,7 +902,7 @@
   padding: var(--space-3) var(--space-4);
   background: var(--aims-navy-tint);
   color: var(--text);
-  border-radius: var(--radius-md) var(--radius-md) var(--radius-md) var(--radius-sm);
+  border-radius: 0;
   font: var(--text-body);
   font-size: 14px;
   line-height: 1.55;
@@ -931,7 +915,7 @@
   max-width: 480px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   box-shadow: var(--shadow-md);
   padding: var(--space-5);
   display: flex;
@@ -942,7 +926,7 @@
 .cascadeLevel {
   padding: var(--space-3) var(--space-4);
   background: var(--aims-navy-tint);
-  border-radius: var(--radius-md);
+  border-radius: 0;
 }
 
 .cascadeLevel[data-level="goal"] {
@@ -963,8 +947,6 @@
 
 .cascadeLabel {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   color: var(--text-muted);
 }
 
@@ -1009,7 +991,7 @@
 
 .practiceMock {
   background: var(--surface);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   padding: var(--space-4);
   color: var(--text);
   display: flex;
@@ -1040,12 +1022,11 @@
 .practiceMockChip {
   padding: 4px 10px;
   border-radius: var(--radius-pill);
+  border-left: 4px solid currentColor; /* status-chip cue */
   background: var(--aims-cobalt-tint);
   color: var(--aims-cobalt);
   font: var(--text-caption);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
 }
 
 .practiceMockList {
@@ -1070,7 +1051,7 @@
 .practiceMockAvatar {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: avatar */
   background: var(--grad-brand);
   color: var(--aims-white);
   display: inline-flex;
@@ -1079,7 +1060,6 @@
   font-family: var(--font-sans);
   font-weight: 700;
   font-size: 13px;
-  letter-spacing: 0.02em;
 }
 
 .practiceMockRowText {
@@ -1144,7 +1124,7 @@
 .practiceMockAimeeAvatar {
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: avatar */
   background: var(--grad-brand);
   color: var(--aims-white);
   display: inline-flex;
@@ -1179,7 +1159,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-top: 3px solid var(--aims-cobalt);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
@@ -1222,8 +1202,6 @@
   margin: 0 0 var(--space-3);
   color: var(--primary);
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
 }
 
 .pillarList {
@@ -1251,7 +1229,7 @@
   top: 10px;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: bullet dot */
   background: var(--accent);
 }
 
@@ -1284,7 +1262,6 @@
   font-weight: 800;
   font-size: clamp(28px, 4vw, 40px);
   color: var(--aims-white);
-  letter-spacing: -0.02em;
   line-height: 1.15;
   text-wrap: balance;
 }
@@ -1306,7 +1283,7 @@
 .forCoachesCard {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   padding: var(--space-6);
   backdrop-filter: blur(var(--glass-blur));
 }
@@ -1336,7 +1313,7 @@
   top: 10px;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: bullet dot */
   background: var(--accent);
 }
 
@@ -1360,7 +1337,7 @@
   padding: var(--space-5);
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -1379,7 +1356,7 @@
 .howStepNumber {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: step dot */
   background: var(--primary);
   color: var(--on-primary);
   display: inline-flex;
@@ -1423,7 +1400,7 @@
 .faqItem {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   overflow: hidden;
 }
 
@@ -1499,7 +1476,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-top: 3px solid var(--aims-cobalt);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
@@ -1547,7 +1524,7 @@
   padding: var(--space-5) var(--space-6);
   background: var(--surface);
   border-left: 4px solid var(--accent);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  border-radius: 0;
 }
 
 /* ---- Origin story + stat band (white section) ---- */
@@ -1575,7 +1552,6 @@
   font-family: var(--font-body);
   font-size: 18px;
   line-height: 1.6;
-  letter-spacing: -0.005em;
   text-wrap: pretty;
 }
 
@@ -1587,7 +1563,6 @@
   font-weight: 500;
   line-height: 1.45;
   color: var(--text-heading);
-  letter-spacing: -0.01em;
 }
 
 .statBand {
@@ -1596,14 +1571,12 @@
   gap: var(--space-3);
   padding: var(--space-5);
   background: var(--aims-navy-tint);
-  border-radius: var(--radius-md);
+  border-radius: 0;
 }
 
 .statBandLabel {
   margin: 0 0 var(--space-2);
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   color: var(--text-muted);
 }
 
@@ -1676,7 +1649,6 @@
 .statTileValue {
   font: var(--text-stat);
   color: var(--aims-cobalt);
-  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   /* Sized so the widest value ("$3M → $12M") fits on a single
      line at the narrowest desktop tile width. white-space: nowrap
@@ -1719,8 +1691,6 @@
   color: var(--accent);
   font: var(--text-subhead);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
   font-size: 13px;
 }
 
@@ -1730,7 +1700,6 @@
   font-weight: 800;
   font-size: clamp(28px, 4vw, 44px);
   color: var(--aims-white);
-  letter-spacing: -0.02em;
   line-height: 1.1;
 }
 

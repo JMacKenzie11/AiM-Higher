@@ -294,7 +294,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     return streamErrorResponse(
-      "Coach isn't configured yet — ANTHROPIC_API_KEY is missing on the server."
+      "Coach isn't configured yet - ANTHROPIC_API_KEY is missing on the server."
     );
   }
   historyIn(history);

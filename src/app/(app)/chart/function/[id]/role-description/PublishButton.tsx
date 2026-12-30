@@ -54,7 +54,7 @@ export function PublishButton({ functionId }: { functionId: string }) {
         className={styles.publishNotes}
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
-        placeholder="Optional note — what changed in this version"
+        placeholder="Optional note - what changed in this version"
         disabled={pending}
         autoFocus
         aria-label="Version notes"

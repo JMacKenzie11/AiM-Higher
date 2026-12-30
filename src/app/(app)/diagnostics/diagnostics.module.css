@@ -35,7 +35,7 @@
   margin: calc(var(--panel-frame) * -1) calc(var(--panel-frame) * -1) 0;
   padding: var(--space-4) calc(var(--space-5) + var(--panel-frame));
   border-bottom: 0;
-  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
+  border-radius: 0;
   background: var(--panel-bg);
   color: var(--aims-white);
 }
@@ -331,7 +331,7 @@
 .inviteRow {
   flex-direction: row;
   border-top: 1px solid var(--border);
-  border-radius: 0 0 14px 14px;
+  border-radius: 0;
   background: var(--bg);
 }
 
@@ -370,7 +370,7 @@
   gap: var(--space-1);
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 0;
   background: var(--surface);
 }
 
@@ -390,6 +390,7 @@
   display: inline-block;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
+  border-left: 4px solid currentColor; /* status chip cue (brand v2) */
   background: var(--aims-success-tint);
   color: var(--aims-success);
   font: var(--text-caption);

@@ -497,7 +497,7 @@ function EmptyCascade({ isAdmin }: { isAdmin: boolean }) {
       </p>
       <p className={styles.emptyLine}>
         {isAdmin
-          ? "Start with a focus area or drop a goal in directly — you can link it up later."
+          ? "Start with a focus area or drop a goal in directly - you can link it up later."
           : "Your team's plan for this quarter will appear here once it's set up."}
       </p>
     </section>

@@ -53,11 +53,11 @@ const PAD_TOP = 48;
 const s = StyleSheet.create({
   page: { paddingTop: PAD_TOP, paddingBottom: 60, paddingHorizontal: PAD_X, fontFamily: "Inter", fontSize: 9.5, color: C.ink, backgroundColor: C.white },
   band: { marginTop: -PAD_TOP, marginHorizontal: -PAD_X, backgroundColor: C.navy, paddingHorizontal: PAD_X, paddingTop: 44, paddingBottom: 30, borderBottomWidth: 4, borderBottomColor: C.orange },
-  bandEyebrow: { fontSize: 7.5, fontWeight: 700, letterSpacing: 2.2, color: C.orange, textTransform: "uppercase", marginBottom: 10 },
-  title: { fontSize: 28, fontWeight: 800, color: C.white, letterSpacing: -0.6, lineHeight: "32pt" },
+  bandEyebrow: { fontSize: 9, fontWeight: 700, color: C.orange, marginBottom: 10 },
+  title: { fontSize: 28, fontWeight: 800, color: C.white, lineHeight: "32pt" },
   tagline: { fontSize: 12.5, fontStyle: "italic", color: C.taglineOnNavy, marginTop: 10 },
-  eyebrow: { fontSize: 7, fontWeight: 700, letterSpacing: 2, color: C.orangeText, textTransform: "uppercase", marginBottom: 6 },
-  h2: { fontSize: 19, fontWeight: 800, color: C.navy, letterSpacing: -0.3, marginBottom: 14 },
+  eyebrow: { fontSize: 9, fontWeight: 700, color: C.orangeText, marginBottom: 6 },
+  h2: { fontSize: 19, fontWeight: 800, color: C.navy, marginBottom: 14 },
   storyHead: { flexDirection: "row", alignItems: "baseline", marginTop: 14, marginBottom: 5 },
   storyNum: { fontSize: 10.5, fontWeight: 700, color: C.orange, width: 20 },
   storyHeadline: { fontSize: 11.5, fontWeight: 700, color: C.navy, flex: 1 },
@@ -65,15 +65,16 @@ const s = StyleSheet.create({
   bold: { fontWeight: 700, color: C.navy },
   divider: { height: 1, backgroundColor: C.rule, marginTop: 18, marginBottom: 18 },
   group: { borderLeftWidth: 3, borderLeftColor: C.orange, paddingLeft: 14, paddingVertical: 2, marginBottom: 14 },
-  groupName: { fontSize: 7, fontWeight: 700, letterSpacing: 2, color: C.navy, textTransform: "uppercase", marginBottom: 6 },
+  groupName: { fontSize: 9, fontWeight: 700, color: C.navy, marginBottom: 6 },
   item: { flexDirection: "row", marginBottom: 4 },
   bullet: { width: 3.5, height: 3.5, backgroundColor: C.orange, marginTop: 4.5, marginRight: 7 },
   itemText: { flex: 1, lineHeight: "13.5pt" },
-  card: { backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 10, marginBottom: 22 },
+  card: { backgroundColor: C.card, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 10, marginBottom: 22 },
   protectRow: { paddingVertical: 7, lineHeight: "13.5pt" },
   protectRule: { borderTopWidth: 1, borderTopColor: C.rule },
   theme: { flexDirection: "row", marginBottom: 14 },
-  themeNum: { width: 17, height: 17, borderRadius: 8.5, backgroundColor: C.navy, marginRight: 12, alignItems: "center", justifyContent: "center" },
+  // brand-exempt: numbered step dot (circle)
+  themeNum: { width: 17, height: 17, borderRadius: 8.5 /* brand-exempt: step dot */, backgroundColor: C.navy, marginRight: 12, alignItems: "center", justifyContent: "center" },
   themeNumText: { fontSize: 8, fontWeight: 700, color: C.white },
   themeName: { fontSize: 11, fontWeight: 700, color: C.navy, marginBottom: 2 },
   themeSubtitle: { fontSize: 9, fontWeight: 600, color: C.orangeText, marginBottom: 5, lineHeight: "12.5pt" },
@@ -116,7 +117,7 @@ export { TEAM_STEPS, TEAM_RETURN_LINE };
 function TeamSection() {
   return (
     <View style={[s.card, { marginTop: 22, paddingBottom: 16 }]} wrap={false}>
-      <Text style={s.eyebrow}>Next Steps</Text>
+      <Text style={s.eyebrow}>Next steps</Text>
       <Text style={s.h2}>Connecting the Team to the Vision</Text>
       {TEAM_STEPS.map((t, n) => (
         <View key={n} style={[s.theme, { marginBottom: n === TEAM_STEPS.length - 1 ? 0 : 10 }]}>
@@ -158,7 +159,7 @@ export function VividVisionPdf({ doc, companyName, year }: { doc: VividVisionDoc
 
         {hasStory ? (
           <View style={{ marginTop: 26 }}>
-            <Text style={s.eyebrow}>The Story</Text>
+            <Text style={s.eyebrow}>The story</Text>
             {doc.intro.map((p, n) => (
               <Rich key={n} text={p} style={s.p} />
             ))}
@@ -180,7 +181,7 @@ export function VividVisionPdf({ doc, companyName, year }: { doc: VividVisionDoc
           <View>
             <View style={s.divider} />
             <View minPresenceAhead={120}>
-              <Text style={s.eyebrow}>Proof Points</Text>
+              <Text style={s.eyebrow}>Proof points</Text>
               <Text style={s.h2}>{doc.proof.heading ?? `What ${year} Looks Like`}</Text>
             </View>
             {doc.proof.groups.map((g, n) => (
@@ -196,7 +197,7 @@ export function VividVisionPdf({ doc, companyName, year }: { doc: VividVisionDoc
 
         {doc.protect.items.length ? (
           <View style={[s.card, { marginTop: doc.proof.groups.length ? 10 : 22 }]} wrap={false}>
-            <Text style={s.eyebrow}>What We Protect</Text>
+            <Text style={s.eyebrow}>What we protect</Text>
             <Text style={[s.h2, { marginBottom: 6 }]}>{doc.protect.heading ?? "What Never Changes"}</Text>
             {doc.protect.items.map((item, n) => (
               <Rich key={n} text={item} style={n === 0 ? s.protectRow : [s.protectRow, s.protectRule]} />
@@ -207,7 +208,7 @@ export function VividVisionPdf({ doc, companyName, year }: { doc: VividVisionDoc
         {doc.themes.items.length ? (
           <View>
             <View minPresenceAhead={120}>
-              <Text style={s.eyebrow}>Strategic Focus Themes</Text>
+              <Text style={s.eyebrow}>Strategic focus themes</Text>
               <Text style={s.h2}>{doc.themes.heading ?? "Where We Put Our Energy"}</Text>
             </View>
             {doc.themes.items.map((t, n) => (

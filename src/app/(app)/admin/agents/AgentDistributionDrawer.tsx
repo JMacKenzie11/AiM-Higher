@@ -177,7 +177,7 @@ export function AgentDistributionDrawer({
           <p className={admin.emptyLine} data-testid="distribution-no-targets">
             No instances to send this to. Either this is the only one in the
             registry, or this deployment is not a registered instance at all
-            — which is what you see on a local dev server, and why nothing is
+            - which is what you see on a local dev server, and why nothing is
             offered there.
           </p>
         ) : (

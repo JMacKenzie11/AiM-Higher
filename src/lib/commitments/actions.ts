@@ -191,7 +191,7 @@ export async function markKeptAction(
   if (commitment.parked_at !== null) {
     return {
       ok: false,
-      message: "This commitment is in the parking lot — bring it back first.",
+      message: "This commitment is in the parking lot - bring it back first.",
     };
   }
 
@@ -317,7 +317,7 @@ export async function markMissedAction(
   if (commitment.parked_at !== null) {
     return {
       ok: false,
-      message: "This commitment is in the parking lot — bring it back first.",
+      message: "This commitment is in the parking lot - bring it back first.",
     };
   }
 
@@ -431,7 +431,7 @@ export async function rescheduleCommitmentAction(
   if (commitment.parked_at !== null) {
     return {
       ok: false,
-      message: "Parked commitments don't have a schedule — bring it back first.",
+      message: "Parked commitments don't have a schedule - bring it back first.",
     };
   }
 
@@ -654,7 +654,7 @@ export async function linkPriorityAction(
     return {
       ok: false,
       message:
-        "Resolved commitments have already fed action progress — their link is frozen.",
+        "Resolved commitments have already fed action progress - their link is frozen.",
     };
   }
 
@@ -733,7 +733,7 @@ export async function changeCommitmentLinkAction(
     return {
       ok: false,
       message:
-        "Resolved commitments have already fed action progress — their link is frozen.",
+        "Resolved commitments have already fed action progress - their link is frozen.",
     };
   }
 
@@ -918,7 +918,7 @@ export async function deleteCommitmentAction(
       return {
         ok: false,
         message:
-          "Resolved commitments stay in history — they can't be deleted.",
+          "Resolved commitments stay in history - they can't be deleted.",
       };
     }
   }

@@ -118,7 +118,7 @@ export async function uploadAvatarAction(
       cacheControl: "3600",
     });
   if (uploadErr) {
-    return { ok: false, message: "Upload failed — try again." };
+    return { ok: false, message: "Upload failed - try again." };
   }
   const { data: pub } = admin.storage.from("profile-avatars").getPublicUrl(path);
   if (!pub?.publicUrl) {

@@ -226,7 +226,7 @@ export async function buildRoleDescriptionDocx(input: {
 
   const document = new Document({
     creator: "AiMHigher",
-    title: `Role Description — ${detail.fn.title}`,
+    title: `Role Description - ${detail.fn.title}`,
     description: companyName
       ? `Role description for ${detail.fn.title} at ${companyName}`
       : `Role description for ${detail.fn.title}`,
@@ -305,7 +305,6 @@ function subBlockLabel(label: string): Paragraph {
       new TextRun({
         text: label,
         bold: true,
-        allCaps: true,
         color: "6b7280",
         size: 18,
       }),

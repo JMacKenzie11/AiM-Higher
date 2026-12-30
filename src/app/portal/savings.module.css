@@ -21,7 +21,7 @@
 .dash {
   position: relative;
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: 0;
   padding: var(--space-6);
   background: var(--panel-bg);
   color: var(--aims-white);
@@ -59,8 +59,6 @@
   margin: 0 0 var(--space-2);
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--aims-chartreuse);
 }
 
@@ -108,7 +106,7 @@
   width: 10px;
   height: 10px;
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: pulse dot */
   background: var(--aims-success);
   animation: pulse 2s infinite;
 }
@@ -136,7 +134,7 @@
   flex-direction: column;
   gap: 2px;
   padding: var(--space-3) var(--space-4);
-  border-radius: 16px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--aims-white) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--aims-white) 16%, transparent);
 }
@@ -161,7 +159,7 @@
 .chart {
   margin: var(--space-5) 0 0;
   padding: var(--space-3) var(--space-3) var(--space-1);
-  border-radius: 18px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--aims-white) 6%, transparent);
   border: 1px solid color-mix(in srgb, var(--aims-white) 12%, transparent);
 }
@@ -208,7 +206,7 @@
 
 .card {
   min-width: 0;
-  border-radius: var(--panel-radius);
+  border-radius: 0;
   border: var(--panel-frame) solid transparent;
   border-top-width: 0;
   background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--panel-bg) border-box;
@@ -223,7 +221,7 @@
   gap: var(--space-2) var(--space-3);
   margin: 0 calc(var(--panel-frame) * -1);
   padding: var(--space-4) calc(var(--space-5) + var(--panel-frame));
-  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
+  border-radius: 0;
   background: var(--panel-bg);
   color: var(--aims-white);
 }
@@ -330,6 +328,7 @@
 .chip {
   padding: 2px 10px;
   border-radius: var(--radius-pill);
+  border-left: 4px solid currentColor; /* status-chip cue */
   font: var(--text-caption);
   font-weight: 700;
   white-space: nowrap;
@@ -394,7 +393,7 @@
 }
 
 .botAgo {
-  font-weight: 400;
+  font-weight: 300;
   color: var(--text-muted);
 }
 
@@ -409,6 +408,7 @@
 .health {
   padding: 2px 10px;
   border-radius: var(--radius-pill);
+  border-left: 4px solid currentColor; /* status-chip cue */
   font: var(--text-caption);
   font-weight: 700;
   white-space: nowrap;

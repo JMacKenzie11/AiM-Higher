@@ -5,8 +5,8 @@ import { fingerprintGroups, proposalStatus, type ProposalDoc, type ProposalRow }
 
 // A PROPOSAL, AS A PDF (0312; Jason, 2026-10-30, the approved sample).
 // No photos: the AiMS logo, white on the navy cover and in colour on
-// each page's corner, HQ's navy and chartreuse, Inter and Figtree as the
-// readout carries them. The last page is the agreement: both typed
+// each page's corner, HQ's navy and chartreuse, Inter throughout (Brand v2) as the
+// readout carries it. The last page is the agreement: both typed
 // signatures and the signing record. Rendered on request, never stored;
 // a published proposal renders from its frozen row.
 
@@ -15,14 +15,13 @@ const ASSETS = path.join(process.cwd(), "src", "lib", "lead-analysis", "pdf", "a
 let fontsRegistered = false;
 function registerFonts() {
   if (fontsRegistered) return;
-  Font.register({ family: "Inter", fonts: [400, 600, 700, 800].map((w) => ({ src: path.join(ASSETS, `Inter-${w}.ttf`), fontWeight: w })) });
-  // No italic Figtree in the assets: italic text in a section sets
-  // upright rather than failing to find a face.
+  // Only Inter-400-italic is bundled: it stands in for every weight so italic
+  // text in a section sets italic rather than failing to find a face.
   Font.register({
-    family: "Figtree",
-    fonts: [400, 600, 700].flatMap((w) => [
-      { src: path.join(ASSETS, `Figtree-${w}.ttf`), fontWeight: w },
-      { src: path.join(ASSETS, `Figtree-${w}.ttf`), fontWeight: w, fontStyle: "italic" as const },
+    family: "Inter",
+    fonts: [400, 600, 700, 800].flatMap((w) => [
+      { src: path.join(ASSETS, `Inter-${w}.ttf`), fontWeight: w },
+      { src: path.join(ASSETS, "Inter-400-italic.ttf"), fontWeight: w, fontStyle: "italic" as const },
     ]),
   });
   Font.registerHyphenationCallback((word) => [word]);
@@ -32,9 +31,9 @@ function registerFonts() {
 const C = { navy: "#1F3352", cobalt: "#3551A4", chartreuse: "#D6E264", midnight: "#11151A", muted: "#5B6472", faint: "#606A77", border: "#E2E4DE", sand: "#F7F7F2" };
 
 const s = StyleSheet.create({
-  page: { paddingTop: 84, paddingBottom: 64, paddingHorizontal: 60, fontFamily: "Figtree", fontSize: 10.5, color: C.midnight, lineHeight: 1.5 },
+  page: { paddingTop: 84, paddingBottom: 64, paddingHorizontal: 60, fontFamily: "Inter", fontSize: 10.5, color: C.midnight, lineHeight: 1.5 },
   hdrLogo: { position: "absolute", top: 26, left: 60, width: 34, height: 34 },
-  hdrText: { position: "absolute", top: 39, right: 60, fontFamily: "Inter", fontSize: 7.5, fontWeight: 700, letterSpacing: 1.4, color: C.muted, textTransform: "uppercase" },
+  hdrText: { position: "absolute", top: 39, right: 60, fontFamily: "Inter", fontSize: 9, fontWeight: 700, color: C.muted, },
   foot: { position: "absolute", bottom: 28, left: 60, right: 60, flexDirection: "row", justifyContent: "space-between", borderTopWidth: 0.75, borderTopColor: C.border, paddingTop: 8, fontFamily: "Inter", fontSize: 7.5, color: C.faint },
   h2: { fontFamily: "Inter", fontSize: 15, fontWeight: 800, color: C.navy },
   rule: { width: 36, height: 3, backgroundColor: C.chartreuse, marginTop: 5, marginBottom: 10 },
@@ -43,12 +42,12 @@ const s = StyleSheet.create({
   li: { flexDirection: "row", marginBottom: 4 },
   bullet: { width: 14, color: C.cobalt, fontWeight: 700 },
   liBody: { flex: 1 },
-  label: { fontFamily: "Inter", fontSize: 7.5, fontWeight: 700, letterSpacing: 1.1, textTransform: "uppercase", color: C.muted, marginBottom: 3 },
+  label: { fontFamily: "Inter", fontSize: 9, fontWeight: 700, color: C.muted, marginBottom: 3 },
   link: { color: C.cobalt, textDecoration: "underline" },
-  draft: { position: "absolute", top: 39, left: 110, fontFamily: "Inter", fontSize: 7.5, fontWeight: 800, letterSpacing: 1.4, color: "#8D6222", textTransform: "uppercase" },
-  cover: { backgroundColor: C.navy, color: "#FFFFFF", padding: 60, fontFamily: "Figtree", justifyContent: "space-between" },
+  draft: { position: "absolute", top: 39, left: 110, fontFamily: "Inter", fontSize: 9, fontWeight: 800, color: "#8D6222", },
+  cover: { backgroundColor: C.navy, color: "#FFFFFF", padding: 60, fontFamily: "Inter", justifyContent: "space-between" },
   coverLogo: { width: 120, height: 120 },
-  kick: { fontFamily: "Inter", fontSize: 9, fontWeight: 700, letterSpacing: 2.4, color: C.chartreuse, textTransform: "uppercase", marginBottom: 10 },
+  kick: { fontFamily: "Inter", fontSize: 9, fontWeight: 700, color: C.chartreuse, marginBottom: 10 },
   big: { fontFamily: "Inter", fontSize: 38, fontWeight: 800, lineHeight: 1.1 },
   client: { fontSize: 16, fontWeight: 600, color: "#D9DEEA", marginTop: 14 },
   band: { width: 150, height: 6, backgroundColor: C.chartreuse, marginTop: 22 },
@@ -56,10 +55,10 @@ const s = StyleSheet.create({
   coverFoot: { flexDirection: "row", justifyContent: "space-between", borderTopWidth: 0.75, borderTopColor: "#34507A", paddingTop: 10, fontFamily: "Inter", fontSize: 8, color: "#B9C2D3" },
   sigRow: { flexDirection: "row", gap: 28, marginTop: 18 },
   sigCol: { flex: 1 },
-  sig: { fontFamily: "Figtree", fontSize: 20, fontWeight: 600, color: C.navy, borderBottomWidth: 1, borderBottomColor: C.midnight, paddingBottom: 4, marginBottom: 6, minHeight: 34 },
+  sig: { fontFamily: "Inter", fontSize: 20, fontWeight: 600, color: C.navy, borderBottomWidth: 1, borderBottomColor: C.midnight, paddingBottom: 4, marginBottom: 6, minHeight: 34 },
   bold: { fontWeight: 700 },
   muted: { color: C.muted },
-  audit: { marginTop: 34, borderWidth: 1, borderColor: C.border, borderRadius: 4, padding: 12, backgroundColor: C.sand },
+  audit: { marginTop: 34, borderWidth: 1, borderColor: C.border, padding: 12, backgroundColor: C.sand },
   auditRow: { flexDirection: "row", marginBottom: 4, fontSize: 8.5 },
   auditK: { width: 110, color: C.muted },
   auditV: { flex: 1 },

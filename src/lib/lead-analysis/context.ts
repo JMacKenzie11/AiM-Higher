@@ -91,8 +91,8 @@ export function commitmentQuality(commitments: readonly LeadCommitment[]): Commi
   };
 }
 
-// A safe file name for the download: "Meeting Analysis - Acme Co - Dana Lee.pdf".
+// A safe file name for the download: "Meeting analysis - Acme Co - Dana Lee.pdf".
 export function reportFileName(companyName: string, fullName: string): string {
   const clean = (s: string) => s.replace(/[\\/:*?"<>|\r\n]+/g, " ").replace(/\s+/g, " ").trim();
-  return `Meeting Analysis - ${clean(companyName)} - ${clean(fullName)}.pdf`;
+  return `Meeting analysis - ${clean(companyName)} - ${clean(fullName)}.pdf`;
 }

@@ -158,7 +158,7 @@ export async function computeCompanySetup(
   const allInvited = invitableTotal > 0 && invited >= invitableTotal;
   const inviteDescription =
     invitableTotal === 0
-      ? "Send invitations when you're ready. Add people first — then invite them from the People page."
+      ? "Send invitations when you're ready. Add people first - then invite them from the People page."
       : allInvited
         ? `Everyone on the roster has been invited (${invited} of ${invitableTotal}).`
         : `${invited} of ${invitableTotal} invited so far. Send the rest from the People page when you're ready.`;
@@ -166,16 +166,16 @@ export async function computeCompanySetup(
   const hasOpenQuarter = Boolean(facts.openQuarterLabel);
   const quarterDescription = hasOpenQuarter
     ? `Current quarter: ${facts.openQuarterLabel ?? "open"}.`
-    : "Open the current quarter so commitments and priorities can live inside it. Company creation seeds one automatically — this step re-opens it if it ever closes.";
+    : "Open the current quarter so commitments and priorities can live inside it. Company creation seeds one automatically - this step re-opens it if it ever closes.";
 
   const hasRecentCommitment = (recentCommitmentCount ?? 0) > 0;
   const rhythmDescription = hasRecentCommitment
-    ? "Weekly commitments are flowing in — keep the meeting cadence going."
+    ? "Weekly commitments are flowing in - keep the meeting cadence going."
     : "Set this quarter's priorities and run your weekly meeting. Every commitment your team makes lives here.";
 
   const hasRecentIssue = (recentIssueCount ?? 0) > 0;
   const issuesDescription = hasRecentIssue
-    ? "Issues are being surfaced and worked — keep the loop going."
+    ? "Issues are being surfaced and worked - keep the loop going."
     : "Name what's getting in the way, agree what you want instead, and make commitments to move it forward. Track issues + solutions on the Issues page.";
 
   const steps: SetupStep[] = [

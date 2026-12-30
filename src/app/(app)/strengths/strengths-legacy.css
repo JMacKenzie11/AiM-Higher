@@ -52,7 +52,7 @@
   padding: var(--space-4) var(--space-6);
   background: var(--aims-navy);
   color: var(--aims-white);
-  border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
+  border-radius: 0;
 }
 
 .card > .card-header:first-child :is(p, span, small) {
@@ -74,8 +74,6 @@
 /* ---- Legacy typography helpers ---- */
 .subhead {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   color: var(--text-muted);
 }
 
@@ -137,7 +135,6 @@
 .hero-body .hero-title {
   color: var(--aims-white);
   font: var(--text-display);
-  letter-spacing: -0.02em;
   margin: 0;
 }
 
@@ -145,8 +142,6 @@
   color: var(--aims-white);
   opacity: 0.85;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   margin: 0;
 }
 
@@ -180,10 +175,9 @@
   align-items: center;
   padding: 2px var(--space-2);
   border-radius: var(--radius-pill);
+  border-left: 4px solid currentColor; /* status-chip cue */
   font: var(--text-caption);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
 }
 
 .chip-primary { background: var(--aims-cobalt-tint); color: var(--primary); }
@@ -283,8 +277,6 @@ textarea.input {
   text-align: left;
   padding: var(--space-2) var(--space-3);
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   color: var(--text-muted);
   border-bottom: 1px solid var(--border);
 }
@@ -350,8 +342,6 @@ textarea.input {
 .progress-status {
   font: var(--text-caption);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
 }
 
 /* ---- Empty state used by AssessmentFlow's "finishing" screen ---- */

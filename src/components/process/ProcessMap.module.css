@@ -6,7 +6,7 @@
    title inside, no white frame and no separate band. */
 .card {
   position: relative;
-  border-radius: 18px;
+  border-radius: 0;
   color: var(--aims-white);
   background:
     radial-gradient(90% 120% at 12% 0%, rgba(140, 196, 223, 0.18), transparent 55%),
@@ -18,7 +18,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  border-radius: 0;
   pointer-events: none;
   background: radial-gradient(60% 80% at 100% 100%, rgba(214, 226, 100, 0.08), transparent 60%);
 }
@@ -39,7 +39,6 @@
   font-family: var(--font-sans);
   font-weight: 800;
   font-size: 19px;
-  letter-spacing: -0.01em;
   color: var(--aims-white);
 }
 .bandMeta {
@@ -133,9 +132,8 @@
   position: relative;
   font-family: var(--font-sans);
   font-weight: 800;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: normal;
   opacity: 0.8;
 }
 .chevTitle {
@@ -167,7 +165,7 @@
   z-index: 1;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: round check disc icon */
   background: rgba(255, 255, 255, 0.9);
   color: #2f6b33;
   display: grid;
@@ -213,6 +211,8 @@
   font-weight: 700;
   font-size: 12px;
   border-radius: var(--radius-pill);
+  /* status chip (brand v2): flat tint, 4px bar in the text colour; a label, not a button */
+  border-left: 4px solid currentColor;
   padding: 3px 10px;
 }
 .status[data-s="done"] {
@@ -259,7 +259,7 @@ a.helper:hover {
 .helper i {
   width: 22px;
   height: 22px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: dot */
   background: linear-gradient(135deg, var(--aims-cobalt), var(--aims-navy));
   color: var(--aims-white);
   display: inline-grid;
@@ -325,7 +325,7 @@ a.helper:hover {
   font-family: var(--font-sans);
   font-weight: 800;
   font-size: 11px;
-  letter-spacing: 0.16em;
+  letter-spacing: normal;
   fill: var(--aims-white);
   opacity: 0.8;
 }
@@ -398,8 +398,7 @@ a.helper:hover {
 .laneLabel {
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--aims-chartreuse);
   margin-bottom: 16px;
 }
@@ -455,7 +454,7 @@ a.helper:hover {
 .stopDot {
   width: 46px;
   height: 46px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: dot */
   background: var(--aims-white);
   color: var(--aims-navy);
   display: grid;

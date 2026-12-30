@@ -19,9 +19,11 @@ import styles from "./AppLoading.module.css";
 export function AppLoading() {
   return (
     <div className={styles.stage} role="status" aria-label="Loading">
+      {/* brand-exempt: the logo mark bars stay round */}
       <svg className={styles.bars} viewBox="0 0 64 64" aria-hidden="true">
         <rect x="10" y="32" width="11" height="24" rx="5.5" fill="#8CC4DF" />
         <rect x="27" y="19" width="11" height="37" rx="5.5" fill="#3551A4" />
+        {/* brand-exempt: the logo mark bars stay round */}
         <rect x="44" y="6" width="11" height="50" rx="5.5" fill="#D6E264" />
       </svg>
     </div>

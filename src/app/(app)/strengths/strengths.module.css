@@ -28,7 +28,7 @@
   isolation: isolate;
   background: var(--panel-bg);
   color: var(--aims-white);
-  border-radius: 24px;
+  border-radius: 0;
   box-shadow: var(--panel-shadow);
   padding: var(--space-6);
 }
@@ -41,7 +41,7 @@
   height: 420px;
   bottom: -260px;
   right: -160px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: decorative curved glow */
   background: var(--aims-chartreuse);
   filter: blur(90px);
   opacity: 0.1;
@@ -72,15 +72,12 @@
   color: var(--aims-white);
   opacity: 0.8;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
 }
 
 .h1 {
   margin: 0;
   color: var(--aims-white);
   font: var(--text-display);
-  letter-spacing: -0.02em;
 }
 
 .rule {
@@ -179,7 +176,7 @@
   width: 100%;
   margin: 0 auto var(--space-4);
   border: 0;
-  border-radius: 16px;
+  border-radius: 0;
 }
 
 .backCrumbLink {
@@ -222,8 +219,6 @@
   gap: var(--space-3);
   font: var(--text-caption);
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
 }
 
 /* ---- Table ---- */
@@ -237,8 +232,6 @@
   text-align: left;
   padding: var(--space-2) var(--space-3);
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   color: var(--text-muted);
   border-bottom: 1px solid var(--border);
 }
@@ -280,10 +273,9 @@
   align-items: center;
   padding: 2px var(--space-2);
   border-radius: var(--radius-pill);
+  border-left: 4px solid currentColor; /* status-chip cue */
   font: var(--text-caption);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
 }
 
 .chipPrimary {
@@ -321,8 +313,6 @@
 
 .fieldLabel {
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   color: var(--text-muted);
 }
 
@@ -368,8 +358,6 @@ textarea.input {
 
 .subhead {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   color: var(--text-muted);
 }
 
@@ -414,8 +402,6 @@ textarea.input {
 .barLabel {
   flex: 0 0 110px;
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
 }
 
 .barLabelCompetence { color: var(--aims-cobalt, var(--primary)); }
@@ -453,7 +439,7 @@ textarea.input {
   width: 20px;
   height: 24px;
   background: var(--aims-navy);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-round); /* brand-exempt: slider thumb */
   box-shadow: var(--shadow-sm);
 }
 
@@ -462,6 +448,7 @@ textarea.input {
   /* Its own width, not the card's: inside a column card a button
      stretched edge to edge (Start the assessment, 2026-11-23). */
   align-self: flex-start;
+  box-shadow: 0 2px 0 var(--aims-navy); /* primary button bottom edge */
 }
 
 .ghostButton {

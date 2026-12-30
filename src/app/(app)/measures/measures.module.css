@@ -35,8 +35,7 @@
 
 .statChipLabel {
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -91,8 +90,7 @@
 
 .scoreboardTable th {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--text-muted);
   border-bottom: 1px solid var(--border-strong);
 }
@@ -162,6 +160,7 @@
   color: var(--text);
   font: var(--text-body-sm);
   font-variant-numeric: tabular-nums;
+  border-left: 4px solid currentColor; /* status chip cue (Brand v2): reads as a label */
 }
 
 .trendPill_good {
@@ -215,7 +214,7 @@
   display: inline-block;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: status dot */
   background: var(--border);
 }
 
@@ -251,8 +250,7 @@
 
 .quickLogTargetLabel {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -418,7 +416,7 @@
 .outcomeRule {
   height: 3px;
   width: 96px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--grad-rule);
   margin-top: var(--space-1);
 }
@@ -441,8 +439,7 @@
 
 .outcomeLabel {
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--text-faint);
   margin: 0;
 }
@@ -568,8 +565,7 @@
 .measureGridHead {
   display: contents;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -789,8 +785,7 @@
    the row when the heading and the row became one thing. */
 .measureCsfEyebrow {
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--text-faint);
 }
 
@@ -941,7 +936,7 @@
   gap: 6px;
   padding: 5px 12px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--bg);
   color: var(--text);
   font: var(--text-body-sm);
@@ -961,7 +956,7 @@
 .stripDot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: status dot */
   background: var(--aims-success);
   flex: none;
 }
@@ -1332,6 +1327,7 @@
   padding: 3px var(--space-1);
   color: var(--aims-white);
   font: inherit;
+  font-weight: 500; /* UI text, not Light body copy */
   cursor: pointer;
   white-space: nowrap;
   border-radius: var(--radius-sm);
@@ -1375,6 +1371,7 @@
   color: var(--aims-navy);
   font-size: 10.5px;
   font-weight: 700;
+  border-left: 4px solid currentColor; /* status chip cue (Brand v2): reads as a label */
 }
 
 /* ---- Cells --------------------------------------------------- */
@@ -1527,7 +1524,7 @@
   width: 12px;
   height: 12px;
   margin-right: 5px;
-  border-radius: 3px;
+  border-radius: 0;
   border: 1px solid color-mix(in srgb, var(--aims-midnight) 8%, transparent);
   vertical-align: -2px;
 }
@@ -1671,7 +1668,7 @@
   position: relative;
   flex: 1;
   height: 10px;
-  border-radius: 5px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--aims-cobalt) 10%, transparent);
 }
 
@@ -1680,7 +1677,7 @@
   top: 0;
   left: 0;
   height: 100%;
-  border-radius: 5px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--aims-cobalt) 55%, transparent);
   cursor: grab;
   touch-action: none;

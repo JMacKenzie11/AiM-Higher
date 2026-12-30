@@ -254,7 +254,7 @@
   background: transparent;
   color: var(--aims-white);
   border: 1px solid transparent;
-  border-radius: 50%;
+  border-radius: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -282,7 +282,7 @@
   padding: 0 4px;
   background: var(--aims-chartreuse);
   color: var(--aims-navy);
-  border-radius: 999px;
+  border-radius: 0;
   font-size: 10px;
   font-weight: 700;
   line-height: 16px;
@@ -311,8 +311,7 @@
   background: var(--aims-navy-tint);
   color: var(--text);
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   border-bottom: 1px solid var(--border);
 }
 
@@ -327,7 +326,7 @@
   gap: var(--space-2);
 }
 
-/* The header is uppercase and tracked; the button is ordinary text,
+/* The header is a bold label; the button is ordinary text,
    so it reads as an action rather than part of the title. */
 .bellMarkAll {
   background: none;
@@ -386,8 +385,7 @@
 
 .bellMenuItemEyebrow {
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -464,8 +462,7 @@
   color: var(--aims-white);
   opacity: 0.9;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 .contextExit {
@@ -478,8 +475,7 @@
   font-family: var(--font-sans);
   font-weight: 600;
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease-out);
 }
@@ -563,8 +559,7 @@
   color: var(--aims-white);
   opacity: 0.7;
   font: var(--text-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   list-style: none;
 }
 

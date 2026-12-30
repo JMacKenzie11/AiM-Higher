@@ -27,7 +27,7 @@
   isolation: isolate;
   background: var(--panel-bg);
   color: var(--aims-white);
-  border-radius: 24px;
+  border-radius: 0;
   box-shadow: var(--panel-shadow);
   padding: var(--space-6);
 }
@@ -40,7 +40,7 @@
   height: 420px;
   bottom: -260px;
   right: -160px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: decorative curved glow */
   background: var(--aims-chartreuse);
   filter: blur(90px);
   opacity: 0.1;
@@ -71,8 +71,7 @@
   color: var(--aims-white);
   opacity: 0.8;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 .eyebrowLink {
@@ -90,7 +89,7 @@
   margin: 0;
   color: var(--aims-white);
   font: var(--text-display);
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
 }
 
 .rule {
@@ -130,7 +129,7 @@
 
 .statPrimary .heroStatLabel {
   font-size: 14px;
-  letter-spacing: 0.18em;
+  letter-spacing: normal;
 }
 
 .statPrimary .heroStatCaption {
@@ -149,7 +148,7 @@
   isolation: isolate;
   background: var(--panel-bg);
   color: var(--aims-white);
-  border-radius: 24px;
+  border-radius: 0;
   box-shadow: var(--panel-shadow);
   padding: var(--space-5);
 }
@@ -171,8 +170,7 @@
   color: var(--aims-sky);
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: normal;
 }
 .statsEyebrow a {
   color: var(--aims-chartreuse);
@@ -254,8 +252,7 @@
   color: var(--aims-white);
   opacity: 0.85;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 .heroStatCaption {
@@ -278,12 +275,12 @@
 .setupProgressBadge {
   padding: 4px 12px;
   border-radius: var(--radius-pill);
+  border-left: 4px solid currentColor; /* brand v2 status-chip cue */
   background: var(--aims-cobalt-tint);
   color: var(--aims-cobalt);
   font: var(--text-caption);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   white-space: nowrap;
 }
 
@@ -317,7 +314,7 @@
 .setupBadge {
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: icon drawn as a circle */
   background: var(--aims-navy-tint);
   color: var(--text-heading);
   display: inline-flex;
@@ -358,8 +355,7 @@
   font: var(--text-caption);
   color: var(--aims-success);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
 }
 
 /* ---- Content stack ---- */
@@ -544,6 +540,7 @@
   gap: 4px;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
+  border-left: 4px solid currentColor; /* brand v2 status-chip cue */
   font: var(--text-button-sm);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -578,7 +575,7 @@
 .winBadge {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: icon drawn as a circle */
   background: var(--aims-success-tint);
   color: var(--aims-success);
   display: inline-flex;
@@ -634,7 +631,7 @@
   width: 2px;
   background: var(--aims-navy);
   opacity: 0.35;
-  border-radius: 1px;
+  border-radius: 0;
 }
 
 @keyframes winMeterFillIn {
@@ -791,8 +788,7 @@
 
 .peopleTable th {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
   text-align: left;
   padding: var(--space-2) var(--space-3);
@@ -866,9 +862,9 @@
 
 .successWhen {
   font: var(--text-caption);
+  font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 .successDescription {
@@ -879,9 +875,9 @@
 
 .successPriorityMuted {
   font: var(--text-caption);
+  font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   font-style: italic;
 }
 
@@ -984,8 +980,7 @@
     content: "Open ";
     color: var(--text-muted);
     font: var(--text-subhead);
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
+    letter-spacing: normal;
     margin-right: var(--space-2);
   }
   .peopleTable td:nth-of-type(4)::before {
@@ -993,8 +988,7 @@
     display: block;
     color: var(--text-muted);
     font: var(--text-subhead);
-    text-transform: uppercase;
-    letter-spacing: 0.15em;
+    letter-spacing: normal;
     margin-bottom: var(--space-1);
   }
 

@@ -40,7 +40,7 @@ export async function completePriorityAction(
   if (closed === null) {
     return {
       ok: false,
-      message: "Couldn't close the open commitments — action left unchanged.",
+      message: "Couldn't close the open commitments - action left unchanged.",
     };
   }
 
@@ -91,7 +91,7 @@ export async function completeGoalAction(
     if (closed === null) {
       return {
         ok: false,
-        message: "Couldn't close some open commitments — goal left unchanged.",
+        message: "Couldn't close some open commitments - goal left unchanged.",
       };
     }
     totalClosed += closed;

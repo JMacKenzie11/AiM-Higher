@@ -163,13 +163,13 @@ export default async function RoleDescriptionVersionPage({
       ) : null}
 
       {doc?.positionSummary ? (
-        <Section id="rd-summary" title="Position Summary">
+        <Section id="rd-summary" title="Position summary">
           <Paragraphs text={doc.positionSummary} bold={coreValues} />
         </Section>
       ) : null}
 
       {detail.outcomes.length > 0 ? (
-        <Section id="rd-outcomes" title="Core Success Outcomes">
+        <Section id="rd-outcomes" title="Core success outcomes">
           <ol className={styles.rdOutcomeList}>
             {detail.outcomes.map((o) => {
               const enrichment = enrichmentByOutcome.get(o.title);
@@ -226,7 +226,7 @@ export default async function RoleDescriptionVersionPage({
       ) : null}
 
       {responsibilities.length > 0 ? (
-        <Section id="rd-responsibilities" title="Key Responsibilities">
+        <Section id="rd-responsibilities" title="Key responsibilities">
           <ol className={styles.rdSimpleList}>
             {responsibilities.map((r) => {
               const context = enrichmentByResponsibility.get(r.title);
@@ -246,7 +246,7 @@ export default async function RoleDescriptionVersionPage({
       ) : null}
 
       {detail.decisionRights.length > 0 ? (
-        <Section id="rd-decisions" title="Decision Rights">
+        <Section id="rd-decisions" title="Decision rights">
           <ol className={styles.rdSimpleList}>
             {detail.decisionRights.map((d) => (
               <li key={d.id} className={styles.rdSimpleItem}>
@@ -261,7 +261,7 @@ export default async function RoleDescriptionVersionPage({
       ) : null}
 
       {doc && hasStrengths(doc) ? (
-        <Section id="rd-strengths" title="Strengths & Expertise">
+        <Section id="rd-strengths" title="Strengths & expertise">
           <FrozenStrengthsBlock doc={doc} coreValues={coreValues} />
         </Section>
       ) : null}
@@ -288,7 +288,7 @@ export default async function RoleDescriptionVersionPage({
       ) : null}
 
       {doc?.whyThisRoleMatters ? (
-        <Section id="rd-why" title="Why This Role Matters">
+        <Section id="rd-why" title="Why this role matters">
           <Paragraphs text={doc.whyThisRoleMatters} bold={coreValues} />
         </Section>
       ) : null}

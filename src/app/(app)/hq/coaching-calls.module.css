@@ -100,6 +100,7 @@
   background: var(--aims-navy-tint);
   border-radius: var(--radius-pill);
   padding: 2px var(--space-3);
+  border-left: 4px solid currentColor; /* status chip cue (Brand v2): reads as a label */
 }
 
 .folderForm,
@@ -183,8 +184,7 @@
    smaller than the rest of the page (Jason, 2026-11-17). */
 .label {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 

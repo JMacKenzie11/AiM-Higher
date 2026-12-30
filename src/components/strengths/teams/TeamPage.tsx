@@ -437,7 +437,6 @@ export default function TeamPage({
                         ? "var(--surface)"
                         : "var(--aims-navy-tint)",
                       opacity: complete ? 1 : 0.65,
-                      borderRadius: 10,
                     }}
                   >
                     <div className="stack-1" style={{ minWidth: 0 }}>
@@ -624,7 +623,7 @@ function EvaluationSection({
         signals.orientation_note !== "balanced" ||
         signals.duplications.length > 0) && (
         <div className="stack-3">
-          <div className="subhead">Important Signals</div>
+          <div className="subhead">Important signals</div>
           <div className="stack-2">
             {soleHolders.length > 0 && (
               <ChipRow
@@ -689,7 +688,7 @@ function EvaluationSection({
 
       <div className="stack-3">
         <div className="spread" style={{ flexWrap: "wrap", gap: 8 }}>
-          <div className="subhead">Team Insights</div>
+          <div className="subhead">Team insights</div>
           <div className="row" style={{ gap: 8, alignItems: "center" }}>
             {narrativeState === "pending" && (
               <span className="caption">

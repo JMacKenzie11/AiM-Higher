@@ -14,4 +14,4 @@ Aimee used to invite one person at each company, its AiMS champion, to talk each
 
 ## Common questions
 
-**I clicked an old invitation and it says Aimee no longer sends these.** That invitation was never opened, so there's nothing to go back to. Read the meeting on **Meeting Summaries**, or start *Debrief a meeting* on Ask Aimee if you can see it.
+**I clicked an old invitation and it says Aimee no longer sends these.** That invitation was never opened, so there's nothing to go back to. Read the meeting on **Meeting summaries**, or start *Debrief a meeting* on Ask Aimee if you can see it.

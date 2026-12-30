@@ -1,8 +1,8 @@
 ---
-title: Meeting Summaries
+title: Meeting summaries
 ---
 
-# Meeting Summaries
+# Meeting summaries
 
 Your company's leadership meetings, newest first. Open one to read what was discussed, what was decided, and the commitments that came out of it.
 

@@ -9,7 +9,7 @@ import { AutoRefresh } from "./AutoRefresh";
 import styles from "../admin/companies/admin.module.css";
 import lead from "./lead.module.css";
 
-export const metadata = { title: "Meeting Analysis" };
+export const metadata = { title: "Meeting analysis" };
 
 // The free meeting analysis for prospects (0265). System admins only,
 // and on no menu: reached by its address (Jason, 2026-10-13).
@@ -35,7 +35,7 @@ export default async function MeetingAnalysisLeadsPage() {
       <section className={styles.hero} aria-label="Meeting analysis">
         <div className={styles.heroInner}>
           <p className={styles.eyebrow}>Free meeting analysis</p>
-          <h1 className={styles.h1}>Meeting Analysis</h1>
+          <h1 className={styles.h1}>Meeting analysis</h1>
           <span className={styles.rule} aria-hidden="true" />
           <p className={styles.subtitle}>
             Upload a leadership meeting transcript and get a branded report to review with them and send.

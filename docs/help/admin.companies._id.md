@@ -121,7 +121,7 @@ Folders and Teams meetings connected here bring in team meetings. Coaching calls
 ::: role aims_guide,system_admin
 ## Coaching calls
 
-Set up your coaching call recordings once, for all your companies, on the *Connections* tab of Coach HQ. To add a single call, use *Upload a call* on Coach HQ's *Coaching calls* tab, or upload it on the *Coaching calls* tab of Meeting Summaries.
+Set up your coaching call recordings once, for all your companies, on the *Connections* tab of Coach HQ. To add a single call, use *Upload a call* on Coach HQ's *Coaching calls* tab, or upload it on the *Coaching calls* tab of Meeting summaries.
 :::
 
 ::: role company_admin,system_admin
@@ -135,7 +135,7 @@ The label and dates are filled in for you, and you can change them. Rolling late
 
 This isn't how you move to the next quarter. It's for after an annual planning session, when the team is rewriting the strategy. It archives every Focus Area, Goal and Priority so you can build again from a clean page.
 
-Nothing is deleted. Open commitments become Operational: still open, no longer linked to a Priority. Closed ones keep their link, so past progress still shows. The card only appears when there's something to archive. To close just a few things, archive them one by one from their own pages in Goals & Priorities.
+Nothing is deleted. Open commitments become Operational: still open, no longer linked to a Priority. Closed ones keep their link, so past progress still shows. The card only appears when there's something to archive. To close just a few things, archive them one by one from their own pages in Goals & priorities.
 
 :::
 

@@ -77,7 +77,7 @@ export function EditableStrength(props: Props) {
 
   function save() {
     if (draft.trim().length === 0) {
-      setError("Empty — use Restore generated instead.");
+      setError("Empty - use Restore generated instead.");
       return;
     }
     setError(null);

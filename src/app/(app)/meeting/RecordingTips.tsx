@@ -75,6 +75,7 @@ export function RecordingTips() {
                   <p className={styles.intro}>A few small things make the transcript, and the analysis built from it, much better.</p>
                   <div className={styles.privacy}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      {/* brand-exempt: icon glyph, drawn shape of a lock, copy or microphone */}
                       <rect x="5" y="11" width="14" height="9" rx="2" />
                       <path d="M8 11V8a4 4 0 0 1 8 0v3" />
                     </svg>
@@ -135,6 +136,7 @@ export function RecordingTips() {
                   <div className={styles.callout}>
                     <span className={styles.micDisc} aria-hidden="true">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        {/* brand-exempt: icon glyph, drawn shape of a lock, copy or microphone */}
                         <rect x="9" y="3" width="6" height="11" rx="3" />
                         <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
                       </svg>

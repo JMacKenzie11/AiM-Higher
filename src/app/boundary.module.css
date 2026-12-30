@@ -35,15 +35,12 @@
   color: var(--aims-white);
   opacity: 0.8;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
 }
 
 .h1 {
   margin: 0;
   color: var(--aims-white);
   font: var(--text-h1);
-  letter-spacing: -0.01em;
 }
 
 .rule {

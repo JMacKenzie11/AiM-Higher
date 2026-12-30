@@ -26,7 +26,7 @@
   isolation: isolate;
   background: var(--panel-bg);
   color: var(--aims-white);
-  border-radius: 24px;
+  border-radius: 0;
   box-shadow: var(--panel-shadow);
   padding: var(--space-6);
 }
@@ -39,7 +39,7 @@
   height: 420px;
   bottom: -260px;
   right: -160px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: decorative curved glow */
   background: var(--aims-chartreuse);
   filter: blur(90px);
   opacity: 0.1;
@@ -89,15 +89,14 @@
   color: var(--aims-white);
   opacity: 0.8;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 .h1 {
   margin: 0;
   color: var(--aims-white);
   font: var(--text-display);
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
 }
 
 .rule {
@@ -184,12 +183,12 @@
 .sequenceBadge {
   padding: 4px 12px;
   border-radius: var(--radius-pill);
+  border-left: 4px solid currentColor; /* brand v2 status-chip cue */
   background: var(--aims-cobalt-tint);
   color: var(--aims-cobalt);
   font: var(--text-caption);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
   white-space: nowrap;
 }
 
@@ -236,7 +235,7 @@
 .sequenceIndex {
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: icon drawn as a circle */
   background: var(--primary);
   color: var(--on-primary);
   display: inline-flex;
@@ -357,8 +356,7 @@
   justify-content: center;
   color: var(--aims-cobalt);
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
 }
 
 .trainingTextBlock {
@@ -378,9 +376,9 @@
 
 .trainingProvider {
   font: var(--text-caption);
+  font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: normal;
 }
 
 /* ---- Training viewer ---- */

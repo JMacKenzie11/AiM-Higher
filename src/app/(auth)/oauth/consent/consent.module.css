@@ -20,10 +20,10 @@
   font-family: var(--font-sans);
   font-weight: 700;
   font-size: 14px;
-  letter-spacing: 0.02em;
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out);
+  box-shadow: 0 2px 0 var(--aims-navy); /* primary button bottom edge */
 }
 
 .button:focus-visible {

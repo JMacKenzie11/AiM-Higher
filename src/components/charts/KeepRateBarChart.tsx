@@ -27,7 +27,7 @@ export function KeepRateBarChart({
   if (bars.length === 0) {
     return (
       <p className={styles.empty}>
-        No commitments resolved yet — the trend chart fills in as weeks land.
+        No commitments resolved yet - the trend chart fills in as weeks land.
       </p>
     );
   }
@@ -36,7 +36,7 @@ export function KeepRateBarChart({
   if (!hasAnyData) {
     return (
       <p className={styles.empty}>
-        No commitments resolved yet — the trend chart fills in as weeks land.
+        No commitments resolved yet - the trend chart fills in as weeks land.
       </p>
     );
   }
@@ -56,7 +56,7 @@ export function KeepRateBarChart({
         return (
           <div key={bar.weekEnding} className={styles.column}>
             <span className={styles.value}>
-              {isEmpty ? "—" : `${bar.keepRate}%`}
+              {isEmpty ? "-" : `${bar.keepRate}%`}
             </span>
             <div className={styles.track} aria-hidden="true">
               <span

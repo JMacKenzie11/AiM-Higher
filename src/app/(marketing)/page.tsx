@@ -241,7 +241,7 @@ export default function LandingPage() {
       <section className={styles.features}>
         <div className={styles.sectionInner}>
           <FeatureRow
-            eyebrow="WEEKLY RHYTHM"
+            eyebrow="Weekly rhythm"
             title="Stop being the follow-up department."
             body={
               <p>
@@ -257,7 +257,7 @@ export default function LandingPage() {
           />
 
           <FeatureRow
-            eyebrow="MEETING INTELLIGENCE"
+            eyebrow="Meeting intelligence"
             title="Your meetings do their own admin."
             body={
               <p>
@@ -274,7 +274,7 @@ export default function LandingPage() {
           />
 
           <FeatureRow
-            eyebrow="INTERACTIVE COACHING"
+            eyebrow="Interactive coaching"
             title="Every leader gets a coach. Not just the ones who report to you."
             body={
               <p>
@@ -291,7 +291,7 @@ export default function LandingPage() {
           />
 
           <FeatureRow
-            eyebrow="ONE-PAGE PLAN"
+            eyebrow="One-page plan"
             title="Know if the plan is moving without asking anyone."
             body={
               <p>
@@ -317,7 +317,7 @@ export default function LandingPage() {
           <span className={styles.sectionRule} aria-hidden="true" />
           <div className={styles.pillarGrid}>
             <div className={styles.pillarCol}>
-              <p className={styles.pillarEyebrow}>PEOPLE</p>
+              <p className={styles.pillarEyebrow}>People</p>
               <ul className={styles.pillarList}>
                 <li>Functional chart with critical success factors and KPIs</li>
                 <li>Coaching threads private to their author</li>
@@ -325,7 +325,7 @@ export default function LandingPage() {
               </ul>
             </div>
             <div className={styles.pillarCol}>
-              <p className={styles.pillarEyebrow}>RHYTHMS</p>
+              <p className={styles.pillarEyebrow}>Rhythms</p>
               <ul className={styles.pillarList}>
                 <li>Weekly commitments with kept, missed, and reasons</li>
                 <li>Meeting analysis and facilitation review</li>

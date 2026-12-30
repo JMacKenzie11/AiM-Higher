@@ -76,7 +76,7 @@ export default async function TeamsListPage() {
           <span className={styles.rule} aria-hidden="true" />
           <p className={styles.subtitle}>
             Assemble a team for a mission and see how energy configures for it.
-            It&rsquo;s not a ranking — the final call is yours.
+            It&rsquo;s not a ranking - the final call is yours.
           </p>
         </div>
       </section>

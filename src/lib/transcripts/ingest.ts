@@ -257,7 +257,7 @@ export async function processPendingMeetings(
         .update({
           status: "pending",
           error:
-            "Recovered from stuck analyzing — previous run likely exceeded the function timeout.",
+            "Recovered from stuck analyzing - previous run likely exceeded the function timeout.",
         })
         .in("id", ids);
       recovered = ids.length;

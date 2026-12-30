@@ -43,7 +43,7 @@ export function ProgressRing({ id, percent, label }: { id: string; percent: numb
         />
       ) : null}
       <text x="26" y="30" textAnchor="middle" className={styles.ringText}>
-        {percent === null ? "—" : `${p}%`}
+        {percent === null ? "-" : `${p}%`}
       </text>
     </svg>
   );

@@ -167,7 +167,7 @@ function VisionBody({ doc }: { doc: VividVisionDoc }) {
       ))}
       {doc.proof.groups.length ? (
         <section>
-          <h4 className={styles.sectionHead}>Proof Points</h4>
+          <h4 className={styles.sectionHead}>Proof points</h4>
           {doc.proof.groups.map((g, n) => (
             <div key={n}>
               {g.name ? <p className={styles.groupName}>{g.name}</p> : null}
@@ -184,7 +184,7 @@ function VisionBody({ doc }: { doc: VividVisionDoc }) {
       ) : null}
       {doc.protect.items.length ? (
         <section>
-          <h4 className={styles.sectionHead}>What We Protect</h4>
+          <h4 className={styles.sectionHead}>What we protect</h4>
           <ul>
             {doc.protect.items.map((item, n) => (
               <li key={n}>
@@ -196,7 +196,7 @@ function VisionBody({ doc }: { doc: VividVisionDoc }) {
       ) : null}
       {doc.themes.items.length ? (
         <section>
-          <h4 className={styles.sectionHead}>Strategic Focus Themes</h4>
+          <h4 className={styles.sectionHead}>Strategic focus themes</h4>
           <ol>
             {doc.themes.items.map((t, n) => (
               <li key={n}>

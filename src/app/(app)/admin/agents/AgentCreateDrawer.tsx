@@ -200,7 +200,7 @@ export function AgentCreateDrawer({
               {title.trim() ? (
                 <p className={admin.fieldHint}>
                   Its permanent id will be{" "}
-                  <code>{slugFromTitle(title) || "—"}</code>. That never
+                  <code>{slugFromTitle(title) || "-"}</code>. That never
                   changes, even if you rename the agent later, because every
                   conversation ever run on it is filed under it.
                 </p>
@@ -350,10 +350,10 @@ export function AgentCreateDrawer({
                 }
               >
                 <option value="full_coach">
-                  Full coach — coaching approach plus the AiMS voice
+                  Full coach - coaching approach plus the AiMS voice
                 </option>
                 <option value="voice_only">
-                  Voice only — the AiMS voice, nothing else
+                  Voice only - the AiMS voice, nothing else
                 </option>
               </select>
             </div>

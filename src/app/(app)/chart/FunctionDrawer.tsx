@@ -225,7 +225,7 @@ export function FunctionDrawer({
             aria-labelledby="fn-drawer-roles"
           >
             <h3 id="fn-drawer-roles" className={styles.fnDrawerSectionTitle}>
-              Roles &amp; Responsibilities
+              Roles &amp; responsibilities
             </h3>
             <RolesList
               functionId={detail.fn.id}

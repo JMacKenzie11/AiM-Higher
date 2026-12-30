@@ -4,6 +4,8 @@
   margin-left: var(--space-2);
   padding: 1px var(--space-2);
   border-radius: var(--radius-pill);
+  /* status chip (brand v2): flat tint, 4px bar in the text colour; a label, not a button */
+  border-left: 4px solid currentColor;
   background: var(--aims-warning-tint);
   color: var(--text-heading);
   font: var(--text-caption);

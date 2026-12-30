@@ -93,6 +93,6 @@ describe("commitmentQuality", () => {
 
 describe("reportFileName", () => {
   it("is safe to put in a header", () => {
-    expect(reportFileName('Acme / "Co"', "Dana\nLee")).toBe("Meeting Analysis - Acme Co - Dana Lee.pdf");
+    expect(reportFileName('Acme / "Co"', "Dana\nLee")).toBe("Meeting analysis - Acme Co - Dana Lee.pdf");
   });
 });

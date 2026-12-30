@@ -99,27 +99,28 @@
 
   /* ---- Typography ---- */
   --font-sans: "Inter", -apple-system, "Segoe UI", sans-serif;      /* headings, labels, buttons, numbers */
-  --font-body: "Figtree", "Inter", -apple-system, sans-serif;       /* body & reading text */
+  --font-body: "Inter", -apple-system, "Segoe UI", sans-serif;      /* body & reading text: Inter only (Brand Guidelines v2, Dec 2026) */
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace; /* code snippets, tabular ids, secrets */
   /* Display: Extra Bold (800), tight tracking — hero statements on gradient bands */
   --text-display: 800 34px/1.15 var(--font-sans); /* + letter-spacing: -0.02em; white on gradient */
   --text-stat: 800 40px/1.1 var(--font-sans);     /* big stat numbers; + letter-spacing: -0.03em; tabular-nums */
-  /* Headline: Bold (700), Title Case, standard tracking, breathable line height, navy on light */
+  /* Headline: Bold (700), sentence case, standard tracking, breathable line height, navy on light */
   --text-h1: 700 28px/1.3 var(--font-sans);
   --text-h2: 700 22px/1.3 var(--font-sans);
   --text-h3: 700 17px/1.4 var(--font-sans);
-  /* Subhead / small callout: Bold, ALL CAPS, letter-spacing .15em, tight line height */
-  --text-subhead: 700 11px/1.2 var(--font-sans);   /* + text-transform: uppercase; letter-spacing: .15em */
-  /* Body: Figtree (400; 300 for large display body), sentence case, breathable line height */
-  --text-body: 400 14px/1.6 var(--font-body);
+  /* Subhead / small callout: Bold, sentence case, standard tracking, tight line height. Small labels are NOT all caps (Brand Guidelines v2). */
+  --text-subhead: 700 13px/1.2 var(--font-sans);
+  /* Body: Inter Light (300), sentence case, loose tracking (--tracking-body), breathable line height */
+  --text-body: 300 14px/1.6 var(--font-body);
+  --tracking-body: 0.012em;
   /* Subtitle: the descriptive line that sits under a page's H1. Same
      size + rhythm as body but bold so it reads as a heading
      accessory rather than more body text. Weight 700 (not 600) so
      the difference against 400 body copy stays obvious even in the
      muted-grey color subtitles typically use. */
   --text-subtitle: 700 14px/1.6 var(--font-body);
-  --text-body-sm: 400 13px/1.5 var(--font-body);
-  --text-caption: 400 12px/1.4 var(--font-body);
+  --text-body-sm: 300 13px/1.5 var(--font-body);
+  --text-caption: 300 12px/1.4 var(--font-body);
   /* Buttons: Inter, MEDIUM, tabular. Reference from every button
      instead of restating font-size/weight inline. line-height:1 keeps
      labels centered inside fixed-height controls.
@@ -141,17 +142,20 @@
   --space-7: 48px;
   --space-8: 64px;
 
-  /* ---- Radius (brand is round & friendly) ---- */
-  --radius-sm: 6px;    /* inputs, table cells */
-  --radius-md: 16px;   /* cards, panels (Scoreboard design, 2026-11-21) */
-  --radius-lg: 24px;   /* modals, hero panels */
-  --radius-pill: 999px;/* badges and status chips — NOT buttons */
-  /* Buttons. Deliberately not the pill: fully-rounded buttons and
-     fully-rounded status chips were the same shape, so a chip read as
-     something you could press. Chips keep the pill; buttons get a
-     squarer corner and stop borrowing its meaning. 12px since the
-     Scoreboard button (2026-11-23), to sit with the 16px cards. */
-  --radius-btn: 12px;
+  /* ---- Radius (Brand Guidelines v2, December 2026: crisp square corners) ----
+     Cards, boxes, buttons, inputs, tables, tags, banners, panels, image and
+     photo frames are square: border-radius 0. The names stay so every
+     existing rule follows, but they are all 0 now. What stays round is
+     named --radius-round and is used ONLY for the exemptions: the logo
+     mark and glyph, avatar and headshot circles, icons and dots drawn as
+     circles, chart dots and rings, decorative curved shapes, the Aimee
+     launcher, and the Share disc. */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-pill: 0;   /* status chips and badges are square; see .chip cue in the status-chip rule */
+  --radius-btn: 0;
+  --radius-round: 999px; /* exemptions only */
 
   /* ---- Elevation ---- */
   --shadow-sm: 0 1px 2px rgba(17, 21, 26, 0.06);

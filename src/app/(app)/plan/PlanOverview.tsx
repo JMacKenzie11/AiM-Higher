@@ -41,7 +41,7 @@ export function PlanOverview({ cascade, commitments, quarterLabel, todayIso }: P
 
   return (
     <div className={styles.frame}>
-      <PanZoomTree title="Goals & Priorities" clearControls>
+      <PanZoomTree title="Goals & priorities" clearControls>
         <ul className={styles.sfaRow}>
           {cascade.sfas.map((sfa) => (
             <li key={sfa.id} className={styles.sfaCol}>

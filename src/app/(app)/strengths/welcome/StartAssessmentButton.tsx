@@ -26,7 +26,7 @@ export default function StartAssessmentButton({
     // attached to a company that has the strengths feature on.
     if (!companyId && !isSystemAdmin) {
       setError(
-        "Your profile isn't attached to a company yet — ask your admin to finish setup."
+        "Your profile isn't attached to a company yet - ask your admin to finish setup."
       );
       return;
     }
@@ -38,7 +38,7 @@ export default function StartAssessmentButton({
       .insert({ user_id: userId, company_id: companyId, version: 1 });
     if (insertError && !/duplicate/i.test(insertError.message)) {
       setStarting(false);
-      setError("Couldn't start — try refreshing.");
+      setError("Couldn't start - try refreshing.");
       return;
     }
     router.push("/strengths/assessment");

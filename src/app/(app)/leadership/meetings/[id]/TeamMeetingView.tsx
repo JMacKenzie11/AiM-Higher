@@ -67,7 +67,7 @@ export type TeamMeetingViewProps = {
 const SECTION_TITLES: Record<PageSectionKey, string> = {
   checkin: "Positive check-in",
   headlines: "Headlines",
-  scorecard: "Critical Success Factors",
+  scorecard: "Critical success factors",
   priorities: "Goals and priorities",
   issues: "Solve together",
   commitments: "Commitments and close",

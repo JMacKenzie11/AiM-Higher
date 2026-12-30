@@ -74,7 +74,7 @@ export async function publishRoleDescriptionAction(input: {
     return {
       ok: false,
       message:
-        "Couldn't assemble the role description right now — try Regenerate first.",
+        "Couldn't assemble the role description right now - try Regenerate first.",
     };
   }
 

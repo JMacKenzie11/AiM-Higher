@@ -31,7 +31,7 @@ export function Faq({ items }: { items: FaqItem[] }) {
             >
               <span>{item.question}</span>
               <span className={styles.faqChevron} aria-hidden="true">
-                {isOpen ? "–" : "+"}
+                {isOpen ? "-" : "+"}
               </span>
             </button>
             {isOpen ? (

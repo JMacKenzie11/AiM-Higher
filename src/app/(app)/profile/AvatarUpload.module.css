@@ -17,7 +17,7 @@
 .avatarCircle {
   width: 96px;
   height: 96px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: avatar circle */
   overflow: hidden;
   background: var(--aims-navy-tint);
   display: flex;
@@ -39,7 +39,6 @@
   font-family: var(--font-sans);
   font-size: 30px;
   font-weight: 700;
-  letter-spacing: 0.03em;
 }
 
 .actions {
@@ -101,7 +100,7 @@
   position: relative;
   margin: 0 auto;
   overflow: hidden;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: avatar crop stage */
   background: #000;
   cursor: grab;
   touch-action: none;
@@ -125,7 +124,7 @@
   inset: 0;
   pointer-events: none;
   box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.35);
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: avatar crop mask */
   border: 2px dashed rgba(255, 255, 255, 0.8);
 }
 

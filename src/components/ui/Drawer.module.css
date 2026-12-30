@@ -78,8 +78,7 @@
 .eyebrow {
   margin: 0 0 var(--space-1);
   font: var(--text-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: normal;
   color: var(--aims-chartreuse);
 }
 
@@ -109,6 +108,7 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: var(--aims-white);
   overflow-wrap: anywhere;
+  border-left: 4px solid currentColor;
 }
 
 .chip[data-tone="late"] {
@@ -135,7 +135,7 @@
   color: var(--aims-white);
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 0;
   cursor: pointer;
   display: inline-flex;
   align-items: center;

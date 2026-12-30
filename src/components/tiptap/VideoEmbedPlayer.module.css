@@ -54,7 +54,7 @@
   justify-content: center;
   width: 72px;
   height: 72px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: play icon drawn as a circle */
   background: rgba(255, 255, 255, 0.92);
   color: var(--primary);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);

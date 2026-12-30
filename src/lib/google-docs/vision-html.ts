@@ -21,7 +21,7 @@ const rich = (s: string) =>
     .replace(/\n/g, "<br>");
 
 const eyebrow = (text: string) =>
-  `<p style="color:${ORANGE};font-size:9pt;font-weight:bold;letter-spacing:1.5pt;margin:18pt 0 2pt 0">${esc(text.toUpperCase())}</p>`;
+  `<p style="color:${ORANGE};font-size:9pt;font-weight:bold;margin:18pt 0 2pt 0">${esc(text)}</p>`;
 const h2 = (text: string) => `<h2 style="color:${NAVY};font-size:16pt;margin:0 0 8pt 0">${esc(text)}</h2>`;
 const h3 = (text: string) => `<h3 style="color:${NAVY};font-size:12.5pt;margin:12pt 0 4pt 0">${esc(text)}</h3>`;
 const p = (html: string, extra = "") => `<p style="color:${INK};font-size:11pt;line-height:1.45;margin:0 0 8pt 0;${extra}">${html}</p>`;
@@ -29,13 +29,13 @@ const ul = (items: string[]) => `<ul>${items.map((i) => `<li style="color:${INK}
 
 export function visionHtml(doc: VividVisionDoc, companyName: string, year: number): string {
   const out: string[] = [];
-  out.push(`<p style="color:${ORANGE};font-size:9pt;font-weight:bold;letter-spacing:1.5pt;margin:0">${esc(`${companyName} · Vivid Vision ${year}`.toUpperCase())}</p>`);
+  out.push(`<p style="color:${ORANGE};font-size:9pt;font-weight:bold;margin:0">${esc(`${companyName} · Vivid Vision ${year}`)}</p>`);
   out.push(`<h1 style="color:${NAVY};font-size:26pt;margin:4pt 0 4pt 0">${esc(doc.title)}</h1>`);
   if (doc.tagline) out.push(p(esc(doc.tagline), `font-style:italic;font-size:13pt;color:${MUTED}`));
   out.push(`<hr style="border:0;border-top:2pt solid #F2A33A">`);
 
   if (doc.intro.length || doc.story.length) {
-    out.push(eyebrow("The Story"));
+    out.push(eyebrow("The story"));
     for (const para of doc.intro) out.push(p(rich(para)));
     doc.story.forEach((sec, n) => {
       out.push(h3(`${String(n + 1).padStart(2, "0")}  ${sec.headline}`));
@@ -44,7 +44,7 @@ export function visionHtml(doc: VividVisionDoc, companyName: string, year: numbe
   }
 
   if (doc.proof.groups.length) {
-    out.push(eyebrow("Proof Points"));
+    out.push(eyebrow("Proof points"));
     out.push(h2(doc.proof.heading ?? `What ${year} Looks Like`));
     for (const g of doc.proof.groups) {
       if (g.name) out.push(h3(g.name));
@@ -53,13 +53,13 @@ export function visionHtml(doc: VividVisionDoc, companyName: string, year: numbe
   }
 
   if (doc.protect.items.length) {
-    out.push(eyebrow("What We Protect"));
+    out.push(eyebrow("What we protect"));
     out.push(h2(doc.protect.heading ?? "What Never Changes"));
     out.push(ul(doc.protect.items));
   }
 
   if (doc.themes.items.length) {
-    out.push(eyebrow("Strategic Focus Themes"));
+    out.push(eyebrow("Strategic focus themes"));
     out.push(h2(doc.themes.heading ?? "Where We Put Our Energy"));
     doc.themes.items.forEach((t, n) => {
       out.push(h3(`${n + 1}. ${t.name}`));
@@ -73,7 +73,7 @@ export function visionHtml(doc: VividVisionDoc, companyName: string, year: numbe
     for (const c of doc.closing) out.push(p(rich(c), `font-style:italic;font-weight:bold;font-size:13pt;color:${NAVY}`));
   }
 
-  out.push(eyebrow("Next Steps"));
+  out.push(eyebrow("Next steps"));
   out.push(h2("Connecting the Team to the Vision"));
   out.push(
     `<ol>${TEAM_STEPS.map(

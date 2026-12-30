@@ -362,7 +362,6 @@ function AddIcon() {
         y="3"
         width="14"
         height="14"
-        rx="3"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.6"

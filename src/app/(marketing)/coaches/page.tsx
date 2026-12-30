@@ -22,7 +22,7 @@ export default function CoachesPage() {
       <section className={styles.hero}>
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
-            <p className={styles.heroEyebrow}>FOR COACHES AND ADVISORS</p>
+            <p className={styles.heroEyebrow}>For coaches and advisors</p>
             <h1 className={styles.heroHeadline}>
               The AiMS Approach, working between your sessions.
             </h1>

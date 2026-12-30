@@ -1,3 +1,5 @@
+> Note: AiMS Brand Guidelines v2 (December 2026) supersedes this document's typography (Inter only, Figtree retired) and radius rules (all corners square).
+
 # AiMS Execution Platform — Build Script for Claude Code
 
 Working title: **AiMS Execution Platform** (rename is a find-and-replace; nothing below depends on the name).

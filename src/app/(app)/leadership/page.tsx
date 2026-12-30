@@ -35,7 +35,7 @@ import { loadLatestMeeting } from "@/lib/leadership/latest-meeting";
 import { isAdminForCompany } from "@/lib/auth/permissions";
 import type { ReactNode } from "react";
 
-export const metadata = { title: "Meeting Summaries" };
+export const metadata = { title: "Meeting summaries" };
 
 // Upload a transcript runs the analysis after the response (after()),
 // inside this route's function. A meeting analysis takes two to four
@@ -232,7 +232,7 @@ export default async function LeadershipPage() {
                               row={scoreRowByMeetingId.get(m.id) ?? null}
                             />
                           ) : (
-                            <span className={styles.mutedCell}>—</span>
+                            <span className={styles.mutedCell}>-</span>
                           )}
                         </td>
                       ) : null}
@@ -247,7 +247,7 @@ export default async function LeadershipPage() {
                         ) : canRetry && canRetryFailedMeeting(m) ? (
                           <RetryFailedMeetingButton meetingId={m.id} />
                         ) : (
-                          <span className={styles.mutedCell}>—</span>
+                          <span className={styles.mutedCell}>-</span>
                         )}
                       </td>
                     </tr>
@@ -264,16 +264,16 @@ export default async function LeadershipPage() {
   // exactly as it was: no tab, no hint of one.
   if (!(await canReadCoachingCalls(companyId))) {
     return (
-      <PageShell eyebrow="Company" title="Meeting Summaries" subtitle={subtitle}>
+      <PageShell eyebrow="Company" title="Meeting summaries" subtitle={subtitle}>
         {teamMeetings}
       </PageShell>
     );
   }
 
   return (
-    <PageShell eyebrow="Company" title="Meeting Summaries" subtitle={subtitle} flush>
+    <PageShell eyebrow="Company" title="Meeting summaries" subtitle={subtitle} flush>
       <AnalysisTabs
-        label="Meeting Summaries"
+        label="Meeting summaries"
         tabs={[
           { hash: "team-meetings", label: "Team meetings", content: teamMeetings },
           {
@@ -421,6 +421,7 @@ async function coachingCallsTab({
 function LockIcon() {
   return (
     <svg viewBox="0 0 24 24" width={14} height={14} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      {/* brand-exempt: icon glyph, drawn shape of a lock, copy or microphone */}
       <rect x="4" y="11" width="16" height="10" rx="2" />
       <path d="M8 11V7a4 4 0 0 1 8 0v4" />
     </svg>

@@ -14,8 +14,7 @@
 
 .eyebrow {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
   margin: 0;
 }
@@ -124,7 +123,7 @@
   font: var(--text-h3);
   color: var(--text-heading);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: normal;
 }
 
 .conversationSnippet {
@@ -140,9 +139,9 @@
    compact tags like "UPDATED JUL 30" — never for prose subtitles. */
 .conversationMeta {
   font: var(--text-caption);
+  font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 /* ---- Chat view ---- */
@@ -209,7 +208,7 @@
 .chatWrapPanel .bubbleUser {
   background: rgba(255, 255, 255, 0.14);
   color: var(--aims-white);
-  border-radius: 16px 16px 4px 16px;
+  border-radius: 0;
 }
 
 .chatWrapPanel .bubbleAssistant {
@@ -258,7 +257,7 @@
 .chatWrapPanel .composerInputWrap > .composerInput,
 .chatWrapPanel .composerInputWrap::after {
   border-color: rgba(255, 255, 255, 0.18);
-  border-radius: 16px;
+  border-radius: 0;
 }
 
 .chatWrapPanel .composerInput {
@@ -306,7 +305,7 @@
   --focus-ring: rgba(53, 81, 164, 0.5);
   color: var(--text);
   background: var(--surface);
-  border-radius: 12px;
+  border-radius: 0;
   margin: var(--space-2) 0;
 }
 
@@ -408,8 +407,7 @@
   font: var(--text-caption);
   font-weight: 600;
   color: var(--aims-sky);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
 }
 
 .chatHeaderH1 {
@@ -536,7 +534,7 @@
   content: "";
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: status dot */
   border: 2px solid var(--primary);
   border-right-color: transparent;
   animation: stepSpin 0.8s linear infinite;
@@ -605,7 +603,7 @@
 .bubbleAvatarFallback {
   width: 20px;
   height: 20px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: avatar circle */
   flex-shrink: 0;
 }
 
@@ -663,7 +661,7 @@
 .bubbleAssistant code {
   background: var(--aims-navy-tint);
   padding: 0 4px;
-  border-radius: 3px;
+  border-radius: 0;
   font-family: var(--font-mono);
   font-size: 0.9em;
 }

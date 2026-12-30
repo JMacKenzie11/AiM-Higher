@@ -98,7 +98,7 @@
   width: 48px;
   height: 3px;
   background: var(--aims-chartreuse);
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 /* Body sits under the branded header. Its own padding so the
@@ -153,8 +153,7 @@
 .categoryHeader {
   margin: 0;
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: normal;
   color: var(--text-muted);
   font-weight: 600;
   display: inline-flex;
@@ -170,7 +169,7 @@
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: dot */
   background: var(--aims-chartreuse);
 }
 
@@ -235,6 +234,8 @@
 .rowCurrentTag {
   padding: 2px 10px;
   border-radius: var(--radius-pill);
+  /* status chip (brand v2): flat tint, 4px bar in the text colour; a label, not a button */
+  border-left: 4px solid currentColor;
   background: var(--primary);
   color: var(--on-primary);
   font: var(--text-body-sm);

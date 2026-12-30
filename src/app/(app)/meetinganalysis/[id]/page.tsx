@@ -15,7 +15,7 @@ import { RetryButton } from "./RetryButton";
 import styles from "../../admin/companies/admin.module.css";
 import lead from "../lead.module.css";
 
-export const metadata = { title: "Meeting Analysis" };
+export const metadata = { title: "Meeting analysis" };
 
 // One lead analysis: who it is for, where it stands, the PDF, and the
 // analysis on screen to review before the call. System admins only.
@@ -192,7 +192,7 @@ export default async function LeadAnalysisPage({ params }: { params: Promise<{ i
 
             <section className={styles.card} aria-labelledby="analysis">
               <h2 id="analysis" className={styles.h2}>
-                Meeting Analysis
+                Meeting analysis
               </h2>
               {row.truncated ? (
                 <p className={styles.emptyLine} role="status">

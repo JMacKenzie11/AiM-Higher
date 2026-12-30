@@ -16,7 +16,7 @@
   max-width: 100%;
   gap: 4px;
   padding: 5px;
-  border-radius: 24px;
+  border-radius: 0;
   background: var(--surface);
   box-shadow: var(--shadow-sm);
   margin-bottom: var(--space-5);
@@ -93,6 +93,7 @@
   color: var(--text-heading);
   font-size: 12px;
   font-weight: 600;
+  border-left: 4px solid currentColor; /* status chip cue (Brand v2): reads as a label */
 }
 
 .tabActive .tabCount {
@@ -134,8 +135,7 @@
 
 .stripLabel {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--text-muted);
 }
 
@@ -180,12 +180,12 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: var(--radius-round); /* brand-exempt: avatar initials */
   background: var(--aims-cobalt);
   color: var(--aims-white);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: normal;
 }
 
 /* The score: the review's "Facilitation signal", moved here so it is
@@ -213,8 +213,7 @@
 
 .signalLabel {
   font: var(--text-subhead);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: normal;
   color: var(--text-muted);
   margin-right: var(--space-2);
   align-self: center;

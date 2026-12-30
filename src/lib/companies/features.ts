@@ -99,7 +99,7 @@ export const COMPANY_FEATURES: ReadonlyArray<CompanyFeature> = [
   {
     value: "classroom",
     label: "Classroom",
-    hint: "Adds a shared training library — lessons, videos, and downloadable resources authored centrally by AiMS. Aimee can also recommend a training in conversation.",
+    hint: "Adds a shared training library - lessons, videos, and downloadable resources authored centrally by AiMS. Aimee can also recommend a training in conversation.",
     // Always on, 2026-12-09 (Jason: "every company will always have
     // the classroom enabled"). Hidden from the settings and create
     // forms like Execution Platform; createCompany() adds it whatever
