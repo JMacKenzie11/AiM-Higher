@@ -6,6 +6,7 @@ import {
   type Result,
 } from "@/lib/foundation/actions";
 import type { CompanyFoundation } from "@/lib/types";
+import guided from "@/components/ui/guided.module.css";
 import styles from "./foundation.module.css";
 
 const INITIAL: Result<CompanyFoundation> = { ok: false, message: "" };
@@ -23,9 +24,9 @@ export function PurposeForm({
     state && "ok" in state && !state.ok && state.message ? state.message : null;
 
   return (
-    <form action={formAction} className={styles.form}>
-      <div className={styles.fieldWide}>
-        <label htmlFor="purpose-statement" className={styles.label}>
+    <form action={formAction} className={guided.steps}>
+      <div className={guided.step}>
+        <label htmlFor="purpose-statement" className={guided.stepLabel}>
           Purpose statement
         </label>
         <textarea
@@ -39,8 +40,8 @@ export function PurposeForm({
         />
       </div>
 
-      <div className={styles.fieldWide}>
-        <label htmlFor="purpose-context" className={styles.label}>
+      <div className={guided.step}>
+        <label htmlFor="purpose-context" className={guided.stepLabel}>
           Context (paragraph above the statement)
         </label>
         <textarea

@@ -8,6 +8,7 @@ import {
 import type { AnnualGoal, Profile, StrategicFocusArea } from "@/lib/types";
 import { useStayOpenForm } from "@/lib/hooks/use-stay-open-form";
 import { ConfirmationChip } from "@/components/ui/ConfirmationChip";
+import guided from "@/components/ui/guided.module.css";
 import styles from "./plan.module.css";
 
 const INITIAL: PlanResult<AnnualGoal> = { ok: false, message: "" };
@@ -49,11 +50,12 @@ export function AddGoalForm({
   );
 
   return (
-    <form action={formAction} className={styles.form} ref={formRef}>
-      <div className={styles.field}>
-        <label htmlFor={fieldId("goal-title")} className={styles.label}>
+    <form action={formAction} className={guided.steps} ref={formRef}>
+      <div className={guided.step}>
+        <label htmlFor={fieldId("goal-title")} className={guided.stepLabel}>
           Title
         </label>
+        <p className={guided.stepHint}>What the goal is, in a few words.</p>
         <input
           id={fieldId("goal-title")}
           name="title"
@@ -70,10 +72,11 @@ export function AddGoalForm({
       {defaultSfaId && sfaOptions.length <= 1 ? (
         <input type="hidden" name="sfa_id" value={defaultSfaId} />
       ) : (
-        <div className={styles.field}>
-          <label htmlFor={fieldId("goal-sfa")} className={styles.label}>
+        <div className={guided.step}>
+          <label htmlFor={fieldId("goal-sfa")} className={guided.stepLabel}>
             Focus area
           </label>
+        <p className={guided.stepHint}>The focus area it sits under.</p>
           <select
             id={fieldId("goal-sfa")}
             name="sfa_id"
@@ -91,10 +94,11 @@ export function AddGoalForm({
         </div>
       )}
 
-      <div className={styles.field}>
-        <label htmlFor={fieldId("goal-owner")} className={styles.label}>
+      <div className={guided.step}>
+        <label htmlFor={fieldId("goal-owner")} className={guided.stepLabel}>
           Owner
         </label>
+        <p className={guided.stepHint}>The one person accountable.</p>
         <select
           id={fieldId("goal-owner")}
           name="owner_id"
@@ -111,10 +115,11 @@ export function AddGoalForm({
         </select>
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor={fieldId("goal-target")} className={styles.label}>
+      <div className={guided.step}>
+        <label htmlFor={fieldId("goal-target")} className={guided.stepLabel}>
           Target date
         </label>
+        <p className={guided.stepHint}>When it should be done.</p>
         <input
           id={fieldId("goal-target")}
           name="target_date"
@@ -124,10 +129,11 @@ export function AddGoalForm({
         />
       </div>
 
-      <div className={styles.fieldWide}>
-        <label htmlFor={fieldId("goal-description")} className={styles.label}>
+      <div className={guided.step}>
+        <label htmlFor={fieldId("goal-description")} className={guided.stepLabel}>
           Description
         </label>
+        <p className={guided.stepHint}>Why it matters and what done looks like.</p>
         <textarea
           id={fieldId("goal-description")}
           name="description"

@@ -6,6 +6,7 @@ import {
   type Result,
 } from "@/lib/foundation/actions";
 import type { CompanyFoundation } from "@/lib/types";
+import guided from "@/components/ui/guided.module.css";
 import styles from "./foundation.module.css";
 
 const INITIAL: Result<CompanyFoundation> = { ok: false, message: "" };
@@ -26,9 +27,9 @@ export function VisionForm({
     state && "ok" in state && !state.ok && state.message ? state.message : null;
 
   return (
-    <form action={formAction} className={styles.form}>
-      <div className={styles.fieldWide}>
-        <label htmlFor="vision" className={styles.label}>
+    <form action={formAction} className={`${guided.steps} ${guided.single}`}>
+      <div className={guided.step}>
+        <label htmlFor="vision" className={guided.stepLabel}>
           Vision
         </label>
         <textarea

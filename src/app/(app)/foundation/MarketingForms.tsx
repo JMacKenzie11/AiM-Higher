@@ -15,6 +15,7 @@ import type {
   MarketingStrategy,
   MessagingPillar,
 } from "@/lib/types";
+import guided from "@/components/ui/guided.module.css";
 import styles from "./foundation.module.css";
 
 const INITIAL_MS: Result<MarketingStrategy> = { ok: false, message: "" };
@@ -34,9 +35,9 @@ export function MarketingStrategyForm({
     state && "ok" in state && !state.ok && state.message ? state.message : null;
 
   return (
-    <form action={formAction} className={styles.form}>
-      <div className={styles.fieldWide}>
-        <label className={styles.label}>Positioning statement</label>
+    <form action={formAction} className={guided.steps}>
+      <div className={guided.step}>
+        <label className={guided.stepLabel}>Positioning statement</label>
         <textarea
           name="positioning_statement"
           className={styles.textarea}
@@ -45,8 +46,8 @@ export function MarketingStrategyForm({
           disabled={pending}
         />
       </div>
-      <div className={styles.fieldWide}>
-        <label className={styles.label}>Executive summary</label>
+      <div className={guided.step}>
+        <label className={guided.stepLabel}>Executive summary</label>
         <textarea
           name="executive_summary"
           className={styles.textarea}
@@ -55,8 +56,8 @@ export function MarketingStrategyForm({
           disabled={pending}
         />
       </div>
-      <div className={styles.fieldWide}>
-        <label className={styles.label}>Anchoring message</label>
+      <div className={guided.step}>
+        <label className={guided.stepLabel}>Anchoring message</label>
         <textarea
           name="anchoring_message"
           className={styles.textarea}
@@ -98,9 +99,9 @@ export function AddPillarForm() {
   return (
     <details className={styles.editDetails}>
       <summary className={styles.editSummary}><PlusIcon />Add messaging pillar</summary>
-      <form action={formAction} className={styles.form}>
-        <div className={styles.fieldWide}>
-          <label className={styles.label}>Pillar name</label>
+      <form action={formAction} className={guided.steps}>
+        <div className={guided.step}>
+          <label className={guided.stepLabel}>Pillar name</label>
           <input
             name="name"
             required
@@ -108,8 +109,8 @@ export function AddPillarForm() {
             disabled={pending}
           />
         </div>
-        <div className={styles.fieldWide}>
-          <label className={styles.label}>Core message</label>
+        <div className={guided.step}>
+          <label className={guided.stepLabel}>Core message</label>
           <textarea
             name="message"
             className={styles.textarea}
@@ -117,8 +118,8 @@ export function AddPillarForm() {
             disabled={pending}
           />
         </div>
-        <div className={styles.fieldWide}>
-          <label className={styles.label}>Language bank (one phrase per line)</label>
+        <div className={guided.step}>
+          <label className={guided.stepLabel}>Language bank (one phrase per line)</label>
           <textarea
             name="language_bank"
             className={styles.textarea}
@@ -175,11 +176,11 @@ export function EditPillarForm({ pillar }: { pillar: MessagingPillar }) {
         formAction(data);
         setOpen(false);
       }}
-      className={styles.form}
+      className={guided.steps}
     >
       <input type="hidden" name="id" value={pillar.id} />
-      <div className={styles.fieldWide}>
-        <label className={styles.label}>Pillar name</label>
+      <div className={guided.step}>
+        <label className={guided.stepLabel}>Pillar name</label>
         <input
           name="name"
           required
@@ -188,8 +189,8 @@ export function EditPillarForm({ pillar }: { pillar: MessagingPillar }) {
           disabled={pending}
         />
       </div>
-      <div className={styles.fieldWide}>
-        <label className={styles.label}>Core message</label>
+      <div className={guided.step}>
+        <label className={guided.stepLabel}>Core message</label>
         <textarea
           name="message"
           defaultValue={pillar.message ?? ""}
@@ -198,8 +199,8 @@ export function EditPillarForm({ pillar }: { pillar: MessagingPillar }) {
           disabled={pending}
         />
       </div>
-      <div className={styles.fieldWide}>
-        <label className={styles.label}>Language bank</label>
+      <div className={guided.step}>
+        <label className={guided.stepLabel}>Language bank</label>
         <textarea
           name="language_bank"
           defaultValue={(pillar.language_bank ?? []).join("\n")}
@@ -255,10 +256,10 @@ export function AddSnippetForm({
   return (
     <details className={styles.editDetails}>
       <summary className={styles.editSummary}>+ {addLabel}</summary>
-      <form action={formAction} className={styles.form}>
+      <form action={formAction} className={guided.steps}>
         <input type="hidden" name="kind" value={kind} />
-        <div className={styles.fieldWide}>
-          <label className={styles.label}>{addLabel}</label>
+        <div className={guided.step}>
+          <label className={guided.stepLabel}>{addLabel}</label>
           <textarea
             name="content"
             required

@@ -14,6 +14,7 @@ import type {
 import { PriorityParentOptions } from "./PriorityParentOptions";
 import { useStayOpenForm } from "@/lib/hooks/use-stay-open-form";
 import { ConfirmationChip } from "@/components/ui/ConfirmationChip";
+import guided from "@/components/ui/guided.module.css";
 import styles from "./plan.module.css";
 
 const INITIAL: PlanResult<Priority> = { ok: false, message: "" };
@@ -63,13 +64,14 @@ export function AddPriorityForm({
   );
 
   return (
-    <form action={formAction} className={styles.form} ref={formRef}>
+    <form action={formAction} className={guided.steps} ref={formRef}>
       <input type="hidden" name="quarter_id" value={quarterId} />
 
-      <div className={styles.fieldWide}>
-        <label htmlFor={fieldId("priority-title")} className={styles.label}>
+      <div className={guided.step}>
+        <label htmlFor={fieldId("priority-title")} className={guided.stepLabel}>
           Title
         </label>
+        <p className={guided.stepHint}>The one outcome for this quarter.</p>
         <input
           id={fieldId("priority-title")}
           name="title"
@@ -87,10 +89,11 @@ export function AddPriorityForm({
       {defaultParent ? (
         <input type="hidden" name="parent" value={defaultParent} />
       ) : (
-        <div className={styles.field}>
-          <label htmlFor={fieldId("priority-parent")} className={styles.label}>
+        <div className={guided.step}>
+          <label htmlFor={fieldId("priority-parent")} className={guided.stepLabel}>
             Parent
           </label>
+        <p className={guided.stepHint}>The goal or focus area it moves forward.</p>
           <select
             id={fieldId("priority-parent")}
             name="parent"
@@ -106,10 +109,11 @@ export function AddPriorityForm({
         </div>
       )}
 
-      <div className={styles.field}>
-        <label htmlFor={fieldId("priority-owner")} className={styles.label}>
+      <div className={guided.step}>
+        <label htmlFor={fieldId("priority-owner")} className={guided.stepLabel}>
           Owner
         </label>
+        <p className={guided.stepHint}>The one person accountable.</p>
         <select
           id={fieldId("priority-owner")}
           name="owner_id"
@@ -126,10 +130,11 @@ export function AddPriorityForm({
         </select>
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor={fieldId("priority-due")} className={styles.label}>
+      <div className={guided.step}>
+        <label htmlFor={fieldId("priority-due")} className={guided.stepLabel}>
           Due date
         </label>
+        <p className={guided.stepHint}>When it should be done.</p>
         <input
           id={fieldId("priority-due")}
           name="due_date"
@@ -139,10 +144,11 @@ export function AddPriorityForm({
         />
       </div>
 
-      <div className={styles.fieldWide}>
-        <label htmlFor={fieldId("priority-description")} className={styles.label}>
+      <div className={guided.step}>
+        <label htmlFor={fieldId("priority-description")} className={guided.stepLabel}>
           Description
         </label>
+        <p className={guided.stepHint}>Why it matters and what done looks like.</p>
         <textarea
           id={fieldId("priority-description")}
           name="description"

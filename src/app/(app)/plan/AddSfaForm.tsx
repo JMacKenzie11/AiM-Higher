@@ -8,6 +8,7 @@ import {
 import type { Profile, StrategicFocusArea } from "@/lib/types";
 import { useStayOpenForm } from "@/lib/hooks/use-stay-open-form";
 import { ConfirmationChip } from "@/components/ui/ConfirmationChip";
+import guided from "@/components/ui/guided.module.css";
 import styles from "./plan.module.css";
 
 const INITIAL: PlanResult<StrategicFocusArea> = { ok: false, message: "" };
@@ -45,11 +46,12 @@ export function AddSfaForm({
   );
 
   return (
-    <form action={formAction} className={styles.form} ref={formRef}>
-      <div className={styles.field}>
-        <label htmlFor={fieldId("sfa-title")} className={styles.label}>
+    <form action={formAction} className={guided.steps} ref={formRef}>
+      <div className={guided.step}>
+        <label htmlFor={fieldId("sfa-title")} className={guided.stepLabel}>
           Title
         </label>
+        <p className={guided.stepHint}>A theme the company is investing in.</p>
         <input
           id={fieldId("sfa-title")}
           name="title"
@@ -59,10 +61,11 @@ export function AddSfaForm({
         />
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor={fieldId("sfa-sponsor")} className={styles.label}>
+      <div className={guided.step}>
+        <label htmlFor={fieldId("sfa-sponsor")} className={guided.stepLabel}>
           Sponsor
         </label>
+        <p className={guided.stepHint}>The leader who backs it.</p>
         <select
           id={fieldId("sfa-sponsor")}
           name="sponsor_id"
@@ -79,10 +82,11 @@ export function AddSfaForm({
         </select>
       </div>
 
-      <div className={styles.fieldWide}>
-        <label htmlFor={fieldId("sfa-description")} className={styles.label}>
+      <div className={guided.step}>
+        <label htmlFor={fieldId("sfa-description")} className={guided.stepLabel}>
           Future-perfect narrative
         </label>
+        <p className={guided.stepHint}>Describe it as if it were already done.</p>
         <textarea
           id={fieldId("sfa-description")}
           name="description"

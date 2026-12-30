@@ -62,3 +62,13 @@
     padding-left: 52px;
   }
 }
+
+/* A form with a single field (the Vision): a lone "1" says nothing.
+   Added alongside .steps by that form. */
+.single .step {
+  padding-left: var(--space-4);
+}
+
+.single .step::before {
+  display: none;
+}
