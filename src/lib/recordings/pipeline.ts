@@ -7,7 +7,7 @@ import { checkedInPeople, expectedSpeakers } from "@/lib/transcripts/check-in";
 import { ymdIn } from "@/lib/transcripts/upload";
 import { fridayOf } from "@/lib/dates";
 import { deleteTranscript, getTranscript, submitTranscript, uploadAudio } from "./assemblyai";
-import { MAX_SUBMIT_ATTEMPTS, chunkPath, keyterms, sweepAction, transcriptText, type SweepRow } from "./format";
+import { MAX_SUBMIT_ATTEMPTS, chunkPath, cutShortNotice, keyterms, sweepAction, transcriptText, type EndedBy, type SweepRow } from "./format";
 
 // A RECORDED MEETING, from the last minute of audio to a meeting of the
 // company (Jason, 2026-12-21; migration 0353).
@@ -45,10 +45,14 @@ export type RecordingRow = {
   audio_deleted: boolean;
   started_at: string;
   updated_at: string;
+  ended_by: EndedBy | null;
+  expected_ms: number | null;
+  audio_ms: number | null;
+  missing_chunks: number;
 };
 
 const COLUMNS =
-  "id, company_id, status, mime_type, chunk_count, webhook_base, webhook_token_hash, provider_id, attempts, meeting_id, audio_deleted, started_at, updated_at";
+  "id, company_id, status, mime_type, chunk_count, webhook_base, webhook_token_hash, provider_id, attempts, meeting_id, audio_deleted, started_at, updated_at, ended_by, expected_ms, audio_ms, missing_chunks";
 
 export function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
@@ -92,12 +96,23 @@ async function setFields(admin: SupabaseClient, id: string, patch: Record<string
 
 // ---- Stopping ---------------------------------------------------------------
 
+// How it ended, kept on the row (0354): a person (with the page's clock,
+// the length the meeting was meant to have), the sweep, or another
+// screen starting its own. So a recording that stops short says so, and
+// says how.
+export type StopHow = { endedBy: EndedBy; expectedMs?: number | null };
+
 // The recording is stopped: no more audio will come. Nothing uploaded
 // means nothing to transcribe.
-export async function stopRecording(admin: SupabaseClient, rec: RecordingRow, chunkCount: number): Promise<"transcribing" | "discarded" | null> {
+export async function stopRecording(
+  admin: SupabaseClient,
+  rec: RecordingRow,
+  chunkCount: number,
+  how: StopHow
+): Promise<"transcribing" | "discarded" | null> {
   const count = Math.max(rec.chunk_count, chunkCount);
   if (count === 0) {
-    return (await claim(admin, rec.id, "recording", { status: "discarded", finished_at: new Date().toISOString() }))
+    return (await claim(admin, rec.id, "recording", { status: "discarded", finished_at: new Date().toISOString(), ended_by: how.endedBy }))
       ? "discarded"
       : null;
   }
@@ -105,6 +120,8 @@ export async function stopRecording(admin: SupabaseClient, rec: RecordingRow, ch
     status: "transcribing",
     chunk_count: count,
     finished_at: new Date().toISOString(),
+    ended_by: how.endedBy,
+    expected_ms: how.expectedMs != null && how.expectedMs >= 0 ? Math.round(how.expectedMs) : null,
   });
   return won ? "transcribing" : null;
 }
@@ -131,6 +148,8 @@ export async function submitRecording(admin: SupabaseClient, id: string): Promis
     const seqs = Array.from({ length: rec.chunk_count }, (_, i) => i).filter((i) =>
       present.has(chunkPath(rec.company_id, rec.id, i).slice(folder.length + 1))
     );
+    // Minutes that never arrived, kept so the meeting can say so.
+    await setFields(admin, id, { missing_chunks: Math.max(0, rec.chunk_count - seqs.length) });
     // The first minute carries the file's header; without it the rest
     // cannot be played.
     if (!seqs.includes(0)) throw new Error("the first minute of audio is missing");
@@ -223,7 +242,7 @@ export async function advanceRecording(admin: SupabaseClient, id: string): Promi
 
   if (result.status !== "completed") return "transcribing";
   // Only one caller saves it.
-  if (!(await claim(admin, id, "transcribing", { status: "saving" }))) return (await loadRecording(admin, id))?.status ?? "missing";
+  if (!(await claim(admin, id, "transcribing", { status: "saving", audio_ms: result.audioMs }))) return (await loadRecording(admin, id))?.status ?? "missing";
 
   const text = transcriptText(result.utterances, result.text);
   if (!text) {
@@ -317,10 +336,10 @@ export async function sweepRecordings(admin: SupabaseClient): Promise<{ looked: 
     try {
       switch (action) {
         case "finish":
-          if ((await stopRecording(admin, rec, rec.chunk_count)) === "transcribing") await submitRecording(admin, rec.id);
+          if ((await stopRecording(admin, rec, rec.chunk_count, { endedBy: "sweep" })) === "transcribing") await submitRecording(admin, rec.id);
           break;
         case "discard":
-          await stopRecording(admin, rec, 0);
+          await stopRecording(admin, rec, 0, { endedBy: "sweep" });
           break;
         case "submit":
           await submitRecording(admin, rec.id);
@@ -348,4 +367,24 @@ export async function sweepRecordings(admin: SupabaseClient): Promise<{ looked: 
     }
   }
   return { looked: rows.length, moved };
+}
+
+// ---- Telling the readers ----------------------------------------------------
+
+// The notice for a recorded meeting that was cut short, or null: for
+// the meeting's page and for the Run meeting bar once it is saved.
+// Reads only the four facts the notice is made from.
+export async function cutShortNoticeForMeeting(admin: SupabaseClient, meetingId: string): Promise<string | null> {
+  const { data } = await admin
+    .from("meeting_recordings")
+    .select("ended_by, expected_ms, audio_ms, missing_chunks")
+    .eq("meeting_id", meetingId)
+    .maybeSingle<Pick<RecordingRow, "ended_by" | "expected_ms" | "audio_ms" | "missing_chunks">>();
+  if (!data) return null;
+  return cutShortNotice({
+    endedBy: data.ended_by,
+    expectedMs: data.expected_ms,
+    audioMs: data.audio_ms,
+    missingChunks: data.missing_chunks ?? 0,
+  });
 }

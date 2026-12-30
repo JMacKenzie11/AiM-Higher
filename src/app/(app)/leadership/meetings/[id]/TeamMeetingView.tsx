@@ -54,6 +54,8 @@ export type TeamMeetingViewProps = {
   commitmentsTab: ReactNode;
   transcript: Array<{ speaker: string | null; words: string }>;
   banner: ReactNode;
+  // Set when the recording this meeting came from was cut short.
+  recordingNotice?: string | null;
   footer: ReactNode;
   // The meeting's score video (0331), when Grok Bot has handed one back.
   video: { embedUrl: string; poster: string | null } | null;
@@ -540,6 +542,11 @@ export function TeamMeetingView(props: TeamMeetingViewProps) {
         )}
 
         {props.banner}
+        {props.recordingNotice ? (
+          <div className={styles.recordingNotice} role="status">
+            <strong>Recording cut short.</strong> {props.recordingNotice}
+          </div>
+        ) : null}
 
         <AnalysisTabs
           label="Meeting"

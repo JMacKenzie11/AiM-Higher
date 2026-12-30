@@ -96,7 +96,7 @@ export type Utterance = { speaker: string; text: string; start: number; end: num
 
 export type TranscriptResult =
   | { status: "queued" | "processing" }
-  | { status: "completed"; utterances: Utterance[]; text: string }
+  | { status: "completed"; utterances: Utterance[]; text: string; audioMs: number | null }
   | { status: "error"; error: string };
 
 export async function getTranscript(id: string): Promise<TranscriptResult> {
@@ -105,9 +105,12 @@ export async function getTranscript(id: string): Promise<TranscriptResult> {
     error?: string | null;
     text?: string | null;
     utterances?: Utterance[] | null;
+    // Seconds of audio it heard.
+    audio_duration?: number | null;
   }>(`/v2/transcript/${encodeURIComponent(id)}`);
   if (t.status === "completed") {
-    return { status: "completed", utterances: t.utterances ?? [], text: t.text ?? "" };
+    const audioMs = typeof t.audio_duration === "number" && t.audio_duration >= 0 ? Math.round(t.audio_duration * 1000) : null;
+    return { status: "completed", utterances: t.utterances ?? [], text: t.text ?? "", audioMs };
   }
   if (t.status === "error") return { status: "error", error: t.error || "Transcription failed" };
   return { status: t.status === "queued" ? "queued" : "processing" };

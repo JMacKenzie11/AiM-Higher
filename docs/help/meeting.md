@@ -25,7 +25,8 @@ Your company's admin and coach see **Record** at the right of the agenda. Record
 
 1. Click **Record**. It starts recording straight away. The first time, your browser asks to use the microphone: allow it.
 2. A red bar shows while it records, with the time and a meter that moves when people speak. If the meter doesn't move, the microphone isn't hearing the room. Move between the steps as usual; the recording keeps going. **Pause** stops it for a moment and **Resume** carries on.
-3. Click **Stop** when you finish, or just click *End the meeting*, which stops it for you. **Discard** deletes the recording instead, and nothing is transcribed.
+3. If the microphone stops, or audio isn't getting saved, a red line appears in the bar saying so (for example *The microphone is muted, or another app is using it*, or *The recording isn't saving*). Fix it, or click **Stop** and start a new recording. If you click a link to another page while recording, you're asked first, and leaving stops the recording and sends it to be transcribed.
+4. Click **Stop** when you finish, or just click *End the meeting*, which stops it for you. **Discard** deletes the recording instead, and nothing is transcribed.
 
 Mark who's here at Check-in before or while you record. The transcript uses those ticks to tell how many voices to listen for and to match each voice to a name, so the summary's names and commitment owners come out more accurately.
 
@@ -48,7 +49,8 @@ A few small things make the transcript, and the summary built from it, much bett
 - Use names. "Darlene, is that done?" helps match voices to names.
 - Say commitments out loud, in full: who, what, and by when.
 - Pause for anything off the record. Press Pause, and Resume when you're back.
-- Keep this page open until you end the meeting. Closing the tab cuts the recording off.
+- Keep this page open until you end the meeting. Closing the tab cuts the recording off, and so does the computer going to sleep.
+- If the recording stopped before the meeting did, the meeting's page says so at the top (for example *Only 26 of this meeting's 46 minutes were recorded*), so nobody trusts a summary that is missing the end. Upload the full transcript if you have one, for instance from Teams.
 
 **When you finish**
 

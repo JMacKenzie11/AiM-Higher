@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { requireProfile } from "@/lib/auth/current-user";
+import { cutShortNoticeForMeeting } from "@/lib/recordings/pipeline";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isAdminForCompany } from "@/lib/auth/permissions";
 import { getEffectiveCompanyId } from "@/lib/admin/scope";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -584,6 +586,13 @@ export default async function MeetingAnalysisPage({ params }: PageProps) {
     for (const sp of ((analysis as { speaker_map?: Array<{ label: string; name: string | null }> | null } | null)?.speaker_map ?? [])) {
       if (sp.name) names.set(sp.label, sp.name);
     }
+    // Was the recording this came from cut short? Read on the service
+    // role: the caller already passed the meeting's own read rule above,
+    // and only the notice's wording leaves.
+    const recordingNotice = await cutShortNoticeForMeeting(
+      await createSupabaseAdminClient(getCurrentInstanceConfig()),
+      meeting.id
+    ).catch(() => null);
     const processingBanner = isProcessing ? (
       <div className={processingStyles.processingBanner} role="status" aria-live="polite">
         <span className={processingStyles.processingDot} aria-hidden="true" />
@@ -631,6 +640,7 @@ export default async function MeetingAnalysisPage({ params }: PageProps) {
           words: t.words,
         }))}
         banner={processingBanner}
+        recordingNotice={recordingNotice}
         footer={reanalyze}
         video={team.video}
         canCorrect={isAdmin}
