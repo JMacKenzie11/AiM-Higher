@@ -7,6 +7,10 @@
  *   - Inter is the only typeface: no Figtree, no IBM Plex Serif
  *   - asides use a spaced hyphen, never an em dash, in user-visible text
  *   - brand blue is Cobalt (#3551A4), not the old #0057ff
+ *   - the primary button carries the 2px navy edge: a class named for a
+ *     primary action composes btnPrimary, never btnSecondary, btnGhost or
+ *     btnDanger (CSS only; a JSX button using btnSecondary directly is
+ *     not seen)
  *
  * A line that genuinely needs to break a rule says why, on the same line or
  * the line above:   brand-exempt: <which exemption>
@@ -150,6 +154,40 @@ export function scanText(file: string, text: string): Finding[] {
       if (rule.test(code, file)) out.push({ file, line: i + 1, rule: rule.name, text: trimmed.slice(0, 140) });
     }
   }
+  out.push(...primaryFindings(file, text));
+  return out;
+}
+
+// ---- rule over a whole CSS rule, not a line ---------------------------------
+
+export const PRIMARY_RULE = "button: primary-named class composes a non-primary button";
+
+// A class whose name says it is the primary action (`.primaryButton`,
+// `.confirmPrimary`, `.suggestPrimary`) has to compose btnPrimary, the only
+// button style with the navy bottom edge. Composing btnSecondary there was
+// how eight primary actions lost the edge (#780). Read per rule block, since
+// the selector and the `composes:` sit on different lines, and a grouped
+// selector (`.cancel, .confirmPrimary { composes: btnSecondary }`) counts.
+function primaryFindings(file: string, text: string): Finding[] {
+  if (!file.endsWith(".css")) return [];
+  const out: Finding[] = [];
+  const stripped = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+  const block = /([^{}]+)\{([^{}]*)\}/g;
+  let m: RegExpExecArray | null;
+  while ((m = block.exec(stripped))) {
+    const [, selector, body] = m;
+    if (!/\.[A-Za-z0-9_-]*[Pp]rimary(?![a-z])/.test(selector)) continue;
+    // btnPrimary itself is built on btnSecondary plus the edge: the source, not a use.
+    if (/^\s*\.btnPrimary\s*$/.test(selector)) continue;
+    if (!/composes\s*:[^;]*\bbtn(?:Secondary|Ghost|Danger)\b/.test(body)) continue;
+    const start = m.index + (selector.length - selector.trimStart().length);
+    const line = stripped.slice(0, start).split("\n").length;
+    const lines = text.split("\n");
+    const blockEnd = line + body.split("\n").length;
+    const exempt = lines.slice(Math.max(0, line - 4), blockEnd).some((l) => l.includes("brand-exempt:"));
+    if (exempt) continue;
+    out.push({ file, line, rule: PRIMARY_RULE, text: selector.trim().replace(/\s+/g, " ").slice(0, 140) });
+  }
   return out;
 }
 
@@ -164,6 +202,8 @@ const PLANTED: { rule: string; file: string; text: string }[] = [
   { rule: "type: Figtree or IBM Plex Serif", file: "x.css", text: '.a { font-family: "Figtree", sans-serif; }' },
   { rule: "copy: em dash in user-visible text", file: "x.tsx", text: "<p>Done \u2014 well done</p>" },
   { rule: "colour: old brand blue #0057ff", file: "x.ts", text: 'const c = "#0057ff";' },
+  { rule: PRIMARY_RULE, file: "x.css", text: '.primaryButton {\n  composes: btnSecondary from "ui.module.css";\n}' },
+  { rule: PRIMARY_RULE, file: "x.css", text: '.cancel,\n.confirmPrimary {\n  composes: btnSecondary from "ui.module.css";\n}' },
 ];
 
 const CLEAN: { file: string; text: string }[] = [
@@ -174,6 +214,10 @@ const CLEAN: { file: string; text: string }[] = [
   { file: "x.css", text: "/* brand-exempt: avatar */\n.a { border-radius: 50%; }" },
   { file: "x.tsx", text: "<p>Done - well done</p>" },
   { file: "x.ts", text: "// Figtree was removed \u2014 see fonts.ts" },
+  { file: "x.css", text: '.primaryButton {\n  composes: btnPrimary from "ui.module.css";\n}' },
+  { file: "x.css", text: '.primary {\n  composes: btn btnPrimary from "ui.module.css";\n}' },
+  { file: "x.css", text: '.secondary {\n  composes: btnSecondary from "ui.module.css";\n}' },
+  { file: "x.css", text: '/* .primaryOld { composes: btnSecondary } */\n.a { color: red; }' },
 ];
 
 export function selfTest(): string[] {
