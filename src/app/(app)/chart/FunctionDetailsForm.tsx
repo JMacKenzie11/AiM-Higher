@@ -6,6 +6,7 @@ import { updateFunctionDetailsAction } from "@/lib/chart/actions";
 import { ConfirmationChip } from "@/components/ui/ConfirmationChip";
 import type { Profile } from "@/lib/types";
 import uiStyles from "@/components/ui/ui.module.css";
+import guided from "@/components/ui/guided.module.css";
 import styles from "./chart.module.css";
 
 // The function's name, where it sits, and who is in the seat.
@@ -159,14 +160,15 @@ export function FunctionDetailsForm({
 
   return (
     <form
-      className={styles.fnDetailsForm}
+      className={guided.steps}
       onSubmit={(e) => {
         e.preventDefault();
         save();
       }}
     >
-      <label className={`${styles.formField} ${styles.formFieldFull}`}>
-        <span className={styles.formLabel}>Name</span>
+      <label className={guided.step}>
+        <span className={guided.stepLabel}>Name</span>
+        <span className={guided.stepHint}>What the function is called on the chart.</span>
         <input
           className={styles.formInput}
           type="text"
@@ -178,8 +180,9 @@ export function FunctionDetailsForm({
         />
       </label>
 
-      <label className={styles.formField}>
-        <span className={styles.formLabel}>Sits under</span>
+      <label className={guided.step}>
+        <span className={guided.stepLabel}>Sits under</span>
+        <span className={guided.stepHint}>The function above it, if any.</span>
         <select
           className={styles.formSelect}
           value={parentId}
@@ -196,8 +199,9 @@ export function FunctionDetailsForm({
         </select>
       </label>
 
-      <label className={styles.formField}>
-        <span className={styles.formLabel}>In the seat</span>
+      <label className={guided.step}>
+        <span className={guided.stepLabel}>In the seat</span>
+        <span className={guided.stepHint}>The person who leads it.</span>
         <select
           className={styles.formSelect}
           value={leadId}

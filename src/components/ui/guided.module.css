@@ -1,0 +1,64 @@
+/* Guided steps (Brand v2, Jason 2026-12-30): a form drawn as numbered
+   cards. Each field is a sand card with a 4px chartreuse left bar, a
+   bold navy label, an optional one-line hint and a numbered navy dot,
+   counted in reading order by a CSS counter. The work drawer has the
+   same look in work-drawer.module.css; this is the shared copy for
+   drawers outside it. Square corners; the dot is round (brand-exempt). */
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  counter-reset: step;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-4) var(--space-4) var(--space-4) 56px;
+  background: var(--aims-sand);
+  border: 1px solid var(--aims-navy-tint);
+  border-left: 4px solid var(--aims-chartreuse);
+  counter-increment: step;
+}
+
+.step::before {
+  content: counter(step);
+  position: absolute;
+  left: var(--space-3);
+  top: var(--space-4);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round); /* brand-exempt: numbered step dot */
+  background: var(--aims-navy);
+  color: var(--aims-white);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+.stepLabel {
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: normal;
+  color: var(--aims-navy);
+}
+
+.stepHint {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+  .step {
+    padding-left: 52px;
+  }
+}

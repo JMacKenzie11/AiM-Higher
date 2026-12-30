@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { createUserAction, type UserActionResult } from "@/lib/auth/users";
 import { useStayOpenForm } from "@/lib/hooks/use-stay-open-form";
 import { ConfirmationChip } from "@/components/ui/ConfirmationChip";
+import guidedStyles from "@/components/ui/guided.module.css";
 import styles from "../admin.module.css";
 
 // Add a user to a company. The person can be created without sending
@@ -13,7 +14,10 @@ import styles from "../admin.module.css";
 
 const INITIAL: UserActionResult = { ok: false, message: "" };
 
-export function InviteForm({ companyId }: { companyId: string }) {
+// `guided` draws the fields as numbered step cards, for the Add a
+// person drawer (Brand v2, Jason 2026-12-30). The Admin page keeps the
+// compact grid.
+export function InviteForm({ companyId, guided = false }: { companyId: string; guided?: boolean }) {
   const [state, formAction, pending] = useActionState<
     UserActionResult,
     FormData
@@ -29,14 +33,20 @@ export function InviteForm({ companyId }: { companyId: string }) {
     (s) => Boolean(s && "ok" in s && s.ok)
   );
 
+  const form = guided ? guidedStyles.steps : styles.form;
+  const field = guided ? guidedStyles.step : styles.field;
+  const label = guided ? guidedStyles.stepLabel : styles.label;
+  const hint = (text: string) => (guided ? <p className={guidedStyles.stepHint}>{text}</p> : null);
+
   return (
-    <form action={formAction} className={styles.form} ref={formRef}>
+    <form action={formAction} className={form} ref={formRef}>
       <input type="hidden" name="company_id" value={companyId} />
 
-      <div className={styles.field}>
-        <label htmlFor="user-name" className={styles.label}>
+      <div className={field}>
+        <label htmlFor="user-name" className={label}>
           Full name
         </label>
+        {hint("What they are called on the team.")}
         <input
           id="user-name"
           name="full_name"
@@ -46,10 +56,11 @@ export function InviteForm({ companyId }: { companyId: string }) {
         />
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor="user-email" className={styles.label}>
+      <div className={field}>
+        <label htmlFor="user-email" className={label}>
           Email
         </label>
+        {hint("Their invitation goes here.")}
         <input
           id="user-email"
           name="email"
@@ -60,10 +71,11 @@ export function InviteForm({ companyId }: { companyId: string }) {
         />
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor="user-position" className={styles.label}>
+      <div className={field}>
+        <label htmlFor="user-position" className={label}>
           Position
         </label>
+        {hint("Their job title, if you want it shown.")}
         <input
           id="user-position"
           name="position"
@@ -73,10 +85,11 @@ export function InviteForm({ companyId }: { companyId: string }) {
         />
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor="user-role" className={styles.label}>
+      <div className={field}>
+        <label htmlFor="user-role" className={label}>
           Role
         </label>
+        {hint("What they can do in the app.")}
         <select
           id="user-role"
           name="role"
