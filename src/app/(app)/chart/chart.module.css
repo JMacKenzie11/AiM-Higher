@@ -2202,10 +2202,6 @@
    Name, where it sits, who is in the seat, behind one Save. Same
    grid as the add panel's form, because it is the same three fields
    asked again. */
-.fnDetailsForm {
-  composes: addForm;
-}
-
 /* The read-only rendering, for somebody who cannot edit. A disabled
    form is a worse way to say "this isn't yours" than a plain list of
    what is true. */

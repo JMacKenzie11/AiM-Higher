@@ -29,7 +29,7 @@ export function AddPersonDrawer({ companyId }: { companyId: string }) {
         </button>
       </div>
       <Drawer open={open} onClose={() => setOpen(false)} eyebrow="Team" title="Add a person">
-        <InviteForm companyId={companyId} />
+        <InviteForm companyId={companyId} guided />
       </Drawer>
     </>
   );
