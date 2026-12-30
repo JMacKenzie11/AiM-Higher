@@ -11,7 +11,7 @@
   height: 56px;
   padding: 0 22px 0 8px;
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-round); /* brand-exempt: the Aimee launcher stays round (Jason, 2026-12-30) */
   background: linear-gradient(135deg, #1f3352 0%, #2a4478 55%, #3551a4 100%);
   box-shadow: 0 8px 24px rgba(31, 51, 82, 0.32);
   cursor: pointer;
