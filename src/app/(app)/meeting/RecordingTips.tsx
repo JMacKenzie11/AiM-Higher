@@ -126,7 +126,7 @@ export function RecordingTips() {
                           <b>Pause for anything off the record.</b> Press Pause, and Resume when you&apos;re back.
                         </li>
                         <li>
-                          <b>Keep this page open until you end the meeting.</b> Closing the tab cuts the recording off.
+                          <b>Keep this page open until you end the meeting.</b> Closing the tab cuts the recording off, and so does the computer going to sleep.
                         </li>
                       </ul>
                     </section>

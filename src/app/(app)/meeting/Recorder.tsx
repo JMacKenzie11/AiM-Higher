@@ -36,6 +36,10 @@ type Recorder = {
   elapsed: number;
   level: number;
   meetingId: string | null;
+  // Set when a recording was cut short, once it is saved.
+  notice: string | null;
+  // Set while recording if audio is not being captured or saved.
+  warning: string | null;
   start: () => Promise<void>;
   pause: () => void;
   resume: () => void;
@@ -65,6 +69,8 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
   const [elapsed, setElapsed] = useState(0);
   const [level, setLevel] = useState(0);
   const [meetingId, setMeetingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
 
   const rec = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -75,8 +81,17 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
   const audioCtx = useRef<AudioContext | null>(null);
   const wake = useRef<{ release: () => Promise<void> } | null>(null);
   const clock = useRef<{ ran: number; since: number | null }>({ ran: 0, since: null });
+  // When the recorder last handed over a minute, and when one last
+  // finished uploading: what tells a recording that has gone quiet
+  // from one that is working.
+  const stopRef = useRef<() => Promise<void>>(async () => {});
+  const lastData = useRef(0);
+  const lastUpload = useRef(0);
+  const router = useRouter();
 
   const busy = phase === "recording" || phase === "paused" || phase === "stopping";
+  const phaseRef = useRef<Phase>("idle");
+  phaseRef.current = phase;
 
   const releaseDevices = useCallback(() => {
     stream.current?.getTracks().forEach((t) => t.stop());
@@ -127,6 +142,7 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
           const res = await fetch(got.url, { method: "PUT", body, headers: { "x-upsert": "true" } });
           if (!res.ok) throw new Error(`upload ${res.status}`);
           queue.current.shift();
+          lastUpload.current = Date.now();
           wait = 2_000;
         } catch {
           // Offline or a blip: keep the minute and try again.
@@ -141,15 +157,80 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
   }, [releaseDevices]);
 
 
+  // ---- Is it still hearing the room? ------------------------------
+  // A recorder can stop without anyone touching it: the microphone is
+  // unplugged, another app takes it, the computer sleeps, the internet
+  // drops. The clock keeps counting through all of that, so say so.
+  // Checked every second, and the moment the tab is looked at again.
+  const check = useCallback(() => {
+    // The live phase, not the one this was made in: the microphone's
+    // own events call it from `start`, before the phase has changed.
+    if (phaseRef.current !== "recording") {
+      setWarning(null);
+      return;
+    }
+    const now = Date.now();
+    const tracks = stream.current?.getTracks() ?? [];
+    let next: string | null = null;
+    if (tracks.some((t) => t.readyState === "ended") || (rec.current && rec.current.state === "inactive")) {
+      next = "The microphone has stopped. Check that it is connected, then Stop and start a new recording.";
+    } else if (tracks.some((t) => t.muted)) {
+      next = "The microphone is muted, or another app is using it. Nothing is being recorded.";
+    } else if (now - lastData.current > 150_000) {
+      next = "No audio has been captured for a few minutes. Is the computer asleep or the page frozen?";
+    } else if (queue.current.length > 0 && now - lastUpload.current > 120_000) {
+      next = "The recording isn't saving. Check the internet connection and keep this page open.";
+    }
+    setWarning(next);
+  }, []);
+
   // ---- The clock and the level meter ------------------------------
   useEffect(() => {
     if (phase !== "recording" && phase !== "paused") return;
     const t = setInterval(() => {
       const c = clock.current;
       setElapsed(c.ran + (c.since ? Date.now() - c.since : 0));
+      check();
     }, 1_000);
-    return () => clearInterval(t);
-  }, [phase]);
+    const look = () => {
+      if (document.visibilityState === "visible") check();
+    };
+    document.addEventListener("visibilitychange", look);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", look);
+    };
+  }, [phase, check]);
+
+  // ---- Keep the computer awake, for as long as the page is seen ----
+  // The browser lets go of the wake lock whenever the tab is hidden, and
+  // nobody touches the laptop during a meeting, so ask again when the
+  // page comes back.
+  const takeWake = useCallback(async () => {
+    if (wake.current) return;
+    try {
+      const nav = navigator as Navigator & {
+        wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void>; addEventListener?: (e: string, f: () => void) => void }> };
+      };
+      const lock = (await nav.wakeLock?.request("screen")) ?? null;
+      if (!lock) return;
+      lock.addEventListener?.("release", () => {
+        if (wake.current === lock) wake.current = null;
+      });
+      wake.current = lock;
+    } catch {
+      /* not offered, or the page is hidden: tried again when it shows */
+    }
+  }, []);
+
+  useEffect(() => {
+    if (phase !== "recording") return;
+    const again = () => {
+      if (document.visibilityState === "visible") void takeWake();
+    };
+    document.addEventListener("visibilitychange", again);
+    return () => document.removeEventListener("visibilitychange", again);
+  }, [phase, takeWake]);
 
   // ---- A pause sends no audio, so say it is still here -----------
   useEffect(() => {
@@ -170,6 +251,29 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
     return () => window.removeEventListener("beforeunload", warn);
   }, [busy]);
 
+  // ---- Leaving Run meeting by a link inside the app ----------------
+  // The warning above covers closing or reloading the tab. A link to
+  // another page of the app unmounts this and, until now, quietly let go
+  // of the microphone with nobody having pressed Stop. Ask first, and
+  // stop and send the recording properly if they do leave.
+  useEffect(() => {
+    if (!busy) return;
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || a.hasAttribute("download") || a.dataset.endsMeeting) return;
+      const to = new URL(a.href, window.location.href);
+      if (to.origin !== window.location.origin) return;
+      if (to.pathname === "/meeting" || to.pathname.startsWith("/meeting/")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!window.confirm("A recording is running. Leaving Run meeting stops it and sends it to be transcribed. Leave and stop the recording?")) return;
+      void stopRef.current().then(() => router.push(to.pathname + to.search + to.hash));
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [busy, router]);
+
   // ---- Waiting for the transcript ---------------------------------
   useEffect(() => {
     if (phase !== "transcribing" || !id.current) return;
@@ -183,6 +287,7 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
         if (!s || !s.ok) continue;
         if (s.status === "done") {
           setMeetingId(s.meetingId);
+          setNotice(s.notice);
           setPhase("done");
           return;
         }
@@ -230,15 +335,26 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
     queue.current = [];
     stream.current = media;
     setMeetingId(null);
+    setNotice(null);
+    setWarning(null);
+    lastData.current = Date.now();
+    lastUpload.current = Date.now();
 
     const mr = new MediaRecorder(media, { mimeType: mime, audioBitsPerSecond: 32_000 });
     mr.ondataavailable = (e) => {
       if (!e.data || e.data.size === 0) return;
+      lastData.current = Date.now();
       queue.current.push({ seq: seq.current++, blob: e.data });
       void pump();
     };
     mr.start(SLICE_MS);
     rec.current = mr;
+    // A microphone taken away, or taken by another app, says so here.
+    for (const t of media.getAudioTracks()) {
+      t.addEventListener("ended", () => setTimeout(check, 0));
+      t.addEventListener("mute", () => setTimeout(check, 0));
+      t.addEventListener("unmute", () => setTimeout(check, 0));
+    }
 
     // The level meter: is it hearing the room?
     try {
@@ -262,16 +378,11 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
       /* no meter; recording still works */
     }
     // Keep the laptop awake: a sleeping screen stops the microphone.
-    try {
-      const nav = navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } };
-      wake.current = (await nav.wakeLock?.request("screen")) ?? null;
-    } catch {
-      /* not offered */
-    }
+    await takeWake();
     clock.current = { ran: 0, since: Date.now() };
     setElapsed(0);
     setPhase("recording");
-  }, [pump]);
+  }, [pump, check, takeWake]);
 
   const pause = useCallback(() => {
     if (rec.current?.state !== "recording") return;
@@ -284,6 +395,10 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
   const resume = useCallback(() => {
     if (rec.current?.state !== "paused") return;
     rec.current.resume();
+    // A pause hands over no audio, so the health marks restart here:
+    // otherwise a long pause reads as a recorder gone quiet.
+    lastData.current = Date.now();
+    lastUpload.current = Date.now();
     clock.current = { ...clock.current, since: Date.now() };
     setPhase("recording");
   }, []);
@@ -308,8 +423,12 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
   const stop = useCallback(async () => {
     if (!id.current) return;
     setPhase("stopping");
+    // The meeting's length is read now, before the last piece and the
+    // upload drain, which can take up to a minute and a half.
+    const c = clock.current;
+    const elapsedMs = c.ran + (c.since ? Date.now() - c.since : 0);
     await flush();
-    const done = await finishRecording(id.current, seq.current).catch(() => null);
+    const done = await finishRecording(id.current, seq.current, elapsedMs).catch(() => null);
     if (!done || !done.ok) {
       // The cron finishes a recording left running, so it is not lost.
       setMessage("Couldn't send the recording to be transcribed. It will be sent within half an hour.");
@@ -324,9 +443,13 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
     setPhase("transcribing");
   }, [flush]);
 
+  stopRef.current = stop;
+
   const discard = useCallback(async () => {
     if (!id.current) return;
     const rid = id.current;
+    const c = clock.current;
+    const elapsedMs = c.ran + (c.since ? Date.now() - c.since : 0);
     queue.current = [];
     const mr = rec.current;
     if (mr && mr.state !== "inactive") {
@@ -346,7 +469,7 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
       setMessage(
         `Couldn't delete the recording${out && !out.ok ? `: ${out.message}` : "."} It will be transcribed instead.`
       );
-      await finishRecording(rid, seq.current).catch(() => null);
+      await finishRecording(rid, seq.current, elapsedMs).catch(() => null);
       id.current = null;
       setPhase("idle");
       return;
@@ -356,8 +479,17 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
     setPhase("idle");
   }, [releaseDevices]);
 
-  // Unmounting (the meeting ended some other way): stop the microphone.
-  useEffect(() => () => releaseDevices(), [releaseDevices]);
+  // Unmounting while it records (the browser's back button, a link the
+  // click guard did not see): send what was recorded rather than let go
+  // of the microphone and leave the sweep to find it half an hour on.
+  // Otherwise just stop the microphone.
+  useEffect(
+    () => () => {
+      if (id.current && rec.current && phaseRef.current === "recording") void stopRef.current();
+      else releaseDevices();
+    },
+    [releaseDevices]
+  );
 
   const value: Recorder = {
     canRecord,
@@ -366,6 +498,8 @@ export function RecorderProvider({ canRecord, children }: { canRecord: boolean; 
     elapsed,
     level,
     meetingId,
+    notice,
+    warning,
     start,
     pause,
     resume,
@@ -414,6 +548,11 @@ export function RecordControl() {
         <span className={styles.recordLevel} aria-hidden="true">
           <span style={{ transform: `scaleX(${r.phase === "recording" ? Math.max(0.04, r.level) : 0.04})` }} />
         </span>
+        {r.warning && r.phase === "recording" ? (
+          <span className={styles.recordWarn} role="alert">
+            {r.warning}
+          </span>
+        ) : null}
         {r.phase === "recording" ? (
           <button type="button" className={styles.recordButton} onClick={r.pause}>
             Pause
@@ -456,6 +595,7 @@ export function RecordControl() {
       <span className={styles.recordInfo} role="status">
         Transcribed. The summary is on its way to{" "}
         <Link href={r.meetingId ? `/leadership/meetings/${r.meetingId}` : "/leadership"}>Meeting Summaries</Link>.
+        {r.notice ? <strong className={styles.recordNotice}> {r.notice}</strong> : null}
       </span>
     );
   }
@@ -493,6 +633,7 @@ export function EndMeetingLink({ href, className, children }: { href: string; cl
       href={href}
       className={className}
       aria-disabled={ending || undefined}
+      data-ends-meeting="true"
       onClick={async (e) => {
         if (!r?.busy) return;
         e.preventDefault();

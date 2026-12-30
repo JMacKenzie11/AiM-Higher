@@ -13,6 +13,7 @@ import { chunkPath } from "./format";
 import {
   BUCKET,
   advanceRecording,
+  cutShortNoticeForMeeting,
   loadRecording,
   removeAudio,
   stopRecording,
@@ -90,7 +91,7 @@ export async function startRecording(mimeType: string): Promise<{ ok: true; id: 
       return { ok: false, message: "This company's meeting is already being recorded on another screen." };
     }
     const old = await loadRecording(admin, live.id);
-    if (old && (await stopRecording(admin, old, old.chunk_count)) === "transcribing") {
+    if (old && (await stopRecording(admin, old, old.chunk_count, { endedBy: "replaced" })) === "transcribing") {
       after(() => submitRecording(admin, old.id));
     }
   }
@@ -158,14 +159,17 @@ export async function recordingHeartbeat(id: string): Promise<{ ok: true; status
 }
 
 // Stopped: transcribe it. `chunks` is how many minutes the browser
-// made, in case the last one's URL was never asked for.
-export async function finishRecording(id: string, chunks: number): Promise<{ ok: true; status: string } | Fail> {
+// made, in case the last one's URL was never asked for. `elapsedMs` is
+// the page's clock: how long the meeting was meant to be, to hold the
+// audio against.
+export async function finishRecording(id: string, chunks: number, elapsedMs?: number): Promise<{ ok: true; status: string } | Fail> {
   const got = await ownRecording(id);
   if ("ok" in got) return got;
   const { rec, admin } = got;
   if (rec.status !== "recording") return { ok: true, status: rec.status };
   const n = Number.isInteger(chunks) ? Math.min(Math.max(chunks, 0), MAX_CHUNKS) : 0;
-  const status = await stopRecording(admin, rec, n);
+  const expectedMs = Number.isFinite(elapsedMs) && elapsedMs! >= 0 && elapsedMs! <= MAX_CHUNKS * 60_000 ? elapsedMs! : null;
+  const status = await stopRecording(admin, rec, n, { endedBy: "stop", expectedMs });
   if (status === "transcribing") after(() => submitRecording(admin, rec.id));
   return { ok: true, status: status ?? (await loadRecording(admin, id))?.status ?? "missing" };
 }
@@ -191,7 +195,9 @@ export async function discardRecording(id: string): Promise<{ ok: true } | Fail>
 // How it is getting on, for the page while it shows "Transcribing".
 // Asking moves it on when AssemblyAI is done, so it finishes on a
 // laptop, which AssemblyAI cannot call back to.
-export async function recordingStatus(id: string): Promise<{ ok: true; status: string; meetingId: string | null } | Fail> {
+export async function recordingStatus(
+  id: string
+): Promise<{ ok: true; status: string; meetingId: string | null; notice: string | null } | Fail> {
   const got = await ownRecording(id);
   if ("ok" in got) return got;
   const { rec, admin } = got;
@@ -204,5 +210,7 @@ export async function recordingStatus(id: string): Promise<{ ok: true; status: s
     }
   }
   const fresh = status === rec.status ? rec : await loadRecording(admin, rec.id);
-  return { ok: true, status, meetingId: fresh?.meeting_id ?? null };
+  // Once it is a meeting: was the recording cut short?
+  const notice = status === "done" && fresh?.meeting_id ? await cutShortNoticeForMeeting(admin, fresh.meeting_id).catch(() => null) : null;
+  return { ok: true, status, meetingId: fresh?.meeting_id ?? null, notice };
 }

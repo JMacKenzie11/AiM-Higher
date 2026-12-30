@@ -91,3 +91,49 @@ export function sweepAction(row: SweepRow, now: number): SweepAction {
       return null;
   }
 }
+
+// ---- When a recording ended early -------------------------------------------
+
+// How a recording ended, as stored on the row (0354).
+export type EndedBy = "stop" | "sweep" | "replaced";
+
+export type CutShort = {
+  endedBy: EndedBy | null;
+  // The page's clock at Stop. Null when the page never said.
+  expectedMs: number | null;
+  // What AssemblyAI heard. Null until it has.
+  audioMs: number | null;
+  // Minutes of audio that never arrived.
+  missingChunks: number;
+};
+
+// A recording is short when it heard under nine tenths of what the
+// clock ran, and the difference is at least two minutes: a few seconds
+// at the ends is just where the recorder started and stopped.
+const MINUTE = 60_000;
+const SHORT_RATIO = 0.9;
+const SHORT_BY_MS = 2 * MINUTE;
+
+function minutes(ms: number): number {
+  return Math.max(1, Math.round(ms / MINUTE));
+}
+
+// What to tell the people reading a recorded meeting, or null when the
+// recording ran to its end. Plain words: the reader is deciding whether
+// to trust the summary.
+export function cutShortNotice(c: CutShort): string | null {
+  const heard = c.audioMs != null ? `about ${minutes(c.audioMs)} minutes in` : "partway through";
+  if (c.endedBy === "sweep") {
+    return `The recording stopped picking up audio ${heard}, and nobody pressed Stop. Anything said after that is not in this transcript or summary.`;
+  }
+  if (c.endedBy === "replaced") {
+    return `The recording stopped picking up audio ${heard}, and another screen then started its own. Anything said after that is not in this transcript or summary.`;
+  }
+  if (c.expectedMs != null && c.audioMs != null && c.audioMs < c.expectedMs * SHORT_RATIO && c.expectedMs - c.audioMs >= SHORT_BY_MS) {
+    return `Only ${minutes(c.audioMs)} of this meeting's ${minutes(c.expectedMs)} minutes were recorded. What was said in the rest is not in this transcript or summary.`;
+  }
+  if (c.missingChunks > 0) {
+    return `${c.missingChunks === 1 ? "A minute" : `${c.missingChunks} minutes`} of the recording never arrived (the connection dropped), so some of what was said is missing from this transcript.`;
+  }
+  return null;
+}

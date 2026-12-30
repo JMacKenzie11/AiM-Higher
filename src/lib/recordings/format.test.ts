@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chunkPath, keyterms, sweepAction, transcriptText, type SweepRow } from "./format";
+import { chunkPath, cutShortNotice, keyterms, sweepAction, transcriptText, type SweepRow } from "./format";
 
 describe("transcriptText", () => {
   it("writes one timed line per speaker turn", () => {
@@ -77,5 +77,42 @@ describe("sweepAction", () => {
     expect(sweepAction(row({ status: "discarded" }), now)).toBe("delete-audio");
     expect(sweepAction(row({ status: "failed", updated_at: ago(60) }), now)).toBeNull();
     expect(sweepAction(row({ status: "failed", updated_at: ago(8 * 24 * 60) }), now)).toBe("delete-audio");
+  });
+});
+
+describe("cutShortNotice", () => {
+  const min = (n: number) => n * 60_000;
+  const full = { endedBy: "stop" as const, expectedMs: min(46), audioMs: min(46), missingChunks: 0 };
+
+  it("says nothing for a recording that ran to its end, give or take a minute", () => {
+    expect(cutShortNotice(full)).toBeNull();
+    expect(cutShortNotice({ ...full, audioMs: min(44) + 30_000 })).toBeNull();
+  });
+
+  it("says so when Stop came but the audio is much shorter than the clock", () => {
+    // Geo-Sci, 2026-12-29: a 46-minute meeting with 26 minutes of audio.
+    expect(cutShortNotice({ ...full, audioMs: min(26) })).toBe(
+      "Only 26 of this meeting's 46 minutes were recorded. What was said in the rest is not in this transcript or summary."
+    );
+  });
+
+  it("says when nobody pressed Stop, and how far in the audio ended", () => {
+    const n = cutShortNotice({ endedBy: "sweep", expectedMs: null, audioMs: min(26), missingChunks: 0 });
+    expect(n).toContain("about 26 minutes in");
+    expect(n).toContain("nobody pressed Stop");
+    expect(cutShortNotice({ endedBy: "sweep", expectedMs: null, audioMs: null, missingChunks: 0 })).toContain("partway through");
+  });
+
+  it("says when another screen's recording ended it", () => {
+    expect(cutShortNotice({ endedBy: "replaced", expectedMs: null, audioMs: min(10), missingChunks: 0 })).toContain("another screen");
+  });
+
+  it("says when minutes of audio never arrived, even though the length is right", () => {
+    expect(cutShortNotice({ ...full, missingChunks: 1 })).toMatch(/^A minute of the recording never arrived/);
+    expect(cutShortNotice({ ...full, missingChunks: 3 })).toMatch(/^3 minutes of the recording never arrived/);
+  });
+
+  it("does not flag a short recording with no clock to compare against", () => {
+    expect(cutShortNotice({ endedBy: "stop", expectedMs: null, audioMs: min(5), missingChunks: 0 })).toBeNull();
   });
 });
