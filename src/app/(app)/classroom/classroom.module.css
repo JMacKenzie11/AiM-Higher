@@ -400,6 +400,18 @@
   border: 0;
 }
 
+.attachments {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.attachmentsHeading {
+  margin: 0 0 var(--space-3);
+  font: var(--text-h3);
+  color: var(--text-heading);
+}
+
 .attachmentsList {
   list-style: none;
   padding: 0;
@@ -411,6 +423,7 @@
 
 .attachmentLink {
   display: flex;
+  gap: var(--space-3);
   justify-content: space-between;
   align-items: center;
   padding: var(--space-3) var(--space-4);
@@ -429,6 +442,8 @@
 }
 
 .attachmentName {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--font-sans);
   font-weight: 600;
   color: var(--text-heading);
@@ -437,7 +452,7 @@
 .attachmentMeta {
   font: var(--text-caption);
   color: var(--text-muted);
-  margin-top: 2px;
+  flex-shrink: 0;
 }
 
 @media (max-width: 640px) {

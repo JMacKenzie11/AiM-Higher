@@ -1,5 +1,10 @@
 import Link from "next/link";
-import type { LessonWithTrainings } from "@/lib/classroom/types";
+import type {
+  ClassroomAttachment,
+  LessonWithTrainings,
+} from "@/lib/classroom/types";
+import { attachmentHref } from "@/lib/classroom/attachments";
+import { formatBytes } from "@/lib/classroom/format-bytes";
 import { TipTapRenderer } from "@/components/tiptap/Renderer";
 import styles from "../../classroom.module.css";
 
@@ -17,9 +22,12 @@ import styles from "../../classroom.module.css";
 export function LessonView({
   lesson,
   activeSection,
+  attachments,
 }: {
   lesson: LessonWithTrainings;
   activeSection: LessonWithTrainings["trainings"][number] | null;
+  // The active section's files.
+  attachments: ClassroomAttachment[];
 }) {
   return (
     <div className={styles.stage}>
@@ -82,6 +90,32 @@ export function LessonView({
                     {activeSection.title}
                   </h2>
                   <TipTapRenderer json={activeSection.body_json} />
+                  {attachments.length > 0 ? (
+                    <div className={styles.attachments}>
+                      <h3 className={styles.attachmentsHeading}>Files</h3>
+                      <ul className={styles.attachmentsList}>
+                        {attachments.map((a) => (
+                          <li key={a.id}>
+                            {/* A plain anchor: next/link would prefetch
+                                the download. */}
+                            <a
+                              href={attachmentHref(a.id)}
+                              className={styles.attachmentLink}
+                            >
+                              <span className={styles.attachmentName}>
+                                {a.file_name}
+                              </span>
+                              <span className={styles.attachmentMeta}>
+                                {a.file_size
+                                  ? `Download · ${formatBytes(a.file_size)}`
+                                  : "Download"}
+                              </span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
                 </>
               ) : (
                 <p className={styles.emptyLine}>Section not found.</p>

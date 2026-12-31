@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth/current-user";
 import { getEffectiveCompanyId } from "@/lib/admin/scope";
 import { companyHasFeature } from "@/lib/subscriptions/service";
+import { listAttachments } from "@/lib/classroom/attachments";
 import { getLessonBySlug } from "@/lib/classroom/service";
 import { LessonView } from "./LessonView";
 
@@ -26,5 +27,12 @@ export default async function LessonPage({ params }: PageProps) {
   if (!lesson) notFound();
 
   const first = lesson.trainings[0] ?? null;
-  return <LessonView lesson={lesson} activeSection={first} />;
+  const attachments = first ? await listAttachments(first.id) : [];
+  return (
+    <LessonView
+      lesson={lesson}
+      activeSection={first}
+      attachments={attachments}
+    />
+  );
 }
