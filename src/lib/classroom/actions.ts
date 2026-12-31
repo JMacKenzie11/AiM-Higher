@@ -444,7 +444,7 @@ export async function uploadAttachmentAction(
   }
 
   revalidatePath(`/admin/classroom/trainings/${trainingId}/edit`);
-  revalidatePath(`/classroom/trainings`);
+  revalidatePath("/classroom", "layout");
   return { ok: true, id: data.id, file_name: data.file_name };
 }
 

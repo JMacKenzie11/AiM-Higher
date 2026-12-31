@@ -11,6 +11,7 @@ A shared library of lessons and trainings from AiMS, grouped into phases. Open a
 - **Work through a phase.** Each phase is a numbered list of trainings in the order you'd do them, with a count of how many it holds.
 - **Open a lesson.** It opens on the first section. Use the list of sections to move through the rest.
 - **Watch a video.** When a section has one, click the thumbnail and it plays in place.
+- **Download a file.** When a section comes with files, such as a worksheet or slides, they're listed under *Files* at the end of the section. Click one to download it.
 - **Share a section.** The link in your browser changes as you move between sections, so a copied link takes a colleague straight to that section.
 - **Ask Aimee what to watch.** Aimee can search the library for you. Try "what should I watch on facilitating a weekly meeting?"
 

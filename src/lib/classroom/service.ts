@@ -125,6 +125,10 @@ export async function getLessonById(id: string): Promise<
   };
 }
 
+// Behind the old /classroom/trainings/<slug> links only. A slug is
+// unique per LESSON since 0149, so two sections can share one. The
+// oldest is the one an old link meant: it held the slug while slugs
+// were still unique across the library.
 export async function getTrainingBySlug(
   slug: string
 ): Promise<TrainingWithContext | null> {
@@ -133,6 +137,8 @@ export async function getTrainingBySlug(
     .from("classroom_trainings")
     .select("*")
     .eq("slug", slug)
+    .order("created_at")
+    .limit(1)
     .maybeSingle<ClassroomTraining>();
   if (!training) return null;
 

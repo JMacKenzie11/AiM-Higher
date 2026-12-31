@@ -213,7 +213,7 @@ function makeSearchClassroomTool(): CoachTool {
           .limit(CLASSROOM_MAX_RESULTS),
         supabase
           .from("classroom_trainings")
-          .select("title, slug, lesson_id")
+          .select("title, slug, lesson:classroom_lessons!inner(slug)")
           .ilike("title", pattern)
           .limit(CLASSROOM_MAX_RESULTS),
       ]);
@@ -229,14 +229,17 @@ function makeSearchClassroomTool(): CoachTool {
         url: `/classroom/lessons/${l.slug}`,
       }));
 
-      const trainingResults = ((trainings ?? []) as Array<{
+      // The lesson is part of the link: a section slug is unique only
+      // within its lesson (0149), so on its own it can name two.
+      const trainingResults = ((trainings ?? []) as unknown as Array<{
         title: string;
         slug: string;
+        lesson: { slug: string };
       }>).map((t) => ({
         kind: "training" as const,
         title: t.title,
         description: null,
-        url: `/classroom/trainings/${t.slug}`,
+        url: `/classroom/lessons/${t.lesson.slug}/${t.slug}`,
       }));
 
       const combined = [...lessonResults, ...trainingResults].slice(
